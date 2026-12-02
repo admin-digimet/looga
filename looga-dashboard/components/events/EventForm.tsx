@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
 import EventLineupPlanner from './EventLineupPlanner'
+import EventRevenueSimulator from './EventRevenueSimulator'
 import { validateEventDateTime, validateTicketTypes } from '@/lib/api/validateEvent'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
 
@@ -800,6 +801,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {mode === 'create' && <p className="text-xs text-[#78716C]">Les périodes de vente, accès par journée, billets privés, limites par commande et ordre d’affichage public nécessitent une évolution du stockage et du parcours d’achat. Early Bird est actuellement un nom de catégorie, sans fermeture programmée.</p>}
+
+      {mode === 'create' && <EventRevenueSimulator tickets={ticketTypes} />}
 
       {/* Actions */}
       {mode === 'create' && (
