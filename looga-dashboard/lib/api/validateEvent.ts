@@ -14,6 +14,8 @@ interface EventInput {
   event_date?: unknown
   event_time?: unknown
   location_name?: unknown
+  image_url?: unknown
+  status?: unknown
   ticket_types?: unknown
 }
 
@@ -55,5 +57,8 @@ export function validateEventCreate(body: EventInput): string | null {
   if (!isNonEmptyString(body.event_date)) return 'La date de l’événement est requise.'
   if (!isNonEmptyString(body.event_time)) return 'L’heure de l’événement est requise.'
   if (!isNonEmptyString(body.location_name)) return 'Le lieu de l’événement est requis.'
+  if ((body.status == null || body.status === 'published') && !isNonEmptyString(body.image_url)) {
+    return 'Une image principale est requise pour publier l’événement.'
+  }
   return validateTicketTypes(body.ticket_types, true)
 }
