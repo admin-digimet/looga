@@ -21,6 +21,11 @@ const groups = [
   ] },
 ]
 
+const iconPaths: Record<string, string> = {"IG":"M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6","VM":"M3 4h18v16H3z M3 17l5-5 4 4 3-3 6 6 M15 8h.01","DH":"M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18","LO":"M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M12 10a2 2 0 1 0 0-.01","AI":"M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 4a4 4 0 0 1 0 8 M20 21v-2a4 4 0 0 0-3-4","PR":"M4 5h16 M4 12h16 M4 19h16 M7 3v4 M12 10v4 M17 17v4","TB":"M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M15 7v2 M15 12v2 M15 17v1","RC":"M5 3h14v18H5z M8 7h8 M8 11h.01 M12 11h.01 M16 11h.01 M8 15h.01 M12 15h.01 M16 15h.01","AP":"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6","PU":"M12 16V3 M7 8l5-5 5 5 M4 14v6h16v-6"}
+function StudioIcon({ name }: { name: string }) {
+  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[name]} /></svg>
+}
+
 const preferenceKey = 'looga-pro-workspace-v1'
 const defaultPrefs = 'false|auto|360'
 let fallbackPrefs = defaultPrefs
@@ -75,6 +80,25 @@ export default function EventStudioWorkspace({ children, title, category, image,
 
   return (
     <div className="studio-container">
+      <header className="sticky top-0 z-10 bg-white border border-[#E4E1DC] rounded-xl p-4 mb-4">
+        <a href="/events" className="text-xs text-[#57534E] hover:underline">← Mes événements</a>
+        <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={image} alt="" className="size-12 rounded-lg object-cover shrink-0" />
+            ) : <div className="size-12 rounded-lg bg-[#F4F3EF] grid place-items-center shrink-0"><StudioIcon name="VM" /></div>}
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold break-words">{title.trim() || 'Nouvel événement'}</h1>
+              <p className="text-xs text-[#57534E]">Événement en création · non enregistré</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-outline" onClick={() => navigate('studio-preview')}><StudioIcon name="AP" /> Aperçu</button>
+            <button type="button" className="btn btn-primary" onClick={() => navigate('studio-publication')}>Enregistrement / publication</button>
+          </div>
+        </div>
+      </header>
       <div className="studio-tools">
         <button type="button" className="btn btn-outline" aria-expanded={!collapsed} aria-controls="studio-navigation" onClick={() => saveLayout(!collapsed)}>
           {collapsed ? 'Déployer les sections' : 'Réduire les sections'}
@@ -91,7 +115,7 @@ export default function EventStudioWorkspace({ children, title, category, image,
                 <button key={item.label} type="button" disabled={!item.id} title={item.id ? item.label : item.label + ' — à venir'}
                   aria-label={item.label} aria-current={active === item.id ? 'location' : undefined}
                   onClick={() => navigate(item.id)} className="studio-nav-item">
-                  <span className="studio-nav-short" aria-hidden="true">{item.short}</span>
+                  <span className="studio-nav-short flex items-center justify-center"><StudioIcon name={item.short} /></span>
                   <span className="studio-nav-label">{item.label}{!item.id && <small>À venir</small>}</span>
                 </button>
               ))}
