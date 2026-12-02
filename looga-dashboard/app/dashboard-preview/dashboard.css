@@ -175,3 +175,11 @@
 .pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary)){grid-template-rows:0 repeat(9,auto);row-gap:0}
 .pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary))>.dash-slot{margin-bottom:var(--dash-gap)}
 @container dash-content (min-width:720px){.pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary)){grid-template-rows:none;row-gap:var(--dash-gap)}.pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary))>.dash-slot{margin-bottom:0}}
+
+/* D12 — contextual shortcuts. */
+.pro-dashboard .dash-context-list{display:grid;gap:8px;min-width:0}
+.pro-dashboard .dash-context-row{display:flex;align-items:center;gap:10px;min-height:64px;width:100%;text-align:left;padding:10px;border:1px solid var(--dash-border);border-radius:8px;background:white;color:var(--dash-text);cursor:pointer}
+.pro-dashboard .dash-context-row:hover{background:var(--dash-field)}
+.pro-dashboard .dash-context-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:8px;background:var(--dash-orange-soft);color:var(--dash-orange-text)}
+.pro-dashboard .dash-context-copy{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+.pro-dashboard .dash-context-copy .dash-muted{font-size:12px}

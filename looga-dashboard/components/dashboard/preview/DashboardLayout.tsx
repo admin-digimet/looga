@@ -15,7 +15,7 @@ export function DashboardLayout({ slots }: { slots: DashboardSlots }) {
    <div className="dash-slot dash-slot-events">{slots.events}</div>
    <div className="dash-slot dash-slot-chart">{slots.chart}</div>
    {slots.alerts!=null&&<div className="dash-slot dash-slot-alerts">{slots.alerts}</div>}
-   <div className="dash-slot dash-slot-actions">{slots.actions}</div>
+   {slots.actions!=null&&<div className="dash-slot dash-slot-actions">{slots.actions}</div>}
    <div className="dash-slot dash-slot-activity">{slots.activity}</div>
   </div>
  </div>
