@@ -21,7 +21,7 @@ export default function DashboardPreview(){
  },[scenario,attempt])
  function choose(next:PreviewScenario){setResult(null);setScenario(next);setAttempt(v=>v+1)}
  return <main className="pro-dashboard"><div className="dash-probe dash-stack">
-  <header className="dash-stack"><p className="dash-eyebrow">LOOGA PRO · D06</p><p className="font-semibold">Prévisualisation du tableau de bord</p><DashboardNotice>Mode démonstration — données fictives uniquement. Le tableau de bord actuel reste inchangé.</DashboardNotice></header>
+  <header className="dash-stack"><p className="dash-eyebrow">LOOGA PRO · D07</p><p className="font-semibold">Prévisualisation du tableau de bord</p><DashboardNotice>Mode démonstration — données fictives uniquement. Le tableau de bord actuel reste inchangé.</DashboardNotice></header>
   <DashboardPanel><h2>Scénario de démonstration</h2><label className="dash-stack"><span className="font-semibold">Situation de l’organisateur</span><select className="dash-select w-full" value={scenario} onChange={e=>choose(e.target.value as PreviewScenario)}>{SCENARIOS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
    <div className="dash-row"><DashboardButton onClick={()=>choose('active')}>Réinitialiser</DashboardButton><DashboardButton variant="secondary" onClick={()=>choose('new')}>Tester un compte vide</DashboardButton><DashboardButton variant="ghost" onClick={()=>choose('unavailable')}>Tester une erreur</DashboardButton><DashboardButton disabled>Action indisponible</DashboardButton></div>
   </DashboardPanel>
@@ -39,6 +39,6 @@ export default function DashboardPreview(){
     <DashboardPanel><DashboardNotice tone="success">Source de démonstration chargée.</DashboardNotice><DashboardNotice tone="warning">Les compteurs sont techniques, pas des KPI financiers.</DashboardNotice></DashboardPanel>
    </div>}
   </div>
-  <p className="dash-muted">D06 — Filtres et résultats de calcul provisoires. Comparaisons par cohortes selon les données connues à la date de référence ; aucun historique de remboursements reconstitué. Les cartes finales seront intégrées en D07.</p>
+  <p className="dash-muted">D07 — Cartes KPI sur données fictives. Comparaisons par cohortes selon les données connues à la date de référence ; aucun historique de remboursements reconstitué.</p>
  </div></main>
 }

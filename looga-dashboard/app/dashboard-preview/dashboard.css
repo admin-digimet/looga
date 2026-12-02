@@ -92,3 +92,25 @@
 .pro-dashboard .dash-trend{font-size:13px;font-weight:600;color:var(--dash-muted)}
 .pro-dashboard .dash-trend[data-direction="up"]{color:#126B59}.pro-dashboard .dash-trend[data-direction="down"]{color:#B91C1C}
 .pro-dashboard .dash-panel[data-tone="dark"] .dash-trend[data-direction="up"]{color:#86D8B2}.pro-dashboard .dash-panel[data-tone="dark"] .dash-trend[data-direction="down"]{color:#FCA5A5}
+
+/* D07 — KPI hierarchy and mobile current-situation cards. */
+.pro-dashboard .dash-kpi-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pro-dashboard .dash-kpi-heading h2{font-size:14px;line-height:1.35;font-weight:700}
+.pro-dashboard .dash-kpi-icon{color:var(--dash-orange-text);flex:none}
+.pro-dashboard .dash-panel[data-tone="dark"] .dash-kpi-icon{color:var(--dash-orange)}
+.pro-dashboard .dash-kpi-group{display:grid;gap:6px;min-width:0}
+.pro-dashboard .dash-kpi-value{font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pro-dashboard .dash-money{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
+.pro-dashboard .dash-kpi-unit{font-size:12px;font-weight:600}
+.pro-dashboard .dash-kpi-secondary .dash-kpi-value{font-size:22px}
+.pro-dashboard .dash-kpi-divider{border-top:1px solid #444}
+.pro-dashboard .dash-kpi-caption{font-size:12px;line-height:1.4}
+.pro-dashboard .dash-kpi-warning{font-size:12px;color:var(--dash-warning)}
+.pro-dashboard .dash-fill-track{height:7px;background:var(--dash-border);border-radius:999px;overflow:hidden}
+.pro-dashboard .dash-fill-bar{height:100%;background:var(--dash-orange);border-radius:999px}
+.pro-dashboard .dash-situation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--dash-gap)}
+.pro-dashboard .dash-situation-grid .dash-panel{padding:14px}
+.pro-dashboard .dash-situation-grid .dash-button{font-size:12px;overflow-wrap:anywhere;padding-inline:8px}
+.pro-dashboard .dash-commercial-grid .dash-panel{height:100%}
+@container dash-content (min-width:1000px){.pro-dashboard .dash-situation-grid{grid-template-columns:minmax(0,1fr)}}
+@container dash-content (max-width:300px){.pro-dashboard .dash-situation-grid{grid-template-columns:minmax(0,1fr)}}
