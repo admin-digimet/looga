@@ -75,7 +75,7 @@ export default function HybridNavigation() {
  const moreButton=useRef<HTMLButtonElement>(null)
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState(false)
- const home=pathname==='/'||pathname==='/dashboard-preview'
+ const home=pathname==='/'
  const studio=pathname==='/events/new'
  const active=(href:string)=>href==='/'?home:!studio&&(pathname===href||pathname.startsWith(href+'/'))
  const close=()=>dialog.current?.close()

@@ -4,6 +4,10 @@ on:
     branches: [feature/pro-event-studio]
     paths:
       - 'looga-dashboard/app/events-preview/**'
+      - 'looga-dashboard/app/dashboard-preview/**'
+      - 'looga-dashboard/app/(dashboard)/page.tsx'
+      - 'looga-dashboard/components/layout/HybridNavigation.tsx'
+      - 'looga-dashboard/tests/events-browser-server.txt'
       - 'looga-dashboard/app/(dashboard)/events/page.tsx'
       - 'looga-dashboard/app/(dashboard)/events/events-list.css'
       - 'looga-dashboard/components/events/preview/**'
@@ -36,12 +40,15 @@ jobs:
       - name: Verify isolation from E14 baseline
         run: |
           git diff --name-only c7a43b1de603c4ecdd809696367e72bde4d56535 HEAD | tee "$RUNNER_TEMP/events-changes"
-          if grep -Ev '^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$' "$RUNNER_TEMP/events-changes"; then
+          if grep -Ev '^looga-dashboard/app/\(dashboard\)/page\.tsx$|^looga-dashboard/components/layout/HybridNavigation\.tsx$|^looga-dashboard/app/dashboard-preview/|^looga-dashboard/components/dashboard/preview/|^looga-dashboard/tests/events-browser-server\.txt$|^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$' "$RUNNER_TEMP/events-changes"; then
             echo "Unexpected change outside E14 scope"
             exit 1
           fi
-          if grep -REn '(@/lib/supabase|@supabase/|/api/|fetch\()' looga-dashboard/app/events-preview looga-dashboard/components/events/preview --include='*.tsx' --include='*.ts'; then
-            echo "Unexpected service access in preview"
+          for retired in app/events-preview app/dashboard-preview components/events/preview components/dashboard/preview; do
+            if test -e "looga-dashboard/$retired"; then echo "Retired demo remains: $retired"; exit 1; fi
+          done
+          if grep -REn '(demo-provider|/fixtures|/events-preview|/dashboard-preview)' 'looga-dashboard/app/(dashboard)' 'looga-dashboard/components/layout' --include='*.tsx' --include='*.ts'; then
+            echo "Demo reference in live organizer routes"
             exit 1
           fi
 
@@ -62,15 +69,15 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/events-browser-deps" --no-audit --no-fund playwright@1.56.1
           "$RUNNER_TEMP/events-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Start local-only preview in disposable checkout
+      - name: Start actual organizer routes with isolated test adapter
         working-directory: looga-dashboard
         run: |
-          # Disable authentication proxy only in the disposable CI checkout.
-          # Never modify tracked source or use any real Supabase credentials.
+          # Replace auth/data adapter only in disposable CI checkout. No real credentials.
           mv proxy.ts "$RUNNER_TEMP/events-proxy.ts"
+          cp tests/events-browser-server.txt lib/supabase/server.ts
           npm run dev -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/events-server.log" 2>&1 &
           for i in $(seq 1 90); do
-            if curl -fsS http://127.0.0.1:3100/events-preview > /dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:3100/events > /dev/null; then exit 0; fi
             sleep 2
           done
           cat "$RUNNER_TEMP/events-server.log"

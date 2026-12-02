@@ -1,0 +1,24 @@
+// Test-only server adapter. Copied over the real adapter in disposable CI only.
+const events=[
+ {id:'ci-event-1',organizer_id:'ci-org',title:'CI Festival',event_date:'2099-12-19',event_time:'19:00:00',location_name:'Abidjan',category:'concerts',status:'published',min_price:5000,image_url:null,views_count:30,ticket_types:[{stock_total:100,stock_remaining:60}]},
+ {id:'ci-event-2',organizer_id:'ci-org',title:'CI Brunch',event_date:'2099-12-20',event_time:'11:00:00',location_name:'Abidjan',category:'gastronomie',status:'published',min_price:0,image_url:null,views_count:20,ticket_types:[{stock_total:100,stock_remaining:10}]}
+]
+class Query {
+ private rows:any[]; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
+ constructor(table:string){this.rows=table==='events'?[...events]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{role:'organizer',name:'CI'}]:[]}
+ select(_columns:string,options?:any){this.head=!!options?.head;return this}
+ eq(key:string,value:any){this.rows=this.rows.filter(r=>r[key]===value);return this}
+ or(_expr:string){return this}
+ in(key:string,values:any[]){this.rows=this.rows.filter(r=>values.includes(r[key]));return this}
+ gt(key:string,value:any){this.rows=this.rows.filter(r=>r[key]>value);return this}
+ gte(key:string,value:any){this.rows=this.rows.filter(r=>r[key]>=value);return this}
+ ilike(key:string,value:string){const q=value.replace(/^%|%$/g,'').toLowerCase();this.rows=this.rows.filter(r=>String(r[key]).toLowerCase().includes(q));return this}
+ order(_key:string,_options?:any){return this}
+ range(a:number,b:number){this.bounds=[a,b];return this}
+ limit(n:number){this.rows=this.rows.slice(0,n);return this}
+ single(){this.singleRow=true;return this}
+ then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return Promise.resolve({data:this.head?null:this.singleRow?rows[0]??null:rows,error:null,count}).then(resolve,reject)}
+}
+const client={auth:{getUser:async()=>({data:{user:{id:'ci-user',email:'ci@example.invalid'}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table)}
+export async function createClient():Promise<any>{return client}
+export function createAdminClient():any{return client}
