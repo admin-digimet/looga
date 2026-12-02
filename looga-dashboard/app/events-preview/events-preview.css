@@ -162,3 +162,10 @@
 .events-preview-shell .ep-team-select select{min-height:44px;border:1px solid var(--ep-line);border-radius:8px;background:white;color:#191919;padding:8px}
 .events-preview-shell .ep-team-history article{display:grid;gap:6px;padding:12px;border:1px solid var(--ep-line);border-radius:8px;font-size:13px;overflow-wrap:anywhere}
 .events-preview-shell .ep-team button:disabled{opacity:.5;cursor:not-allowed}
+
+.events-preview-shell .ep-statistics,.events-preview-shell .ep-stat-chart{display:grid;gap:14px;min-width:0}
+.events-preview-shell .ep-statistics h3{font-weight:700}
+.events-preview-shell .ep-stat-chart{border:1px solid var(--ep-line);border-radius:12px;padding:14px}
+.events-preview-shell .ep-chart-frame{width:100%;min-width:0;height:220px;font-size:11px}
+.events-preview-shell .ep-statistics .ep-revenue-switch{flex-wrap:wrap}
+@media(max-width:767px){.events-preview-shell .ep-stat-chart{padding:8px}.events-preview-shell .ep-chart-frame{font-size:10px}}
