@@ -1,5 +1,7 @@
 // Shared UI factory: each host supplies its own React runtime.
-// React types are provided by the consuming application's @types/react.
+// Type-only alias resolves to the consuming application's @types/react.
+import type * as React from "@looga/react-types";
+
 type Runtime = Pick<typeof React, "createElement" | "useRef" | "useEffect" | "useId">;
 type Variant = "primary" | "secondary" | "tertiary";
 type Tone = "success" | "warning" | "error" | "info";

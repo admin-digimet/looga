@@ -28,6 +28,9 @@
       ],
       "@looga/event-ui": [
         "../packages/event-ui/index.ts"
+      ],
+      "@looga/react-types": [
+        "./node_modules/@types/react/index.d.ts"
       ]
     }
   },
