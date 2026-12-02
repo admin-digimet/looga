@@ -1,212 +1,68 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import TopNav from '@/components/layout/TopNav'
-import EventStatusBadge from '@/components/events/EventStatusBadge'
 import EventDeleteButton from '@/components/events/EventDeleteButton'
-import type { Event, EventStatus } from '@/types'
+import type { Event } from '@/types'
+import { stockMetrics, eventStart, choosePriority } from '@/lib/events/real-list'
+import './events-list.css'
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('fr-FR', {
-    day: 'numeric', month: 'short', year: 'numeric',
-  })
+const PAGE_SIZE=20
+const money=(n:number)=>new Intl.NumberFormat('fr-FR').format(n)+' FCFA'
+const number=(n:number)=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n)
+const statuses=[['all','Tous'],['upcoming','À venir'],['draft','Brouillons'],['past','Passés'],['published','Publiés'],['cancelled','Annulés']] as const
+function Card({event,featured,now}:{event:Event;featured:boolean;now:number}){
+ const m=stockMetrics(event),start=eventStart(event)
+ const upcoming=event.status==='published'&&start!==null&&start>now
+ const days=upcoming?Math.ceil((start!-now)/86400000):null
+ const label=upcoming?'À venir':({published:'Publié',draft:'Brouillon',past:'Passé',cancelled:'Annulé'}[event.status]||'Statut à vérifier')
+ return <article className={'real-event-card'+(featured?' real-featured':'')}>
+  <div className="real-event-head">
+   {event.image_url? /* eslint-disable-next-line @next/next/no-img-element */ <img src={event.image_url} alt="" className="real-poster"/>:<div className="real-poster real-placeholder" aria-hidden="true">◇</div>}
+   <div className="real-identity"><div className="real-state"><span>{label}</span>{days!==null&&<span className="real-days">J−{days}</span>}</div><h3>{event.title}</h3><p>{start===null?event.event_date+' · '+event.event_time:new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Abidjan'}).format(start)}</p><p>{event.location_name}</p></div>
+  </div>
+  <div className="real-card-body">
+   <div className="real-metrics">{m?<div><span>Places déduites du stock</span><strong>{number(m.allocated)} <small>/ {number(m.capacity)}</small></strong></div>:<div><span>Stock</span><strong>Non disponible</strong></div>}<div><span>Prix minimum</span><strong>{event.min_price>0?money(event.min_price):'Gratuit'}</strong></div></div>
+   {m&&m.fill!==null&&<><div className="real-between"><span>Stock utilisé</span><strong>{number(m.fill)} %</strong></div><div className="real-progress" role="progressbar" aria-label="Stock utilisé" aria-valuemin={0} aria-valuemax={100} aria-valuenow={m.fill}><i style={{width:m.fill+'%'}}/></div><p className={m.fill>=90?'real-alert':'real-note'}>{number(m.remaining)} places restantes{m.fill>=90?' · Stock bientôt épuisé':''}</p></>}
+   <p className="real-note">{event.ticket_types?.length??0} type(s) de billets</p>
+   <div className="real-actions"><Link className="real-manage" href={'/events/'+event.id}>Gérer l’événement →</Link><details><summary aria-label={'Plus d’actions pour '+event.title}>•••</summary><div className="real-menu"><Link href={'/events/'+event.id+'/edit'}>Modifier</Link><EventDeleteButton eventId={event.id}/></div></details></div>
+  </div>
+ </article>
 }
-
-function formatPrice(amount: number) {
-  return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA'
-}
-
-const PAGE_SIZE = 20
-
-export default async function EventsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string; page?: string }>
-}) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const { status: filterStatus = 'all', page: pageParam = '1' } = await searchParams
-  const page = Math.max(1, parseInt(pageParam, 10) || 1)
-
-  const { data: organizer } = await supabase
-    .from('organizers')
-    .select('id')
-    .eq('user_id', user!.id)
-    .single()
-
-  const organizerId = organizer?.id ?? ''
-
-  // Compter le total pour la pagination
-  let countQuery = supabase
-    .from('events')
-    .select('id', { count: 'exact', head: true })
-    .eq('organizer_id', organizerId)
-  if (filterStatus !== 'all') countQuery = countQuery.eq('status', filterStatus)
-  const { count: totalCount } = await countQuery
-
-  const totalPages = Math.max(1, Math.ceil((totalCount ?? 0) / PAGE_SIZE))
-  const safePage = Math.min(page, totalPages)
-
-  // Récupérer seulement la page courante
-  let eventsQuery = supabase
-    .from('events')
-    .select('*, ticket_types(*)')
-    .eq('organizer_id', organizerId)
-    .order('event_date', { ascending: false })
-    .range((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE - 1)
-  if (filterStatus !== 'all') eventsQuery = eventsQuery.eq('status', filterStatus)
-  const { data: events } = await eventsQuery
-
-  const statusFilters: { label: string; value: EventStatus | 'all' }[] = [
-    { label: 'Tous', value: 'all' },
-    { label: 'Publiés', value: 'published' },
-    { label: 'Brouillons', value: 'draft' },
-    { label: 'Terminés', value: 'past' },
-    { label: 'Annulés', value: 'cancelled' },
-  ]
-
-  function pageHref(p: number) {
-    const params = new URLSearchParams()
-    if (filterStatus !== 'all') params.set('status', filterStatus)
-    if (p > 1) params.set('page', String(p))
-    return `/events${params.toString() ? `?${params.toString()}` : ''}`
-  }
-
-  return (
-    <>
-      <TopNav title="Événements" subtitle={`${totalCount ?? 0} événement(s)${filterStatus !== 'all' ? ` • ${statusFilters.find(f => f.value === filterStatus)?.label}` : ' au total'}`} />
-
-      <div className="p-8 flex flex-col gap-6">
-        {/* Header actions */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1 bg-base-200 rounded-xl p-1">
-            {statusFilters.map((f) => (
-              <Link
-                key={f.value}
-                href={f.value === 'all' ? '/events' : `/events?status=${f.value}`}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all
-                  ${filterStatus === f.value
-                    ? 'bg-base-100 text-base-content shadow-sm'
-                    : 'text-base-content/60 hover:text-base-content'
-                  }`}
-              >
-                {f.label}
-              </Link>
-            ))}
-          </div>
-          <Link href="/events/new" className="btn btn-primary gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            Créer un événement
-          </Link>
-        </div>
-
-        {/* Table */}
-        {!events || events.length === 0 ? (
-          <div className="card bg-base-200 border border-base-300">
-            <div className="card-body items-center text-center py-16 gap-3">
-              <div className="text-4xl">📅</div>
-              <h3 className="font-heading font-bold text-lg">Aucun événement</h3>
-              <p className="text-base-content/60 text-sm">
-                Crée ton premier événement pour qu&apos;il apparaisse sur l&apos;app mobile.
-              </p>
-              <Link href="/events/new" className="btn btn-primary btn-sm mt-2">
-                Créer un événement
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="card bg-base-200 border border-base-300 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="table table-zebra">
-                <thead>
-                  <tr className="text-base-content/60 text-xs uppercase tracking-wide">
-                    <th>Événement</th>
-                    <th>Date</th>
-                    <th>Statut</th>
-                    <th>Prix min</th>
-                    <th>Types</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(events as Event[]).map((event) => (
-                    <tr key={event.id} className="hover">
-                      <td>
-                        <div className="flex items-center gap-3">
-                          {event.image_url ? (
-                            <div className="avatar">
-                              <div className="w-10 h-10 rounded-lg">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={event.image_url} alt={event.title} className="object-cover" />
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-lg">
-                              🎪
-                            </div>
-                          )}
-                          <div>
-                            <div className="font-medium text-sm">{event.title}</div>
-                            <div className="text-xs text-base-content/50">{event.location_name}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="text-sm">{formatDate(event.event_date)}</td>
-                      <td><EventStatusBadge status={event.status} /></td>
-                      <td className="text-sm font-medium text-primary">
-                        {event.min_price > 0 ? formatPrice(event.min_price) : 'Gratuit'}
-                      </td>
-                      <td className="text-sm text-base-content/60">
-                        {event.ticket_types?.length ?? 0} type(s)
-                      </td>
-                      <td>
-                        <div className="flex items-center gap-1">
-                          <Link
-                            href={`/events/${event.id}`}
-                            className="btn btn-ghost btn-xs"
-                          >
-                            Voir
-                          </Link>
-                          <Link
-                            href={`/events/${event.id}/edit`}
-                            className="btn btn-ghost btn-xs"
-                          >
-                            Modifier
-                          </Link>
-                          <EventDeleteButton eventId={event.id} />
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-1">
-            {safePage > 1 && (
-              <Link href={pageHref(safePage - 1)} className="btn btn-ghost btn-sm">‹ Précédent</Link>
-            )}
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-              <Link
-                key={p}
-                href={pageHref(p)}
-                className={`btn btn-sm ${p === safePage ? 'btn-primary' : 'btn-ghost'}`}
-              >
-                {p}
-              </Link>
-            ))}
-            {safePage < totalPages && (
-              <Link href={pageHref(safePage + 1)} className="btn btn-ghost btn-sm">Suivant ›</Link>
-            )}
-          </div>
-        )}
-      </div>
-    </>
-  )
+export default async function EventsPage({searchParams}:{searchParams:Promise<{status?:string;page?:string;q?:string;category?:string;price?:string;sort?:string}>}){
+ const params=await searchParams
+ const status=statuses.some(s=>s[0]===params.status)?params.status!:'all'
+ const q=(typeof params.q==='string'?params.q:'').trim().slice(0,100)
+ const category=(typeof params.category==='string'?params.category:'').replace(/[^a-z_]/g,'').slice(0,40)
+ const price=params.price==='free'||params.price==='paid'?params.price:'all'
+ const sort=params.sort==='recent'?'recent':'recommended'
+ const requested=Math.max(1,parseInt(params.page||'1',10)||1)
+ const supabase=await createClient()
+ const {data:{user}}=await supabase.auth.getUser()
+ if(!user)redirect('/login')
+ const {data:organizer,error:orgError}=await supabase.from('organizers').select('id').eq('user_id',user.id).single()
+ const now=Date.now(),iso=new Date(now).toISOString(),today=iso.slice(0,10),time=iso.slice(11,19)
+ const upcomingFilter='event_date.gt.'+today+',and(event_date.eq.'+today+',event_time.gt.'+time+')'
+ const countFor=async(s:string)=>{let query=supabase.from('events').select('id',{count:'exact',head:true}).eq('organizer_id',organizer!.id);if(s==='upcoming')query=query.eq('status','published').or(upcomingFilter);else if(s!=='all')query=query.eq('status',s);return await query}
+ const href=(s=status,p=1)=>{const v=new URLSearchParams();if(s!=='all')v.set('status',s);if(q)v.set('q',q);if(category)v.set('category',category);if(price!=='all')v.set('price',price);if(sort!=='recommended')v.set('sort',sort);if(p>1)v.set('page',String(p));return '/events'+(v.size?'?'+v.toString():'')}
+ if(orgError||!organizer)return <div className="real-events"><h1>Mes événements</h1><p role="alert">Impossible de charger ton compte organisateur.</p></div>
+ const counts=await Promise.all(['upcoming','draft','past'].map(countFor))
+ let query=supabase.from('events').select('*, ticket_types(*)',{count:'exact'}).eq('organizer_id',organizer.id)
+ if(status==='upcoming')query=query.eq('status','published').or(upcomingFilter);else if(status!=='all')query=query.eq('status',status)
+ if(q)query=query.ilike('title','%'+q.replace(/[%_\\]/g,'')+'%')
+ if(category)query=query.eq('category',category)
+ if(price==='free')query=query.eq('min_price',0);else if(price==='paid')query=query.gt('min_price',0)
+ const {data,error,count}=await query.order('event_date',{ascending:sort==='recommended'}).order('event_time',{ascending:sort==='recommended'}).order('id').range((requested-1)*PAGE_SIZE,requested*PAGE_SIZE-1)
+ const events=(data??[]) as Event[],pages=Math.max(1,Math.ceil((count??0)/PAGE_SIZE))
+ if(!error&&requested>pages)redirect(href(status,pages))
+ const priority=sort==='recommended'&&requested===1?choosePriority(events,now):null
+ const others=events.filter(e=>e.id!==priority?.id)
+ return <div className="real-events">
+  <header className="real-hero"><div><span>LOOGA PRO</span><h1>Mes événements</h1><p>Gère et suis tes événements.</p></div><Link className="real-create" href="/events/new">+ Créer un événement</Link></header>
+  <div className="real-counts">{[['upcoming','À venir','▣'],['draft','Brouillons','▤'],['past','Passés','✓']].map(([s,label,icon],i)=><Link key={s} href={href(status===s?'all':s)} aria-current={status===s?'page':undefined}><i aria-hidden="true">{icon}</i><div><strong>{counts[i].error?'—':counts[i].count??0}</strong><span>{label}</span></div></Link>)}</div>
+  <form className="real-filters" action="/events"><input type="hidden" name="status" value={status}/><input aria-label="Rechercher un événement" name="q" defaultValue={q} placeholder="Rechercher un événement"/><select aria-label="Catégorie" name="category" defaultValue={category}><option value="">Toutes catégories</option>{Array.from(new Set([category,...['concerts','soirees','culture','sports','workshops','gastronomie','conferences','networking','mode','famille','humour','religieux','cinema','caritatif','enfants','gaming','tournee','salon','theatre','bien_etre','festival','auto_moto','autre']])).filter(Boolean).map(c=><option key={c} value={c}>{c.replaceAll('_',' ')}</option>)}</select><select aria-label="Prix" name="price" defaultValue={price}><option value="all">Tous les prix</option><option value="free">Gratuit</option><option value="paid">Payant</option></select><select aria-label="Tri" name="sort" defaultValue={sort}><option value="recommended">Ordre recommandé</option><option value="recent">Date décroissante</option></select><button type="submit">Filtrer</button></form>
+  <nav className="real-statuses" aria-label="Statuts">{statuses.map(([s,label])=><Link key={s} aria-current={status===s?'page':undefined} href={href(s)}>{label}</Link>)}<Link href="/events">Réinitialiser</Link></nav>
+  <div className="real-between"><h2>{statuses.find(s=>s[0]===status)?.[1]==='Tous'?'Tous les événements':statuses.find(s=>s[0]===status)?.[1]}</h2><span>{error?'—':count??0} événement(s)</span></div>
+  {error?<div className="real-empty" role="alert">Impossible de charger les événements. <Link href={href(status,requested)}>Réessayer</Link></div>:events.length===0?<div className="real-empty"><h2>Aucun événement</h2><Link href="/events/new">Créer un événement</Link> · <Link href="/events">Voir tous</Link></div>:<div className={'real-columns'+(priority?' has-priority':'')}>{priority&&<section><h2>Ton prochain événement</h2><Card event={priority} featured now={now}/></section>}{others.length>0&&<section><h2>{priority?'Autres événements':'Liste des événements'}</h2>{others.map(e=><Card key={e.id} event={e} featured={false} now={now}/>)}</section>}</div>}
+  {!error&&pages>1&&<nav className="real-pagination" aria-label="Pagination">{requested>1&&<Link href={href(status,requested-1)}>‹ Précédent</Link>}<span>Page {requested} / {pages}</span>{requested<pages&&<Link href={href(status,requested+1)}>Suivant ›</Link>}</nav>}
+ </div>
 }

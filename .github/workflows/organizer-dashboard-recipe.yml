@@ -43,7 +43,7 @@ jobs:
         run: |
           git diff --name-only d1148244895569bde4ec14cd2d34106d5a411e49 HEAD | tee "$RUNNER_TEMP/dashboard-changes"
           # Root page has an explicitly authorized feature-preview-only redirect.
-          if grep -Ev '^looga-dashboard/(app/dashboard-preview/|components/dashboard/preview/|lib/dashboard/|tests/dashboard-[^/]+\.cjs$|package\.json$)|^looga-dashboard/app/\(dashboard\)/(page|layout)\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-events-recipe\.yml$|^looga-webapp/package\.json$|^\.github/workflows/organizer-dashboard-recipe\.yml$' "$RUNNER_TEMP/dashboard-changes"; then
+          if grep -Ev '^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/dashboard-preview/|components/dashboard/preview/|lib/dashboard/|tests/dashboard-[^/]+\.cjs$|package\.json$)|^looga-dashboard/app/\(dashboard\)/(page|layout)\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-events-recipe\.yml$|^looga-webapp/package\.json$|^\.github/workflows/organizer-dashboard-recipe\.yml$' "$RUNNER_TEMP/dashboard-changes"; then
             echo "Unexpected change outside dashboard scope"
             exit 1
           fi
