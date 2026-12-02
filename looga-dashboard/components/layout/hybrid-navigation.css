@@ -1,0 +1,34 @@
+/* D17.01 — shared Organizer navigation, scoped to the hybrid shell. */
+.looga-pro-shell{display:flex;min-width:0;height:100dvh;overflow:hidden;background:#F4F3EF;color:#191919}
+.looga-pro-content{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden}
+.looga-pro-sidebar{display:flex;flex-direction:column;gap:20px;width:236px;flex:none;background:#181818;color:#fff;padding:20px 14px;overflow-y:auto;font-family:var(--font-dm-sans),sans-serif}
+.looga-pro-brand{font-family:var(--font-syne),sans-serif;font-weight:800;font-size:30px;padding:4px 10px;color:white;text-decoration:none}
+.looga-pro-brand small{color:#FF5C1A;font:700 12px var(--font-dm-sans),sans-serif}
+.looga-pro-sidebar nav{display:grid;gap:6px}
+.looga-pro-sidebar :is(nav a,.looga-pro-create,.looga-pro-sidebar-footer button){display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;border-radius:10px;text-decoration:none;color:#D6D3D1;font-size:14px;font-weight:600}
+.looga-pro-sidebar nav a:hover{background:#333}
+.looga-pro-sidebar nav a[aria-current=page],.looga-pro-sidebar .looga-pro-create{background:#FF5C1A;color:#191919}
+.looga-pro-sidebar-footer{margin-top:auto;border-top:1px solid #444;padding-top:12px}
+.looga-pro-sidebar-footer button{width:100%;text-align:left;cursor:pointer}
+.looga-pro-bottom{display:none}
+.looga-pro-more{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;border:0;border-radius:20px 20px 0 0;background:white;color:#191919;padding:0;max-height:85dvh;overflow:auto}
+.looga-pro-more::backdrop{background:rgba(0,0,0,.48)}
+.looga-pro-more-inner{display:grid;gap:10px;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.looga-pro-more header{display:flex;align-items:center;justify-content:space-between}
+.looga-pro-more h2{font:700 20px var(--font-syne),sans-serif}
+.looga-pro-more :is(a,button){display:flex;align-items:center;gap:12px;min-height:48px;border-radius:8px;padding:10px 12px;background:#F4F3EF;color:#191919;text-decoration:none;font-weight:600}
+.looga-pro-more a span:nth-child(2){flex:1}
+.looga-pro-more a[aria-current=page]{background:#FFF0E8;color:#B93808}
+.looga-pro-shell :is(a,button):focus-visible{outline:2px solid #B93808;outline-offset:3px}
+.looga-pro-sidebar :is(a,button):focus-visible{outline-color:#FFB38F}
+@media(max-width:767px){
+ .looga-pro-sidebar{display:none}
+ .looga-pro-content{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ .looga-pro-bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;position:fixed;z-index:40;inset:auto 0 0;background:white;border-top:1px solid #E4E1DC;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));min-height:70px;font-family:var(--font-dm-sans),sans-serif}
+ .looga-pro-bottom :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:56px;font-size:10px;font-weight:600;color:#57534E;text-decoration:none;border-radius:8px}
+ .looga-pro-bottom :is(a,button)>svg{width:23px;height:23px}
+ .looga-pro-bottom [aria-current=page],.looga-pro-bottom [data-active=true]{color:#B93808;background:#FFF0E8}
+ .looga-pro-plus{display:grid;place-items:center;background:#FF5C1A;color:#191919;border-radius:50%;width:44px;height:44px}
+ .looga-pro-bottom .looga-pro-center{gap:2px}
+}
+@media(min-width:768px){.looga-pro-more{max-width:420px;margin:auto;inset:0;border-radius:16px}}
