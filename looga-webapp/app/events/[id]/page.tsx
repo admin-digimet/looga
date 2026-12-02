@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { createEventDetail, getEventCardState, type EventDetailData } from '@looga/event-ui';
+import { createEventDetail, createEventAbout, getEventCardState, type EventDetailData } from '@looga/event-ui';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Flag, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -15,6 +15,8 @@ import { useSavedStore } from '@/lib/store/savedStore';
 import { formatEventDate, formatPrice } from '@/lib/utils';
 
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
+
+const { EventAbout } = createEventAbout(React);
 
 function EventDetailSkeleton() {
   return (
@@ -54,7 +56,6 @@ export default function EventDetailPage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [now, setNow] = useState<number | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [descriptionOpen, setDescriptionOpen] = useState(true);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const galleryCountRef = useRef(1);
@@ -163,9 +164,11 @@ export default function EventDetailPage() {
           desktopBooking={<EventBookingPanel data={detail} onBook={book}/>}
           mobileBooking={<EventBookingPanel data={detail} onBook={book} mobile/>}
           content={<>
+              <EventAbout data={{description:event.description}}/>
+
               {/* Infos pratiques : une carte date et une carte lieu, sans carte géographique intégrée */}
               <section data-event-reveal className="mb-7 sm:mb-9">
-                <h2 className="mb-4 text-2xl font-bold text-white">Infos pratiques</h2>
+                <h2 className="mb-4 text-2xl font-bold text-white">Dates et lieu</h2>
                 <div className="space-y-3">
                   <div id="dates" className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#24152f] p-4 sm:p-5">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#352441]"><CalendarDays className="h-6 w-6 text-[#FF5C1A]" /></div>
@@ -180,13 +183,6 @@ export default function EventDetailPage() {
                   </div>
                 </div>
               </section>
-
-              {event.description && <section id="a-propos" data-event-reveal className="mb-8 sm:mb-10 overflow-hidden rounded-2xl border border-white/10 bg-[#21172c]">
-                <button type="button" aria-expanded={descriptionOpen} onClick={() => setDescriptionOpen(!descriptionOpen)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-lg font-bold text-white">
-                  À propos de l’événement <ChevronDown className={`h-5 w-5 shrink-0 text-[#FF5C1A] transition-transform ${descriptionOpen ? 'rotate-180' : ''}`} />
-                </button>
-                {descriptionOpen && <p className="whitespace-pre-line border-t border-white/10 px-5 py-5 text-[15px] leading-relaxed text-[#d3cbdc]">{event.description}</p>}
-              </section>}
 
               {/* Artistes disponibles : vrais noms/images fournis par l'événement */}
               {!!event.artists?.length && <section id="artistes" data-event-reveal className="mb-8 sm:mb-10">

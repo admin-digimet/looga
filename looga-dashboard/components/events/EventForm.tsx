@@ -1,4 +1,6 @@
 'use client'
+import EventAboutEditor from './EventAboutEditor'
+import { hasEventAbout, type EventAboutData } from '@looga/event-ui'
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -66,6 +68,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [dateError, setDateError] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [pendingPlanning, setPendingPlanning] = useState(false)
+  const [about,setAbout] = useState<EventAboutData>({})
+  const pendingAbout = hasEventAbout(about)
   const [ticketError, setTicketError] = useState<string | null>(null)
   const [city, setCity] = useState('')
   const [country, setCountry] = useState('Côte d’Ivoire')
@@ -137,11 +141,11 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   useEffect(() => {
     if (mode !== 'create') return
     function warn(e: BeforeUnloadEvent) {
-      if (!savedOnServer.current && (imageFile || pendingPlanning || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
+      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingAbout || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [mode, imageFile, pendingPlanning, draftKey, form.title])
+  }, [mode, imageFile, pendingPlanning, pendingAbout, draftKey, form.title])
 
   function restoreDraft() {
     if (!recovery) return
@@ -287,7 +291,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     { label: 'Billetterie', id: 'studio-tickets', ready: !validateTicketTypes(ticketTypes, true) },
   ]
   const completedChecks = publicationChecks.filter(check => check.ready).length
-  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning
+  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingAbout
   const busy = loading || uploading || cropping
 
   function validLocationLink(value: string) {
@@ -309,6 +313,11 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     setError(null)
     setWarning(null)
 
+    if (mode === 'create' && pendingAbout) {
+      setError('Les informations complémentaires sont en aperçu local uniquement. Efface-les avant de sauvegarder ou publier.')
+      document.getElementById('studio-info')?.scrollIntoView({block:'start'})
+      return
+    }
     if (mode === 'create' && pendingPlanning) {
       setError('Les artistes et activités de la maquette locale ne peuvent pas encore être enregistrés. Efface la maquette avant de continuer.')
       document.getElementById('studio-lineup')?.scrollIntoView({ block: 'start' })
@@ -526,6 +535,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </label>
           </div>
         </div>
+        <div className="px-4 pb-4"><EventAboutEditor data={about} onChange={setAbout}/></div>
       </section>
       <section id="studio-media" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
@@ -940,7 +950,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => document.getElementById(check.id)?.scrollIntoView({block:'start'})}>{check.ready?'Vérifier':'Compléter'}</button>
               </li>)}
             </ul>
-            {pendingPlanning && <p role="alert" className="text-sm text-error">Les éléments de programmation locale ne peuvent pas encore être enregistrés. Retire-les avant de sauvegarder ou publier.</p>}
+            {pendingAbout && <p role="alert" className="text-sm text-error">Efface les informations complémentaires de démonstration avant de sauvegarder ou publier.</p>}
+             {pendingPlanning && <p role="alert" className="text-sm text-error">Les éléments de programmation locale ne peuvent pas encore être enregistrés. Retire-les avant de sauvegarder ou publier.</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Brouillon</p><p className="text-xs text-[#57534E]">Non visible sur Looga. Le stockage actuel exige encore les informations de base, la date, le lieu et la billetterie.</p></div>
               <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Publication immédiate</p><p className="text-xs text-[#57534E]">Visible après enregistrement réussi et confirmation.</p></div>
@@ -948,7 +959,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => router.back()}>Annuler</button>
-              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning}>Enregistrer en brouillon</button>
+              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingAbout}>Enregistrer en brouillon</button>
               <button type="submit" value="published" className="btn btn-primary" disabled={busy || !online || !canPublish}>Publier maintenant</button>
             </div>
             {busy && <p role="status" className="text-sm">{uploading?'Téléversement de l’image…':cropping?'Recadrage…':'Enregistrement en cours…'}</p>}
@@ -976,6 +987,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       time={form.event_time}
       location={[form.location_name.trim(), city.trim(), country.trim()].filter(Boolean).join(' · ')}
       description={form.description}
+      about={about}
       tickets={ticketTypes}
     >
       {editor}

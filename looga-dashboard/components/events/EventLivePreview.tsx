@@ -2,7 +2,8 @@
 
 import * as React from 'react'
 import { useRef, useState } from 'react'
-import { createEventCard, createEventDetail, type EventDetailData } from '@looga/event-ui'
+import { createEventCard, createEventDetail, createEventAbout, hasEventAbout, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+const { EventAbout } = createEventAbout(React)
 const { EventCardView } = createEventCard(React)
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React)
 import type { CreateTicketTypePayload } from '@/types'
@@ -10,7 +11,7 @@ import type { CreateTicketTypePayload } from '@/types'
 type Mode = 'card' | 'mobile' | 'desktop'
 export type LivePreviewProps = {
   title: string; category: string; image: string; date: string; time: string;
-  location: string; description?: string; tickets: CreateTicketTypePayload[]
+  location: string; description?: string; about?: EventAboutData; tickets: CreateTicketTypePayload[]
 }
 const modes: { id: Mode; label: string }[] = [{id:'card',label:'Carte'},{id:'mobile',label:'Mobile'},{id:'desktop',label:'Desktop'}]
 const money = (value: number) => new Intl.NumberFormat('fr-FR').format(value) + ' FCFA'
@@ -20,14 +21,15 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
   const available = tickets.filter(t => t.name.trim() && Number.isSafeInteger(t.price) && t.price >= 0 && Number.isSafeInteger(t.stock_total) && t.stock_total > 0)
   const detail:EventDetailData={title,category,image,date,time,place:location,tickets:available.map(t=>({price:t.price,stock:t.stock_total})),pricePublished:available.length>0}
   if(mode==='card') return <div className="mx-auto max-w-[380px]"><EventCardView preview data={detail}/></div>
-  const sections=[...(description?.trim()?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
+  const about={...data.about,description}
+  const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
   return <div className={expanded&&mode==='desktop'?'w-[1440px]':'mx-auto max-w-[390px]'}>
     <EventDetailView preview header={<EventDetailHeader data={detail} preview/>} sections={sections}
       desktopBooking={<EventBookingPanel data={detail} preview/>} mobileBooking={<EventBookingPanel data={detail} preview mobile/>}
       content={<div className="space-y-4">
+        <EventAbout data={about}/>
         {date&&<section id="dates" className="looga-ui-card"><h2 className="font-bold">Date et heure</h2><p>{date} {time}</p></section>}
         {location&&<section id="lieu" className="looga-ui-card"><h2 className="font-bold">Lieu</h2><p>{location}</p></section>}
-        {description?.trim()&&<section id="a-propos" className="looga-ui-card"><h2 className="font-bold mb-2">À propos de l’événement</h2><p className="whitespace-pre-wrap">{description}</p></section>}
         {available.length>0&&<section id="billetterie" className="looga-ui-card space-y-3"><h2 className="font-bold">Billets disponibles</h2>{available.map((t,i)=><div key={i} className="border-t border-white/10 pt-2 text-sm"><div className="flex justify-between gap-2"><span className="break-words min-w-0">{t.name}</span><strong>{t.price===0?'Gratuit':money(t.price)}</strong></div>{t.description&&<p>{t.description}</p>}{t.advantages&&<p>{t.advantages}</p>}</div>)}</section>}
       </div>}/>
     </div>
