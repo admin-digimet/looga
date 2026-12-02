@@ -209,9 +209,34 @@ export default function EventForm({ event, mode }: EventFormProps) {
     })
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  const publicationChecks = [
+    { label: 'Informations générales', id: 'studio-info', ready: Boolean(form.title.trim() && form.title.length <= 100 && form.description.trim() && form.category) },
+    { label: 'Image principale', id: 'studio-media', ready: Boolean(imageFile || form.image_url.trim()) },
+    { label: 'Dates et horaires', id: 'studio-dates', ready: !validateEventDateTime(form.event_date, form.event_time) },
+    { label: 'Localisation', id: 'studio-location', ready: locationReady && validLocationLink(form.location_url) },
+    { label: 'Billetterie', id: 'studio-tickets', ready: !validateTicketTypes(ticketTypes, true) },
+  ]
+  const completedChecks = publicationChecks.filter(check => check.ready).length
+  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning
+  const busy = loading || uploading || cropping
+
+  function validLocationLink(value: string) {
+    if (!value.trim()) return true
+    try {
+      const url = new URL(value)
+      return url.protocol === 'https:' && !url.username && !url.password
+    } catch { return false }
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (busy) return
+    const submitter = (e.nativeEvent as SubmitEvent).submitter
+    const requestedStatus: EventStatus = mode === 'create'
+      ? (submitter instanceof HTMLButtonElement && submitter.value === 'published' ? 'published' : 'draft')
+      : form.status
     setError(null)
+    setWarning(null)
 
     if (mode === 'create' && pendingPlanning) {
       setError('Les artistes et activités de la maquette locale ne peuvent pas encore être enregistrés. Efface la maquette avant de continuer.')
@@ -219,13 +244,13 @@ export default function EventForm({ event, mode }: EventFormProps) {
       return
     }
 
-    if (mode === 'create' && (!form.title.trim() || form.title.length > 100 || !form.description.trim())) {
-      setError('Renseigne un titre de 100 caractères maximum et une description.')
+    if (mode === 'create' && (!form.title.trim() || form.title.length > 100 || (requestedStatus === 'published' && !form.description.trim()))) {
+      setError('Renseigne un titre de 100 caractères maximum et, pour publier, une description.')
       document.getElementById('studio-info')?.scrollIntoView({ block: 'start' })
       return
     }
 
-    if (mode === 'create' && form.status === 'published' && !imageFile && !form.image_url.trim()) {
+    if (mode === 'create' && requestedStatus === 'published' && !imageFile && !form.image_url.trim()) {
       setMediaError('Ajoute une image principale avant de publier.')
       document.getElementById('studio-media')?.scrollIntoView({ block: 'start' })
       return
@@ -272,6 +297,10 @@ export default function EventForm({ event, mode }: EventFormProps) {
       }
     }
 
+    if (mode === 'create' && requestedStatus === 'published') {
+      if (!canPublish) { setError('Complète les éléments obligatoires avant de publier.'); return }
+      if (!window.confirm('Publier cet événement maintenant ? Il deviendra visible sur Looga.')) return
+    }
     setLoading(true)
 
     let finalImageUrl = form.image_url
@@ -311,7 +340,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
       }
     }
 
-    const submitForm = { ...form, image_url: finalImageUrl, ...(mode === 'create' ? { location_name: form.location_name.trim(), location_address: fullAddress, location_url: form.location_url.trim() || googleLink } : {}) }
+    const submitForm = { ...form, status: requestedStatus, image_url: finalImageUrl, ...(mode === 'create' ? { location_name: form.location_name.trim(), location_address: fullAddress, location_url: form.location_url.trim() || googleLink } : {}) }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
@@ -805,36 +834,42 @@ export default function EventForm({ event, mode }: EventFormProps) {
       {mode === 'create' && <EventRevenueSimulator tickets={ticketTypes} />}
 
       {/* Actions */}
-      {mode === 'create' && (
-      <section id="studio-publication" className="card bg-base-200 border border-base-300">
-        <div className="card-body gap-4">
-          <h2 className="font-heading font-bold text-lg">Statut de publication</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Statut</span></div>
-              <select name="status" className="select select-bordered" value={form.status} onChange={handleFieldChange}>
-                <option value="published">Publié (visible sur l&apos;app)</option>
-                <option value="draft">Brouillon (non visible)</option>
-                <option value="cancelled">Annulé</option>
-              </select>
-            </label>
+      {mode === 'create' ? (
+        <section id="studio-publication" className="card bg-base-200 border border-base-300">
+          <div className="card-body gap-4">
+            <h2 className="font-heading font-bold text-lg">Centre de publication</h2>
+            <p className="text-sm text-[#57534E]">Vérifie les informations essentielles avant de rendre ton événement visible.</p>
+            <div className="rounded-lg bg-[#F4F3EF] p-3">
+              <div className="flex justify-between gap-2"><span className="font-semibold">Checklist de publication</span><span>{completedChecks} / {publicationChecks.length}</span></div>
+              <progress className="progress progress-primary w-full mt-2" value={completedChecks} max={publicationChecks.length} aria-label="Éléments de publication complétés" />
+            </div>
+            <ul className="flex flex-col gap-2">
+              {publicationChecks.map(check => <li key={check.id} className="flex items-center justify-between gap-2 rounded-lg border border-[#E4E1DC] p-3">
+                <span className="flex items-center gap-2"><span aria-hidden="true" className={check.ready?'text-[#16836D]':'text-[#78716C]'}>{check.ready?'✓':'○'}</span>{check.label}<span className="sr-only">{check.ready?' — complet':' — à compléter'}</span></span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => document.getElementById(check.id)?.scrollIntoView({block:'start'})}>{check.ready?'Vérifier':'Compléter'}</button>
+              </li>)}
+            </ul>
+            {pendingPlanning && <p role="alert" className="text-sm text-error">Les éléments de programmation locale ne peuvent pas encore être enregistrés. Retire-les avant de sauvegarder ou publier.</p>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Brouillon</p><p className="text-xs text-[#57534E]">Non visible sur Looga. Le stockage actuel exige encore les informations de base, la date, le lieu et la billetterie.</p></div>
+              <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Publication immédiate</p><p className="text-xs text-[#57534E]">Visible après enregistrement réussi et confirmation.</p></div>
+              <div className="rounded-lg border border-[#E4E1DC] p-3 text-[#78716C] sm:col-span-2"><p className="font-semibold">Publication programmée — à venir</p><p className="text-xs">Nécessite un mécanisme serveur de planification.</p></div>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => router.back()}>Annuler</button>
+              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || pendingPlanning}>Enregistrer en brouillon</button>
+              <button type="submit" value="published" className="btn btn-primary" disabled={busy || !canPublish}>Publier maintenant</button>
+            </div>
+            {busy && <p role="status" className="text-sm">{uploading?'Téléversement de l’image…':cropping?'Recadrage…':'Enregistrement en cours…'}</p>}
+            {!canPublish && <p className="text-xs text-[#57534E]">Complète la checklist pour activer la publication.</p>}
           </div>
+        </section>
+      ) : (
+        <div className="flex justify-end gap-3">
+          <button type="button" onClick={() => router.back()} className="btn btn-ghost">Annuler</button>
+          <button type="submit" className="btn btn-primary min-w-32" disabled={busy}>{loading || uploading ? 'Enregistrement…' : 'Enregistrer'}</button>
         </div>
-      </section>
       )}
-      <div className="flex justify-end gap-3">
-        <button type="button" onClick={() => router.back()} className="btn btn-ghost">
-          Annuler
-        </button>
-        <button type="submit" className="btn btn-primary min-w-32" disabled={loading || uploading || cropping}>
-          {uploading
-            ? <><span className="loading loading-spinner loading-sm" /> Upload…</>
-            : loading
-              ? <span className="loading loading-spinner loading-sm" />
-              : mode === 'create' && form.status === 'published' ? "Publier l'événement" : 'Enregistrer'
-          }
-        </button>
-      </div>
     </form>
   )
 
