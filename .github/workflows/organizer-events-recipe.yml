@@ -1,0 +1,44 @@
+name: Organizer events recipe
+on:
+  push:
+    branches: [feature/pro-event-studio]
+    paths:
+      - 'looga-dashboard/app/events-preview/**'
+      - 'looga-dashboard/components/events/preview/**'
+      - 'looga-dashboard/lib/events/**'
+      - 'looga-dashboard/tests/events-*.cjs'
+      - '.github/workflows/organizer-events-recipe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  events-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install TypeScript only
+        run: npm install --prefix "$RUNNER_TEMP/events-test-deps" --ignore-scripts --no-audit --no-fund typescript@5.9.3
+      - name: Preview guard tests
+        working-directory: looga-dashboard
+        run: NODE_PATH="$RUNNER_TEMP/events-test-deps/node_modules" node --test tests/events-*.cjs
+      - name: Strict type-check pure modules
+        working-directory: looga-dashboard
+        run: '"$RUNNER_TEMP/events-test-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/events/*.ts'
+      - name: Verify isolation from E14 baseline
+        run: |
+          git diff --name-only c7a43b1de603c4ecdd809696367e72bde4d56535 HEAD | tee "$RUNNER_TEMP/events-changes"
+          if grep -Ev '^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$' "$RUNNER_TEMP/events-changes"; then
+            echo "Unexpected change outside E14 scope"
+            exit 1
+          fi
+          if grep -REn '(@/lib/supabase|@supabase/|/api/|fetch\()' looga-dashboard/app/events-preview looga-dashboard/components/events/preview --include='*.tsx' --include='*.ts'; then
+            echo "Unexpected service access in preview"
+            exit 1
+          fi
