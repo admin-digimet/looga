@@ -204,3 +204,15 @@
   .studio-editor .grid { grid-template-columns: minmax(0, 1fr); }
   .studio-editor .grid > * { grid-column: auto; }
 }
+
+/* F03: keep navigation and target fields below the contextual header. */
+.studio-nav-short { display: grid; place-items: center; }
+.studio-navigation, .studio-preview { top: 152px; max-height: calc(100dvh - 184px); }
+.studio-editor [id^="studio-"] { scroll-margin-top: 160px; }
+@container (max-width: 1210px) {
+  .studio-context { position: static; }
+  .studio-navigation { top: 16px; max-height: calc(100dvh - 48px); }
+  .studio-preview { max-height: none; }
+  .studio-editor [id^="studio-"] { scroll-margin-top: 16px; }
+}
+@container (max-width: 760px) { .studio-navigation { max-height: none; } }
