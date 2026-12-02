@@ -33,7 +33,7 @@
 .events-preview-shell .ep-secondary{background:white;border:1px solid var(--ep-line);color:#B93808}
 .events-preview-shell .ep-primary{background:#FF5C1A;color:#191919}
 .events-preview-shell .ep-hybrid{display:grid;gap:16px;align-items:start;min-width:0}
-.events-preview-shell .ep-hybrid[data-featured=true]{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.events-preview-shell .ep-hybrid[data-featured=true]{grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
 .events-preview-shell .ep-priority,.events-preview-shell .ep-other,.events-preview-shell .ep-list{display:grid;gap:12px;min-width:0}
 .events-preview-shell .ep-featured,.events-preview-shell .ep-event-row{display:grid;gap:14px;padding:18px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
 .events-preview-shell .ep-featured{background:#181818;color:white}
