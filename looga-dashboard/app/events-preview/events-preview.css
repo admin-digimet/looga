@@ -122,3 +122,13 @@
 .events-preview-shell .ep-command-kpis strong{font-size:22px;overflow-wrap:anywhere}
 .events-preview-shell .ep-command-warning{background:#FFF0E8;color:#92400E;padding:12px;border-radius:8px}
 @media(max-width:767px){.events-preview-shell .ep-command-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.events-preview-shell .ep-ticketing,.events-preview-shell .ep-ticket-category{display:grid;gap:14px;min-width:0}
+.events-preview-shell .ep-revenue-switch{display:flex;border:1px solid var(--ep-line);border-radius:9px;padding:3px;gap:3px}
+.events-preview-shell .ep-revenue-switch button{min-height:44px;min-width:65px;padding:6px 12px;border-radius:6px;font-weight:600}
+.events-preview-shell .ep-revenue-switch button[aria-pressed=true]{background:#FF5C1A;color:#191919}
+.events-preview-shell .ep-ticket-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+.events-preview-shell .ep-ticket-category{border:1px solid var(--ep-line);border-radius:12px;padding:16px}
+.events-preview-shell .ep-ticketing h3{font-weight:700}
+.events-preview-shell .ep-reservation-list{display:grid;gap:6px}
+.events-preview-shell .ep-reservation-list>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ep-line);padding:8px}
