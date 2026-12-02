@@ -59,6 +59,16 @@ async function main(){
  assert.equal(await page.getByText(/selon le modèle existant|données à rapprocher avant affichage/i).count(),0)
 
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
+ const bell=page.getByRole('button',{name:'Ouvrir les notifications',exact:true})
+ await bell.click()
+ const notices=page.getByRole('dialog',{name:'Notifications',exact:true})
+ await notices.waitFor({state:'visible'})
+ await notices.getByText('Stock de billets bientôt épuisé',{exact:true}).waitFor()
+ assert.equal(await notices.getByRole('link',{name:'Gérer l’événement',exact:true}).getAttribute('href'),'/events/ci-event-2')
+ await page.keyboard.press('Escape')
+ await notices.waitFor({state:'hidden'})
+ assert.equal(await bell.evaluate(el=>document.activeElement===el),true)
+
  assert.equal(await page.locator('.pro-dashboard').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
  await page.screenshot({path:path.join(out,width+'-dashboard.png'),fullPage:true})
  assert.equal(await page.getByText(/scénarios de test|données fictives|prévisualisation isolée/i).count(),0)

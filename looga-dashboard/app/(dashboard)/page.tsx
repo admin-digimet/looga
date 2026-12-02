@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import {redirect} from 'next/navigation'
 import {createClient} from '@/lib/supabase/server'
+import DashboardLiveHeader,{type LiveAlert} from '@/components/dashboard/DashboardLiveHeader'
 import RevenueChart from '@/components/dashboard/RevenueChart'
 import {DashboardLayout} from '@/components/dashboard/DashboardLiveLayout'
 import {eventStart} from '@/lib/events/real-list'
@@ -8,7 +9,7 @@ import './dashboard-live.css'
 
 const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})
 const money=(n:number)=>fmt.format(n)+' FCFA'
-type Row={id:string;title:string;event_date:string;event_time:string;status:string;ticket_types:{stock_total:number}[]|null}
+type Row={id:string;title:string;event_date:string;event_time:string;status:string;ticket_types:{stock_total:number;stock_remaining:number|null}[]|null}
 type Ticket={event_id:string;quantity:number;total_price:number}
 export default async function DashboardPage(){
  const supabase=await createClient()
@@ -16,7 +17,7 @@ export default async function DashboardPage(){
  if(!user)redirect('/login')
  const {data:org,error:orgError}=await supabase.from('organizers').select('id,name').eq('user_id',user.id).single()
  if(orgError||!org)return <div className="pro-dashboard"><p role="alert">Impossible de charger ton compte organisateur.</p><Link href="/settings">Paramètres du compte</Link></div>
- const {data:eventsRaw,error:eventError}=await supabase.from('events').select('id,title,event_date,event_time,status,ticket_types(stock_total)').eq('organizer_id',org.id).order('event_date',{ascending:true}).limit(1000)
+ const {data:eventsRaw,error:eventError}=await supabase.from('events').select('id,title,event_date,event_time,status,ticket_types(stock_total,stock_remaining)').eq('organizer_id',org.id).order('event_date',{ascending:true}).limit(1000)
  const events=(eventsRaw??[]) as Row[]
  if(eventError||events.length===1000)return <div className="pro-dashboard"><p role="alert">Impossible de charger tous tes événements.</p><Link href="/events">Mes événements</Link></div>
  const ids=events.map(e=>e.id)
@@ -41,9 +42,24 @@ export default async function DashboardPage(){
  const chart=tickets?events.map(e=>({event_id:e.id,title:e.title,revenue:byEvent.get(e.id)?.revenue??0,tickets_sold:byEvent.get(e.id)?.sold??0})).filter(e=>e.revenue>0).sort((a,b)=>b.revenue-a.revenue).slice(0,6):[]
  const scans=ids.length?await supabase.from('ticket_scans').select('id,status,scanned_at,event_id').in('event_id',ids).order('scanned_at',{ascending:false}).limit(8):{data:[],error:null}
  const name=org.name||'Mon organisation'
- const initials=name.split(/\s+/).slice(0,2).map((x:string)=>x[0]?.toUpperCase()).join('')
+ const alerts:LiveAlert[]=[]
+ let coverageComplete=tickets!==null
+ for(const e of future){
+  const types=e.ticket_types
+  const cap=capacity(e)
+  const stockKnown=!!types?.length&&types.every(t=>Number.isSafeInteger(t.stock_total)&&t.stock_total>=0&&typeof t.stock_remaining==='number'&&Number.isSafeInteger(t.stock_remaining)&&t.stock_remaining>=0&&t.stock_remaining<=t.stock_total)
+  if(!stockKnown)coverageComplete=false
+  if(stockKnown&&types&&cap&&cap>0){
+   const remaining=types.reduce((n,t)=>n+(t.stock_remaining??0),0)
+   if(remaining>0&&remaining/cap<=.1)alerts.push({id:'stock:'+e.id,title:'Stock de billets bientôt épuisé',detail:e.title+' · '+remaining+' place(s) disponible(s)',href:'/events/'+e.id,action:'Gérer l’événement',priority:'warning'})
+  }
+  if(tickets&&cap&&cap>0&&(eventStart(e)!-now)<=7*86400000){
+   const rate=(byEvent.get(e.id)?.sold??0)/cap*100
+   if(rate<30)alerts.push({id:'fill:'+e.id,title:'Remplissage faible',detail:e.title+' · '+fmt.format(rate)+' % rempli',href:'/events/'+e.id,action:'Voir l’événement',priority:'warning'})
+  }
+ }
  return <div className="pro-dashboard"><div className="dash-probe dash-stack">
- <header className="dash-fintech-header"><div className="dash-fintech-brandrow"><span className="dash-fintech-brand">LOOGA PRO</span><time className="dash-fintech-date">{new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'Africa/Abidjan'}).format(now)}</time></div><div className="dash-fintech-identity"><Link href="/settings" className="dash-fintech-avatar" aria-label="Mon organisation">{initials}</Link><div className="dash-fintech-copy"><p>Bonjour 👋</p><h1>{name}</h1></div><Link href="/events" className="dash-live-link">Mes événements</Link></div></header>
+ <DashboardLiveHeader name={name} asOf={new Date(now).toISOString()} alerts={alerts} coverageComplete={coverageComplete}/>
  <DashboardLayout slots={{
  alertSummary:null,
  period:<div className="dash-period-filter"><h2>Vue d’ensemble</h2><p className="dash-muted">Depuis le début</p></div>,

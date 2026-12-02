@@ -6,6 +6,7 @@ on:
       - 'looga-dashboard/app/events-preview/**'
       - 'looga-dashboard/app/dashboard-preview/**'
       - 'looga-dashboard/app/(dashboard)/page.tsx'
+      - 'looga-dashboard/components/dashboard/DashboardLiveHeader.tsx'
       - 'looga-dashboard/components/layout/HybridNavigation.tsx'
       - 'looga-dashboard/tests/events-browser-server.txt'
       - 'looga-dashboard/app/(dashboard)/events/page.tsx'
@@ -40,7 +41,7 @@ jobs:
       - name: Verify isolation from E14 baseline
         run: |
           git diff --name-only c7a43b1de603c4ecdd809696367e72bde4d56535 HEAD | tee "$RUNNER_TEMP/events-changes"
-          if grep -Ev '^looga-dashboard/app/\(dashboard\)/dashboard-live\.css$|^looga-dashboard/components/dashboard/DashboardLiveLayout\.tsx$|^looga-dashboard/app/\(dashboard\)/page\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/app/dashboard-preview/|^looga-dashboard/components/dashboard/preview/|^looga-dashboard/tests/events-browser-server\.txt$|^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$' "$RUNNER_TEMP/events-changes"; then
+          if grep -Ev '^looga-dashboard/app/\(dashboard\)/dashboard-live\.css$|^looga-dashboard/components/dashboard/DashboardLive(Layout|Header)\.tsx$|^looga-dashboard/app/\(dashboard\)/page\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/app/dashboard-preview/|^looga-dashboard/components/dashboard/preview/|^looga-dashboard/tests/events-browser-server\.txt$|^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$' "$RUNNER_TEMP/events-changes"; then
             echo "Unexpected change outside E14 scope"
             exit 1
           fi
