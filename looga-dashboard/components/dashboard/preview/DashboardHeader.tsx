@@ -4,6 +4,7 @@ import Link from 'next/link'
 import type { DashboardSnapshot } from '@/lib/dashboard/model'
 import type { DashboardAlert } from '@/lib/dashboard/alerts'
 import { AlertList } from './DashboardAlerts'
+import { alertCopy } from './DashboardEditorial'
 import { DashboardButton } from './DashboardUI'
 
 type Props = { snapshot: DashboardSnapshot; alerts: readonly DashboardAlert[] }
@@ -42,7 +43,7 @@ export default function DashboardHeader({ snapshot, alerts }: Props) {
   <dialog ref={notifications} className="dash-header-dialog" aria-labelledby="dash-notifications-title" onClose={()=>bellButton.current?.focus()} onClick={e=>{if(e.target===e.currentTarget)notifications.current?.close()}}>
    <div className="dash-stack">
     <div className="dash-header-dialog-title"><h2 id="dash-notifications-title">Notifications</h2><DashboardButton variant="secondary" onClick={()=>notifications.current?.close()} aria-label="Fermer les notifications">Fermer</DashboardButton></div>
-    {selected?<><h3>{selected.action}</h3><p>{selected.detail}</p><p className="dash-muted">Action de démonstration uniquement.</p><DashboardButton variant="secondary" onClick={()=>setSelected(null)}>Retour aux alertes</DashboardButton></>:alerts.length?<AlertList alerts={alerts} onAction={setSelected}/>:<p className="dash-muted">Aucune alerte active.</p>}
+    {selected?<><h3>{alertCopy(selected).action}</h3><p>{alertCopy(selected).detail}</p><p className="dash-muted">Action de démonstration uniquement.</p><DashboardButton variant="secondary" onClick={()=>setSelected(null)}>Retour aux alertes</DashboardButton></>:alerts.length?<AlertList alerts={alerts} onAction={setSelected}/>:<p className="dash-muted">Tout est à jour. Aucune alerte active.</p>}
    </div>
   </dialog>
  </header>

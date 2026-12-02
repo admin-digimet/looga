@@ -4,7 +4,7 @@ import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianG
 import type { DashboardPeriod, DashboardSnapshot } from '@/lib/dashboard/model'
 import { dashboardSeries, type ChartMetric } from '@/lib/dashboard/series'
 import { DashboardPanel } from './DashboardUI'
-const choices: {id:ChartMetric;label:string}[]=[{id:'net',label:'Revenus nets'},{id:'gross',label:'Chiffre d’affaires'},{id:'paidTickets',label:'Billets vendus'}]
+const choices: {id:ChartMetric;label:string}[]=[{id:'net',label:'Revenus nets'},{id:'gross',label:'Chiffre d’affaires'},{id:'paidTickets',label:'Billets payants'}]
 const date=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'2-digit',timeZone:'Africa/Abidjan'})
 const number=new Intl.NumberFormat('fr-FR')
 const compact=new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1})
@@ -22,7 +22,7 @@ export default function DashboardPerformanceChart({snapshot,period}:{snapshot:Da
   <h2>Performance des ventes</h2>
   <div className="dash-period-controls" role="group" aria-label="Indicateur du graphique">{choices.map(m=><button type="button" key={m.id} className="dash-period-button" aria-pressed={metric===m.id} onClick={()=>setMetric(m.id)}>{m.label}</button>)}</div>
   {series.hasComparison&&<label className="dash-chart-toggle"><input type="checkbox" checked={showPrevious} onChange={e=>setShowPrevious(e.target.checked)}/> Comparer à la période précédente</label>}
-  <p className="dash-muted dash-kpi-caption">{series.bucketDays<=1.01?'Granularité quotidienne':series.bucketDays<=8?'Granularité proche d’une semaine':'Intervalles de '+Math.max(1,Math.round(series.bucketDays))+' jours'} · {label}</p>
+  <p className="dash-muted dash-kpi-caption">{series.bucketDays<=1.01?'Par jour':series.bucketDays<=8?'Par intervalle proche d’une semaine':'Intervalles de '+Math.max(1,Math.round(series.bucketDays))+' jours'} · {label}</p>
   {!visible?<div className="dash-chart-space" role="status"><p className="dash-muted">Aucune valeur pour cet indicateur sur les périodes affichées.</p></div>:<div className="dash-performance-chart">
    <ResponsiveContainer width="100%" height={260} minWidth={0}>
     <ComposedChart data={rows} margin={{top:12,right:8,left:0,bottom:8}} accessibilityLayer>

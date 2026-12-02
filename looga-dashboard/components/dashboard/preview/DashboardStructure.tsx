@@ -21,8 +21,9 @@ export default function DashboardStructure({ snapshot, period, onPeriodChange, o
  const chartRef=useRef<HTMLDivElement>(null)
  const hasActions=contextualActions(snapshot,alerts).length>0
  const compare=previous!==null
+ const urgentCount=alerts.filter(a=>a.priority==='urgent').length
  return <><DashboardLayout slots={{
-  alertSummary: alerts.length?<DashboardButton variant="secondary" className="dash-alert-summary" onClick={()=>{alertsRef.current?.scrollIntoView({block:'start'});alertsRef.current?.focus({preventScroll:true})}}>{alerts.length} alerte(s) active(s) · {alerts.filter(a=>a.priority==='urgent').length} urgente(s) →</DashboardButton>:null,
+  alertSummary: alerts.length?<DashboardButton variant="secondary" className="dash-alert-summary" onClick={()=>{alertsRef.current?.scrollIntoView({block:'start'});alertsRef.current?.focus({preventScroll:true})}}>{alerts.length} {alerts.length===1?'alerte active':'alertes actives'}{urgentCount>0?' · '+urgentCount+(urgentCount===1?' urgente':' urgentes'):''} <span aria-hidden="true">→</span></DashboardButton>:null,
   period: <DashboardPeriodFilter period={period} asOf={snapshot.asOf} onChange={onPeriodChange}/>,
   finance: <FinanceCard current={current} changes={changes} compare={compare}/>,
   balance: <SituationCards current={current} onEvents={()=>{eventsRef.current?.scrollIntoView({block:'start'});eventsRef.current?.focus({preventScroll:true})}} onPayout={()=>payoutDialog.current?.showModal()}/>,
@@ -31,5 +32,5 @@ export default function DashboardStructure({ snapshot, period, onPeriodChange, o
   alerts: alerts.length?<div ref={alertsRef} tabIndex={-1}><DashboardAlerts alerts={alerts}/></div>:null,
   actions: hasActions?<DashboardContextActions snapshot={snapshot} alerts={alerts} onSales={()=>{chartRef.current?.scrollIntoView({block:'start'});chartRef.current?.focus({preventScroll:true})}} onPayout={()=>payoutDialog.current?.showModal()}/>:null,
   activity: <DashboardActivityFeed snapshot={snapshot}/>
- }}/><dialog ref={payoutDialog} className="dash-header-dialog" aria-labelledby="dash-payout-title"><div className="dash-stack"><h2 id="dash-payout-title">Reversement · démonstration</h2><p>Cette action sera connectée au parcours de reversement après intégration serveur. Aucun retrait réel ni demande ne sont effectués.</p><DashboardButton onClick={()=>payoutDialog.current?.close()}>Fermer</DashboardButton></div></dialog></>
+ }}/><dialog ref={payoutDialog} className="dash-header-dialog" aria-labelledby="dash-payout-title"><div className="dash-stack"><h2 id="dash-payout-title">Reversement · démonstration</h2><p>Tu peux consulter un aperçu du reversement. Aucune demande réelle n’est envoyée.</p><DashboardButton onClick={()=>payoutDialog.current?.close()}>Fermer</DashboardButton></div></dialog></>
 }
