@@ -90,3 +90,22 @@
 .events-preview-shell .ep-stock{font-size:13px;color:#92400E;background:#FFF7ED;padding:8px 10px;border-radius:7px;font-weight:600}
 .events-preview-shell .ep-stock[data-stock=full]{color:#126B59;background:#ECFDF5}
 @media(max-width:400px){.events-preview-shell .ep-card-body{padding:12px}.events-preview-shell .ep-art{width:44px;height:44px}.events-preview-shell .ep-event-heading{gap:8px}}
+
+.events-preview-shell .ep-actions{position:relative;display:grid;gap:8px}
+.events-preview-shell .ep-action-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.events-preview-shell .ep-action-bar>.ep-primary{flex:1}
+.events-preview-shell .ep-more{min-width:44px;min-height:44px;border:1px solid #A8A29E;border-radius:8px;background:white;color:#191919;font-size:24px;line-height:1;cursor:pointer}
+.events-preview-shell .ep-card{overflow:visible}
+.events-preview-shell .ep-featured>.ep-art{border-radius:14px 14px 0 0}
+.events-preview-shell .ep-action-menu{position:absolute;right:0;top:48px;z-index:20;min-width:220px;max-width:100%;background:white;color:#191919;border:1px solid var(--ep-line);border-radius:12px;padding:8px;box-shadow:0 8px 28px #0003;display:grid;gap:2px}
+.events-preview-shell .ep-action-menu strong{padding:8px;font-size:13px}
+.events-preview-shell .ep-action-menu button{min-height:44px;text-align:left;padding:8px;border-radius:6px}
+.events-preview-shell .ep-action-menu button:hover{background:#F4F3EF}
+.events-preview-shell .ep-action-menu button[data-danger=true]{color:#B91C1C}
+.events-preview-shell .ep-action-backdrop{display:none}
+.events-preview-shell .ep-action-message{background:#FFF0E8;color:#92400E;padding:8px;border-radius:8px}
+.events-preview-shell .ep-confirm{position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 32px));padding:24px;border-radius:14px;background:white;color:#191919;border:1px solid var(--ep-line)}
+.events-preview-shell .ep-confirm[open]{display:grid;gap:14px}
+.events-preview-shell .ep-confirm::backdrop{background:#0008}
+.events-preview-shell .ep-danger{min-height:44px;padding:8px 12px;background:#B91C1C;color:white;border-radius:8px}
+@media(max-width:767px){.events-preview-shell .ep-action-menu{position:fixed;inset:auto 0 0;max-width:none;min-width:0;max-height:80dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));z-index:51}.events-preview-shell .ep-action-backdrop{display:block;position:fixed;inset:0;background:#0008;z-index:50}}

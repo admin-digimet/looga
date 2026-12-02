@@ -1,4 +1,5 @@
 import type {Dataset,DemoEvent,Lifecycle} from '@/lib/events/types'
+import EventActions from './EventActions'
 import {cardModel} from '@/lib/events/card-model'
 const labels:Record<Lifecycle,string>={draft:'Brouillon',upcoming:'À venir',live:'En cours',past:'Passé',cancelled:'Annulé',unknown:'Date à vérifier'}
 const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})
@@ -27,5 +28,6 @@ export default function EventCard({event,data,featured=false}:{event:DemoEvent;d
  <Progress label={state==='live'?'Taux d’entrée':'Remplissage'} value={state==='live'?m.admissionRate:m.fill}/>
  {availability&&<p className="ep-stock" data-stock={availability}>{availability==='full'?'Complet':'Billetterie bientôt complète · '+m.remaining+' places restantes'}</p>}
  </>}
+ <EventActions state={state} title={event.title} reserved={m.reserved}/>
  </div></article>
 }
