@@ -191,3 +191,18 @@
 .events-preview-shell .ep-list-counts button[aria-pressed=true]{background:#FFF0E8;border-color:#FF5C1A}
 .events-preview-shell .ep-list-counts button[aria-pressed=true] strong{color:#B93808}
 @media(max-width:600px){.events-preview-shell .ep-list-hero{padding:14px;gap:10px}.events-preview-shell .ep-list-hero-copy{flex-basis:100%}.events-preview-shell .ep-create{width:100%}.events-preview-shell .ep-list-counts{gap:6px}.events-preview-shell .ep-list-counts button{padding:8px 6px}.events-preview-shell .ep-list-counts button strong{font-size:21px;gap:4px}.events-preview-shell .ep-list-counts button svg{width:16px;height:16px}.events-preview-shell .ep-list-counts button span{font-size:12px}}
+
+/* E14.17.02: compact list search, filters and sort. */
+.events-preview-shell .ep-smart-filters .ep-searchbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,210px);align-items:center;gap:10px}
+.events-preview-shell .ep-smart-filters .ep-search{min-width:0;color:#57534E}
+.events-preview-shell .ep-smart-filters .ep-search svg{flex:none}
+.events-preview-shell .ep-smart-filters .ep-filter-toggle{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ep-ink);white-space:nowrap}
+.events-preview-shell .ep-smart-filters .ep-filter-toggle[aria-expanded=true]{border-color:var(--ep-accent);background:#FFF0E8}
+.events-preview-shell .ep-smart-filters .ep-sort{width:auto}
+.events-preview-shell .ep-smart-filters .ep-sort-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.events-preview-shell .ep-smart-filters .ep-sort select{width:100%;font-size:13px}
+.events-preview-shell .ep-smart-filters .ep-filter-chips{gap:6px}
+.events-preview-shell .ep-smart-filters .ep-filter-default{background:#E7E5E0;color:#57534E;padding:6px 10px;border-radius:99px;font-size:12px}
+.events-preview-shell .ep-smart-filters .ep-filter-chips button:not(.ep-reset){font-size:12px;padding:6px 10px;overflow-wrap:anywhere;max-width:100%}
+.events-preview-shell .ep-smart-filters .ep-filter-chips .ep-reset{background:transparent;text-decoration:underline;padding:4px 8px;font-weight:600}
+@media(max-width:900px){.events-preview-shell .ep-smart-filters .ep-searchbar{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.events-preview-shell .ep-smart-filters .ep-search{grid-column:1/-1}}
