@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
+import { validateEventDateTime } from '@/lib/api/validateEvent'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
 
 const CATEGORIES: { value: EventCategory; label: string }[] = [
@@ -53,6 +54,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
   const [imagePreview, setImagePreview] = useState<string>(event?.image_url ?? '')
   const [uploading, setUploading] = useState(false)
   const [mediaError, setMediaError] = useState<string | null>(null)
+  const [dateError, setDateError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const [cropping, setCropping] = useState(false)
   const cropVersion = useRef(0)
@@ -149,6 +151,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
 
   function handleFieldChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target
+    if (name === 'event_date' || name === 'event_time') setDateError(null)
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
@@ -185,6 +188,15 @@ export default function EventForm({ event, mode }: EventFormProps) {
     }
 
     if (cropping || loading || uploading) return
+
+    if (mode === 'create') {
+      const invalidDate = validateEventDateTime(form.event_date, form.event_time)
+      if (invalidDate) {
+        setDateError(invalidDate)
+        document.getElementById('studio-dates')?.scrollIntoView({ block: 'start' })
+        return
+      }
+    }
 
     if (ticketTypes.length === 0) {
       setError('Ajoute au moins un type de billet.')
@@ -371,31 +383,43 @@ export default function EventForm({ event, mode }: EventFormProps) {
       <section id="studio-dates" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Dates et horaires</h2>
+          <p className="text-sm text-[#57534E]">Définis quand ton événement commence.</p>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="font-semibold mb-2">Type d’événement</legend>
+            <div className="rounded-lg border border-[#FF5C1A] bg-[#FFF0E8] p-3">
+              <p className="font-semibold text-[#B93808]">Événement unique</p>
+              <p className="text-xs text-[#57534E]">Une seule date de début.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="rounded-lg border border-[#E4E1DC] p-3 text-[#78716C]">
+                <p className="font-semibold">Plusieurs jours</p><p className="text-xs">À venir</p>
+              </div>
+              <div className="rounded-lg border border-[#E4E1DC] p-3 text-[#78716C]">
+                <p className="font-semibold">Récurrent</p><p className="text-xs">À venir</p>
+              </div>
+            </div>
+          </fieldset>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Date *</span></div>
-              <input
-                name="event_date"
-                type="date"
-                className="input input-bordered"
-                value={form.event_date}
-                onChange={handleFieldChange}
-                required
-              />
+              <div className="label"><span className="label-text font-medium">Date de début *</span></div>
+              <input name="event_date" type="date" className="input input-bordered w-full" value={form.event_date} onChange={handleFieldChange} required aria-invalid={!!dateError} aria-describedby={dateError ? 'studio-date-error' : undefined} />
             </label>
-
             <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Heure *</span></div>
-              <input
-                name="event_time"
-                type="time"
-                className="input input-bordered"
-                value={form.event_time}
-                onChange={handleFieldChange}
-                required
-              />
+              <div className="label"><span className="label-text font-medium">Heure de début *</span></div>
+              <input name="event_time" type="time" className="input input-bordered w-full" value={form.event_time} onChange={handleFieldChange} required aria-invalid={!!dateError} aria-describedby={dateError ? 'studio-date-error' : undefined} />
             </label>
           </div>
+          {dateError && <p id="studio-date-error" role="alert" className="text-sm text-error">{dateError}</p>}
+          <div className="rounded-lg bg-[#F4F3EF] p-3">
+            <p className="font-medium">Fuseau horaire : Abidjan (GMT / UTC+00:00)</p>
+            <p className="text-xs text-[#57534E] mt-1">Les horaires saisis sont les heures locales d’Abidjan.</p>
+            {form.event_date && form.event_time && !validateEventDateTime(form.event_date, form.event_time) && (
+              <p className="mt-2 text-sm font-semibold">
+                Début : {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone: 'Africa/Abidjan' }).format(new Date(form.event_date + 'T00:00:00Z'))} à {form.event_time.slice(0, 5).replace(':', 'h')}
+              </p>
+            )}
+          </div>
+          <p className="text-xs text-[#78716C]">Les dates de fin, les horaires après minuit et l’ouverture des portes seront disponibles après l’évolution de la base de données.</p>
         </div>
       </section>
       <section id="studio-location" className="card bg-base-200 border border-base-300">
