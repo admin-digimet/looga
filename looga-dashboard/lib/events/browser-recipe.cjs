@@ -59,6 +59,14 @@ async function main(){
  assert.equal(await page.getByText(/selon le modèle existant|données à rapprocher avant affichage/i).count(),0)
 
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
+ const periods=page.getByRole('group',{name:'Choisir la période'})
+ assert.equal(await periods.getByRole('button',{name:'Tout',exact:true}).getAttribute('aria-pressed'),'true')
+ for(const label of ['7J','30J','90J','Année'])assert.equal(await periods.getByRole('button',{name:label,exact:true}).isDisabled(),true)
+ const metrics=page.getByRole('group',{name:'Indicateur financier'})
+ await metrics.getByRole('button',{name:'Revenus nets',exact:true}).click()
+ await page.getByText('Revenus nets indisponibles',{exact:true}).waitFor()
+ await metrics.getByRole('button',{name:'Chiffre d’affaires',exact:true}).click()
+
  const bell=page.getByRole('button',{name:'Ouvrir les notifications',exact:true})
  await bell.click()
  const notices=page.getByRole('dialog',{name:'Notifications',exact:true})
