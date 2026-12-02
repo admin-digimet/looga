@@ -14,6 +14,7 @@ interface EventInput {
   event_date?: unknown
   event_time?: unknown
   location_name?: unknown
+  location_url?: unknown
   image_url?: unknown
   status?: unknown
   ticket_types?: unknown
@@ -72,6 +73,15 @@ export function validateEventCreate(body: EventInput): string | null {
   const dateError = validateEventDateTime(body.event_date, body.event_time)
   if (dateError) return dateError
   if (!isNonEmptyString(body.location_name)) return 'Le lieu de l’événement est requis.'
+  if (body.location_url != null && body.location_url !== '') {
+    if (typeof body.location_url !== 'string') return 'Le lien de localisation est invalide.'
+    try {
+      const url = new URL(body.location_url)
+      if (url.protocol !== 'https:' || url.username || url.password) return 'Le lien de localisation doit être une URL HTTPS valide.'
+    } catch {
+      return 'Le lien de localisation est invalide.'
+    }
+  }
   if ((body.status == null || body.status === 'published') && !isNonEmptyString(body.image_url)) {
     return 'Une image principale est requise pour publier l’événement.'
   }
