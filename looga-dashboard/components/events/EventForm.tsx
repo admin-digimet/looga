@@ -1,4 +1,6 @@
 'use client'
+import EventScheduleEditor from './EventScheduleEditor'
+import { hasScheduleExtras, type ScheduleData } from '@looga/event-ui'
 import EventAboutEditor from './EventAboutEditor'
 import { hasEventAbout, type EventAboutData } from '@looga/event-ui'
 
@@ -70,6 +72,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [pendingPlanning, setPendingPlanning] = useState(false)
   const [about,setAbout] = useState<EventAboutData>({})
   const pendingAbout = hasEventAbout(about)
+  const [schedule,setSchedule]=useState<ScheduleData>({})
+  const pendingSchedule=hasScheduleExtras(schedule)
   const [ticketError, setTicketError] = useState<string | null>(null)
   const [city, setCity] = useState('')
   const [country, setCountry] = useState('Côte d’Ivoire')
@@ -141,11 +145,11 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   useEffect(() => {
     if (mode !== 'create') return
     function warn(e: BeforeUnloadEvent) {
-      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingAbout || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
+      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingAbout || pendingSchedule || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [mode, imageFile, pendingPlanning, pendingAbout, draftKey, form.title])
+  }, [mode, imageFile, pendingPlanning, pendingAbout, pendingSchedule, draftKey, form.title])
 
   function restoreDraft() {
     if (!recovery) return
@@ -291,7 +295,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     { label: 'Billetterie', id: 'studio-tickets', ready: !validateTicketTypes(ticketTypes, true) },
   ]
   const completedChecks = publicationChecks.filter(check => check.ready).length
-  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingAbout
+  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingAbout && !pendingSchedule
   const busy = loading || uploading || cropping
 
   function validLocationLink(value: string) {
@@ -313,6 +317,10 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     setError(null)
     setWarning(null)
 
+    if (mode === 'create' && pendingSchedule) {
+      setError('Le calendrier et les indications avancées sont en aperçu local. Efface-les avant de sauvegarder ou publier.')
+      return
+    }
     if (mode === 'create' && pendingAbout) {
       setError('Les informations complémentaires sont en aperçu local uniquement. Efface-les avant de sauvegarder ou publier.')
       document.getElementById('studio-info')?.scrollIntoView({block:'start'})
@@ -583,21 +591,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
         <div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Dates et horaires</h2>
           <p className="text-sm text-[#57534E]">Définis quand ton événement commence.</p>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="font-semibold mb-2">Type d’événement</legend>
-            <div className="rounded-lg border border-[#FF5C1A] bg-[#FFF0E8] p-3">
-              <p className="font-semibold text-[#B93808]">Événement unique</p>
-              <p className="text-xs text-[#57534E]">Une seule date de début.</p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="rounded-lg border border-[#E4E1DC] p-3 text-[#78716C]">
-                <p className="font-semibold">Plusieurs jours</p><p className="text-xs">À venir</p>
-              </div>
-              <div className="rounded-lg border border-[#E4E1DC] p-3 text-[#78716C]">
-                <p className="font-semibold">Récurrent</p><p className="text-xs">À venir</p>
-              </div>
-            </div>
-          </fieldset>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="form-control">
               <div className="label"><span className="label-text font-medium">Date de début *</span></div>
@@ -618,7 +612,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               </p>
             )}
           </div>
-          <p className="text-xs text-[#78716C]">Les dates de fin, les horaires après minuit et l’ouverture des portes seront disponibles après l’évolution de la base de données.</p>
+          <EventScheduleEditor data={schedule} onChange={setSchedule} date={form.event_date} time={form.event_time}/>
         </div>
       </section>
       <section id="studio-location" className="card bg-base-200 border border-base-300">
@@ -660,7 +654,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <p className="text-xs text-[#57534E] mt-2">Liens de recherche générés à partir de la saisie, sans vérification automatique des coordonnées.</p>
             </> : <p className="text-xs text-[#57534E] mt-1">Renseigne le lieu, la ville et le pays pour générer les liens.</p>}
           </div>
-          <p className="text-xs text-[#78716C]">La recherche intégrée et le déplacement d’un repère GPS nécessitent un fournisseur de cartographie.</p>
+          <div className="space-y-3 rounded-xl border border-[#E4E1DC] bg-white p-4"><p className="font-semibold">Comment y accéder ? · aperçu local</p><p className="text-xs">Non enregistré. Indique une adresse complète vérifiée et les repères d’accès.</p><label className="form-control gap-1">Adresse vérifiée pour la carte<input className="input input-bordered" value={schedule.verifiedAddress||''} onChange={e=>setSchedule(v=>({...v,verifiedAddress:e.target.value}))}/></label><label className="form-control gap-1">Entrée, repères, taxi, parking, transports, PMR<textarea className="textarea textarea-bordered" maxLength={1000} value={schedule.access||''} onChange={e=>setSchedule(v=>({...v,access:e.target.value}))}/></label><button type="button" className="btn btn-ghost" onClick={()=>setSchedule(v=>({...v,access:undefined,verifiedAddress:undefined}))}>Effacer les indications locales</button></div>
         </div>
       </section>
         </>
@@ -950,7 +944,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => document.getElementById(check.id)?.scrollIntoView({block:'start'})}>{check.ready?'Vérifier':'Compléter'}</button>
               </li>)}
             </ul>
-            {pendingAbout && <p role="alert" className="text-sm text-error">Efface les informations complémentaires de démonstration avant de sauvegarder ou publier.</p>}
+            {pendingSchedule && <p role="alert" className="text-sm text-error">Efface le calendrier et les indications avancées de démonstration avant de sauvegarder ou publier.</p>}
+             {pendingAbout && <p role="alert" className="text-sm text-error">Efface les informations complémentaires de démonstration avant de sauvegarder ou publier.</p>}
              {pendingPlanning && <p role="alert" className="text-sm text-error">Les éléments de programmation locale ne peuvent pas encore être enregistrés. Retire-les avant de sauvegarder ou publier.</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Brouillon</p><p className="text-xs text-[#57534E]">Non visible sur Looga. Le stockage actuel exige encore les informations de base, la date, le lieu et la billetterie.</p></div>
@@ -959,7 +954,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => router.back()}>Annuler</button>
-              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingAbout}>Enregistrer en brouillon</button>
+              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingAbout || pendingSchedule}>Enregistrer en brouillon</button>
               <button type="submit" value="published" className="btn btn-primary" disabled={busy || !online || !canPublish}>Publier maintenant</button>
             </div>
             {busy && <p role="status" className="text-sm">{uploading?'Téléversement de l’image…':cropping?'Recadrage…':'Enregistrement en cours…'}</p>}
@@ -988,6 +983,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       location={[form.location_name.trim(), city.trim(), country.trim()].filter(Boolean).join(' · ')}
       description={form.description}
       about={about}
+      schedule={schedule}
       tickets={ticketTypes}
     >
       {editor}

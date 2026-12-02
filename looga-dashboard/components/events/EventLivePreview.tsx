@@ -2,8 +2,9 @@
 
 import * as React from 'react'
 import { useRef, useState } from 'react'
-import { createEventCard, createEventDetail, createEventAbout, hasEventAbout, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
 const { EventAbout } = createEventAbout(React)
+const { EventSchedule, EventLocation } = createEventSchedule(React)
 const { EventCardView } = createEventCard(React)
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React)
 import type { CreateTicketTypePayload } from '@/types'
@@ -11,7 +12,7 @@ import type { CreateTicketTypePayload } from '@/types'
 type Mode = 'card' | 'mobile' | 'desktop'
 export type LivePreviewProps = {
   title: string; category: string; image: string; date: string; time: string;
-  location: string; description?: string; about?: EventAboutData; tickets: CreateTicketTypePayload[]
+  location: string; description?: string; about?: EventAboutData; schedule?: ScheduleData; tickets: CreateTicketTypePayload[]
 }
 const modes: { id: Mode; label: string }[] = [{id:'card',label:'Carte'},{id:'mobile',label:'Mobile'},{id:'desktop',label:'Desktop'}]
 const money = (value: number) => new Intl.NumberFormat('fr-FR').format(value) + ' FCFA'
@@ -28,8 +29,8 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
       desktopBooking={<EventBookingPanel data={detail} preview/>} mobileBooking={<EventBookingPanel data={detail} preview mobile/>}
       content={<div className="space-y-4">
         <EventAbout data={about}/>
-        {date&&<section id="dates" className="looga-ui-card"><h2 className="font-bold">Date et heure</h2><p>{date} {time}</p></section>}
-        {location&&<section id="lieu" className="looga-ui-card"><h2 className="font-bold">Lieu</h2><p>{location}</p></section>}
+        <EventSchedule title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
+        <EventLocation title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
         {available.length>0&&<section id="billetterie" className="looga-ui-card space-y-3"><h2 className="font-bold">Billets disponibles</h2>{available.map((t,i)=><div key={i} className="border-t border-white/10 pt-2 text-sm"><div className="flex justify-between gap-2"><span className="break-words min-w-0">{t.name}</span><strong>{t.price===0?'Gratuit':money(t.price)}</strong></div>{t.description&&<p>{t.description}</p>}{t.advantages&&<p>{t.advantages}</p>}</div>)}</section>}
       </div>}/>
     </div>

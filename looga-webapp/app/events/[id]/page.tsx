@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { createEventDetail, createEventAbout, getEventCardState, type EventDetailData } from '@looga/event-ui';
+import { createEventDetail, createEventAbout, createEventSchedule, getEventCardState, type EventDetailData } from '@looga/event-ui';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Flag, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -17,6 +17,7 @@ import { formatEventDate, formatPrice } from '@/lib/utils';
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
 
 const { EventAbout } = createEventAbout(React);
+const { EventSchedule, EventLocation } = createEventSchedule(React);
 
 function EventDetailSkeleton() {
   return (
@@ -145,8 +146,6 @@ export default function EventDetailPage() {
   const gallery = Array.from(new Set([event.image, ...(event.images ?? [])].filter((image): image is string => typeof image === 'string' && image.trim().length > 0)));
   galleryCountRef.current = Math.max(1, gallery.length);
   const hasGallery = gallery.length > 1;
-  const canShowDirections = !!event.locationUrl && /^https?:\/\//i.test(event.locationUrl);
-  const eventTime = event.time ? String(event.time).replace(/^(\d{1,2}):(\d{2})(?::\d{2})?$/, '$1h$2') : null;
   const detail:EventDetailData = { title:event.name,category:event.category,image:event.image,date:event.date,time:event.time,place:event.location,organizer:event.organizer?.name||event.organizerName,organizerLogo:event.organizer?.logo_url||undefined,organizerDescription:event.organizer?.description||undefined,organizerWebsite:event.organizer?.website||undefined,status:event.status,rescheduledDate:event.rescheduledDate,tickets:event.ticketTypes,minPrice:event.minPrice,pricePublished:event.pricePublished,isSoldOut:event.isSoldOut };
   const cardState=getEventCardState(detail);
   const bookingBlocked=cardState.cancelled||cardState.postponed||cardState.soldOut||!event.ticketTypes.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
@@ -166,23 +165,8 @@ export default function EventDetailPage() {
           content={<>
               <EventAbout data={{description:event.description}}/>
 
-              {/* Infos pratiques : une carte date et une carte lieu, sans carte géographique intégrée */}
-              <section data-event-reveal className="mb-7 sm:mb-9">
-                <h2 className="mb-4 text-2xl font-bold text-white">Dates et lieu</h2>
-                <div className="space-y-3">
-                  <div id="dates" className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#24152f] p-4 sm:p-5">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#352441]"><CalendarDays className="h-6 w-6 text-[#FF5C1A]" /></div>
-                    <div><p className="font-bold text-white">{formatEventDate(event.date)}</p>{eventTime && <p className="text-sm text-[#b9aec7]">{eventTime}</p>}</div>
-                  </div>
-                  <div id="lieu" className="flex items-start gap-4 rounded-xl border border-white/10 bg-[#24152f] p-4 sm:p-5">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#352441]"><MapPin className="h-6 w-6 text-[#FF5C1A]" /></div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold text-white">{event.location || 'Lieu à confirmer'}</p>
-                      {canShowDirections && <a href={event.locationUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#FF5C1A] hover:underline">Voir l’itinéraire <ExternalLink className="h-4 w-4" /></a>}
-                    </div>
-                  </div>
-                </div>
-              </section>
+              <EventSchedule title={event.name} date={event.date} time={event.time} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate}/>
+              <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>
 
               {/* Artistes disponibles : vrais noms/images fournis par l'événement */}
               {!!event.artists?.length && <section id="artistes" data-event-reveal className="mb-8 sm:mb-10">
