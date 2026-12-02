@@ -251,3 +251,17 @@
 .pro-dashboard .dash-overview-title{margin:0;font-size:20px}
 .pro-dashboard .dash-header-dialog a.dash-button{display:flex;align-items:center;justify-content:center;text-decoration:none}
 @media(max-width:359px){.pro-dashboard .dash-fintech-header{padding:12px}.pro-dashboard .dash-fintech-identity{gap:8px}.pro-dashboard .dash-fintech-avatar{width:44px;height:44px}}
+
+/* D17.03 — segmented date filter, no changes to period windows or KPIs. */
+.pro-dashboard .dash-period-filter{display:grid;gap:4px;min-width:0}
+.pro-dashboard .dash-period-segmented{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#E9E6E1;padding:4px;border-radius:10px}
+.pro-dashboard .dash-period-segmented .dash-period-button{min-width:0;min-height:44px;padding:6px 2px;border:1px solid transparent;border-radius:7px;background:transparent;color:#57534E;font-size:clamp(12px,3.4vw,14px);white-space:nowrap}
+.pro-dashboard .dash-period-segmented .dash-period-button[aria-pressed="true"]{background:#181818;color:#fff;border-color:#181818}
+.pro-dashboard .dash-period-segmented .dash-period-button[aria-pressed="false"]:hover{background:#F4F3EF}
+.pro-dashboard .dash-period-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-size:12px}
+.pro-dashboard .dash-period-caption p{min-width:0;overflow-wrap:anywhere}
+.pro-dashboard .dash-period-info{display:grid;place-items:center;width:44px;height:44px;flex:none;background:transparent;color:#57534E;border-radius:8px;cursor:pointer}
+.pro-dashboard .dash-period-info:hover{background:#E9E6E1}
+.pro-dashboard .dash-period-details{border:1px solid var(--dash-border);border-radius:8px;background:white;padding:12px;font-size:12px}
+.pro-dashboard .dash-period-details:not([hidden]){display:grid;gap:6px}
+.pro-dashboard .dash-period-details[hidden]{display:none}
