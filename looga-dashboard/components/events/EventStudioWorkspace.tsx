@@ -14,7 +14,7 @@ const groups = [
   ] },
   { title: 'La billetterie', items: [
     { label: 'Types de billets', id: 'studio-tickets', short: 'TB' },
-    { label: 'Revenus et commissions', id: '', short: 'RC' },
+    { label: 'Revenus et commissions', id: 'studio-revenue', short: 'RC' },
   ] },
   { title: 'Mise en ligne', items: [
     { label: 'Prévisualisation', id: 'studio-preview', short: 'AP' },
