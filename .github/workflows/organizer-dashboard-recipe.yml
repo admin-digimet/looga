@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -36,8 +37,7 @@ jobs:
           "$RUNNER_TEMP/dashboard-test-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/dashboard/*.ts
       - name: Verify dashboard isolation
         run: |
-          git fetch --no-tags --depth=1 origin d1148244895569bde4ec14cd2d34106d5a411e49
-          git diff --name-only FETCH_HEAD HEAD | tee "$RUNNER_TEMP/dashboard-changes"
+          git diff --name-only d1148244895569bde4ec14cd2d34106d5a411e49 HEAD | tee "$RUNNER_TEMP/dashboard-changes"
           if grep -Ev '^looga-dashboard/(app/dashboard-preview/|components/dashboard/preview/|lib/dashboard/|tests/dashboard-[^/]+\.cjs$|package\.json$)|^looga-webapp/package\.json$|^\.github/workflows/organizer-dashboard-recipe\.yml$' "$RUNNER_TEMP/dashboard-changes"; then
             echo "Unexpected change outside dashboard scope"
             exit 1
