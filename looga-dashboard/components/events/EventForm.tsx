@@ -52,6 +52,10 @@ export default function EventForm({ event, mode }: EventFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string>(event?.image_url ?? '')
   const [uploading, setUploading] = useState(false)
+  const [mediaError, setMediaError] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const [cropping, setCropping] = useState(false)
+  const cropVersion = useRef(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [form, setForm] = useState({
@@ -78,11 +82,69 @@ export default function EventForm({ event, mode }: EventFormProps) {
     })) ?? [{ ...emptyTicketType }],
   )
 
-  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  function selectImage(file: File) {
+    if (mode === 'create') {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setMediaError('Choisis une image JPEG, PNG ou WebP.')
+        return
+      }
+      if (file.size > 5 * 1024 * 1024 || file.size === 0) {
+        setMediaError('Choisis une image non vide de 5 Mo maximum.')
+        return
+      }
+    }
+    cropVersion.current += 1
+    setCropping(false)
+    setMediaError(null)
+    if (imagePreview.startsWith('blob:')) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
     setImagePreview(URL.createObjectURL(file))
+  }
+
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (file) selectImage(file)
+    e.target.value = ''
+  }
+
+  function removeImage() {
+    cropVersion.current += 1
+    setCropping(false)
+    if (imagePreview.startsWith('blob:')) URL.revokeObjectURL(imagePreview)
+    setImagePreview('')
+    setImageFile(null)
+    setMediaError(null)
+    setForm(prev => ({ ...prev, image_url: '' }))
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  async function cropImage() {
+    if (!imageFile || cropping) return
+    const version = ++cropVersion.current
+    setCropping(true)
+    setMediaError(null)
+    let bitmap: ImageBitmap | undefined
+    try {
+      bitmap = await createImageBitmap(imageFile)
+      const ratio = 16 / 10
+      const sourceWidth = Math.min(bitmap.width, bitmap.height * ratio)
+      const sourceHeight = sourceWidth / ratio
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.min(1200, Math.floor(sourceWidth)))
+      canvas.height = Math.max(1, Math.round(canvas.width / ratio))
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Canvas indisponible')
+      ctx.drawImage(bitmap, (bitmap.width - sourceWidth) / 2, (bitmap.height - sourceHeight) / 2, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.9))
+      if (!blob || blob.type !== 'image/webp') throw new Error('Conversion indisponible')
+      if (version !== cropVersion.current) return
+      selectImage(new File([blob], 'event-cover.webp', { type: 'image/webp' }))
+    } catch {
+      if (version === cropVersion.current) setMediaError('Recadrage impossible. Tu peux conserver l’image originale.')
+    } finally {
+      bitmap?.close()
+      if (version === cropVersion.current) setCropping(false)
+    }
   }
 
   function handleFieldChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
@@ -116,6 +178,14 @@ export default function EventForm({ event, mode }: EventFormProps) {
       return
     }
 
+    if (mode === 'create' && form.status === 'published' && !imageFile && !form.image_url.trim()) {
+      setMediaError('Ajoute une image principale avant de publier.')
+      document.getElementById('studio-media')?.scrollIntoView({ block: 'start' })
+      return
+    }
+
+    if (cropping || loading || uploading) return
+
     if (ticketTypes.length === 0) {
       setError('Ajoute au moins un type de billet.')
       return
@@ -138,7 +208,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
         })
         const supabase = createClient()
         const { data: { user: sbUser } } = await supabase.auth.getUser()
-        const path = `${sbUser!.id}/${Date.now()}.webp`
+        if (!sbUser) throw new Error('Session expirée')
+        const path = `${sbUser.id}/${Date.now()}.webp`
         const { error: uploadError } = await supabase.storage
           .from('events')
           .upload(path, compressed, { upsert: true, contentType: 'image/webp' })
@@ -150,6 +221,10 @@ export default function EventForm({ event, mode }: EventFormProps) {
         }
         const { data: { publicUrl } } = supabase.storage.from('events').getPublicUrl(path)
         finalImageUrl = publicUrl
+      } catch {
+        setError('Impossible de préparer ou de téléverser l’image. Réessaie.')
+        setLoading(false)
+        return
       } finally {
         setUploading(false)
       }
@@ -254,35 +329,42 @@ export default function EventForm({ event, mode }: EventFormProps) {
       <section id="studio-media" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Visuels et médias</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="form-control md:col-span-2">
-              <div className="label">
-                <span className="label-text font-medium">Image de l&apos;événement</span>
-                <span className="label-text-alt text-base-content/50">JPEG, PNG ou WebP · 5 Mo max</span>
+          <p className="text-sm text-[#57534E]">Une image principale est obligatoire avant la publication.</p>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">Image principale *</span>
+              <span className="text-xs text-[#78716C]">JPEG, PNG ou WebP · 5 Mo max · 16:10 conseillé</span>
+            </div>
+            <div
+              className={`rounded-xl border-2 border-dashed p-3 ${dragging ? 'border-[#FF5C1A] bg-[#FFF0E8]' : 'border-[#E4E1DC] bg-[#FCFBF9]'}`}
+              onDragOver={e => { e.preventDefault(); if (!loading && !uploading && !cropping) setDragging(true) }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={e => { e.preventDefault(); setDragging(false); if (!loading && !uploading && !cropping && e.dataTransfer.files[0]) selectImage(e.dataTransfer.files[0]) }}
+            >
+              {imagePreview ? (
+                <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#E4E1DC]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imagePreview} alt="Aperçu de l’image principale" className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className="min-h-40 flex flex-col items-center justify-center gap-2 text-center">
+                  <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                  <p className="font-semibold">Glisse ton image ici</p>
+                  <p className="text-xs text-[#78716C]">ou sélectionne un fichier</p>
+                </div>
+              )}
+              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Sélectionner l’image principale" onChange={handleImageChange} disabled={loading || uploading || cropping} />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="btn btn-outline" disabled={loading || uploading || cropping} onClick={() => fileInputRef.current?.click()}>{imagePreview ? 'Remplacer' : 'Choisir une image'}</button>
+                {imagePreview && <>
+                  <button type="button" className="btn btn-outline" disabled={!imageFile || loading || uploading || cropping} onClick={cropImage}>{cropping ? 'Recadrage…' : 'Recadrer au centre (16:10)'}</button>
+                  <button type="button" className="btn btn-ghost text-error" disabled={loading || uploading || cropping} onClick={removeImage}>Retirer</button>
+                </>}
               </div>
-              <div className="flex flex-col gap-3">
-                {imagePreview && (
-                  <div className="relative w-full h-48 rounded-xl overflow-hidden border border-base-300 bg-base-300">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imagePreview} alt="Aperçu" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => { setImagePreview(''); setImageFile(null); if (fileInputRef.current) fileInputRef.current.value = '' }}
-                      className="absolute top-2 right-2 btn btn-xs btn-circle btn-ghost bg-black/50 text-white hover:bg-black/70"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="file-input file-input-bordered w-full"
-                  onChange={handleImageChange}
-                />
-              </div>
-            </label>
+            </div>
+            {mediaError && <p role="alert" className="text-sm text-error">{mediaError}</p>}
+            <p className="text-xs text-[#78716C]">L’image est compressée automatiquement au moment de l’enregistrement.</p>
+            {uploading && <p role="status" className="text-sm">Compression et téléversement en cours…</p>}
           </div>
         </div>
       </section>
@@ -630,7 +712,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
         <button type="button" onClick={() => router.back()} className="btn btn-ghost">
           Annuler
         </button>
-        <button type="submit" className="btn btn-primary min-w-32" disabled={loading || uploading}>
+        <button type="submit" className="btn btn-primary min-w-32" disabled={loading || uploading || cropping}>
           {uploading
             ? <><span className="loading loading-spinner loading-sm" /> Upload…</>
             : loading
