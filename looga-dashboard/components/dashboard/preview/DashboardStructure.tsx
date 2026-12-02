@@ -1,5 +1,6 @@
 import type { DashboardPeriod, DashboardSnapshot } from '@/lib/dashboard/model'
 import { periodAnalysis } from '@/lib/dashboard/periods'
+import DashboardUpcoming from './DashboardUpcoming'
 import DashboardPerformanceChart from './DashboardPerformanceChart'
 import DashboardPeriodFilter from './DashboardPeriodFilter'
 import { useRef } from 'react'
@@ -11,7 +12,7 @@ function Pending({ title, lot, detail }: { title: string; lot: string; detail?: 
  return <DashboardPanel><p className="dash-eyebrow">{lot} · À intégrer</p><h2>{title}</h2><p className="dash-muted">{detail ?? 'Emplacement réservé au prochain développement.'}</p></DashboardPanel>
 }
 
-export default function DashboardStructure({ snapshot, period, onPeriodChange }: { snapshot: DashboardSnapshot; period: DashboardPeriod; onPeriodChange:(p:DashboardPeriod)=>void }) {
+export default function DashboardStructure({ snapshot, period, onPeriodChange, onCreate }: { snapshot: DashboardSnapshot; period: DashboardPeriod; onPeriodChange:(p:DashboardPeriod)=>void; onCreate:()=>void }) {
  const {current,changes,previous}=periodAnalysis(snapshot,period)
  const payoutDialog=useRef<HTMLDialogElement>(null)
  const eventsRef=useRef<HTMLDivElement>(null)
@@ -22,7 +23,7 @@ export default function DashboardStructure({ snapshot, period, onPeriodChange }:
   finance: <FinanceCard current={current} changes={changes} compare={compare}/>,
   commerce: <CommerceCards current={current} changes={changes} compare={compare}/>,
   balance: <SituationCards current={current} onEvents={()=>{eventsRef.current?.scrollIntoView({block:'start'});eventsRef.current?.focus({preventScroll:true})}} onPayout={()=>payoutDialog.current?.showModal()}/>,
-  events: <div ref={eventsRef} tabIndex={-1}><DashboardPanel><p className="dash-eyebrow">D09 · À intégrer</p><h2>Mes prochains événements</h2><p className="dash-muted">Liste détaillée à intégrer en D09 · {current.upcoming} événement(s).</p></DashboardPanel></div>,
+  events: <div ref={eventsRef} tabIndex={-1}><DashboardUpcoming snapshot={snapshot} onCreate={onCreate}/></div>,
   chart: <DashboardPerformanceChart snapshot={snapshot} period={period}/>,
   alerts: <Pending title="Actions prioritaires" lot="D11"/>,
   actions: <Pending title="Actions rapides" lot="D12"/>,

@@ -128,3 +128,20 @@
 .pro-dashboard .dash-chart-table{overflow-x:auto;max-width:100%}
 .pro-dashboard .dash-chart-table table{width:100%;border-collapse:collapse;font-size:12px}
 .pro-dashboard .dash-chart-table :is(th,td){padding:8px;text-align:left;border-bottom:1px solid var(--dash-border)}
+
+/* D09 — next-event focus, independent of period. */
+.pro-dashboard .dash-upcoming-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pro-dashboard .dash-upcoming-main{display:grid;gap:12px;background:var(--dash-nav);color:white;padding:16px;border-radius:12px;min-width:0}
+.pro-dashboard .dash-upcoming-main h3{font-size:22px}
+.pro-dashboard .dash-upcoming-label{color:#D6D3D1;font-size:12px}
+.pro-dashboard .dash-countdown{background:var(--dash-orange);color:#191919;border-radius:8px;padding:6px 10px;font-weight:700}
+.pro-dashboard .dash-upcoming-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-block:1px solid #444;padding-block:12px}
+.pro-dashboard .dash-upcoming-metrics strong{font-size:18px;overflow-wrap:anywhere}
+.pro-dashboard .dash-upcoming-main .dash-fill-track{background:#444}
+.pro-dashboard .dash-upcoming-row{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;min-width:0;border:1px solid var(--dash-border);border-radius:8px;padding:10px;background:white;color:var(--dash-text);cursor:pointer}
+.pro-dashboard .dash-upcoming-row:hover{background:var(--dash-field)}
+.pro-dashboard .dash-upcoming-date{display:grid;place-items:center;flex:none;min-width:42px;background:var(--dash-orange-soft);color:var(--dash-orange-text);border-radius:8px;padding:6px}
+.pro-dashboard .dash-upcoming-date span{font-size:11px;text-transform:uppercase}
+.pro-dashboard .dash-upcoming-row-copy{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.pro-dashboard .dash-upcoming-row-copy .dash-muted{font-size:12px}
+@container dash-content (max-width:300px){.pro-dashboard .dash-upcoming-metrics{grid-template-columns:1fr}}
