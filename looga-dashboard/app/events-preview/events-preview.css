@@ -272,3 +272,26 @@
 @media(min-width:768px) and (max-width:1100px){.events-preview-shell .events-preview-rail{width:72px}.events-preview-shell .ep-rail-top{justify-content:center}.events-preview-shell .ep-brand-full,.events-preview-shell .ep-rail-toggle,.events-preview-shell .ep-rail-content a span,.events-preview-shell .events-preview-note{display:none}.events-preview-shell .ep-brand-short{display:inline}.events-preview-shell .ep-rail-content a{justify-content:center}}
 @media(max-width:767px){.events-preview-shell .events-preview-rail{position:static;width:auto;height:auto;gap:8px;padding:10px 16px}.events-preview-shell .ep-rail-toggle{display:none}.events-preview-shell .ep-mobile-toggle{display:flex}.events-preview-shell .ep-rail-content{display:none}.events-preview-shell .events-preview-rail[data-menu-open=true] .ep-rail-content{display:flex}.events-preview-shell .ep-rail-footer{margin-top:4px}}
 .events-preview-shell .events-preview-rail button:focus-visible{outline-color:#FFB38F}
+
+/* E14.18.06.01 — list-only vertical density; keep 44px interactive targets.
+   Counter layout, column ratio and type scale are reserved for subsequent lots. */
+.events-preview-shell .events-preview-main:has(>.ep-list-hero){padding-block:16px;gap:10px}
+.events-preview-shell .ep-list-hero{padding-block:12px;gap:8px 16px}
+.events-preview-shell .ep-list-hero-copy{gap:2px}
+.events-preview-shell .ep-list-counts button{min-height:64px;padding-block:6px;gap:2px}
+.events-preview-shell .ep-smart-filters{gap:6px}
+.events-preview-shell .ep-smart-filters .ep-searchbar{gap:6px}
+.events-preview-shell .ep-smart-filters .ep-filter-chips{gap:4px}
+.events-preview-shell .ep-smart-filters .ep-filter-default{padding-block:4px}
+.events-preview-shell .ep-list-heading{gap:6px}
+.events-preview-shell .ep-list-heading>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-width:0}
+.events-preview-shell .ep-hybrid,.events-preview-shell .ep-priority,.events-preview-shell .ep-other,.events-preview-shell .ep-list{row-gap:8px}
+.events-preview-shell .ep-premium-featured .ep-featured-heading{padding-block:12px}
+.events-preview-shell .ep-premium-featured .ep-card-body{padding-block:12px;gap:8px}
+.events-preview-shell .ep-premium-featured .ep-actions{padding-top:8px}
+.events-preview-shell .ep-premium-row .ep-card-body{padding-block:10px;gap:6px}
+@media(max-width:767px){
+ .events-preview-shell .events-preview-main:has(>.ep-list-hero){padding-block:12px;gap:8px}
+ .events-preview-shell .ep-demo-controls{gap:6px}
+ .events-preview-shell .ep-list-hero{padding-block:10px}
+}
