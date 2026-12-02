@@ -23,6 +23,21 @@ function isNonEmptyString(v: unknown): boolean {
   return typeof v === 'string' && v.trim().length > 0
 }
 
+/** Dates and times are interpreted in Africa/Abidjan (UTC+00:00). */
+export function validateEventDateTime(date: unknown, time: unknown): string | null {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return 'Renseigne une date de début valide.'
+  }
+  const parsed = new Date(date + 'T00:00:00Z')
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || date.startsWith('0000')) {
+    return 'La date de début est invalide.'
+  }
+  if (typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?$/.test(time)) {
+    return 'Renseigne une heure de début valide.'
+  }
+  return null
+}
+
 /**
  * Valide les types de billets. `requireFull` = true à la création (tous les
  * champs requis), false à l'édition partielle (on ne valide que ce qui est fourni).
@@ -54,8 +69,8 @@ export function validateTicketTypes(list: unknown, requireFull: boolean): string
 export function validateEventCreate(body: EventInput): string | null {
   if (!isNonEmptyString(body.title)) return 'Le titre de l’événement est requis.'
   if (!isNonEmptyString(body.category)) return 'La catégorie est requise.'
-  if (!isNonEmptyString(body.event_date)) return 'La date de l’événement est requise.'
-  if (!isNonEmptyString(body.event_time)) return 'L’heure de l’événement est requise.'
+  const dateError = validateEventDateTime(body.event_date, body.event_time)
+  if (dateError) return dateError
   if (!isNonEmptyString(body.location_name)) return 'Le lieu de l’événement est requis.'
   if ((body.status == null || body.status === 'published') && !isNonEmptyString(body.image_url)) {
     return 'Une image principale est requise pour publier l’événement.'
