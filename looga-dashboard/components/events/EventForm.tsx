@@ -652,6 +652,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
       date={form.event_date}
       time={form.event_time}
       location={form.location_name}
+      description={form.description}
     >
       {editor}
     </EventStudioWorkspace>
