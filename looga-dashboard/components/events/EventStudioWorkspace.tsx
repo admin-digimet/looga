@@ -9,8 +9,8 @@ const groups = [
     { label: 'Visuels et médias', id: 'studio-media', short: 'VM' },
     { label: 'Dates et horaires', id: 'studio-dates', short: 'DH' },
     { label: 'Localisation', id: 'studio-location', short: 'LO' },
-    { label: 'Artistes et intervenants', id: '', short: 'AI' },
-    { label: 'Programmation', id: '', short: 'PR' },
+    { label: 'Artistes et intervenants', id: 'studio-lineup', short: 'AI' },
+    { label: 'Programmation', id: 'studio-program', short: 'PR' },
   ] },
   { title: 'La billetterie', items: [
     { label: 'Types de billets', id: 'studio-tickets', short: 'TB' },
