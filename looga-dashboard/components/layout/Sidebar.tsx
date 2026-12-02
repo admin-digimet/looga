@@ -86,7 +86,7 @@ export default function Sidebar() {
     <aside
       className={`
         h-full border-r flex flex-col flex-shrink-0
-        ${isStudio ? 'bg-[#181818] text-white border-[#333333]' : 'bg-base-200 border-base-300'}
+        ${isStudio ? 'bg-[#181818] text-white border-[#333333] max-md:hidden' : 'bg-base-200 border-base-300'}
         transition-all duration-200 ease-in-out motion-reduce:transition-none
         ${collapsed ? 'w-16' : isStudio ? 'w-60' : 'w-64'}
       `}
