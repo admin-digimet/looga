@@ -66,7 +66,7 @@ export function createEventDetail(runtime:Runtime) {
       return ()=>observer.disconnect();
     },[keys]);
     if(sections.length<2)return null;
-    return h("nav",{ref,className:"looga-section-nav looga-detail-nav","aria-label":"Sections de l’événement"},...sections.map(s=>h("a",{key:s.id,href:"#"+s.id,"aria-current":active===s.id?"location":undefined,onClick:()=>setActive(s.id)},s.label)));
+    return h("nav",{ref,className:"looga-section-nav looga-detail-nav","aria-label":"Sections de l’événement"},...sections.map(s=>h("a",{key:s.id,href:"#"+s.id,"aria-current":active===s.id?"location":undefined,onClick:(e:React.MouseEvent<HTMLAnchorElement>)=>{setActive(s.id);const root=ref.current?.closest(".looga-layout-root");const target=Array.from(root?.querySelectorAll<HTMLElement>("[id]")||[]).find(el=>el.id===s.id);if(root?.getAttribute("data-preview")==="true"&&target){e.preventDefault();target.scrollIntoView({block:"start",inline:"nearest"});}}},s.label)));
   }
   function EventBookingPanel({data,preview,onBook,mobile}:BookingProps) {
     const s=getEventCardState(data);
@@ -76,7 +76,7 @@ export function createEventDetail(runtime:Runtime) {
     return h(mobile?"div":"aside",{className:mobile?"looga-booking-mobile looga-detail-booking":"looga-booking-desktop looga-detail-booking looga-ui-card"},
       h("div",{className:"looga-detail-booking-price"},!s.mixed&&!s.soldOut&&s.price!==null&&s.price>0?h("small",null,"Dès"):null,h("strong",null,price)),
       !mobile?h("p",{className:"looga-detail-booking-meta"},cardDate(data).label,data.place?" · "+data.place:""):null,
-      h("button",{type:"button",className:"looga-ui-button","data-variant":"primary",disabled:!!preview||unavailable||!onBook,onClick:onBook},preview?action+" · aperçu":action));
+      h("button",{type:"button",className:"looga-ui-button","data-variant":"primary",disabled:unavailable||!onBook,onClick:onBook},preview?action+" · aperçu":action));
   }
   function EventDetailView({header,sections,content,desktopBooking,mobileBooking,preview,overlayOpen}: {header:React.ReactNode;sections:DetailSection[];content:React.ReactNode;desktopBooking:React.ReactNode;mobileBooking:React.ReactNode;preview?:boolean;overlayOpen?:boolean}) {
     return h("div",{className:"looga-event-theme"},

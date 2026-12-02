@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, createEventCheckout, galleryPhotos, type TicketPresentation, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
 const { CheckoutPreview } = createEventCheckout(React)
 const { TicketList, TicketBasketPreview } = createEventTickets(React)
@@ -14,15 +14,19 @@ const { EventCardView } = createEventCard(React)
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React)
 import type { CreateTicketTypePayload } from '@/types'
 
-type Mode = 'card' | 'mobile' | 'desktop'
+type Mode = 'card' | 'mobile' | 'tablet' | 'desktop'
 export type LivePreviewProps = {
   title: string; category: string; image: string; photos?: GalleryPhoto[]; date: string; time: string;
   location: string; description?: string; about?: EventAboutData; schedule?: ScheduleData; artists?: ArtistProfile[]; activities?: ProgramActivity[]; tickets: CreateTicketTypePayload[]
 }
-const modes: { id: Mode; label: string }[] = [{id:'card',label:'Carte'},{id:'mobile',label:'Mobile'},{id:'desktop',label:'Desktop'}]
+const modes: { id: Mode; label: string; width:number }[] = [{id:'card',label:'Carte',width:360},{id:'mobile',label:'Mobile',width:390},{id:'tablet',label:'Tablette',width:820},{id:'desktop',label:'Desktop',width:1440}]
 const money = (value: number) => new Intl.NumberFormat('fr-FR').format(value) + ' FCFA'
 
-function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewProps; mode: Mode; expanded?: boolean }) {
+function PreviewContent({ data, mode }: { data: LivePreviewProps; mode: Mode }) {
+  const [artistOverlay,setArtistOverlay]=useState(false)
+  const [programOverlay,setProgramOverlay]=useState(false)
+  const [now,setNow]=useState<number|null>(null)
+  useEffect(()=>{setNow(Date.now());const timer=window.setInterval(()=>setNow(Date.now()),60000);return()=>window.clearInterval(timer)},[])
   const [basket,setBasket]=useState<string|null>(null)
   const [activePhoto,setActivePhoto]=useState<string|null>(null)
   const { title, category, image, date, time, location, description, tickets } = data
@@ -36,14 +40,15 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
   const activities=visibleProgram(data.activities||[])
   const gallery=galleryPhotos(image,data.photos||[])
   const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(artists.length?[{id:'artistes',label:'Artistes'}]:[]),...(activities.length?[{id:'programme',label:'Programme'}]:[]),...(gallery.some(p=>p.src!==image)?[{id:'galerie',label:'Galerie'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
-  return <div className={expanded&&mode==='desktop'?'w-[1440px]':'mx-auto max-w-[390px]'}>
-    <EventDetailView preview header={<EventDetailHeader data={detail} preview onExpand={image?()=>setActivePhoto('hero'):undefined}/>} overlayOpen={activePhoto!==null||basket!==null} sections={sections}
-      desktopBooking={<EventBookingPanel data={detail} preview/>} mobileBooking={<EventBookingPanel data={detail} preview mobile/>}
+  const book=()=>{if(previewTickets.length)setBasket(previewTickets[0].id)}
+  return <div className="min-w-0">
+    <EventDetailView preview header={<EventDetailHeader data={detail} preview now={now} onExpand={image?()=>setActivePhoto('hero'):undefined}/>} overlayOpen={activePhoto!==null||basket!==null||artistOverlay||programOverlay} sections={sections}
+      desktopBooking={<EventBookingPanel data={detail} preview onBook={book}/>} mobileBooking={<EventBookingPanel data={detail} preview mobile onBook={book}/>}
       content={<div className="space-y-4">
         <EventAbout data={about}/>
         <EventSchedule title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
-        <EventArtists artists={artists}/>
-        <EventProgram activities={activities} artists={artists} recurring={data.schedule?.kind==='recurring'}/>
+        <EventArtists artists={artists} onOverlayChange={setArtistOverlay}/>
+        <EventProgram activities={activities} artists={artists} recurring={data.schedule?.kind==='recurring'} onOverlayChange={setProgramOverlay}/>
         <EventGallery photos={gallery} main={image} onOpen={setActivePhoto}/>
         <EventLightbox photos={gallery} active={activePhoto} onChange={setActivePhoto} title={title}/>
         <EventLocation title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
@@ -54,25 +59,25 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
 }
 
 export default function EventLivePreview(data: LivePreviewProps) {
-  const [mode,setMode] = useState<Mode>('card')
-  const dialog = useRef<HTMLDialogElement>(null)
-  function openPreview(next: Mode = mode) {
-    setMode(next)
-    if (dialog.current && !dialog.current.open) dialog.current.showModal()
-  }
-  function controls(inDialog: boolean) {
-    return <div className="flex flex-wrap gap-1" role="group" aria-label="Format de prévisualisation">{modes.map(m=><button key={m.id} type="button" aria-pressed={m.id===mode} className={'btn btn-sm '+(m.id===mode?'btn-primary':'btn-outline !text-white !border-white/30')} onClick={()=>{if(m.id==='desktop'&&!inDialog) openPreview(m.id);else setMode(m.id)}}>{m.label}</button>)}</div>
-  }
-  return <>
-    <button id="studio-mobile-preview-trigger" type="button" hidden onClick={()=>openPreview('mobile')}>Ouvrir la fiche mobile</button>
-    {controls(false)}
-    <p className="my-2 text-xs text-[#D6D3D1]">Aperçu de la Webapp · achat désactivé</p>
-    <PreviewContent data={data} mode={mode==='desktop'?'mobile':mode} />
-    <button type="button" className="btn btn-outline !text-white !border-white/30 w-full mt-3" onClick={()=>openPreview()}>Agrandir l’aperçu</button>
-    <dialog ref={dialog} aria-label="Prévisualisation de l’événement" className="studio-live-dialog fixed inset-0 m-auto w-[min(96vw,1200px)] max-w-none max-h-[94dvh] overflow-auto rounded-xl bg-[#202020] text-white p-4 backdrop:bg-black/75">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4"><h2 className="text-lg font-bold">Live Studio</h2>{controls(true)}<button type="button" className="btn btn-outline !text-white !border-white/30" onClick={()=>dialog.current?.close()}>Fermer ×</button></div>
-      <p className="mb-3 text-xs text-[#D6D3D1]">Aperçu indicatif · aucune transaction possible</p>
-      <div className={mode==='desktop'?'overflow-x-auto':''}><div className={mode==='desktop'?'min-w-[1440px]':''}><PreviewContent data={data} mode={mode} expanded /></div></div>
-    </dialog>
-  </>
+ const [mode,setMode]=useState<Mode>('card')
+ const [expanded,setExpanded]=useState(false)
+ const dialog=useRef<HTMLDialogElement>(null)
+ const trigger=useRef<HTMLElement|null>(null)
+ const current=modes.find(m=>m.id===mode)!
+ function openPreview(next:Mode=mode){trigger.current=document.activeElement as HTMLElement;setMode(next);setExpanded(true);if(dialog.current&&!dialog.current.open)dialog.current.showModal()}
+ function closePreview(){setExpanded(false);trigger.current?.focus({preventScroll:true})}
+ function choose(next:Mode){if(!expanded&&(next==='desktop'||next==='tablet'))openPreview(next);else setMode(next)}
+ function controls(){return <div className="studio-device-controls" role="group" aria-label="Format de prévisualisation">{modes.map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} className={'btn btn-sm '+(mode===m.id?'btn-primary':'btn-outline !text-white !border-white/30')} onClick={()=>choose(m.id)}>{m.label}</button>)}</div>}
+ function frame(){return <div className="studio-device-scroll" tabIndex={0} aria-label={'Aperçu '+current.label+' '+current.width+' pixels'}><div className="studio-device-frame" style={{width:current.width}}><PreviewContent data={data} mode={mode}/></div></div>}
+ return <>
+ <button id="studio-mobile-preview-trigger" type="button" hidden onClick={()=>openPreview('mobile')}>Ouvrir la fiche mobile</button>
+ {!expanded&&controls()}
+ <p className="my-2 text-xs text-[#D6D3D1]">Aperçu local en direct · aucune transaction possible</p>
+ {!expanded&&frame()}
+ {!expanded&&<p className="my-2 text-xs text-[#D6D3D1]">{current.label} · {current.width} px · Fais défiler horizontalement si nécessaire.</p>}
+ <button type="button" className="btn btn-outline !text-white !border-white/30 w-full mt-3" onClick={()=>openPreview()}>Agrandir l’aperçu</button>
+ <dialog ref={dialog} onClose={closePreview} aria-label="Prévisualisation de l’événement" className="studio-live-dialog studio-device-dialog">
+ {expanded&&<><div className="studio-device-toolbar"><h2 className="text-lg font-bold">Live Studio</h2>{controls()}<button type="button" className="btn btn-outline !text-white !border-white/30" onClick={()=>dialog.current?.close()}>Fermer ×</button><p className="text-xs text-[#D6D3D1] w-full">{current.label} · {current.width} px · aperçu local, sans achat réel.</p></div>{frame()}</>}
+ </dialog>
+ </>
 }
