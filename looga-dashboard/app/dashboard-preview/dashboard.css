@@ -233,3 +233,21 @@
 }
 @media(max-width:480px){.pro-dashboard .dash-demo-toolbar{padding:10px 12px}.pro-dashboard .dash-demo-settings{flex:1 1 100%}.pro-dashboard .dash-header-dialog{padding:16px}.pro-dashboard .dash-number{font-size:clamp(18px,6vw,24px)}}
 @media(prefers-reduced-motion:reduce){.pro-dashboard *{scroll-behavior:auto!important}}
+
+/* D17.02 — personalized fintech header; independent of business calculations. */
+.pro-dashboard .dash-fintech-header{background:#181818;color:#fff;border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+.pro-dashboard .dash-fintech-brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pro-dashboard .dash-fintech-brand{color:#FF5C1A;font-size:12px;font-weight:700;letter-spacing:.06em}
+.pro-dashboard .dash-fintech-date{font-size:12px;color:#D6D3D1;text-transform:capitalize}
+.pro-dashboard .dash-fintech-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.pro-dashboard .dash-fintech-avatar{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:#FF5C1A;color:#191919;font-weight:700;cursor:pointer}
+.pro-dashboard .dash-fintech-copy{flex:1;min-width:0;display:grid;gap:2px}
+.pro-dashboard .dash-fintech-copy p{color:#D6D3D1;font-size:13px}
+.pro-dashboard .dash-fintech-copy h1{font-size:clamp(20px,3vw,30px);color:#fff;overflow-wrap:anywhere}
+.pro-dashboard .dash-fintech-bell{width:44px;height:44px;flex:none;background:#303030;color:#fff;border:1px solid #444}
+.pro-dashboard .dash-fintech-bell:hover{background:#444}
+.pro-dashboard .dash-fintech-bell .dash-bell-count{background:#FF5C1A;color:#191919;min-width:18px;padding:1px 4px}
+.pro-dashboard .dash-fintech-identity :is(button):focus-visible{outline-color:#FFB38F}
+.pro-dashboard .dash-overview-title{margin:0;font-size:20px}
+.pro-dashboard .dash-header-dialog a.dash-button{display:flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:359px){.pro-dashboard .dash-fintech-header{padding:12px}.pro-dashboard .dash-fintech-identity{gap:8px}.pro-dashboard .dash-fintech-avatar{width:44px;height:44px}}
