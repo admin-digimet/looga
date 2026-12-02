@@ -42,6 +42,13 @@ async function main(){
  await upcoming.click()
  assert.equal(await upcoming.getAttribute('aria-pressed'),'true')
  await check('counts-active')
+ // E14.18.06.04: numeric hierarchy must preserve displayed capacity.
+ const ratio=page.locator('.ep-premium-featured .ep-metric-ratio')
+ assert.match(await ratio.innerText(),/240\s*\/\s*500/)
+ const capacity=ratio.locator('.ep-metric-capacity')
+ const fontSize=el=>parseFloat(getComputedStyle(el).fontSize)
+ assert.ok(await ratio.evaluate(fontSize)>await capacity.evaluate(fontSize))
+ await check('typography')
  // E14.18.05: verify navigation without visiting real dashboard routes.
  const rail=page.locator('.events-preview-rail')
  const nav=page.getByRole('navigation',{name:'Rubriques principales',includeHidden:true})
