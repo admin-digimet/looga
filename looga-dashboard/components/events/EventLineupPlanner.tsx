@@ -1,0 +1,102 @@
+'use client'
+
+import { useState } from 'react'
+
+type Artist = { id: string; name: string; role: string; bio: string; social: string; headliner: boolean }
+type Activity = { id: string; name: string; start: string; end: string; stage: string; artistId: string; description: string }
+
+export default function EventLineupPlanner({ date, onPendingChange }: { date: string; onPendingChange: (pending: boolean) => void }) {
+  const [artists, setArtists] = useState<Artist[]>([])
+  const [activities, setActivities] = useState<Activity[]>([])
+  const sorted = [...activities].sort((a,b) => a.start.localeCompare(b.start))
+  const validTime = (a: Activity) => Boolean(a.start && a.end && a.end > a.start)
+  const overlap = (a: Activity, b: Activity) => validTime(a) && validTime(b) && a.start < b.end && b.start < a.end
+  function updateArtists(next: Artist[]) {
+    setArtists(next)
+    onPendingChange(next.length > 0 || activities.length > 0)
+  }
+  function updateActivities(next: Activity[]) {
+    setActivities(next)
+    onPendingChange(artists.length > 0 || next.length > 0)
+  }
+  function editArtist(id: string, patch: Partial<Artist>) {
+    updateArtists(artists.map(a => a.id === id ? { ...a, ...patch } : a))
+  }
+  function editActivity(id: string, patch: Partial<Activity>) {
+    updateActivities(activities.map(a => a.id === id ? { ...a, ...patch } : a))
+  }
+  function removeArtist(id: string) {
+    const next = artists.filter(a => a.id !== id)
+    const nextActivities = activities.map(a => a.artistId === id ? { ...a, artistId: '' } : a)
+    setArtists(next)
+    setActivities(nextActivities)
+    onPendingChange(next.length > 0 || nextActivities.length > 0)
+  }
+  function moveArtist(index: number, delta: number) {
+    const next = [...artists]
+    const target = index + delta
+    if (target < 0 || target >= next.length) return
+    ;[next[index], next[target]] = [next[target], next[index]]
+    updateArtists(next)
+  }
+  function clearPlanning() {
+    if (!window.confirm('Effacer tous les artistes et activités de cette maquette locale ?')) return
+    setArtists([])
+    setActivities([])
+    onPendingChange(false)
+  }
+  return <>
+    <section id="studio-lineup" className="card bg-base-200 border border-base-300">
+      <div className="card-body gap-4">
+        <h2 className="font-heading font-bold text-lg">Artistes et intervenants</h2>
+        <p className="text-sm text-[#57534E]">Facultatif · Prépare les profils et les têtes d’affiche.</p>
+        <div className="alert alert-warning text-sm">Maquette locale : ces données ne sont ni enregistrées ni publiées. La sauvegarde de l’événement est bloquée tant que cette maquette contient des éléments. Une migration est nécessaire.</div>
+        {artists.length === 0 && <p className="text-sm text-[#78716C]">Aucun artiste ou intervenant ajouté.</p>}
+        {artists.map((a, i) => <div key={a.id} className="rounded-xl border border-[#E4E1DC] p-4 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold">{a.name || 'Nouveau profil'} {a.headliner && ' · Tête d’affiche'}</span>
+            <div className="flex gap-2">
+              <button type="button" className="btn btn-ghost btn-sm" disabled={i === 0} aria-label="Monter le profil" onClick={() => moveArtist(i,-1)}>↑</button>
+              <button type="button" className="btn btn-ghost btn-sm" disabled={i === artists.length-1} aria-label="Descendre le profil" onClick={() => moveArtist(i,1)}>↓</button>
+              <button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => removeArtist(a.id)}>Retirer</button>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label className="form-control"><span className="label-text">Nom *</span><input className="input input-bordered w-full" value={a.name} onChange={e => editArtist(a.id,{name:e.target.value})} /></label>
+            <label className="form-control"><span className="label-text">Rôle *</span><input className="input input-bordered w-full" placeholder="DJ, artiste, intervenant..." value={a.role} onChange={e => editArtist(a.id,{role:e.target.value})} /></label>
+            <label className="form-control md:col-span-2"><span className="label-text">Biographie</span><textarea className="textarea textarea-bordered w-full" value={a.bio} onChange={e => editArtist(a.id,{bio:e.target.value})} /></label>
+            <label className="form-control md:col-span-2"><span className="label-text">Lien social</span><input type="text" className="input input-bordered w-full" value={a.social} onChange={e => editArtist(a.id,{social:e.target.value})} /></label>
+          </div>
+          <label className="flex items-center gap-2"><input type="checkbox" className="checkbox checkbox-primary" checked={a.headliner} onChange={e => editArtist(a.id,{headliner:e.target.checked})} /> Tête d’affiche</label>
+          {(!a.name.trim() || !a.role.trim()) && <p className="text-xs text-[#78716C]">Le nom et le rôle sont nécessaires pour compléter ce profil.</p>}
+        </div>)}
+        <button type="button" className="btn btn-outline btn-primary" onClick={() => updateArtists([...artists,{id:crypto.randomUUID(),name:'',role:'',bio:'',social:'',headliner:false}])}>+ Ajouter un profil</button>
+      </div>
+    </section>
+    <section id="studio-program" className="card bg-base-200 border border-base-300">
+      <div className="card-body gap-4">
+        <h2 className="font-heading font-bold text-lg">Programmation</h2>
+        <p className="text-sm text-[#57534E]">Facultatif · Jour de l’événement : {date || 'à renseigner'}. Les activités sont triées par heure de début.</p>
+        {activities.length === 0 && <p className="text-sm text-[#78716C]">Aucune activité programmée.</p>}
+        {sorted.map(a => {
+          const conflict = activities.some(b => b.id !== a.id && overlap(a,b) && ((a.stage.trim() && a.stage.trim().toLowerCase() === b.stage.trim().toLowerCase()) || (a.artistId && a.artistId === b.artistId)))
+          return <div key={a.id} className="rounded-xl border border-[#E4E1DC] p-4 flex flex-col gap-3">
+            <div className="flex justify-between items-center"><span className="font-semibold">{a.name || 'Nouvelle activité'}</span><button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => updateActivities(activities.filter(b => b.id !== a.id))}>Retirer</button></div>
+            <label className="form-control"><span className="label-text">Nom *</span><input className="input input-bordered w-full" value={a.name} onChange={e => editActivity(a.id,{name:e.target.value})} /></label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label className="form-control"><span className="label-text">Début *</span><input type="time" className="input input-bordered w-full" value={a.start} onChange={e => editActivity(a.id,{start:e.target.value})} /></label>
+              <label className="form-control"><span className="label-text">Fin *</span><input type="time" className="input input-bordered w-full" value={a.end} onChange={e => editActivity(a.id,{end:e.target.value})} /></label>
+              <label className="form-control"><span className="label-text">Scène / espace</span><input className="input input-bordered w-full" value={a.stage} onChange={e => editActivity(a.id,{stage:e.target.value})} /></label>
+              <label className="form-control"><span className="label-text">Artiste associé</span><select className="select select-bordered w-full" value={a.artistId} onChange={e => editActivity(a.id,{artistId:e.target.value})}><option value="">Aucun</option>{artists.map(b => <option key={b.id} value={b.id}>{b.name || 'Profil sans nom'}</option>)}</select></label>
+            </div>
+            <label className="form-control"><span className="label-text">Description</span><textarea className="textarea textarea-bordered w-full" value={a.description} onChange={e => editActivity(a.id,{description:e.target.value})} /></label>
+            {a.start && a.end && !validTime(a) && <p role="alert" className="text-sm text-error">La fin doit être après le début le même jour.</p>}
+            {conflict && <p role="alert" className="text-sm text-error">Chevauchement sur une même scène ou pour un même artiste.</p>}
+          </div>
+        })}
+        <button type="button" className="btn btn-outline btn-primary" onClick={() => updateActivities([...activities,{id:crypto.randomUUID(),name:'',start:'',end:'',stage:'',artistId:'',description:''}])}>+ Ajouter une activité</button>
+        {(artists.length > 0 || activities.length > 0) && <button type="button" className="btn btn-ghost text-error" onClick={clearPlanning}>Effacer la maquette locale</button>}
+      </div>
+    </section>
+  </>
+}
