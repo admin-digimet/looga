@@ -23,7 +23,10 @@ async function main(){
  assert.equal(await page.locator('.real-event-card').count(),1)
  await page.goto(origin+'/',{waitUntil:'networkidle'})
  assert.equal(new URL(page.url()).pathname,'/')
- await page.getByText('Revenus totaux',{exact:true}).waitFor()
+ await page.getByRole('heading',{name:'Performance financière',exact:true}).waitFor()
+ assert.equal(await page.locator('.dash-fintech-header').count(),1)
+ assert.equal(await page.locator('.pro-dashboard').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+ await page.screenshot({path:path.join(out,width+'-dashboard.png'),fullPage:true})
  assert.equal(await page.getByText(/scénarios de test|données fictives|prévisualisation isolée/i).count(),0)
  for(const route of ['/events-preview','/dashboard-preview']){
  const response=await page.goto(origin+route,{waitUntil:'domcontentloaded'})

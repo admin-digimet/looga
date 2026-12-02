@@ -1,402 +1,58 @@
-import { redirect } from 'next/navigation'
-import { createClient, createAdminClient } from '@/lib/supabase/server'
-import TopNav from '@/components/layout/TopNav'
-import StatsCard from '@/components/dashboard/StatsCard'
+import Link from 'next/link'
+import {redirect} from 'next/navigation'
+import {createClient} from '@/lib/supabase/server'
 import RevenueChart from '@/components/dashboard/RevenueChart'
-import type { RevenueByEvent, ScanStatus } from '@/types'
+import {DashboardLayout} from '@/components/dashboard/DashboardLiveLayout'
+import {eventStart} from '@/lib/events/real-list'
+import './dashboard-live.css'
 
-function formatPrice(n: number) {
-  return new Intl.NumberFormat('fr-FR').format(n) + ' FCFA'
-}
-
-function timeAgo(dateStr: string) {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return "à l'instant"
-  if (mins < 60) return `il y a ${mins} min`
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) return `il y a ${hours}h`
-  return `il y a ${Math.floor(hours / 24)}j`
-}
-
-const scanStatusLabel: Record<ScanStatus, string> = {
-  valid: 'Entrée validée',
-  already_used: 'Déjà utilisé',
-  invalid: 'Billet invalide',
-}
-
-export default async function DashboardPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) redirect('/login')
-  const admin = createAdminClient()
-
-  let { data: organizer } = await admin
-    .from('organizers').select('id, name').eq('user_id', user!.id).single()
-
-  if (!organizer) {
-    const { data: profile } = await admin
-      .from('profiles').select('name').eq('id', user!.id).single()
-    const { data: newOrg } = await admin
-      .from('organizers')
-      .insert({ user_id: user!.id, name: profile?.name ?? user!.email ?? 'Mon organisation' })
-      .select('id, name')
-      .single()
-    organizer = newOrg
-  }
-
-  if (!organizer) {
-    return (
-      <div className="p-8">
-        <p className="text-base-content/60">Erreur : impossible de charger le compte organisateur.</p>
-      </div>
-    )
-  }
-
-  // ── Tous les événements avec ticket_types et views_count ──────────────────
-  const { data: allEvents } = await supabase
-    .from('events')
-    .select('id, title, event_date, status, views_count, ticket_types(stock_total, stock_remaining)')
-    .eq('organizer_id', organizer.id)
-    .order('event_date', { ascending: false })
-
-  const eventIds = (allEvents ?? []).map((e) => e.id)
-  const eventTitleMap = new Map((allEvents ?? []).map((e) => [e.id, e.title]))
-
-  const totalEvents = allEvents?.length ?? 0
-  const activeEvents = (allEvents ?? []).filter((e) => e.status === 'published').length
-
-  // ── Tous les billets vendus (un seul appel, groupé en JS) ─────────────────
-  let totalRevenue = 0
-  let totalTicketsSold = 0
-  const revenueByEventId = new Map<string, { revenue: number; sold: number }>()
-
-  if (eventIds.length > 0) {
-    const { data: ticketStats } = await supabase
-      .from('tickets')
-      .select('event_id, quantity, total_price')
-      .in('event_id', eventIds)
-      .in('status', ['valid', 'used'])
-
-    for (const t of ticketStats ?? []) {
-      const cur = revenueByEventId.get(t.event_id) ?? { revenue: 0, sold: 0 }
-      cur.revenue += t.total_price
-      cur.sold += t.quantity
-      revenueByEventId.set(t.event_id, cur)
-    }
-
-    totalRevenue = [...revenueByEventId.values()].reduce((s, v) => s + v.revenue, 0)
-    totalTicketsSold = [...revenueByEventId.values()].reduce((s, v) => s + v.sold, 0)
-  }
-
-  // ── Scans aujourd'hui ─────────────────────────────────────────────────────
-  const today = new Date().toISOString().split('T')[0]
-  const fallbackId = '00000000-0000-0000-0000-000000000000'
-  const { count: scansToday } = await supabase
-    .from('ticket_scans')
-    .select('*', { count: 'exact', head: true })
-    .in('event_id', eventIds.length > 0 ? eventIds : [fallbackId])
-    .gte('scanned_at', `${today}T00:00:00Z`)
-
-  // ── Revenue chart (top 6 events) ──────────────────────────────────────────
-  const revenueByEvent: RevenueByEvent[] = (allEvents ?? []).slice(0, 6).map((ev) => ({
-    event_id: ev.id,
-    title: ev.title,
-    revenue: revenueByEventId.get(ev.id)?.revenue ?? 0,
-    tickets_sold: revenueByEventId.get(ev.id)?.sold ?? 0,
-  }))
-
-  // ── Taux de remplissage par événement ─────────────────────────────────────
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const eventsWithFill = (allEvents ?? []).map((ev: any) => {
-    const capacity: number = (ev.ticket_types ?? []).reduce((s: number, tt: { stock_total: number }) => s + tt.stock_total, 0)
-    const sold = revenueByEventId.get(ev.id)?.sold ?? 0
-    const revenue = revenueByEventId.get(ev.id)?.revenue ?? 0
-    const fillRate = capacity > 0 ? Math.round((sold / capacity) * 100) : 0
-    return { id: ev.id, title: ev.title, capacity, sold, revenue, fillRate, status: ev.status }
-  })
-    .filter((ev) => ev.capacity > 0)
-    .sort((a, b) => b.revenue - a.revenue || b.fillRate - a.fillRate)
-    .slice(0, 6)
-
-  // ── Indicateurs globaux ───────────────────────────────────────────────────
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const totalCapacity = (allEvents ?? []).reduce((s, ev: any) =>
-    s + (ev.ticket_types ?? []).reduce((ts: number, tt: { stock_total: number }) => ts + tt.stock_total, 0), 0)
-  const globalFillRate = totalCapacity > 0 ? Math.round((totalTicketsSold / totalCapacity) * 100) : 0
-
-  const totalViews = (allEvents ?? []).reduce((s, ev) => s + ((ev as { views_count?: number }).views_count ?? 0), 0)
-  const conversionRate = totalViews > 0 ? ((totalTicketsSold / totalViews) * 100).toFixed(1) : '—'
-
-  const avgTicketPrice = totalTicketsSold > 0 ? Math.round(totalRevenue / totalTicketsSold) : 0
-
-  // ── Activité récente (derniers scans) ─────────────────────────────────────
-  const { data: recentScans } = await supabase
-    .from('ticket_scans')
-    .select('id, status, scanned_at, event_id, scanner_name, tickets(ticket_number, ticket_types(name), profiles(name))')
-    .in('event_id', eventIds.length > 0 ? eventIds : [fallbackId])
-    .order('scanned_at', { ascending: false })
-    .limit(8)
-
-  return (
-    <>
-      <TopNav
-        title="Vue d'ensemble"
-        subtitle={`Tableau de bord analytique · ${organizer.name}`}
-      />
-
-      <div className="p-8 flex flex-col gap-6">
-
-        {/* ── KPI Cards ──────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatsCard
-            title="Revenus totaux"
-            value={formatPrice(totalRevenue)}
-            subtitle="Billets valides et utilisés"
-            accent="success"
-            icon={
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <line x1="12" y1="1" x2="12" y2="23" />
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </svg>
-            }
-          />
-          <StatsCard
-            title="Billets vendus"
-            value={totalTicketsSold}
-            subtitle={avgTicketPrice > 0 ? `Moy. ${formatPrice(avgTicketPrice)}/billet` : `${totalEvents} événement(s)`}
-            accent="secondary"
-            icon={
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-              </svg>
-            }
-          />
-          <StatsCard
-            title="Événements actifs"
-            value={activeEvents}
-            subtitle={`${totalEvents} au total`}
-            accent="primary"
-            icon={
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            }
-          />
-          <StatsCard
-            title="Scans aujourd'hui"
-            value={scansToday ?? 0}
-            subtitle="Entrées validées"
-            accent="warning"
-            icon={
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" />
-                <path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-                <line x1="7" y1="12" x2="17" y2="12" />
-              </svg>
-            }
-          />
-        </div>
-
-        {/* ── Revenue chart + Taux de remplissage ────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* Revenue chart */}
-          <div className="card bg-base-200 border border-base-300 lg:col-span-2">
-            <div className="card-body gap-2">
-              <div>
-                <h3 className="font-heading font-bold">Performance des ventes</h3>
-                <p className="text-xs text-base-content/50 mt-0.5">Revenus générés par événement</p>
-              </div>
-              <RevenueChart data={revenueByEvent} />
-            </div>
-          </div>
-
-          {/* Taux de remplissage */}
-          <div className="card bg-base-200 border border-base-300">
-            <div className="card-body gap-4">
-              <div>
-                <h3 className="font-heading font-bold">Taux de remplissage</h3>
-                <p className="text-xs text-base-content/50 mt-0.5">Places vendues sur capacité totale</p>
-              </div>
-
-              {eventsWithFill.length === 0 ? (
-                <p className="text-sm text-base-content/40 text-center py-8">Aucune donnée de capacité</p>
-              ) : (
-                <div className="flex flex-col gap-4">
-                  {eventsWithFill.map((ev) => (
-                    <div key={ev.id}>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-sm font-medium truncate flex-1 mr-3" title={ev.title}>
-                          {ev.title.length > 20 ? ev.title.slice(0, 20) + '…' : ev.title}
-                        </span>
-                        <span className={`text-sm font-bold shrink-0 ${
-                          ev.fillRate >= 90 ? 'text-error' :
-                          ev.fillRate >= 60 ? 'text-warning' :
-                          'text-success'
-                        }`}>{ev.fillRate}%</span>
-                      </div>
-                      <div className="w-full h-1.5 bg-base-300 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            ev.fillRate >= 90 ? 'bg-error' :
-                            ev.fillRate >= 60 ? 'bg-warning' :
-                            'bg-success'
-                          }`}
-                          style={{ width: `${Math.min(ev.fillRate, 100)}%` }}
-                        />
-                      </div>
-                      <div className="text-xs text-base-content/40 mt-1">
-                        {ev.sold} / {ev.capacity} places
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Activité récente + Indicateurs clés ────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* Activité récente */}
-          <div className="card bg-base-200 border border-base-300 lg:col-span-2">
-            <div className="card-body gap-3">
-              <div>
-                <h3 className="font-heading font-bold">Activité récente</h3>
-                <p className="text-xs text-base-content/50 mt-0.5">Dernières entrées enregistrées</p>
-              </div>
-
-              {!recentScans || recentScans.length === 0 ? (
-                <p className="text-sm text-base-content/40 text-center py-8">Aucun scan enregistré</p>
-              ) : (
-                <div className="flex flex-col divide-y divide-base-300">
-                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                  {(recentScans as any[]).map((scan) => (
-                    <div key={scan.id} className="flex items-center gap-3 py-2.5">
-
-                      {/* Status icon */}
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        scan.status === 'valid'        ? 'bg-success/10 text-success' :
-                        scan.status === 'already_used' ? 'bg-error/10 text-error' :
-                        'bg-base-300 text-base-content/40'
-                      }`}>
-                        {scan.status === 'valid' ? (
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        ) : scan.status === 'already_used' ? (
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                          </svg>
-                        ) : (
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                            <circle cx="12" cy="12" r="10" />
-                            <line x1="12" y1="8" x2="12" y2="12" />
-                            <line x1="12" y1="16" x2="12.01" y2="16" />
-                          </svg>
-                        )}
-                      </div>
-
-                      {/* Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium truncate">
-                            {scan.tickets?.profiles?.name ?? 'Participant inconnu'}
-                          </span>
-                          <span className={`text-xs px-1.5 py-0.5 rounded-md shrink-0 ${
-                            scan.status === 'valid'        ? 'bg-success/10 text-success' :
-                            scan.status === 'already_used' ? 'bg-error/10 text-error' :
-                            'bg-base-300 text-base-content/50'
-                          }`}>
-                            {scanStatusLabel[scan.status as ScanStatus]}
-                          </span>
-                        </div>
-                        <div className="text-xs text-base-content/50 truncate mt-0.5">
-                          {eventTitleMap.get(scan.event_id) ?? '—'}
-                          {scan.tickets?.ticket_types?.name ? ` · ${scan.tickets.ticket_types.name}` : ''}
-                        </div>
-                      </div>
-
-                      {/* Time */}
-                      <div className="text-xs text-base-content/40 shrink-0 ml-2">
-                        {timeAgo(scan.scanned_at)}
-                      </div>
-
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Indicateurs clés */}
-          <div className="card bg-base-200 border border-base-300">
-            <div className="card-body gap-5">
-              <div>
-                <h3 className="font-heading font-bold">Indicateurs clés</h3>
-                <p className="text-xs text-base-content/50 mt-0.5">Performance globale</p>
-              </div>
-
-              <div className="flex flex-col gap-5">
-
-                {/* Prix moyen */}
-                <div>
-                  <div className="text-xs text-base-content/50 uppercase tracking-wide font-medium mb-1">
-                    Prix moyen / billet
-                  </div>
-                  <div className="text-2xl font-heading font-bold">
-                    {avgTicketPrice > 0 ? formatPrice(avgTicketPrice) : '—'}
-                  </div>
-                </div>
-
-                <div className="h-px bg-base-300" />
-
-                {/* Taux de conversion */}
-                <div>
-                  <div className="text-xs text-base-content/50 uppercase tracking-wide font-medium mb-1">
-                    Taux de conversion
-                  </div>
-                  <div className="text-2xl font-heading font-bold">
-                    {conversionRate}{conversionRate !== '—' ? '%' : ''}
-                  </div>
-                  <div className="text-xs text-base-content/40 mt-0.5">
-                    {totalViews > 0
-                      ? `${new Intl.NumberFormat('fr-FR').format(totalViews)} vues → ${totalTicketsSold} billets`
-                      : 'Aucune vue enregistrée'}
-                  </div>
-                </div>
-
-                <div className="h-px bg-base-300" />
-
-                {/* Remplissage global */}
-                <div>
-                  <div className="text-xs text-base-content/50 uppercase tracking-wide font-medium mb-1">
-                    Remplissage global
-                  </div>
-                  <div className="text-2xl font-heading font-bold">{globalFillRate}%</div>
-                  <div className="w-full h-1.5 bg-base-300 rounded-full overflow-hidden mt-2">
-                    <div
-                      className="h-full bg-primary rounded-full transition-all"
-                      style={{ width: `${Math.min(globalFillRate, 100)}%` }}
-                    />
-                  </div>
-                  <div className="text-xs text-base-content/40 mt-1">
-                    {totalTicketsSold} / {totalCapacity} places
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </>
-  )
+const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})
+const money=(n:number)=>fmt.format(n)+' FCFA'
+type Row={id:string;title:string;event_date:string;event_time:string;status:string;ticket_types:{stock_total:number}[]|null}
+type Ticket={event_id:string;quantity:number;total_price:number}
+export default async function DashboardPage(){
+ const supabase=await createClient()
+ const {data:{user}}=await supabase.auth.getUser()
+ if(!user)redirect('/login')
+ const {data:org,error:orgError}=await supabase.from('organizers').select('id,name').eq('user_id',user.id).single()
+ if(orgError||!org)return <div className="pro-dashboard"><p role="alert">Impossible de charger ton compte organisateur.</p><Link href="/settings">Paramètres du compte</Link></div>
+ const {data:eventsRaw,error:eventError}=await supabase.from('events').select('id,title,event_date,event_time,status,ticket_types(stock_total)').eq('organizer_id',org.id).order('event_date',{ascending:true}).limit(1000)
+ const events=(eventsRaw??[]) as Row[]
+ if(eventError||events.length===1000)return <div className="pro-dashboard"><p role="alert">Données événementielles indisponibles ou couverture incomplète.</p><Link href="/events">Mes événements</Link></div>
+ const ids=events.map(e=>e.id)
+ let tickets:Ticket[]|null=[]
+ if(ids.length){
+  const result=await supabase.from('tickets').select('event_id,quantity,total_price').in('event_id',ids).in('status',['valid','used']).limit(1000)
+  tickets=result.error||!result.data||result.data.length===1000?null:result.data as Ticket[]
+ }
+ const byEvent=new Map<string,{revenue:number;sold:number;paid:number}>()
+ if(tickets)for(const t of tickets){const a=byEvent.get(t.event_id)??{revenue:0,sold:0,paid:0};a.revenue+=t.total_price;a.sold+=t.quantity;if(t.total_price>0)a.paid+=t.quantity;byEvent.set(t.event_id,a)}
+ const gross=tickets?tickets.reduce((n,t)=>n+t.total_price,0):null
+ const paid=tickets?tickets.reduce((n,t)=>n+(t.total_price>0?t.quantity:0),0):null
+ const sold=tickets?tickets.reduce((n,t)=>n+t.quantity,0):null
+ const now=Date.now()
+ const future=events.filter(e=>e.status==='published'&&(eventStart(e)??-Infinity)>now).sort((a,b)=>eventStart(a)!-eventStart(b)!)
+ const next=future[0]
+ const capacity=(e:Row)=>e.ticket_types?.length?e.ticket_types.reduce((n,t)=>n+t.stock_total,0):null
+ const eligible=events.filter(e=>(e.status==='published'||e.status==='past')&&(capacity(e)??0)>0)
+ const cap=eligible.reduce((n,e)=>n+(capacity(e)??0),0)
+ const reserved=eligible.reduce((n,e)=>n+(byEvent.get(e.id)?.sold??0),0)
+ const fill=tickets&&cap>0?reserved/cap*100:null
+ const chart=tickets?events.map(e=>({event_id:e.id,title:e.title,revenue:byEvent.get(e.id)?.revenue??0,tickets_sold:byEvent.get(e.id)?.sold??0})).filter(e=>e.revenue>0).sort((a,b)=>b.revenue-a.revenue).slice(0,6):[]
+ const scans=ids.length?await supabase.from('ticket_scans').select('id,status,scanned_at,event_id').in('event_id',ids).order('scanned_at',{ascending:false}).limit(8):{data:[],error:null}
+ const name=org.name||'Mon organisation'
+ const initials=name.split(/\s+/).slice(0,2).map((x:string)=>x[0]?.toUpperCase()).join('')
+ return <div className="pro-dashboard"><div className="dash-probe dash-stack">
+ <header className="dash-fintech-header"><div className="dash-fintech-brandrow"><span className="dash-fintech-brand">LOOGA PRO</span><time className="dash-fintech-date">{new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'Africa/Abidjan'}).format(now)}</time></div><div className="dash-fintech-identity"><Link href="/settings" className="dash-fintech-avatar" aria-label="Mon organisation">{initials}</Link><div className="dash-fintech-copy"><p>Bonjour 👋</p><h1>{name}</h1></div><Link href="/events" className="dash-live-link">Mes événements</Link></div></header>
+ <DashboardLayout slots={{
+ alertSummary:<h2>Vue d’ensemble</h2>,
+ period:<div className="dash-period-filter"><h2>Vue d’ensemble</h2><p className="dash-muted">Depuis le début · données enregistrées</p></div>,
+ finance:<section className="dash-panel dash-stack" data-tone="dark"><div className="dash-cockpit"><h2 className="dash-muted">Performance financière</h2><div className="dash-kpi-group"><p className="dash-muted">Chiffre d’affaires</p><div className="dash-kpi-value">{gross===null?'—':money(gross)}</div><p className="dash-muted dash-kpi-caption">Billets valides et utilisés · hors frais acheteur selon le modèle existant</p></div><div className="dash-kpi-divider"/><div className="dash-cockpit-metrics"><section className="dash-kpi-group"><h3>Billets payants</h3><strong className="dash-kpi-value">{paid===null?'—':fmt.format(paid)}</strong><p className="dash-muted dash-kpi-caption">{sold===null?'—':fmt.format(sold)} billets au total</p></section><section className="dash-kpi-group"><h3>Remplissage</h3><strong className="dash-kpi-value">{fill===null?'—':fmt.format(fill)+' %'}</strong>{fill!==null&&<div className="dash-fill-track"><div className="dash-fill-bar" style={{width:Math.min(100,fill)+'%'}}/></div>}<p className="dash-muted dash-kpi-caption">{fill===null?'Capacité indisponible':fmt.format(reserved)+' / '+fmt.format(cap)+' places'}</p></section></div><p className="dash-muted dash-kpi-caption">Revenus nets et comparaisons temporelles : données à rapprocher avant affichage.</p></div></section>,
+ balance:<section className="dash-panel dash-stack"><h2>Solde disponible</h2><strong className="dash-kpi-value">—</strong><Link className="dash-live-link" data-variant="secondary" href="/payouts">Consulter les reversements</Link><hr/><h2>Événements à venir</h2><strong className="dash-kpi-value">{future.length}</strong><Link href="/events?status=upcoming">Voir les événements →</Link></section>,
+ events:<section className="dash-panel dash-stack"><div className="dash-upcoming-heading"><h2>Prochains événements</h2><Link href="/events?status=upcoming">Voir tout</Link></div>{next?<><div className="dash-upcoming-main"><div className="dash-upcoming-heading"><span className="dash-upcoming-label">PROCHAIN ÉVÉNEMENT</span><span className="dash-countdown">J−{Math.ceil((eventStart(next)!-now)/86400000)}</span></div><h3>{next.title}</h3><p className="dash-upcoming-label">{new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Abidjan'}).format(eventStart(next)!)}</p><div className="dash-upcoming-metrics"><div><p className="dash-upcoming-label">Billets valides / utilisés</p><strong>{tickets?byEvent.get(next.id)?.sold??0:'—'} / {capacity(next)??'—'}</strong></div><div><p className="dash-upcoming-label">Chiffre d’affaires</p><strong>{tickets?money(byEvent.get(next.id)?.revenue??0):'—'}</strong></div></div><Link className="dash-live-link" href={'/events/'+next.id}>Gérer l’événement →</Link></div>{future.slice(1,3).map(e=><Link className="dash-upcoming-row" key={e.id} href={'/events/'+e.id}><span className="dash-upcoming-date">{new Date(eventStart(e)!).getUTCDate()}</span><span className="dash-upcoming-row-copy"><strong>{e.title}</strong><span className="dash-muted">{e.event_date}</span></span>›</Link>)}</>:<><p>Aucun événement à venir</p><Link className="dash-live-link" href="/events/new">Créer un événement</Link></>}</section>,
+ chart:<section className="dash-panel dash-stack"><h2>Performance des ventes</h2><p className="dash-muted">Chiffre d’affaires par événement · les six plus importants</p>{chart.length?<RevenueChart data={chart}/>:<p className="dash-chart-space">{tickets?'Aucune vente payante enregistrée.':'Données de ventes indisponibles.'}</p>}</section>,
+ alerts:null,
+ actions:<section className="dash-panel dash-stack"><h2>Actions rapides</h2><div className="dash-live-list"><Link href="/events/new">Créer un événement →</Link><Link href="/events">Gérer mes événements →</Link><Link href="/team">Mon équipe →</Link><Link href="/payouts">Reversements →</Link></div></section>,
+ activity:<section className="dash-panel dash-stack"><h2>Activité récente</h2><p className="dash-muted">Derniers contrôles de billets</p>{scans.error?<p role="alert">Activité indisponible.</p>:!scans.data?.length?<p>Aucun scan enregistré.</p>:scans.data.map(s=><div className="dash-activity-row" key={s.id}><span className="dash-activity-icon">✓</span><div className="dash-activity-copy"><strong>{s.status==='valid'?'Entrée validée':s.status==='already_used'?'Billet déjà utilisé':'Contrôle invalide'}</strong><span className="dash-muted">{events.find(e=>e.id===s.event_id)?.title??'Événement'}</span></div><time className="dash-activity-time">{new Date(s.scanned_at).toLocaleDateString('fr-FR',{timeZone:'Africa/Abidjan'})}</time></div>)}</section>
+ }}/></div></div>
 }
