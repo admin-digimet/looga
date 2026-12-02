@@ -24,7 +24,7 @@ export default function DashboardPerformanceChart({snapshot,period}:{snapshot:Da
   {series.hasComparison&&<label className="dash-chart-toggle"><input type="checkbox" checked={showPrevious} onChange={e=>setShowPrevious(e.target.checked)}/> Comparer à la période précédente</label>}
   <p className="dash-muted dash-kpi-caption">{series.bucketDays<=1.01?'Par jour':series.bucketDays<=8?'Par intervalle proche d’une semaine':'Intervalles de '+Math.max(1,Math.round(series.bucketDays))+' jours'} · {label}</p>
   {!visible?<div className="dash-chart-space" role="status"><p className="dash-muted">Aucune valeur pour cet indicateur sur les périodes affichées.</p></div>:<div className="dash-performance-chart">
-   <ResponsiveContainer width="100%" height={260} minWidth={0}>
+   <ResponsiveContainer width="100%" height="100%" minWidth={0}>
     <ComposedChart data={rows} margin={{top:12,right:8,left:0,bottom:8}} accessibilityLayer>
      <CartesianGrid stroke="#E4E1DC" strokeDasharray="3 3" vertical={false}/>
      <XAxis dataKey="label" tick={{fontSize:10,fill:'#57534E'}} tickLine={false} axisLine={false} minTickGap={18}/>

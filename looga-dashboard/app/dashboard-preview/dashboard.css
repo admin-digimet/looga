@@ -298,3 +298,46 @@
 .pro-dashboard .dash-situation-events{width:100%;min-height:44px;cursor:pointer}
 .pro-dashboard .dash-situation-events:hover{background:#FCFBF9}
 @media(max-width:359px){.pro-dashboard .dash-cockpit-metrics{gap:8px}.pro-dashboard .dash-cockpit-metrics section+section{padding-left:8px}.pro-dashboard .dash-situation-icon{width:32px;height:32px}}
+
+/* D17.06 — D16 final density tokens, adaptive to available content width. */
+.pro-dashboard{--dash-radius:16px;--dash-gap:16px;--dash-page-pad:24px;--dash-card-pad:20px;--dash-chart-height:260px;padding:var(--dash-page-pad);min-height:100%}
+.pro-dashboard .dash-panel{padding:var(--dash-card-pad);border-radius:var(--dash-radius);gap:12px}
+.pro-dashboard .dash-panel:has(.dash-cockpit){padding:var(--dash-card-pad);gap:16px}
+.pro-dashboard .dash-cockpit{gap:16px}
+.pro-dashboard .dash-fintech-header{padding:var(--dash-card-pad);border-radius:var(--dash-radius)}
+.pro-dashboard .dash-upcoming-main{border-radius:12px;gap:10px}
+.pro-dashboard :is(.dash-upcoming-row,.dash-context-row,.dash-activity-row){min-height:56px;gap:8px}
+.pro-dashboard :is(.dash-upcoming-row,.dash-context-row){padding:8px}
+.pro-dashboard .dash-activity-row{padding:8px 0}
+.pro-dashboard :is(.dash-context-icon,.dash-activity-icon){width:36px;height:36px}
+.pro-dashboard .dash-alert-item{padding:10px;gap:6px}
+.pro-dashboard .dash-alert-item .dash-button{min-height:44px;padding:6px 8px}
+.pro-dashboard .dash-performance-chart{height:var(--dash-chart-height)}
+.pro-dashboard .dash-chart-space{min-height:120px}
+.pro-dashboard :is(.dash-button,.dash-select,.dash-period-button,.dash-chart-toggle){min-height:44px}
+.pro-dashboard .dash-button{padding:8px 12px}
+.pro-dashboard :is(.dash-chart-details,.dash-demo-settings,.dash-demo-diagnostics) summary{min-height:44px}
+.pro-dashboard .dash-demo-toolbar{gap:6px;padding:8px 12px;border-radius:12px;align-items:center}
+.pro-dashboard .dash-demo-settings:not([open]) summary{font-size:12px}
+.pro-dashboard .dash-demo-label{font-size:11px}
+.pro-dashboard .dash-demo-footer{padding-block:8px}
+.pro-dashboard .dash-header-dialog{max-height:calc(85dvh - env(safe-area-inset-bottom,0px))}
+.pro-dashboard .dash-kpi-value{word-break:normal;overflow-wrap:anywhere}
+.pro-dashboard .dash-cockpit-metrics .dash-trend .dash-kpi-caption{display:block}
+.pro-dashboard .dash-slot :is([tabindex="-1"]){scroll-margin-block:16px}
+@media(max-width:767px){
+ .pro-dashboard{--dash-page-pad:16px;--dash-card-pad:16px;--dash-chart-height:220px}
+ .pro-dashboard .dash-demo-settings{flex:0 1 auto}
+ .pro-dashboard .dash-demo-settings[open]{flex:1 1 100%}
+ .pro-dashboard .dash-period-controls:not(.dash-period-segmented){flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:4px;scroll-padding-inline:4px}
+ .pro-dashboard .dash-period-controls:not(.dash-period-segmented) .dash-period-button{flex:none;padding:8px 10px;font-size:12px;white-space:nowrap}
+ .pro-dashboard .dash-upcoming-metrics strong{font-size:16px}
+}
+@container dash-content (min-width:1000px){
+ .pro-dashboard .dash-layout{grid-template-columns:minmax(0,65fr) minmax(0,35fr)}
+}
+@media(max-width:359px){
+ .pro-dashboard .dash-cockpit-metrics{gap:8px}
+ .pro-dashboard .dash-period-segmented .dash-period-button{font-size:12px}
+ .pro-dashboard .dash-activity-time{margin-left:44px}
+}

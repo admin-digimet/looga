@@ -32,3 +32,12 @@
  .looga-pro-bottom .looga-pro-center{gap:2px}
 }
 @media(min-width:768px){.looga-pro-more{max-width:420px;margin:auto;inset:0;border-radius:16px}}
+
+/* D17.06 — bottom navigation occupies its own viewport row; no content overlay. */
+.looga-pro-content{overscroll-behavior-y:contain;scroll-padding-block:16px}
+.looga-pro-more:not([open]){display:none}
+@media(max-width:767px){
+ .looga-pro-shell{flex-direction:column}
+ .looga-pro-shell .looga-pro-content{order:0;padding-bottom:0}
+ .looga-pro-shell .looga-pro-bottom{order:1;position:relative;inset:auto;flex:none;width:100%;padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px))}
+}
