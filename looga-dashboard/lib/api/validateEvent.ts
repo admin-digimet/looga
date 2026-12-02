@@ -10,6 +10,7 @@ interface TicketTypeInput {
 
 interface EventInput {
   title?: unknown
+  description?: unknown
   category?: unknown
   event_date?: unknown
   event_time?: unknown
@@ -69,7 +70,10 @@ export function validateTicketTypes(list: unknown, requireFull: boolean): string
 
 /** Validation complète d'un payload de CRÉATION d'événement. Renvoie un message d'erreur ou null. */
 export function validateEventCreate(body: EventInput): string | null {
-  if (!isNonEmptyString(body.title)) return 'Le titre de l’événement est requis.'
+  if (!body || typeof body !== 'object') return 'Événement invalide.'
+  if (typeof body.title !== 'string' || !body.title.trim() || body.title.length > 100) return 'Le titre doit contenir entre 1 et 100 caractères.'
+  if (body.status != null && !['draft', 'published', 'cancelled'].includes(String(body.status))) return 'Le statut de publication est invalide.'
+  if ((body.status == null || body.status === 'published') && !isNonEmptyString(body.description)) return 'La description est requise pour publier.'
   if (!isNonEmptyString(body.category)) return 'La catégorie est requise.'
   const dateError = validateEventDateTime(body.event_date, body.event_time)
   if (dateError) return dateError
