@@ -62,11 +62,12 @@ export default function EventLivePreview(data: LivePreviewProps) {
     return <div className="flex flex-wrap gap-1" role="group" aria-label="Format de prévisualisation">{modes.map(m=><button key={m.id} type="button" aria-pressed={m.id===mode} className={'btn btn-sm '+(m.id===mode?'btn-primary':'btn-outline !text-white !border-white/30')} onClick={()=>{if(m.id==='desktop'&&!inDialog) openPreview(m.id);else setMode(m.id)}}>{m.label}</button>)}</div>
   }
   return <>
+    <button id="studio-mobile-preview-trigger" type="button" hidden onClick={()=>openPreview('mobile')}>Ouvrir la fiche mobile</button>
     {controls(false)}
     <p className="my-2 text-xs text-[#D6D3D1]">Aperçu indicatif de la Webapp · achat désactivé</p>
     <PreviewContent data={data} mode={mode==='desktop'?'mobile':mode} />
     <button type="button" className="btn btn-outline !text-white !border-white/30 w-full mt-3" onClick={()=>openPreview()}>Agrandir l’aperçu</button>
-    <dialog ref={dialog} aria-label="Prévisualisation de l’événement" className="fixed inset-0 m-auto w-[min(96vw,1200px)] max-w-none max-h-[94dvh] overflow-auto rounded-xl bg-[#202020] text-white p-4 backdrop:bg-black/75">
+    <dialog ref={dialog} aria-label="Prévisualisation de l’événement" className="studio-live-dialog fixed inset-0 m-auto w-[min(96vw,1200px)] max-w-none max-h-[94dvh] overflow-auto rounded-xl bg-[#202020] text-white p-4 backdrop:bg-black/75">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4"><h2 className="text-lg font-bold">Live Studio</h2>{controls(true)}<button type="button" className="btn btn-outline !text-white !border-white/30" onClick={()=>dialog.current?.close()}>Fermer ×</button></div>
       <p className="mb-3 text-xs text-[#D6D3D1]">Aperçu indicatif · aucune transaction possible</p>
       <div className={mode==='desktop'?'overflow-x-auto':''}><div className={mode==='desktop'?'min-w-[760px]':''}><PreviewContent data={data} mode={mode} expanded /></div></div>
