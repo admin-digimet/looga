@@ -42,3 +42,45 @@ jobs:
             echo "Unexpected service access in preview"
             exit 1
           fi
+
+  events-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install app dependencies
+        working-directory: looga-dashboard
+        run: npm ci --no-audit --no-fund
+      - name: Install isolated browser dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/events-browser-deps" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/events-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Start local-only preview in disposable checkout
+        working-directory: looga-dashboard
+        run: |
+          # Disable authentication proxy only in the disposable CI checkout.
+          # Never modify tracked source or use any real Supabase credentials.
+          mv proxy.ts "$RUNNER_TEMP/events-proxy.ts"
+          npm run dev -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/events-server.log" 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3100/events-preview > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/events-server.log"
+          exit 1
+      - name: Browser recipe
+        working-directory: looga-dashboard
+        run: NODE_PATH="$RUNNER_TEMP/events-browser-deps/node_modules" RECIPE_OUTPUT="$RUNNER_TEMP/events-browser-output" node lib/events/browser-recipe.cjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: events-browser-recipe
+          path: |
+            ${{ runner.temp }}/events-browser-output
+            ${{ runner.temp }}/events-server.log

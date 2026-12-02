@@ -5,7 +5,7 @@ import EventsPreviewShell from '@/components/events/preview/EventsPreviewShell'
 import './events-preview.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Looga Pro — Événements Preview E14.05', robots: { index: false, follow: false } }
+export const metadata = { title: 'Looga Pro — Événements Preview E14.14', robots: { index: false, follow: false } }
 
 export default function EventsPreviewLayout({ children }: { children: ReactNode }) {
   if (!canViewEventsPreview({ nodeEnv: process.env.NODE_ENV, vercelEnv: process.env.VERCEL_ENV, branch: process.env.VERCEL_GIT_COMMIT_REF })) notFound()

@@ -5,3 +5,6 @@ Future lots: data contracts and deterministic fixtures, list, command center, st
 
 ## E14.13 consolidation
 Automated cross-module recipe covers S01–S15, totals, pagination, simulation consistency, contextual destinations and UTC calendar boundaries. Preview remains local and ephemeral: no Supabase, no production promotion. Existing secondary actions without implemented destinations are explicitly simulated; studio editing, sharing, exporting and public pages are not connected. Browser recipe still required: 360/390/768/1024/1440px; keyboard navigation, dialogs, screen reader labels, charts, overflow, all 15 scenarios, return to filtered list and live assignment/scan/withdrawal. Build success does not replace browser recipe.
+
+## E14.14
+Chromium browser recipe at 360, 390, 768, 1024 and 1440 pixels. Screenshots and JSON report uploaded by CI. The authentication proxy is moved only in the disposable CI checkout to avoid live Supabase; deployed proxy and production guard remain unchanged. Visual inspection of screenshots and authenticated deployment are separate checks.
