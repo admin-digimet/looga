@@ -24,6 +24,9 @@ async function main(){
  await page.goto(origin+'/',{waitUntil:'networkidle'})
  assert.equal(new URL(page.url()).pathname,'/')
  await page.getByRole('heading',{name:'Performance financière',exact:true}).waitFor()
+ assert.equal(await page.getByRole('heading',{name:'Vue d’ensemble',exact:true}).count(),1)
+ assert.equal(await page.getByText(/selon le modèle existant|données à rapprocher avant affichage/i).count(),0)
+
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
  assert.equal(await page.locator('.pro-dashboard').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
  await page.screenshot({path:path.join(out,width+'-dashboard.png'),fullPage:true})
