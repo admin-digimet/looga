@@ -295,3 +295,17 @@
  .events-preview-shell .ep-demo-controls{gap:6px}
  .events-preview-shell .ep-list-hero{padding-block:10px}
 }
+
+/* E14.18.06.03 — independently actionable horizontal counters. */
+.events-preview-shell .ep-list-counts button{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 12px;border:1px solid var(--ep-line)}
+.events-preview-shell .ep-list-counts button .ep-count-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;background:#FFF0E8;border-radius:8px}
+.events-preview-shell .ep-list-counts button .ep-count-copy{display:grid;gap:1px;min-width:0}
+.events-preview-shell .ep-list-counts button .ep-count-copy strong{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.events-preview-shell .ep-list-counts button[aria-pressed=true]{background:#FFF0E8;border-color:#FF5C1A}
+.events-preview-shell .ep-list-counts button[aria-pressed=true] .ep-count-icon{background:#FF5C1A}
+.events-preview-shell .ep-list-counts button[aria-pressed=true] svg{color:#191919}
+@media(max-width:480px){
+ .events-preview-shell .ep-list-counts button{flex-direction:column;justify-content:center;gap:4px;padding:6px 3px;text-align:center}
+ .events-preview-shell .ep-list-counts button .ep-count-copy strong{justify-content:center;font-size:20px}
+ .events-preview-shell .ep-list-counts button .ep-count-icon{width:28px;height:28px}
+}
