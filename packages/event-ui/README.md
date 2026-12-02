@@ -1,12 +1,15 @@
 # Looga event-ui
 
-V01 source-sharing probe for looga-webapp and looga-dashboard.
-Both apps resolve @looga/event-ui to this directory through tsconfig paths.
-No root workspace, dependency upgrades, backend imports or database changes.
-The /visual-probe routes are temporary compilation and Tailwind checks; remove
-them before release. A successful build of both apps is required before V02.
-V01 deliberately avoids external runtime imports in the shared source.
-Before introducing JSX, hooks or icon libraries, verify their resolution from
-shared source with each app's own installed dependencies (and no duplicate React).
-For Vercel app-specific root directories, the build must include repository
-files outside the configured Root Directory.
+Shared source module for looga-webapp and looga-dashboard.
+Both apps resolve @looga/event-ui via tsconfig paths; no root workspace or backend imports.
+
+## V02
+- Import styles/index.css in each app's global stylesheet.
+- Wrap public event presentation in .looga-event-theme. Existing admin styles are unchanged.
+- Create primitives once per host module with createEventUi(React), using that app's React runtime.
+- The temporary /visual-probe route demonstrates tokens and primitives; remove it before release.
+- No external icon library or additional React installation is required.
+
+Vercel must include source files outside each app's Root Directory.
+Both builds and both preview routes must be verified before proceeding.
+V03 will extend responsive layout and overlay behavior.

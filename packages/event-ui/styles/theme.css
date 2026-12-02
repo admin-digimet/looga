@@ -1,0 +1,139 @@
+.looga-event-theme {
+  color-scheme: dark;
+  background: var(--looga-event-bg);
+  color: var(--looga-text);
+  font-family: var(--looga-font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.looga-event-theme :is(h1,h2,h3,h4,h5,h6) {
+  font-family: var(--looga-font-heading);
+  color: var(--looga-text);
+  overflow-wrap: anywhere;
+}
+.looga-event-theme .looga-ui-card {
+  background: var(--looga-event-card);
+  border: 1px solid var(--looga-event-border);
+  border-radius: var(--looga-radius-card);
+  padding: 16px;
+  min-width: 0;
+}
+.looga-event-theme .looga-ui-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--looga-touch-target);
+  min-width: var(--looga-touch-target);
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--looga-radius-button);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--looga-transition), color var(--looga-transition), border-color var(--looga-transition);
+}
+.looga-event-theme .looga-ui-button[data-variant="primary"] {
+  background: var(--looga-accent);
+  color: var(--looga-on-accent);
+}
+.looga-event-theme .looga-ui-button[data-variant="secondary"] {
+  background: transparent;
+  color: var(--looga-text);
+  border-color: var(--looga-text-muted);
+}
+.looga-event-theme .looga-ui-button[data-variant="tertiary"] {
+  background: transparent;
+  color: var(--looga-accent-soft);
+}
+.looga-event-theme .looga-ui-button:not(:disabled):hover[data-variant="primary"] { background: var(--looga-accent-soft); }
+.looga-event-theme .looga-ui-button:not(:disabled):hover:is([data-variant="secondary"],[data-variant="tertiary"]) { background: var(--looga-event-surface); }
+.looga-event-theme .looga-ui-button:disabled {
+  background: var(--looga-disabled-bg);
+  color: var(--looga-text-muted);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+.looga-event-theme :is(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid var(--looga-accent-soft);
+  outline-offset: 3px;
+}
+.looga-event-theme .looga-ui-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: looga-ui-spin .8s linear infinite;
+}
+@keyframes looga-ui-spin { to { transform: rotate(360deg); } }
+.looga-event-theme .looga-ui-skeleton {
+  background: var(--looga-event-surface);
+  border-radius: var(--looga-radius-button);
+  max-width: 100%;
+  animation: looga-ui-pulse 1.6s ease-in-out infinite;
+}
+@keyframes looga-ui-pulse { 50% { opacity: .55; } }
+.looga-event-theme .looga-ui-status {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  background: var(--looga-event-card);
+  border: 1px solid currentColor;
+  border-radius: var(--looga-radius-card);
+}
+.looga-event-theme .looga-ui-status[data-tone="success"] { color: var(--looga-success); }
+.looga-event-theme .looga-ui-status[data-tone="warning"] { color: var(--looga-warning); }
+.looga-event-theme .looga-ui-status[data-tone="error"] { color: var(--looga-error); }
+.looga-event-theme .looga-ui-status[data-tone="info"] { color: var(--looga-info); }
+.looga-event-theme .looga-ui-status p { color: var(--looga-text-body); margin-top: 4px; overflow-wrap: anywhere; }
+.looga-event-theme .looga-ui-status strong { overflow-wrap: anywhere; }
+.looga-event-theme .looga-ui-status-icon {
+  flex: 0 0 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.looga-event-theme .looga-ui-empty {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+}
+.looga-event-theme .looga-ui-empty p { color: var(--looga-text-body); }
+.looga-event-theme .looga-ui-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 32px), 560px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border: 1px solid var(--looga-event-border);
+  border-radius: var(--looga-radius-card);
+  background: var(--looga-event-card);
+  color: var(--looga-text);
+}
+.looga-event-theme .looga-ui-dialog::backdrop { background: rgb(0 0 0 / 75%); }
+.looga-event-theme .looga-ui-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.looga-event-theme .looga-ui-dialog-header h2 { font-size: 20px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .looga-event-theme .looga-ui-button { transition: none; }
+  .looga-event-theme :is(.looga-ui-spinner,.looga-ui-skeleton) { animation: none; }
+}

@@ -1,0 +1,26 @@
+.looga-event-theme {
+  --looga-event-bg: #130D1C;
+  --looga-event-card: #24152F;
+  --looga-event-surface: #30243D;
+  --looga-event-border: #45354F;
+  --looga-accent: #FF5C1A;
+  --looga-accent-soft: #FF9A70;
+  --looga-on-accent: #191919;
+  --looga-text: #FFFFFF;
+  --looga-text-body: #C6BCD0;
+  --looga-text-muted: #B9AEC7;
+  --looga-success: #86D8B2;
+  --looga-warning: #FCD34D;
+  --looga-error: #FCA5A5;
+  --looga-info: #C4B5FD;
+  --looga-premium: #E7C875;
+  --looga-inactive: #81748D;
+  --looga-disabled-bg: #352D3E;
+  --looga-space-unit: 4px;
+  --looga-radius-card: 12px;
+  --looga-radius-button: 8px;
+  --looga-touch-target: 48px;
+  --looga-transition: 180ms;
+  --looga-font-body: var(--font-dm-sans, "DM Sans"), system-ui, sans-serif;
+  --looga-font-heading: var(--font-syne, "Syne"), system-ui, sans-serif;
+}
