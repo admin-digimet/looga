@@ -132,3 +132,17 @@
 .events-preview-shell .ep-ticketing h3{font-weight:700}
 .events-preview-shell .ep-reservation-list{display:grid;gap:6px}
 .events-preview-shell .ep-reservation-list>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ep-line);padding:8px}
+
+.events-preview-shell .ep-participants{display:grid;gap:16px;min-width:0}
+.events-preview-shell .ep-participant-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.events-preview-shell .ep-participant-filters label{display:grid;gap:4px;font-size:13px;min-width:0}
+.events-preview-shell .ep-participant-filters :is(input,select){min-height:44px;border:1px solid var(--ep-line);border-radius:8px;padding:8px;min-width:0;background:white;color:#191919}
+.events-preview-shell .ep-participant-table{display:grid;gap:4px;min-width:0}
+.events-preview-shell :is(.ep-participant-header,.ep-participant-row){display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr)) minmax(64px,.6fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--ep-line);overflow-wrap:anywhere;font-size:13px}
+.events-preview-shell .ep-participant-header{font-weight:700;background:#F4F3EF}
+.events-preview-shell .ep-participant-row small{display:block;color:#57534E}
+.events-preview-shell .ep-participant-detail{display:grid;gap:8px}
+.events-preview-shell .ep-participant-detail>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.events-preview-shell .ep-participant-detail dd{text-align:right;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:1050px){.events-preview-shell .ep-participant-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.events-preview-shell .ep-participant-header{display:none}.events-preview-shell .ep-participant-row{grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ep-line);border-radius:10px;padding:12px}.events-preview-shell .ep-participant-row>[role=cell]:first-child{grid-column:1/-1}.events-preview-shell .ep-participant-row>[role=cell]:last-child{grid-column:1/-1}}

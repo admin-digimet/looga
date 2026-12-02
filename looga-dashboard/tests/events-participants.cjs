@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript')
+const cache=new Map()
+function load(name){if(cache.has(name))return cache.get(name).exports;const mod={exports:{}};cache.set(name,mod);new Function('module','exports','require',ts.transpileModule(fs.readFileSync('lib/events/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(mod,mod.exports,p=>load(p.replace(/^\.\//,'')));return mod.exports}
+const {participantModel,emptyParticipantFilters}=load('participants-model'),{fixture}=load('fixtures')
+const get=(d,id,patch={},page=1)=>participantModel(d,id,{...emptyParticipantFilters,...patch},page)
+test('participants scoped by event, paginated and searched by reference',()=>{const d=fixture('S05'),m=get(d,'babi');assert.equal(m.total,240);assert.equal(m.rows.length,20);assert.equal(m.pages,12);assert.equal(get(d,'babi',{},99).page,12);assert.equal(get(d,'babi',{query:'babi-r239'}).matched,1);assert.equal(get(d,'babi',{category:'afro-standard'}).matched,0)})
+test('multiplace and partial entry distinguish buyers and places',()=>{const d=fixture('S13'),m=get(d,'multi',{entry:'partial'});assert.equal(m.buyers,1);assert.equal(m.places,5);assert.equal(m.entered,3);assert.equal(m.rows[0].entry,'partial')})
+test('pending and cancelled excluded from confirmed counts and entry states',()=>{const d=fixture('S05');d.reservations[0].status='pending';d.reservations[1].status='cancelled';const m=get(d,'babi',{status:'pending'});assert.equal(m.confirmed,238);assert.equal(m.rows[0].entry,'unavailable');assert.equal(get(d,'babi',{entry:'unavailable'}).matched,2)})
+test('accent insensitive name search and no result',()=>{const d=fixture('S05');d.reservations[0].buyerName='Éléonore';assert.equal(get(d,'babi',{query:'eleonore'}).matched,1);assert.equal(get(d,'babi',{query:'absent'}).matched,0)})
+test('valid scans only and complete entries',()=>{const d=fixture('S09'),m=get(d,'babi',{entry:'complete'});assert.equal(m.matched,185);assert.equal(m.entered,185);assert.equal(get(d,'babi',{entry:'none'}).matched,55)})
