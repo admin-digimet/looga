@@ -1,0 +1,22 @@
+'use client'
+import {useState} from 'react'
+import type {Dataset,DemoEvent,Scan} from '@/lib/events/types'
+import {entryModel,assignedAgents,simulateScan} from '@/lib/events/entries-model'
+import {lifecycle} from '@/lib/events/lifecycle'
+const labels:Record<Scan['result'],string>={valid:'Validé',duplicate:'Doublon',invalid:'Invalide'}
+const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})
+const date=(v:string)=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'medium',timeZone:'Africa/Abidjan'}).format(new Date(v))
+export default function EventEntries({data,event,onChange,onReset}:{data:Dataset;event:DemoEvent;onChange:(d:Dataset)=>void;onReset:()=>void}){
+ const m=entryModel(data,event.id),agents=assignedAgents(data,event.id),live=lifecycle(event,data.asOf)==='live'
+ const [reference,setReference]=useState(''),[agent,setAgent]=useState(agents[0]?.id??''),[quantity,setQuantity]=useState('1'),[message,setMessage]=useState(''),[filter,setFilter]=useState<'all'|Scan['result']>('all'),[agentFilter,setAgentFilter]=useState(''),[page,setPage]=useState(1)
+ const rows=m.journal.filter(s=>(filter==='all'||s.result===filter)&&(!agentFilter||s.agentId===agentFilter)),pages=Math.max(1,Math.ceil(rows.length/20)),current=Math.min(page,pages)
+ return <div className="ep-entries">
+ <p>{live?'Suivi des entrées · temps réel simulé':'Historique des entrées · consultation uniquement'}</p>
+ <div className="ep-command-kpis">{[['Entrées validées',m.entered],['Places non utilisées',m.notAdmitted],['Taux d’admission',m.admissionRate===null?'Indisponible':fmt.format(m.admissionRate)+' %'],['Scans refusés',m.refused],['Doublons',m.duplicates],['Invalides',m.invalid]].map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+ {live&&<form className="ep-entry-simulator" onSubmit={e=>{e.preventDefault();const r=simulateScan(data,event,reference,agent,Number(quantity));onChange(r.data);setMessage(r.message);setPage(1);setFilter('all');setAgentFilter('')}}><h3>Simuler un contrôle</h3><p>Référence de réservation fictive. Aucun QR réel ni caméra.</p><div className="ep-participant-filters"><label>Référence<input required value={reference} onChange={e=>setReference(e.target.value)} placeholder="Ex. babi-r185"/></label><label>Agent<select required value={agent} onChange={e=>setAgent(e.target.value)}><option value="">Choisir</option>{agents.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>Places<input type="number" min="1" step="1" required value={quantity} onChange={e=>setQuantity(e.target.value)}/></label></div><div className="ep-action-bar"><button className="ep-primary" type="submit" disabled={!agents.length}>Simuler le scan</button><button className="ep-secondary" type="button" onClick={()=>{onReset();setMessage('Simulation réinitialisée.');setPage(1)}}>Réinitialiser la simulation</button></div>{message&&<p role="status">{message}</p>}</form>}
+ <h3>Activité des agents</h3>{m.agents.length===0?<p>Aucun agent enregistré.</p>:<div className="ep-ticket-categories">{m.agents.map(a=><div className="ep-ticket-category" key={a.id}><strong>{a.name}</strong><span>{a.scans} scans · {a.refused} refus</span></div>)}</div>}
+ <h3>Journal des scans</h3><div className="ep-participant-filters"><label>Résultat<select value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(1)}}><option value="all">Tous</option>{Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>Agent<select value={agentFilter} onChange={e=>{setAgentFilter(e.target.value);setPage(1)}}><option value="">Tous</option>{m.agents.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label></div>
+ <p role="status">{rows.length} scan(s)</p>{rows.length===0?<p>Aucun scan correspondant.</p>:<div className="ep-scan-list">{rows.slice((current-1)*20,current*20).map(s=><article key={s.id}><strong data-result={s.result}>{labels[s.result]}</strong><span>{s.reservationId??'Référence inconnue'}</span><span>{m.agents.find(a=>a.id===s.agentId)?.name??s.agentId}</span><span>{s.admittedQuantity} entrée(s)</span><small>{date(s.at)}</small></article>)}</div>}
+ {pages>1&&<nav className="ep-pagination" aria-label="Pagination des scans"><button className="ep-secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Précédent</button><span>{current} / {pages}</span><button className="ep-secondary" disabled={current===pages} onClick={()=>setPage(current+1)}>Suivant</button></nav>}
+ </div>
+}
