@@ -25,13 +25,13 @@ export function fixture(id:Exclude<ScenarioId,'S15'>):Dataset{
  case 'S03':add(d,'draft','New Year Party',0,200,5000,{status:'draft'});break
  case 'S04':add(d,'babi','Babi Music Festival',0,500,5000);break
  case 'S05':add(d,'babi','Babi Music Festival',240,500,5000);addAgents(d,'babi',2);add(d,'afro','Afro House Night',180,200,5000,{category:'club',startsAt:'2026-12-20T20:00:00Z',endsAt:'2026-12-21T03:00:00Z'});add(d,'brunch','Sunday Brunch',35,150,0,{category:'food',startsAt:'2026-12-27T11:00:00Z',endsAt:'2026-12-27T16:00:00Z'});break
- case 'S06':add(d,'afro','Afro House Night',180,200,5000);break
+ case 'S06':add(d,'afro','Afro House Night',180,200,5000,{category:'club'});break
  case 'S07':add(d,'babi','Babi Music Festival',500,500,5000);break
  case 'S08':add(d,'babi','Babi Music Festival',240,500,5000,{startsAt:'2026-12-03T19:00:00Z',endsAt:'2026-12-04T02:00:00Z'});break
  case 'S09':add(d,'babi','Babi Music Festival',240,500,5000,{startsAt:'2026-12-02T19:00:00Z',endsAt:'2026-12-03T02:00:00Z'});addAgents(d,'babi',4);scan(d,'babi',185,'2026-12-02T19:42:00Z',8);break
  case 'S10':add(d,'babi','Babi Music Festival',480,500,5000,{startsAt:'2026-12-01T19:00:00Z',endsAt:'2026-12-02T02:00:00Z'});addAgents(d,'babi',4);scan(d,'babi',452,'2026-12-01T21:00:00Z',12);break
  case 'S11':add(d,'sunset','Sunset Party',12,100,5000,{status:'cancelled'});break
- case 'S12':add(d,'brunch','Sunday Brunch',35,150,0);break
+ case 'S12':add(d,'brunch','Sunday Brunch',35,150,0,{category:'food'});break
  case 'S13':add(d,'multi','Group Night',1,10,3333,{startsAt:'2026-12-02T19:00:00Z',endsAt:'2026-12-03T02:00:00Z'});d.reservations[0].quantity=5;addAgents(d,'multi',1);d.scans.push({id:'partial',eventId:'multi',reservationId:'multi-r0',agentId:'agent-0',at:'2026-12-02T19:30:00Z',result:'valid',admittedQuantity:3},{id:'duplicate',eventId:'multi',reservationId:'multi-r0',agentId:'agent-0',at:'2026-12-02T19:31:00Z',result:'duplicate',admittedQuantity:0});break
  case 'S14':for(let i=0;i<65;i++)add(d,'event-'+i,'Événement '+String(i+1).padStart(2,'0'),i%5,100,5000);break
  }

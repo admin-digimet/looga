@@ -71,3 +71,22 @@
 .events-preview-shell .ep-pagination button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:1050px){.events-preview-shell .ep-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.events-preview-shell .ep-sort{width:100%}.events-preview-shell .ep-filter-fields{grid-template-columns:minmax(0,1fr)}}
+
+.events-preview-shell .ep-card{padding:0;gap:0;overflow:hidden}
+.events-preview-shell .ep-card-body{padding:16px;display:grid;gap:12px;min-width:0}
+.events-preview-shell .ep-art{display:block;width:58px;height:58px;flex:none;border-radius:9px;overflow:hidden}
+.events-preview-shell .ep-featured>.ep-art{width:100%;height:auto;aspect-ratio:2.8;border-radius:0}
+.events-preview-shell .ep-art-empty{display:grid;place-items:center;background:#E9E6E1;color:#78716C}
+.events-preview-shell .ep-event-heading{align-items:flex-start}
+.events-preview-shell .ep-event-ident{flex:1}
+.events-preview-shell .ep-countdown{background:#FFF0E8;color:#92400E;font-size:12px;font-weight:700;padding:6px 8px;border-radius:6px;flex:none}
+.events-preview-shell .ep-featured .ep-countdown{background:#FF5C1A;color:#191919}
+.events-preview-shell .ep-card[data-state=live] .ep-event-state{color:#126B59;font-weight:700}
+.events-preview-shell .ep-featured[data-state=live] .ep-event-state{color:#86D8B2}
+.events-preview-shell .ep-card[data-state=live] .ep-progress span{background:#16836D}
+.events-preview-shell .ep-card[data-state=cancelled] .ep-event-state{color:#B91C1C;font-weight:700}
+.events-preview-shell .ep-card-note{font-size:13px;color:#57534E}
+.events-preview-shell .ep-featured .ep-card-note{color:#D6D3D1}
+.events-preview-shell .ep-stock{font-size:13px;color:#92400E;background:#FFF7ED;padding:8px 10px;border-radius:7px;font-weight:600}
+.events-preview-shell .ep-stock[data-stock=full]{color:#126B59;background:#ECFDF5}
+@media(max-width:400px){.events-preview-shell .ep-card-body{padding:12px}.events-preview-shell .ep-art{width:44px;height:44px}.events-preview-shell .ep-event-heading{gap:8px}}
