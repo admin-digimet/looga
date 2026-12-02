@@ -41,6 +41,10 @@ function makeSnapshot(scenario: Exclude<PreviewScenario, 'unavailable'>): Dashbo
       { id: 'demo-sale-5', eventId: 'demo-event-5', confirmedAt: '2026-10-10T10:00:00Z', quantity: 100, grossXof: 500000, organizerFeeXof: 40000, refundedXof: 0, refundedFeeXof: 0, refundedQuantity: 0, status: 'confirmed' },
     ] : [],
     activities: active ? [
+      { id: 'demo-activity-3', category: 'team', title: 'Membre ajouté', detail: 'Agent de contrôle · Babi Music Festival', occurredAt: '2026-12-02T09:00:00Z' },
+      { id: 'demo-activity-4', category: 'finance', title: 'Reversement confirmé', detail: 'Babi Live — novembre · historique fictif', occurredAt: '2026-12-02T10:30:00Z' },
+      { id: 'demo-activity-5', category: 'sales', title: 'Réservation gratuite confirmée', detail: '35 billets · Sunday Brunch', occurredAt: '2026-12-01T11:00:00Z' },
+      { id: 'demo-activity-6', category: 'sales', title: 'Vente confirmée', detail: '240 billets · Babi Music Festival', occurredAt: '2026-11-30T10:00:00Z' },
       { id: 'demo-activity-1', category: 'sales', title: 'Nouvelle vente', detail: 'Afro House Night', occurredAt: '2026-12-01T10:00:00Z' },
       { id: 'demo-activity-2', category: 'events', title: 'Événement publié', detail: 'Sunday Brunch', occurredAt: '2026-11-29T10:00:00Z' },
     ] : [],

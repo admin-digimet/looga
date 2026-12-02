@@ -145,3 +145,17 @@
 .pro-dashboard .dash-upcoming-row-copy{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
 .pro-dashboard .dash-upcoming-row-copy .dash-muted{font-size:12px}
 @container dash-content (max-width:300px){.pro-dashboard .dash-upcoming-metrics{grid-template-columns:1fr}}
+
+/* D10 — Activity feed. */
+.pro-dashboard .dash-activity-list{display:grid;gap:0;min-width:0}
+.pro-dashboard .dash-activity-row{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;min-width:0;width:100%;padding:10px 0;border-bottom:1px solid var(--dash-border);background:transparent;color:var(--dash-text);cursor:pointer}
+.pro-dashboard .dash-activity-row:last-child{border-bottom:0}
+.pro-dashboard .dash-activity-row:hover{background:var(--dash-field)}
+.pro-dashboard .dash-activity-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:var(--dash-orange-soft);color:var(--dash-orange-text)}
+.pro-dashboard .dash-activity-icon[data-category="sales"],.pro-dashboard .dash-activity-icon[data-category="finance"]{color:#126B59;background:#ECFDF5}
+.pro-dashboard .dash-activity-icon[data-category="team"]{color:#1D4ED8;background:#EFF6FF}
+.pro-dashboard .dash-activity-copy{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+.pro-dashboard .dash-activity-copy .dash-muted,.pro-dashboard .dash-activity-category,.pro-dashboard .dash-activity-time{font-size:12px}
+.pro-dashboard .dash-activity-category{color:var(--dash-muted)}
+.pro-dashboard .dash-activity-time{max-width:80px;text-align:right;flex-shrink:0}
+@container dash-content (max-width:360px){.pro-dashboard .dash-activity-row{flex-wrap:wrap}.pro-dashboard .dash-activity-time{margin-left:50px;max-width:none;text-align:left}}

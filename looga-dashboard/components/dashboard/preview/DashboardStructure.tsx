@@ -1,5 +1,6 @@
 import type { DashboardPeriod, DashboardSnapshot } from '@/lib/dashboard/model'
 import { periodAnalysis } from '@/lib/dashboard/periods'
+import DashboardActivityFeed from './DashboardActivityFeed'
 import DashboardUpcoming from './DashboardUpcoming'
 import DashboardPerformanceChart from './DashboardPerformanceChart'
 import DashboardPeriodFilter from './DashboardPeriodFilter'
@@ -27,6 +28,6 @@ export default function DashboardStructure({ snapshot, period, onPeriodChange, o
   chart: <DashboardPerformanceChart snapshot={snapshot} period={period}/>,
   alerts: <Pending title="Actions prioritaires" lot="D11"/>,
   actions: <Pending title="Actions rapides" lot="D12"/>,
-  activity: <Pending title="Activité récente" lot="D10" detail="Fil chronologique et filtres à intégrer."/>
+  activity: <DashboardActivityFeed snapshot={snapshot}/>
  }}/><dialog ref={payoutDialog} className="dash-header-dialog" aria-labelledby="dash-payout-title"><div className="dash-stack"><h2 id="dash-payout-title">Reversement · démonstration</h2><p>Cette action sera connectée au parcours de reversement après intégration serveur. Aucun retrait réel ni demande ne sont effectués.</p><DashboardButton onClick={()=>payoutDialog.current?.close()}>Fermer</DashboardButton></div></dialog></>
 }
