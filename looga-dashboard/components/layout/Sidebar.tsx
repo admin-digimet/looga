@@ -69,7 +69,11 @@ const navItems = [
 export default function Sidebar() {
   const pathname = usePathname()
   const router = useRouter()
-  const [collapsed, setCollapsed] = useState(false)
+  const [defaultCollapsed, setDefaultCollapsed] = useState(false)
+  const [studioCollapsed, setStudioCollapsed] = useState(true)
+  const isStudio = pathname === '/events/new'
+  const collapsed = isStudio ? studioCollapsed : defaultCollapsed
+  const setCollapsed = isStudio ? setStudioCollapsed : setDefaultCollapsed
 
   async function handleLogout() {
     const supabase = createClient()
@@ -81,25 +85,26 @@ export default function Sidebar() {
   return (
     <aside
       className={`
-        h-full bg-base-200 border-r border-base-300 flex flex-col flex-shrink-0
-        transition-all duration-300 ease-in-out
-        ${collapsed ? 'w-16' : 'w-64'}
+        h-full border-r flex flex-col flex-shrink-0
+        ${isStudio ? 'bg-[#181818] text-white border-[#333333]' : 'bg-base-200 border-base-300'}
+        transition-all duration-200 ease-in-out motion-reduce:transition-none
+        ${collapsed ? 'w-16' : isStudio ? 'w-60' : 'w-64'}
       `}
     >
       {/* Logo */}
       <div className={`border-b border-base-300 flex items-center ${collapsed ? 'p-4 justify-center' : 'p-6'}`}>
         {collapsed ? (
           <Link href="/" title="looga">
-            <span className="text-2xl font-heading font-extrabold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            <span className={`text-2xl font-heading font-extrabold ${isStudio ? 'text-[#FF5C1A]' : 'bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent'}`}>
               L
             </span>
           </Link>
         ) : (
           <Link href="/">
-            <span className="text-3xl font-heading font-extrabold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            <span className={`text-3xl font-heading font-extrabold ${isStudio ? 'text-[#FF5C1A]' : 'bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent'}`}>
               looga
             </span>
-            <p className="text-xs text-base-content/50 mt-0.5">Espace organisateur</p>
+            <p className={`text-xs mt-0.5 ${isStudio ? "text-[#D6D3D1]" : "text-base-content/50"}`}>Espace organisateur</p>
           </Link>
         )}
       </div>
@@ -114,11 +119,13 @@ export default function Sidebar() {
               key={item.href}
               href={item.href}
               title={collapsed ? item.label : undefined}
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
               className={`flex items-center gap-3 rounded-xl text-sm font-medium transition-all
                 ${collapsed ? 'px-0 py-3 justify-center' : 'px-4 py-3'}
                 ${isActive
-                  ? 'bg-primary text-primary-content shadow-sm'
-                  : 'text-base-content/70 hover:bg-base-300 hover:text-base-content'
+                  ? (isStudio ? 'bg-[#FF5C1A] text-[#191919]' : 'bg-primary text-primary-content shadow-sm')
+                  : (isStudio ? 'text-[#D6D3D1] hover:bg-[#333333] hover:text-white' : 'text-base-content/70 hover:bg-base-300 hover:text-base-content')
                 }
               `}
             >
@@ -135,8 +142,10 @@ export default function Sidebar() {
       <div className={`px-2 pb-1 flex ${collapsed ? 'justify-center' : 'justify-end'}`}>
         <button
           onClick={() => setCollapsed((v) => !v)}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Agrandir la navigation' : 'Réduire la navigation'}
           title={collapsed ? 'Agrandir la navigation' : 'Réduire la navigation'}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-base-content/40 hover:bg-base-300 hover:text-base-content transition-all"
+          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-all ${isStudio ? "text-white hover:bg-[#333333]" : "text-base-content/40 hover:bg-base-300 hover:text-base-content"}`}
         >
           {collapsed ? (
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -155,7 +164,8 @@ export default function Sidebar() {
         <button
           onClick={handleLogout}
           title={collapsed ? 'Déconnexion' : undefined}
-          className={`flex items-center gap-3 rounded-xl text-sm font-medium text-base-content/60 hover:bg-base-300 hover:text-error w-full transition-all
+          className={`flex items-center gap-3 rounded-xl text-sm font-medium w-full transition-all
+            ${isStudio ? 'text-[#D6D3D1] hover:bg-[#333333] hover:text-white' : 'text-base-content/60 hover:bg-base-300 hover:text-error'}
             ${collapsed ? 'px-0 py-3 justify-center' : 'px-4 py-3'}
           `}
         >
