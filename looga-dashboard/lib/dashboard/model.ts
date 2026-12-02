@@ -15,6 +15,7 @@ export type DashboardEvent = {
   scannerCount: number | null
   requiresScanner?: boolean
   draftComplete?: boolean
+  ticketsConfigured?: boolean
 }
 export type DashboardSale = {
   id: string

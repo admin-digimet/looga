@@ -183,3 +183,11 @@
 .pro-dashboard .dash-context-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:8px;background:var(--dash-orange-soft);color:var(--dash-orange-text)}
 .pro-dashboard .dash-context-copy{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
 .pro-dashboard .dash-context-copy .dash-muted{font-size:12px}
+
+/* D13 — onboarding */
+.pro-dashboard .dash-onboarding{display:grid;gap:var(--dash-gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.pro-dashboard .dash-onboarding-title{font-size:clamp(24px,3vw,36px)}
+.pro-dashboard .dash-onboarding-step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:48px}
+.pro-dashboard .dash-onboarding-step strong{flex:1;min-width:100px}
+.pro-dashboard .dash-step-mark{font-size:20px;color:var(--dash-muted)}
+.pro-dashboard .dash-step-mark[data-done="true"]{color:var(--dash-success)}

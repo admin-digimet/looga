@@ -9,9 +9,10 @@ type Props = {
  snapshot: DashboardSnapshot
  onCreate: () => void
  alerts: readonly DashboardAlert[]
+ showCreate?: boolean
 }
 
-export default function DashboardHeader({ snapshot, onCreate, alerts }: Props) {
+export default function DashboardHeader({ snapshot, onCreate, alerts, showCreate=true }: Props) {
  const [selected,setSelected]=useState<DashboardAlert|null>(null)
  const notifications = useRef<HTMLDialogElement>(null)
  const name = snapshot.organizer.name.trim() || 'Mon organisation'
@@ -31,9 +32,9 @@ export default function DashboardHeader({ snapshot, onCreate, alerts }: Props) {
     {alerts.length>0&&<span className="dash-bell-count" aria-hidden="true">{alerts.length}</span>}
    </button>
    <span className="dash-header-avatar" aria-label={'Organisation : '+name} title={name}>{initials}</span>
-   <DashboardButton className="dash-header-create" onClick={onCreate}>
+   {showCreate&&<DashboardButton className="dash-header-create" onClick={onCreate}>
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>Créer un événement
-   </DashboardButton>
+   </DashboardButton>}
   </div>
   <dialog ref={notifications} className="dash-header-dialog" aria-labelledby="dash-notifications-title">
    <div className="dash-stack">
