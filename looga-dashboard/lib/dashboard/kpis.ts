@@ -18,8 +18,8 @@ export function quoteTicket(unitXof: number, quantity: number) {
  requireAmount(unitXof,'unit price'); requireAmount(quantity,'quantity')
  const gross = requireAmount(unitXof*quantity,'gross')
  const organizerFee = requireAmount(Math.round(unitXof*0.08)*quantity,'organizer fee')
- const buyerFee = requireAmount(Math.round(unitXof*0.02)*quantity,'buyer fee')
- return { gross, organizerFee, buyerFee, net: gross-organizerFee, customerTotal: requireAmount(gross+buyerFee,'customer total') }
+ // Buyer pays the advertised ticket price only. Looga earns the organizer commission.
+ return { gross, organizerFee, net: gross-organizerFee, customerTotal: gross }
 }
 function checkedSale(s: DashboardSale) {
  const gross=requireAmount(s.grossXof,'gross'), fee=requireAmount(s.organizerFeeXof,'fee')
