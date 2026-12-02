@@ -1,8 +1,10 @@
 'use client';
 
+import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { createEventDetail, getEventCardState, type EventDetailData } from '@looga/event-ui';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, CalendarDays, Clock, MapPin, Share, Heart, Flag, ChevronDown, Globe, ExternalLink, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Flag, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
 import { TicketModal } from '@/components/TicketModal';
@@ -10,15 +12,17 @@ import { EventCard } from '@/components/EventCard';
 import { ReportEventModal } from '@/components/ReportEventModal';
 import { useEvent, useSimilarEvents } from '@/hooks/useEvents';
 import { useSavedStore } from '@/lib/store/savedStore';
-import { formatEventDate, formatPrice, formatPriceFrom } from '@/lib/utils';
+import { formatEventDate, formatPrice } from '@/lib/utils';
+
+const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
 
 function EventDetailSkeleton() {
   return (
-    <div className="max-w-[1400px] mx-auto px-4 md:px-9 py-8 animate-pulse">
+    <div className="max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8 py-8 animate-pulse motion-reduce:animate-none">
       <div className="w-24 h-4 bg-[#30243d] rounded mb-6" />
-      <div className="w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] bg-[#30243d] rounded-xl mb-8" />
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-        <div className="lg:col-span-2 space-y-4">
+      <div className="w-full aspect-[4/3] md:aspect-[16/9] lg:aspect-[21/9] bg-[#30243d] rounded-xl mb-8" />
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] gap-8">
+        <div className="space-y-4">
           <div className="h-8 bg-[#30243d] rounded w-3/4" />
           <div className="h-20 bg-[#30243d] rounded" />
           <div className="h-6 bg-[#30243d] rounded w-1/2" />
@@ -136,100 +140,38 @@ export default function EventDetailPage() {
     );
   }
 
-  // Afficher un décompte uniquement si la date et l'heure sont interprétables.
-  const eventDateString = event.date ? String(event.date) : '';
-  const eventTimeString = event.time ? String(event.time).trim() : '';
-  const timeMatch = eventTimeString.match(/^(\d{1,2}):(\d{2})/);
-  const eventDay = eventDateString.match(/^(\d{4}-\d{2}-\d{2})/);
-  const eventDateTime = eventDay && timeMatch
-    ? new Date(`${eventDay[1]}T${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}:00`)
-    : null;
-  const targetTime = eventDateTime && !Number.isNaN(eventDateTime.getTime())
-    ? eventDateTime.getTime()
-    : null;
-  const remaining = targetTime !== null && now !== null ? Math.max(0, targetTime - now) : null;
-  const countdown = remaining !== null && remaining > 0 ? {
-    days: Math.floor(remaining / 86_400_000),
-    hours: Math.floor((remaining % 86_400_000) / 3_600_000),
-    minutes: Math.floor((remaining % 3_600_000) / 60_000),
-  } : null;
-
   // Uniquement les médias effectivement transmis par l'API.
   const gallery = Array.from(new Set([event.image, ...(event.images ?? [])].filter((image): image is string => typeof image === 'string' && image.trim().length > 0)));
   galleryCountRef.current = Math.max(1, gallery.length);
   const hasGallery = gallery.length > 1;
   const canShowDirections = !!event.locationUrl && /^https?:\/\//i.test(event.locationUrl);
   const eventTime = event.time ? String(event.time).replace(/^(\d{1,2}):(\d{2})(?::\d{2})?$/, '$1h$2') : null;
-  const organizer = event.organizer;
-  const organizerInitial = (organizer?.name ?? event.organizerName ?? 'O').charAt(0).toUpperCase();
-  const availableTicketTypes = event.ticketTypes.filter((type) => !type.soldOut && type.active !== false);
-  const hasFreeTicket = availableTicketTypes.some((type) => type.price === 0);
-  const hasPaidTicket = availableTicketTypes.some((type) => type.price > 0);
-  const startingPrice = availableTicketTypes.length ? Math.min(...availableTicketTypes.map((type) => type.price)) : event.minPrice;
-  const fixedTicketLabel = event.isSoldOut ? 'Billets épuisés' : hasFreeTicket && hasPaidTicket ? 'Obtenir des billets' : hasFreeTicket ? 'Obtenir des billets — Gratuit' : Number.isFinite(startingPrice) ? `Billets dès ${new Intl.NumberFormat('fr-FR').format(startingPrice)} FCFA` : 'Obtenir des billets';
+  const detail:EventDetailData = { title:event.name,category:event.category,image:event.image,date:event.date,time:event.time,place:event.location,organizer:event.organizer?.name||event.organizerName,organizerLogo:event.organizer?.logo_url||undefined,organizerDescription:event.organizer?.description||undefined,organizerWebsite:event.organizer?.website||undefined,status:event.status,rescheduledDate:event.rescheduledDate,tickets:event.ticketTypes,minPrice:event.minPrice,pricePublished:event.pricePublished,isSoldOut:event.isSoldOut };
+  const cardState=getEventCardState(detail);
+  const bookingBlocked=cardState.cancelled||cardState.postponed||cardState.soldOut||!event.ticketTypes.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
+  const sections=[...(event.description?[{id:'a-propos',label:'À propos'}]:[]),...(event.date?[{id:'dates',label:'Dates'}]:[]),...(event.artists?.length?[{id:'artistes',label:'Artistes'}]:[]),...(hasGallery?[{id:'galerie',label:'Galerie'}]:[]),...(event.location?[{id:'lieu',label:'Lieu'}]:[]),...(event.ticketTypes.length?[{id:'billetterie',label:'Billets'}]:[])];
+  const book=()=>{if(!bookingBlocked)setShowModal(true);};
 
   return (
     <div className="min-h-screen bg-[#130d1c] text-white font-sans">
       <PublicHeader />
       <main>
-        <div className="max-w-[1400px] mx-auto px-4 md:px-9 py-8">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center text-sm text-[#FF5C1A] hover:underline mb-6"
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" /> Retour aux événements
-          </button>
-
-          {/* Hero événement : photographie panoramique, titre et actions superposés */}
-          <section className="relative mb-8 aspect-[4/3] overflow-hidden rounded-[24px] border border-white/10 bg-[#24152f] shadow-[0_20px_70px_rgba(0,0,0,0.35)] sm:aspect-[16/9] lg:aspect-[21/9]">
-            {event.image ? (
-              <img src={event.image} alt={event.name} className="absolute inset-0 h-full w-full object-cover" />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center text-7xl" aria-label="Image indisponible">🎉</div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#130d1c] via-[#130d1c]/25 to-[#130d1c]/30" />
-            <div className="absolute right-3 top-3 z-10 flex gap-2 sm:right-5 sm:top-5">
-              <button type="button" onClick={handleShare} aria-label="Partager l'événement" className="rounded-full border border-white/20 bg-[#130d1c]/70 p-3 text-white backdrop-blur hover:bg-[#130d1c]/90"><Share className="h-5 w-5" /></button>
-              <button type="button" onClick={() => toggleSaved(event.id)} aria-label={isSaved ? 'Retirer des favoris' : 'Ajouter aux favoris'} aria-pressed={isSaved} className="rounded-full border border-white/20 bg-[#130d1c]/70 p-3 backdrop-blur hover:bg-[#130d1c]/90"><Heart className={`h-5 w-5 ${isSaved ? 'fill-[#FF5C1A] text-[#FF5C1A]' : 'text-white'}`} /></button>
-            </div>
-            <div className="absolute bottom-0 left-0 right-0 z-10 p-5 sm:p-8">
-              {event.category && event.category !== 'tout' && <span className="mb-2 inline-block rounded-lg bg-[#FF5C1A] px-3 py-1 text-xs font-bold uppercase text-white">{event.category.replace(/_/g, ' ')}</span>}
-              <h1 style={{ fontFamily: "var(--font-heading)" }} className="text-3xl font-extrabold leading-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl wrap-break-word">{event.name}</h1>
-            </div>
-          </section>
-          {shareMessage && <p role="status" className="mb-4 text-sm text-[#FF5C1A]">{shareMessage}</p>}
-
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-12">
-            {/* ---- Contenu principal ---- */}
-            <div className="lg:col-span-2">
-
-              {countdown && (
-                <section aria-label="Compte à rebours" className="mb-6 sm:mb-7 rounded-2xl border border-[#FF5C1A]/25 bg-[#24172e] px-5 py-4">
-                  <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#FF5C1A]">Ça commence dans</p>
-                  <div className="flex items-center gap-3 sm:gap-5" aria-live="off">
-                    {([
-                      ['Jours', countdown.days],
-                      ['Heures', countdown.hours],
-                      ['Minutes', countdown.minutes],
-                    ] as const).map(([label, value]) => (
-                      <div key={label} className="min-w-[64px] rounded-xl bg-[#34243e] px-3 py-2 text-center">
-                        <div className="text-2xl font-extrabold tabular-nums text-white">{String(value).padStart(2, '0')}</div>
-                        <div className="text-[11px] text-[#c6bcd0]">{label}</div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-
+        <EventDetailView
+          header={<EventDetailHeader data={detail} now={now} saved={isSaved} onBack={()=>router.back()} onSave={()=>toggleSaved(event.id)} onShare={handleShare} onExpand={gallery.length?()=>setPhotoIndex(0):undefined} shareMessage={shareMessage}/>}
+          sections={sections}
+          overlayOpen={showModal||reportOpen||photoIndex!==null}
+          desktopBooking={<EventBookingPanel data={detail} onBook={book}/>}
+          mobileBooking={<EventBookingPanel data={detail} onBook={book} mobile/>}
+          content={<>
               {/* Infos pratiques : une carte date et une carte lieu, sans carte géographique intégrée */}
               <section data-event-reveal className="mb-7 sm:mb-9">
                 <h2 className="mb-4 text-2xl font-bold text-white">Infos pratiques</h2>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#21172c] p-4 sm:p-5">
+                  <div id="dates" className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#24152f] p-4 sm:p-5">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#352441]"><CalendarDays className="h-6 w-6 text-[#FF5C1A]" /></div>
                     <div><p className="font-bold text-white">{formatEventDate(event.date)}</p>{eventTime && <p className="text-sm text-[#b9aec7]">{eventTime}</p>}</div>
                   </div>
-                  <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#21172c] p-4 sm:p-5">
+                  <div id="lieu" className="flex items-start gap-4 rounded-xl border border-white/10 bg-[#24152f] p-4 sm:p-5">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#352441]"><MapPin className="h-6 w-6 text-[#FF5C1A]" /></div>
                     <div className="min-w-0 flex-1">
                       <p className="font-bold text-white">{event.location || 'Lieu à confirmer'}</p>
@@ -239,20 +181,7 @@ export default function EventDetailPage() {
                 </div>
               </section>
 
-              {/* Carte organisateur conservée */}
-              <section data-event-reveal className="mb-7 sm:mb-9">
-                <h2 className="mb-4 text-2xl font-bold text-white">Organisé par</h2>
-                <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-[#21172c] p-4 sm:p-5">
-                  {organizer?.logo_url ? <img src={organizer.logo_url} alt={organizer.name} className="h-14 w-14 shrink-0 rounded-full border border-white/10 object-cover" /> : <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#FF5C1A]/15 text-xl font-bold text-[#FF5C1A]">{organizerInitial}</div>}
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold text-white">{organizer?.name ?? event.organizerName ?? 'Organisateur'}</p>
-                    {organizer?.description && <p className="mt-1 line-clamp-2 text-sm text-[#b9aec7]">{organizer.description}</p>}
-                    {organizer?.website && <a href={organizer.website} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#FF5C1A] hover:underline"><Globe className="h-4 w-4" /> Site web <ExternalLink className="h-4 w-4" /></a>}
-                  </div>
-                </div>
-              </section>
-
-              {event.description && <section data-event-reveal className="mb-8 sm:mb-10 overflow-hidden rounded-2xl border border-white/10 bg-[#21172c]">
+              {event.description && <section id="a-propos" data-event-reveal className="mb-8 sm:mb-10 overflow-hidden rounded-2xl border border-white/10 bg-[#21172c]">
                 <button type="button" aria-expanded={descriptionOpen} onClick={() => setDescriptionOpen(!descriptionOpen)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-lg font-bold text-white">
                   À propos de l’événement <ChevronDown className={`h-5 w-5 shrink-0 text-[#FF5C1A] transition-transform ${descriptionOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -260,7 +189,7 @@ export default function EventDetailPage() {
               </section>}
 
               {/* Artistes disponibles : vrais noms/images fournis par l'événement */}
-              {!!event.artists?.length && <section data-event-reveal className="mb-8 sm:mb-10">
+              {!!event.artists?.length && <section id="artistes" data-event-reveal className="mb-8 sm:mb-10">
                 <div className="mb-4 flex items-center justify-between gap-4"><h2 className="text-2xl font-bold text-white">Artistes et intervenants</h2><div className="hidden gap-2 sm:flex"><button type="button" aria-label="Artistes précédents" onClick={() => artistsCarouselRef.current?.scrollBy({left:-250,behavior:'smooth'})} className="rounded-full border border-white/20 p-2"><ChevronLeft className="h-5 w-5" /></button><button type="button" aria-label="Artistes suivants" onClick={() => artistsCarouselRef.current?.scrollBy({left:250,behavior:'smooth'})} className="rounded-full border border-white/20 p-2"><ChevronRight className="h-5 w-5" /></button></div></div>
                 <div ref={artistsCarouselRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none]">
                   {event.artists.map((artist) => <div key={artist.id} className="w-[66%] shrink-0 snap-start overflow-hidden rounded-[22px] border border-white/10 bg-[#21172c] sm:w-[210px]">
@@ -271,7 +200,7 @@ export default function EventDetailPage() {
               </section>}
 
               {/* Galerie uniquement si plusieurs photos réelles */}
-              {hasGallery && <section data-event-reveal className="mb-8 sm:mb-10">
+              {hasGallery && <section id="galerie" data-event-reveal className="mb-8 sm:mb-10">
                 <h2 className="mb-4 text-2xl font-bold text-white">Galerie photos</h2>
                 <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none]">
                   {gallery.map((src, index) => <button key={src} type="button" onClick={() => setPhotoIndex(index)} aria-label={`Agrandir la photo ${index+1} sur ${gallery.length}`} className="relative aspect-[4/3] w-[85%] shrink-0 snap-start overflow-hidden rounded-[22px] sm:w-[55%]"><img src={src} alt={`${event.name}, photo ${index+1}`} className="h-full w-full object-cover" /><span className="absolute bottom-3 right-3 rounded-full bg-[#130d1c]/80 px-3 py-1 text-xs text-white">{index+1} / {gallery.length}</span></button>)}
@@ -295,8 +224,8 @@ export default function EventDetailPage() {
                         {tt.advantages && <p className="mt-2 text-sm text-[#e8d8ef]">{tt.advantages}</p>}
                         <div className="my-4 border-t border-dashed border-[#FF5C1A]/40" />
                         <p className="mb-4 text-xl font-bold text-[#FF5C1A]">{formatPrice(tt.price)}</p>
-                        <button type="button" onClick={() => setShowModal(true)} disabled={tt.soldOut || event.isSoldOut} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-3 font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-[#9f93ad]">
-                          {tt.soldOut || event.isSoldOut ? 'Indisponible' : 'Réserver ma place'} {!tt.soldOut && !event.isSoldOut && <ChevronRight className="h-5 w-5" />}
+                        <button type="button" onClick={book} disabled={bookingBlocked || tt.soldOut || tt.active === false || tt.stock <= 0} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-3 font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-[#9f93ad]">
+                          {bookingBlocked || tt.soldOut || tt.active === false || tt.stock <= 0 ? 'Indisponible' : 'Réserver ma place'} {!bookingBlocked && !tt.soldOut && tt.active !== false && tt.stock > 0 && <ChevronRight className="h-5 w-5" />}
                         </button>
                       </div>
                     ))}
@@ -348,54 +277,11 @@ export default function EventDetailPage() {
                   <Flag className="w-4 h-4" /> Signaler cet événement
                 </button>
               </div>
-            </div>
-
-            {/* ---- Sticky sidebar ---- */}
-            <div className="lg:col-span-1 hidden lg:block">
-              <div className="sticky top-28 bg-[#21172c] border border-white/10 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.3)] overflow-hidden">
-                {event.isSoldOut && (
-                  <div className="text-center text-[10px] font-extrabold py-1.5 tracking-wider text-red-700 bg-red-100">
-                    COMPLET
-                  </div>
-                )}
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-white mb-1">
-                    {formatPriceFrom(startingPrice)}
-                  </h3>
-                  <p className="text-[#b9aec7] text-sm mb-1">
-                    {formatEventDate(event.date, event.time)}
-                  </p>
-                  <p className="text-[#b9aec7] text-sm mb-6 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {event.location || 'Lieu à confirmer'}
-                  </p>
-                  <button
-                    onClick={() => setShowModal(true)}
-                    disabled={event.isSoldOut}
-                    className="w-full bg-[#FF5C1A] text-white font-bold text-base py-3.5 rounded-lg hover:opacity-90 transition-colors disabled:bg-white/15 disabled:cursor-not-allowed"
-                  >
-                    {event.isSoldOut ? 'Complet' : 'Obtenir des billets'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile sticky buy bar */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#1b1226]/95 backdrop-blur-xl border-t border-white/10 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] z-40">
-          <button
-            onClick={() => setShowModal(true)}
-            disabled={event.isSoldOut}
-            className="w-full min-h-12 bg-[#FF5C1A] text-white text-sm sm:text-base font-bold leading-snug px-3 py-3.5 rounded-xl hover:opacity-90 transition-colors disabled:bg-white/15"
-          >
-            {fixedTicketLabel}
-          </button>
-        </div>
+          </>}/>
       </main>
       <div className="pb-28 lg:pb-0"><PublicFooter /></div>
 
-      {photoIndex !== null && <div role="dialog" aria-modal="true" aria-label="Galerie photos agrandie" className="fixed inset-0 z-[90] flex items-center justify-center bg-[#090510]/95 p-4" onKeyDown={(e) => {if(e.key==='Escape')setPhotoIndex(null);if(e.key==='ArrowRight')setPhotoIndex((photoIndex+1)%gallery.length);if(e.key==='ArrowLeft')setPhotoIndex((photoIndex-1+gallery.length)%gallery.length);}} tabIndex={-1}>
+      {photoIndex !== null && <div role="dialog" aria-modal="true" aria-label="Galerie photos agrandie" className="fixed inset-0 z-[90] flex items-center justify-center bg-[#090510]/95 p-4" tabIndex={-1}>
         <button type="button" onClick={() => setPhotoIndex(null)} aria-label="Fermer la photo" className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] rounded-full bg-white/10 p-3 text-white"><X className="h-6 w-6" /></button>
         <button type="button" onClick={() => setPhotoIndex((photoIndex-1+gallery.length)%gallery.length)} aria-label="Photo précédente" className="absolute left-2 top-1/2 rounded-full bg-white/10 p-2 text-white sm:left-5"><ChevronLeft /></button>
         <img src={gallery[photoIndex]} alt={`${event.name}, photo ${photoIndex+1}`} className="max-h-[80vh] max-w-[calc(100vw-6rem)] object-contain" onTouchStart={(e) => setTouchStart(e.touches[0].clientX)} onTouchEnd={(e) => {if(touchStart!==null){const distance=e.changedTouches[0].clientX-touchStart;if(Math.abs(distance)>50)setPhotoIndex((photoIndex+(distance<0?1:-1)+gallery.length)%gallery.length);}setTouchStart(null);}} />
@@ -404,7 +290,7 @@ export default function EventDetailPage() {
       </div>}
 
       {/* Ticket purchase modal */}
-      {showModal && <TicketModal event={event} onClose={() => setShowModal(false)} />}
+      {showModal && !bookingBlocked && <TicketModal event={event} onClose={() => setShowModal(false)} />}
 
       {/* Report event modal */}
       <ReportEventModal
