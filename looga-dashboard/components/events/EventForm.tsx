@@ -362,21 +362,6 @@ export default function EventForm({ event, mode }: EventFormProps) {
           </div>
         </div>
       </section>
-      <section id="studio-status" className="card bg-base-200 border border-base-300">
-        <div className="card-body gap-4">
-          <h2 className="font-heading font-bold text-lg">Statut de publication</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Statut</span></div>
-              <select name="status" className="select select-bordered" value={form.status} onChange={handleFieldChange}>
-                <option value="published">Publié (visible sur l&apos;app)</option>
-                <option value="draft">Brouillon (non visible)</option>
-                <option value="cancelled">Annulé</option>
-              </select>
-            </label>
-          </div>
-        </div>
-      </section>
         </>
       ) : (
         <>
@@ -624,7 +609,24 @@ export default function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Actions */}
-      <div id={mode === 'create' ? 'studio-publication' : undefined} className="flex justify-end gap-3">
+      {mode === 'create' && (
+      <section id="studio-publication" className="card bg-base-200 border border-base-300">
+        <div className="card-body gap-4">
+          <h2 className="font-heading font-bold text-lg">Statut de publication</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="form-control">
+              <div className="label"><span className="label-text font-medium">Statut</span></div>
+              <select name="status" className="select select-bordered" value={form.status} onChange={handleFieldChange}>
+                <option value="published">Publié (visible sur l&apos;app)</option>
+                <option value="draft">Brouillon (non visible)</option>
+                <option value="cancelled">Annulé</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+      )}
+      <div className="flex justify-end gap-3">
         <button type="button" onClick={() => router.back()} className="btn btn-ghost">
           Annuler
         </button>
