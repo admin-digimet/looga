@@ -84,3 +84,11 @@
 .pro-dashboard .dash-header-dialog::backdrop{background:rgb(0 0 0 / .55)}
 .pro-dashboard .dash-header-dialog-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 @media(max-width:767px){.pro-dashboard .dash-header-copy{flex-basis:100%}.pro-dashboard .dash-header-tools{width:100%;justify-content:flex-end}.pro-dashboard .dash-header-create{flex:1 1 100%;width:100%}}
+
+/* D06 — selection and trend semantics. */
+.pro-dashboard .dash-period-controls{display:flex;flex-wrap:wrap;gap:6px}
+.pro-dashboard .dash-period-button{min-height:48px;padding:8px 12px;border:1px solid var(--dash-border);border-radius:8px;background:white;color:var(--dash-text);font-weight:600;cursor:pointer}
+.pro-dashboard .dash-period-button[aria-pressed="true"]{background:var(--dash-nav);color:white;border-color:var(--dash-nav)}
+.pro-dashboard .dash-trend{font-size:13px;font-weight:600;color:var(--dash-muted)}
+.pro-dashboard .dash-trend[data-direction="up"]{color:#126B59}.pro-dashboard .dash-trend[data-direction="down"]{color:#B91C1C}
+.pro-dashboard .dash-panel[data-tone="dark"] .dash-trend[data-direction="up"]{color:#86D8B2}.pro-dashboard .dash-panel[data-tone="dark"] .dash-trend[data-direction="down"]{color:#FCA5A5}
