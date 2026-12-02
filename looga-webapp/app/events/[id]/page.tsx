@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, getEventCardState, type EventDetailData } from '@looga/event-ui';
+import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, visibleProgram, getEventCardState, type EventDetailData } from '@looga/event-ui';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Flag, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -17,6 +17,7 @@ import { formatEventDate, formatPrice } from '@/lib/utils';
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
 
 const { EventAbout } = createEventAbout(React);
+const { EventProgram } = createEventProgram(React);
 const { EventArtists } = createEventArtists(React);
 const { EventSchedule, EventLocation } = createEventSchedule(React);
 
@@ -48,6 +49,7 @@ export default function EventDetailPage() {
   const { data: event, isLoading, isError } = useEvent(id);
   const [showModal, setShowModal] = useState(false);
   const [artistOverlay,setArtistOverlay]=useState(false);
+  const [programOverlay,setProgramOverlay]=useState(false);
   const { data: similarEvents } = useSimilarEvents({
     category: event?.category,
     excludeId: event?.id ?? '',
@@ -151,7 +153,7 @@ export default function EventDetailPage() {
   const detail:EventDetailData = { title:event.name,category:event.category,image:event.image,date:event.date,time:event.time,place:event.location,organizer:event.organizer?.name||event.organizerName,organizerLogo:event.organizer?.logo_url||undefined,organizerDescription:event.organizer?.description||undefined,organizerWebsite:event.organizer?.website||undefined,status:event.status,rescheduledDate:event.rescheduledDate,tickets:event.ticketTypes,minPrice:event.minPrice,pricePublished:event.pricePublished,isSoldOut:event.isSoldOut };
   const cardState=getEventCardState(detail);
   const bookingBlocked=cardState.cancelled||cardState.postponed||cardState.soldOut||!event.ticketTypes.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
-  const sections=[...(event.description?[{id:'a-propos',label:'À propos'}]:[]),...(event.date?[{id:'dates',label:'Dates'}]:[]),...(event.artists?.length?[{id:'artistes',label:'Artistes'}]:[]),...(hasGallery?[{id:'galerie',label:'Galerie'}]:[]),...(event.location?[{id:'lieu',label:'Lieu'}]:[]),...(event.ticketTypes.length?[{id:'billetterie',label:'Billets'}]:[])];
+  const sections=[...(event.description?[{id:'a-propos',label:'À propos'}]:[]),...(event.date?[{id:'dates',label:'Dates'}]:[]),...(event.artists?.length?[{id:'artistes',label:'Artistes'}]:[]),...(visibleProgram(event.program||[]).length?[{id:'programme',label:'Programme'}]:[]),...(hasGallery?[{id:'galerie',label:'Galerie'}]:[]),...(event.location?[{id:'lieu',label:'Lieu'}]:[]),...(event.ticketTypes.length?[{id:'billetterie',label:'Billets'}]:[])];
   const book=()=>{if(!bookingBlocked)setShowModal(true);};
 
   return (
@@ -161,7 +163,7 @@ export default function EventDetailPage() {
         <EventDetailView
           header={<EventDetailHeader data={detail} now={now} saved={isSaved} onBack={()=>router.back()} onSave={()=>toggleSaved(event.id)} onShare={handleShare} onExpand={gallery.length?()=>setPhotoIndex(0):undefined} shareMessage={shareMessage}/>}
           sections={sections}
-          overlayOpen={showModal||reportOpen||photoIndex!==null||artistOverlay}
+          overlayOpen={showModal||reportOpen||photoIndex!==null||artistOverlay||programOverlay}
           desktopBooking={<EventBookingPanel data={detail} onBook={book}/>}
           mobileBooking={<EventBookingPanel data={detail} onBook={book} mobile/>}
           content={<>
@@ -171,6 +173,7 @@ export default function EventDetailPage() {
               <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>
 
               <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>
+              <EventProgram activities={event.program||[]} artists={event.artists||[]} onOverlayChange={setProgramOverlay}/>
 
               {/* Galerie uniquement si plusieurs photos réelles */}
               {hasGallery && <section id="galerie" data-event-reveal className="mb-8 sm:mb-10">

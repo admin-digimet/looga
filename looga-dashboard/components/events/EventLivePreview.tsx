@@ -2,7 +2,8 @@
 
 import * as React from 'react'
 import { useRef, useState } from 'react'
-import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+const { EventProgram } = createEventProgram(React)
 const { EventArtists } = createEventArtists(React)
 const { EventAbout } = createEventAbout(React)
 const { EventSchedule, EventLocation } = createEventSchedule(React)
@@ -13,7 +14,7 @@ import type { CreateTicketTypePayload } from '@/types'
 type Mode = 'card' | 'mobile' | 'desktop'
 export type LivePreviewProps = {
   title: string; category: string; image: string; date: string; time: string;
-  location: string; description?: string; about?: EventAboutData; schedule?: ScheduleData; artists?: ArtistProfile[]; tickets: CreateTicketTypePayload[]
+  location: string; description?: string; about?: EventAboutData; schedule?: ScheduleData; artists?: ArtistProfile[]; activities?: ProgramActivity[]; tickets: CreateTicketTypePayload[]
 }
 const modes: { id: Mode; label: string }[] = [{id:'card',label:'Carte'},{id:'mobile',label:'Mobile'},{id:'desktop',label:'Desktop'}]
 const money = (value: number) => new Intl.NumberFormat('fr-FR').format(value) + ' FCFA'
@@ -26,7 +27,8 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
   const detail:EventDetailData={title,category,image,date,time,place:location,tickets:available.map(t=>({price:t.price,stock:t.stock_total})),pricePublished:available.length>0,headliner:headliner?{name:headliner.name,image:headliner.image}:undefined}
   if(mode==='card') return <div className="mx-auto max-w-[380px]"><EventCardView preview data={detail}/></div>
   const about={...data.about,description}
-  const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(artists.length?[{id:'artistes',label:'Artistes'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
+  const activities=visibleProgram(data.activities||[])
+  const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(artists.length?[{id:'artistes',label:'Artistes'}]:[]),...(activities.length?[{id:'programme',label:'Programme'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
   return <div className={expanded&&mode==='desktop'?'w-[1440px]':'mx-auto max-w-[390px]'}>
     <EventDetailView preview header={<EventDetailHeader data={detail} preview/>} sections={sections}
       desktopBooking={<EventBookingPanel data={detail} preview/>} mobileBooking={<EventBookingPanel data={detail} preview mobile/>}
@@ -34,6 +36,7 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
         <EventAbout data={about}/>
         <EventSchedule title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
         <EventArtists artists={artists}/>
+        <EventProgram activities={activities} artists={artists} recurring={data.schedule?.kind==='recurring'}/>
         <EventLocation title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
         {available.length>0&&<section id="billetterie" className="looga-ui-card space-y-3"><h2 className="font-bold">Billets disponibles</h2>{available.map((t,i)=><div key={i} className="border-t border-white/10 pt-2 text-sm"><div className="flex justify-between gap-2"><span className="break-words min-w-0">{t.name}</span><strong>{t.price===0?'Gratuit':money(t.price)}</strong></div>{t.description&&<p>{t.description}</p>}{t.advantages&&<p>{t.advantages}</p>}</div>)}</section>}
       </div>}/>

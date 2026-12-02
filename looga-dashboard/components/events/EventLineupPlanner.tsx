@@ -1,17 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import type { ArtistProfile } from '@looga/event-ui'
+import { validActivity, programConflict, type ArtistProfile, type ProgramActivity } from '@looga/event-ui'
 
 type Artist = ArtistProfile & { role:string; bio:string; social:string; headliner:boolean }
-type Activity = { id: string; name: string; start: string; end: string; stage: string; artistId: string; description: string }
+type Activity = ProgramActivity
 
-export default function EventLineupPlanner({ date, onPendingChange, onArtistsChange }: { date: string; onPendingChange: (pending: boolean) => void; onArtistsChange:(artists:ArtistProfile[])=>void }) {
+export default function EventLineupPlanner({ date, dates, onPendingChange, onArtistsChange, onActivitiesChange }: { date: string; dates:string[]; onPendingChange: (pending: boolean) => void; onArtistsChange:(artists:ArtistProfile[])=>void; onActivitiesChange:(items:ProgramActivity[])=>void }) {
   const [artists, setArtists] = useState<Artist[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
-  const sorted = [...activities].sort((a,b) => a.start.localeCompare(b.start))
-  const validTime = (a: Activity) => Boolean(a.start && a.end && a.end > a.start)
-  const overlap = (a: Activity, b: Activity) => validTime(a) && validTime(b) && a.start < b.end && b.start < a.end
+  const sorted = [...activities].sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start))
   function updateArtists(next: Artist[]) {
     setArtists(next)
     onArtistsChange(next)
@@ -19,6 +17,7 @@ export default function EventLineupPlanner({ date, onPendingChange, onArtistsCha
   }
   function updateActivities(next: Activity[]) {
     setActivities(next)
+    onActivitiesChange(next)
     onPendingChange(artists.length > 0 || next.length > 0)
   }
   function editArtist(id: string, patch: Partial<Artist>) {
@@ -28,12 +27,13 @@ export default function EventLineupPlanner({ date, onPendingChange, onArtistsCha
     updateActivities(activities.map(a => a.id === id ? { ...a, ...patch } : a))
   }
   function removeArtist(id: string) {
-    if(activities.some(a=>a.artistId===id)&&!window.confirm('Retirer ce profil et ses associations aux activités ?'))return
+    if(activities.some(a=>a.artistIds.includes(id))&&!window.confirm('Retirer ce profil et ses associations aux activités ?'))return
     const next = artists.filter(a => a.id !== id)
-    const nextActivities = activities.map(a => a.artistId === id ? { ...a, artistId: '' } : a)
+    const nextActivities = activities.map(a => ({...a,artistIds:a.artistIds.filter(v=>v!==id)}))
     setArtists(next)
     onArtistsChange(next)
     setActivities(nextActivities)
+    onActivitiesChange(nextActivities)
     onPendingChange(next.length > 0 || nextActivities.length > 0)
   }
   function moveArtist(index: number, delta: number) {
@@ -48,6 +48,7 @@ export default function EventLineupPlanner({ date, onPendingChange, onArtistsCha
     setArtists([])
     onArtistsChange([])
     setActivities([])
+    onActivitiesChange([])
     onPendingChange(false)
   }
   return <>
@@ -84,25 +85,29 @@ export default function EventLineupPlanner({ date, onPendingChange, onArtistsCha
     <section id="studio-program" className="card bg-base-200 border border-base-300">
       <div className="card-body gap-4">
         <h2 className="font-heading font-bold text-lg">Programmation</h2>
-        <p className="text-sm text-[#57534E]">Facultatif · Jour de l’événement : {date || 'à renseigner'}. Les activités sont triées par heure de début.</p>
+        <p className="text-sm text-[#57534E]">Facultatif · Programme local, trié par journée et heure. Les scènes sont saisies librement.</p>
         {activities.length === 0 && <p className="text-sm text-[#78716C]">Aucune activité programmée.</p>}
         {sorted.map(a => {
-          const conflict = activities.some(b => b.id !== a.id && overlap(a,b) && ((a.stage.trim() && a.stage.trim().toLowerCase() === b.stage.trim().toLowerCase()) || (a.artistId && a.artistId === b.artistId)))
+          const conflict = activities.some(b => programConflict(a,b))
           return <div key={a.id} className="rounded-xl border border-[#E4E1DC] p-4 flex flex-col gap-3">
             <div className="flex justify-between items-center"><span className="font-semibold">{a.name || 'Nouvelle activité'}</span><button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => updateActivities(activities.filter(b => b.id !== a.id))}>Retirer</button></div>
             <label className="form-control"><span className="label-text">Nom *</span><input className="input input-bordered w-full" value={a.name} onChange={e => editActivity(a.id,{name:e.target.value})} /></label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="form-control"><span className="label-text">Début *</span><input type="time" className="input input-bordered w-full" value={a.start} onChange={e => editActivity(a.id,{start:e.target.value})} /></label>
-              <label className="form-control"><span className="label-text">Fin *</span><input type="time" className="input input-bordered w-full" value={a.end} onChange={e => editActivity(a.id,{end:e.target.value})} /></label>
-              <label className="form-control"><span className="label-text">Scène / espace</span><input className="input input-bordered w-full" value={a.stage} onChange={e => editActivity(a.id,{stage:e.target.value})} /></label>
-              <label className="form-control"><span className="label-text">Artiste associé</span><select className="select select-bordered w-full" value={a.artistId} onChange={e => editActivity(a.id,{artistId:e.target.value})}><option value="">Aucun</option>{artists.map(b => <option key={b.id} value={b.id}>{b.name || 'Profil sans nom'}</option>)}</select></label>
+              <label className="form-control"><span className="label-text">Fin (facultatif)</span><input type="time" className="input input-bordered w-full" value={a.end||""} onChange={e => editActivity(a.id,{end:e.target.value})} /></label>
+              <label className="form-control"><span className="label-text">Scène / espace</span><input className="input input-bordered w-full" value={a.stage||""} onChange={e => editActivity(a.id,{stage:e.target.value})} /></label>
+              <label className="form-control"><span className="label-text">Journée *</span><select className="select select-bordered" value={a.date} onChange={e=>editActivity(a.id,{date:e.target.value})}><option value="">Choisir</option>{[...new Set([date,...dates,a.date].filter(Boolean))].sort().map(d=><option key={d}>{d}</option>)}</select></label>
+              <label className="flex gap-2 items-center"><input type="checkbox" checked={!!a.nextDay} onChange={e=>editActivity(a.id,{nextDay:e.target.checked})}/>Fin J+1</label>
+              <label className="form-control"><span className="label-text">Type d’activité</span><input className="input input-bordered" value={a.type||''} onChange={e=>editActivity(a.id,{type:e.target.value})}/></label>
+              <fieldset className="space-y-2"><legend>Artistes associés</legend>{artists.map(p=><label key={p.id} className="flex gap-2 items-center"><input type="checkbox" checked={a.artistIds.includes(p.id)} onChange={e=>editActivity(a.id,{artistIds:e.target.checked?[...a.artistIds,p.id]:a.artistIds.filter(id=>id!==p.id)})}/>{p.name||'Profil sans nom'}</label>)}</fieldset>
             </div>
-            <label className="form-control"><span className="label-text">Description</span><textarea className="textarea textarea-bordered w-full" value={a.description} onChange={e => editActivity(a.id,{description:e.target.value})} /></label>
-            {a.start && a.end && !validTime(a) && <p role="alert" className="text-sm text-error">La fin doit être après le début le même jour.</p>}
+            <label className="form-control"><span className="label-text">Description</span><textarea className="textarea textarea-bordered w-full" maxLength={500} value={a.description||""} onChange={e => editActivity(a.id,{description:e.target.value})} /></label>
+            {!validActivity(a) && <p role="alert" className="text-sm text-error">Nom, journée et début requis ; la fin doit suivre le début.</p>}
+            <label className="form-control"><span className="label-text">Simulation de modification</span><select className="select select-bordered" value={a.change||''} onChange={e=>editActivity(a.id,{change:(e.target.value||undefined) as Activity['change']})}><option value="">Aucune</option><option value="new">Nouveau</option><option value="time">Horaire modifié</option><option value="stage">Scène modifiée</option><option value="replacement">Remplacement</option><option value="cancelled">Annulé</option></select></label>{a.change&&a.change!=='new'&&<label className="form-control">Ancienne information<input className="input input-bordered" value={a.previous||''} onChange={e=>editActivity(a.id,{previous:e.target.value})}/></label>}
             {conflict && <p role="alert" className="text-sm text-error">Chevauchement sur une même scène ou pour un même artiste.</p>}
           </div>
         })}
-        <button type="button" className="btn btn-outline btn-primary" onClick={() => updateActivities([...activities,{id:crypto.randomUUID(),name:'',start:'',end:'',stage:'',artistId:'',description:''}])}>+ Ajouter une activité</button>
+        <button type="button" className="btn btn-outline btn-primary" onClick={() => updateActivities([...activities,{id:crypto.randomUUID(),name:'',date,start:'',end:'',stage:'',artistIds:[],description:''}])}>+ Ajouter une activité</button>
         {(artists.length > 0 || activities.length > 0) && <button type="button" className="btn btn-ghost text-error" onClick={clearPlanning}>Effacer la maquette locale</button>}
       </div>
     </section>

@@ -71,6 +71,7 @@ export interface Event {
   organizer?: EventOrganizer | null;
   ticketTypes: TicketType[];
   artists?: Artist[];
+  program?: import('@looga/event-ui').ProgramActivity[];
   isSoldOut: boolean;
   minPrice: number;
   createdAt?: string;
