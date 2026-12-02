@@ -9,3 +9,5 @@ export { createEventAbout, hasEventAbout, PRACTICAL_FIELDS } from "./event-about
 export type { EventAboutData, PracticalInfo } from "./event-about";
 export { createEventSchedule, hasScheduleExtras, validDay, calendarFile } from "./event-schedule";
 export type { ScheduleData, ScheduleDay } from "./event-schedule";
+export { createEventArtists, orderedArtists } from "./event-artists";
+export type { ArtistProfile } from "./event-artists";

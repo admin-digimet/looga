@@ -1,4 +1,5 @@
 'use client'
+import type { ArtistProfile } from '@looga/event-ui'
 import EventScheduleEditor from './EventScheduleEditor'
 import { hasScheduleExtras, type ScheduleData } from '@looga/event-ui'
 import EventAboutEditor from './EventAboutEditor'
@@ -70,6 +71,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [dateError, setDateError] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [pendingPlanning, setPendingPlanning] = useState(false)
+  const [artists,setArtists]=useState<ArtistProfile[]>([])
   const [about,setAbout] = useState<EventAboutData>({})
   const pendingAbout = hasEventAbout(about)
   const [schedule,setSchedule]=useState<ScheduleData>({})
@@ -807,7 +809,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
         </>
       )}
 
-      {mode === 'create' && <EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} />}
+      {mode === 'create' && <EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} onArtistsChange={setArtists} />}
 
       {/* Types de billets */}
       <div id={mode === 'create' ? 'studio-tickets' : undefined} className="card bg-base-200 border border-base-300">
@@ -984,6 +986,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       description={form.description}
       about={about}
       schedule={schedule}
+      artists={artists}
       tickets={ticketTypes}
     >
       {editor}

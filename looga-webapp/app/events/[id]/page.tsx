@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { createEventDetail, createEventAbout, createEventSchedule, getEventCardState, type EventDetailData } from '@looga/event-ui';
+import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, getEventCardState, type EventDetailData } from '@looga/event-ui';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Flag, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -17,6 +17,7 @@ import { formatEventDate, formatPrice } from '@/lib/utils';
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
 
 const { EventAbout } = createEventAbout(React);
+const { EventArtists } = createEventArtists(React);
 const { EventSchedule, EventLocation } = createEventSchedule(React);
 
 function EventDetailSkeleton() {
@@ -46,6 +47,7 @@ export default function EventDetailPage() {
   const router = useRouter();
   const { data: event, isLoading, isError } = useEvent(id);
   const [showModal, setShowModal] = useState(false);
+  const [artistOverlay,setArtistOverlay]=useState(false);
   const { data: similarEvents } = useSimilarEvents({
     category: event?.category,
     excludeId: event?.id ?? '',
@@ -159,7 +161,7 @@ export default function EventDetailPage() {
         <EventDetailView
           header={<EventDetailHeader data={detail} now={now} saved={isSaved} onBack={()=>router.back()} onSave={()=>toggleSaved(event.id)} onShare={handleShare} onExpand={gallery.length?()=>setPhotoIndex(0):undefined} shareMessage={shareMessage}/>}
           sections={sections}
-          overlayOpen={showModal||reportOpen||photoIndex!==null}
+          overlayOpen={showModal||reportOpen||photoIndex!==null||artistOverlay}
           desktopBooking={<EventBookingPanel data={detail} onBook={book}/>}
           mobileBooking={<EventBookingPanel data={detail} onBook={book} mobile/>}
           content={<>
@@ -168,16 +170,7 @@ export default function EventDetailPage() {
               <EventSchedule title={event.name} date={event.date} time={event.time} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate}/>
               <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>
 
-              {/* Artistes disponibles : vrais noms/images fournis par l'événement */}
-              {!!event.artists?.length && <section id="artistes" data-event-reveal className="mb-8 sm:mb-10">
-                <div className="mb-4 flex items-center justify-between gap-4"><h2 className="text-2xl font-bold text-white">Artistes et intervenants</h2><div className="hidden gap-2 sm:flex"><button type="button" aria-label="Artistes précédents" onClick={() => artistsCarouselRef.current?.scrollBy({left:-250,behavior:'smooth'})} className="rounded-full border border-white/20 p-2"><ChevronLeft className="h-5 w-5" /></button><button type="button" aria-label="Artistes suivants" onClick={() => artistsCarouselRef.current?.scrollBy({left:250,behavior:'smooth'})} className="rounded-full border border-white/20 p-2"><ChevronRight className="h-5 w-5" /></button></div></div>
-                <div ref={artistsCarouselRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none]">
-                  {event.artists.map((artist) => <div key={artist.id} className="w-[66%] shrink-0 snap-start overflow-hidden rounded-[22px] border border-white/10 bg-[#21172c] sm:w-[210px]">
-                    <div className="relative aspect-[3/4] bg-[#352441]">{artist.image ? <img src={artist.image} alt={artist.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-5xl font-bold text-[#FF5C1A]">{artist.name.slice(0,1)}</div>}<div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#21172c] to-transparent" /></div>
-                    <p className="px-4 pb-4 pt-2 font-semibold text-white">{artist.name}</p>
-                  </div>)}
-                </div>
-              </section>}
+              <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>
 
               {/* Galerie uniquement si plusieurs photos réelles */}
               {hasGallery && <section id="galerie" data-event-reveal className="mb-8 sm:mb-10">

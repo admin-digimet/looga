@@ -56,10 +56,11 @@ type Props = {
   description?: string
   about?: LivePreviewProps['about']
   schedule?: LivePreviewProps['schedule']
+  artists?: LivePreviewProps['artists']
   tickets: LivePreviewProps['tickets']
 }
 
-export default function EventStudioWorkspace({ children, title, category, image, date, time, location, description, about, schedule, tickets }: Props) {
+export default function EventStudioWorkspace({ children, title, category, image, date, time, location, description, about, schedule, artists, tickets }: Props) {
   const stored = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
   const [rawCollapsed, rawPreview, rawWidth] = stored.split('|')
   const collapsed = rawCollapsed === 'true'
@@ -153,7 +154,7 @@ export default function EventStudioWorkspace({ children, title, category, image,
             <h2>Aperçu</h2>
             <button type="button" aria-label="Masquer l’aperçu" onClick={() => saveLayout(collapsed, 'closed')}>×</button>
           </div>
-          <EventLivePreview title={title} category={category} image={image} date={date} time={time} location={location} description={description} about={about} schedule={schedule} tickets={tickets} />
+          <EventLivePreview title={title} category={category} image={image} date={date} time={time} location={location} description={description} about={about} schedule={schedule} artists={artists} tickets={tickets} />
           <label className="studio-preview-resize">Largeur : {width} px
             <input type="range" min={320} max={460} step={10} value={width} onChange={e => saveLayout(collapsed, preview, Number(e.target.value))} />
           </label>

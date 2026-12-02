@@ -1,11 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import type { ArtistProfile } from '@looga/event-ui'
 
-type Artist = { id: string; name: string; role: string; bio: string; social: string; headliner: boolean }
+type Artist = ArtistProfile & { role:string; bio:string; social:string; headliner:boolean }
 type Activity = { id: string; name: string; start: string; end: string; stage: string; artistId: string; description: string }
 
-export default function EventLineupPlanner({ date, onPendingChange }: { date: string; onPendingChange: (pending: boolean) => void }) {
+export default function EventLineupPlanner({ date, onPendingChange, onArtistsChange }: { date: string; onPendingChange: (pending: boolean) => void; onArtistsChange:(artists:ArtistProfile[])=>void }) {
   const [artists, setArtists] = useState<Artist[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
   const sorted = [...activities].sort((a,b) => a.start.localeCompare(b.start))
@@ -13,6 +14,7 @@ export default function EventLineupPlanner({ date, onPendingChange }: { date: st
   const overlap = (a: Activity, b: Activity) => validTime(a) && validTime(b) && a.start < b.end && b.start < a.end
   function updateArtists(next: Artist[]) {
     setArtists(next)
+    onArtistsChange(next)
     onPendingChange(next.length > 0 || activities.length > 0)
   }
   function updateActivities(next: Activity[]) {
@@ -26,9 +28,11 @@ export default function EventLineupPlanner({ date, onPendingChange }: { date: st
     updateActivities(activities.map(a => a.id === id ? { ...a, ...patch } : a))
   }
   function removeArtist(id: string) {
+    if(activities.some(a=>a.artistId===id)&&!window.confirm('Retirer ce profil et ses associations aux activités ?'))return
     const next = artists.filter(a => a.id !== id)
     const nextActivities = activities.map(a => a.artistId === id ? { ...a, artistId: '' } : a)
     setArtists(next)
+    onArtistsChange(next)
     setActivities(nextActivities)
     onPendingChange(next.length > 0 || nextActivities.length > 0)
   }
@@ -42,6 +46,7 @@ export default function EventLineupPlanner({ date, onPendingChange }: { date: st
   function clearPlanning() {
     if (!window.confirm('Effacer tous les artistes et activités de cette maquette locale ?')) return
     setArtists([])
+    onArtistsChange([])
     setActivities([])
     onPendingChange(false)
   }
@@ -62,15 +67,18 @@ export default function EventLineupPlanner({ date, onPendingChange }: { date: st
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <label className="form-control"><span className="label-text">Nom *</span><input className="input input-bordered w-full" value={a.name} onChange={e => editArtist(a.id,{name:e.target.value})} /></label>
+            <label className="form-control"><span className="label-text">Nom *</span><input className="input input-bordered w-full" maxLength={100} value={a.name} onChange={e => editArtist(a.id,{name:e.target.value})} /></label>
             <label className="form-control"><span className="label-text">Rôle *</span><input className="input input-bordered w-full" placeholder="DJ, artiste, intervenant..." value={a.role} onChange={e => editArtist(a.id,{role:e.target.value})} /></label>
-            <label className="form-control md:col-span-2"><span className="label-text">Biographie</span><textarea className="textarea textarea-bordered w-full" value={a.bio} onChange={e => editArtist(a.id,{bio:e.target.value})} /></label>
-            <label className="form-control md:col-span-2"><span className="label-text">Lien social</span><input type="text" className="input input-bordered w-full" value={a.social} onChange={e => editArtist(a.id,{social:e.target.value})} /></label>
+            <label className="form-control md:col-span-2"><span className="label-text">Biographie</span><textarea className="textarea textarea-bordered w-full" maxLength={1000} value={a.bio} onChange={e => editArtist(a.id,{bio:e.target.value})} /></label>
+            <label className="form-control md:col-span-2"><span className="label-text">Lien social</span><input type="text" className="input input-bordered w-full" placeholder="https://..." value={a.social} onChange={e => editArtist(a.id,{social:e.target.value})} /></label>
           </div>
+          <label className="form-control"><span className="label-text">Type de profil</span><select className="select select-bordered" value={a.kind||'artist'} onChange={e=>editArtist(a.id,{kind:e.target.value as ArtistProfile['kind']})}><option value="artist">Artiste</option><option value="speaker">Intervenant</option></select></label>
+          <label className="form-control"><span className="label-text">Portrait local (JPEG, PNG, WebP · 2 Mo max)</span><input type="file" accept="image/jpeg,image/png,image/webp" className="file-input file-input-bordered w-full" onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>2*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type)){window.alert('Image non valide ou trop volumineuse.');return}const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string')editArtist(a.id,{image:reader.result})};reader.readAsDataURL(f)}}/></label>
+          {a.image&&<div className="flex items-center gap-2"><img src={a.image} alt="" className="w-16 aspect-[3/4] object-cover rounded"/><button type="button" className="btn btn-outline" onClick={()=>editArtist(a.id,{image:undefined})}>Retirer le portrait</button></div>}
           <label className="flex items-center gap-2"><input type="checkbox" className="checkbox checkbox-primary" checked={a.headliner} onChange={e => editArtist(a.id,{headliner:e.target.checked})} /> Tête d’affiche</label>
-          {(!a.name.trim() || !a.role.trim()) && <p className="text-xs text-[#78716C]">Le nom et le rôle sont nécessaires pour compléter ce profil.</p>}
+          {(!a.name.trim()) && <p className="text-xs text-[#78716C]">Le nom est nécessaire pour compléter ce profil.</p>}
         </div>)}
-        <button type="button" className="btn btn-outline btn-primary" onClick={() => updateArtists([...artists,{id:crypto.randomUUID(),name:'',role:'',bio:'',social:'',headliner:false}])}>+ Ajouter un profil</button>
+        <button type="button" className="btn btn-outline btn-primary" disabled={artists.length>=30} onClick={() => updateArtists([...artists,{id:crypto.randomUUID(),name:'',role:'',bio:'',social:'',headliner:false,kind:'artist'}])}>+ Ajouter un profil</button>
       </div>
     </section>
     <section id="studio-program" className="card bg-base-200 border border-base-300">
