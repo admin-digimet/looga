@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import Link from 'next/link'
 
 const groups = [
   { title: "L'événement", items: [
@@ -80,8 +81,8 @@ export default function EventStudioWorkspace({ children, title, category, image,
 
   return (
     <div className="studio-container">
-      <header className="sticky top-0 z-10 bg-white border border-[#E4E1DC] rounded-xl p-4 mb-4">
-        <a href="/events" className="text-xs text-[#57534E] hover:underline">← Mes événements</a>
+      <header className="studio-context sticky top-0 z-10 bg-white border border-[#E4E1DC] rounded-xl p-4 mb-4">
+        <Link href="/events" className="text-xs text-[#57534E] hover:underline">← Mes événements</Link>
         <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {image ? (
