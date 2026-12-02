@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:dashboard": "node --test tests/dashboard-kpis.cjs tests/dashboard-periods.cjs"
+    "test:dashboard": "node --test tests/dashboard-kpis.cjs tests/dashboard-periods.cjs tests/dashboard-series.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

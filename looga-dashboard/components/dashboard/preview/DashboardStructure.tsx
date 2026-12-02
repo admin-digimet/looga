@@ -1,5 +1,6 @@
 import type { DashboardPeriod, DashboardSnapshot } from '@/lib/dashboard/model'
 import { periodAnalysis } from '@/lib/dashboard/periods'
+import DashboardPerformanceChart from './DashboardPerformanceChart'
 import DashboardPeriodFilter from './DashboardPeriodFilter'
 import { useRef } from 'react'
 import { FinanceCard, CommerceCards, SituationCards } from './DashboardKpiCards'
@@ -22,7 +23,7 @@ export default function DashboardStructure({ snapshot, period, onPeriodChange }:
   commerce: <CommerceCards current={current} changes={changes} compare={compare}/>,
   balance: <SituationCards current={current} onEvents={()=>{eventsRef.current?.scrollIntoView({block:'start'});eventsRef.current?.focus({preventScroll:true})}} onPayout={()=>payoutDialog.current?.showModal()}/>,
   events: <div ref={eventsRef} tabIndex={-1}><DashboardPanel><p className="dash-eyebrow">D09 · À intégrer</p><h2>Mes prochains événements</h2><p className="dash-muted">Liste détaillée à intégrer en D09 · {current.upcoming} événement(s).</p></DashboardPanel></div>,
-  chart: <DashboardPanel><p className="dash-eyebrow">D08 · À intégrer</p><h2>Performance des ventes</h2><div className="dash-chart-space"><p className="dash-muted">Emplacement du graphique dynamique</p></div></DashboardPanel>,
+  chart: <DashboardPerformanceChart snapshot={snapshot} period={period}/>,
   alerts: <Pending title="Actions prioritaires" lot="D11"/>,
   actions: <Pending title="Actions rapides" lot="D12"/>,
   activity: <Pending title="Activité récente" lot="D10" detail="Fil chronologique et filtres à intégrer."/>

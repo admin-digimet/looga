@@ -114,3 +114,17 @@
 .pro-dashboard .dash-commercial-grid .dash-panel{height:100%}
 @container dash-content (min-width:1000px){.pro-dashboard .dash-situation-grid{grid-template-columns:minmax(0,1fr)}}
 @container dash-content (max-width:300px){.pro-dashboard .dash-situation-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* D08 — responsive performance chart. */
+.pro-dashboard .dash-performance-chart{width:100%;min-width:0;height:260px}
+.pro-dashboard .dash-chart-toggle{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
+.pro-dashboard .dash-chart-toggle input{width:20px;height:20px;accent-color:var(--dash-orange-text)}
+.pro-dashboard .dash-chart-tooltip{max-width:230px;background:white;color:var(--dash-text);padding:10px;border:1px solid var(--dash-border);border-radius:8px;font-size:12px;box-shadow:0 2px 8px #0001}
+.pro-dashboard .dash-chart-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--dash-muted)}
+.pro-dashboard .dash-chart-legend span{display:flex;align-items:center;gap:6px}
+.pro-dashboard .dash-chart-legend i{width:16px;height:8px;background:var(--dash-orange);border-radius:2px}
+.pro-dashboard .dash-chart-legend i.dash-chart-previous{background:none;border-top:2px dashed #78716C;border-radius:0;height:0}
+.pro-dashboard .dash-chart-details summary{cursor:pointer;padding-block:12px;font-weight:600}
+.pro-dashboard .dash-chart-table{overflow-x:auto;max-width:100%}
+.pro-dashboard .dash-chart-table table{width:100%;border-collapse:collapse;font-size:12px}
+.pro-dashboard .dash-chart-table :is(th,td){padding:8px;text-align:left;border-bottom:1px solid var(--dash-border)}
