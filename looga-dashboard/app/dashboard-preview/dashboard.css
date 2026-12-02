@@ -172,7 +172,7 @@
 .pro-dashboard .dash-alert-item[data-priority="warning"] .dash-alert-level{color:var(--dash-warning)}
 .pro-dashboard .dash-alert-item .dash-button{justify-self:start;text-align:left}
 .pro-dashboard .dash-alert-summary{width:100%;text-align:left}
-@container dash-content (min-width:720px){
+
 /* D12 — contextual shortcuts. */
 .pro-dashboard .dash-context-list{display:grid;gap:8px;min-width:0}
 .pro-dashboard .dash-context-row{display:flex;align-items:center;gap:10px;min-height:64px;width:100%;text-align:left;padding:10px;border:1px solid var(--dash-border);border-radius:8px;background:white;color:var(--dash-text);cursor:pointer}
