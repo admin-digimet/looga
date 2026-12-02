@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+'use client'
+import { useId, useState } from 'react'
 import type { DashboardKpis } from '@/lib/dashboard/kpis'
 import type { periodAnalysis } from '@/lib/dashboard/periods'
-import { DashboardPanel, DashboardButton } from './DashboardUI'
+import { DashboardPanel } from './DashboardUI'
 
 type Changes = ReturnType<typeof periodAnalysis>['changes']
 const number = new Intl.NumberFormat('fr-FR')
@@ -18,19 +19,38 @@ const paths={wallet:'M3 6h18v14H3z M3 6l14-3v3 M16 12h5v4h-5z',ticket:'M3 7h18v4
 function MetricIcon({name}:{name:keyof typeof paths}){
  return <svg className="dash-kpi-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>
 }
-function CardHeading({icon,children}:{icon:keyof typeof paths;children:ReactNode}){
- return <div className="dash-kpi-heading"><MetricIcon name={icon}/><h2>{children}</h2></div>
-}
+
 export function FinanceCard({current,changes,compare}:{current:DashboardKpis;changes:Changes;compare:boolean}){
- return <DashboardPanel tone="dark"><div className="dash-kpi-heading"><h2 className="dash-muted">Performance financière</h2><MetricIcon name="wallet"/></div><div className="dash-kpi-group"><p className="dash-muted">Revenus nets</p><Money value={current.net}/><Trend value={changes.net} compare={compare}/></div><div className="dash-kpi-divider"/><div className="dash-kpi-group dash-kpi-secondary"><p className="dash-muted">Chiffre d’affaires</p><Money value={current.gross}/><Trend value={changes.gross} compare={compare}/></div><p className="dash-muted dash-kpi-caption">Commission organisateur : 8 % · Aucun frais acheteur.</p></DashboardPanel>
-}
-export function CommerceCards({current,changes,compare}:{current:DashboardKpis;changes:Changes;compare:boolean}){
+ const [metric,setMetric]=useState<'net'|'gross'>('net')
+ const [expanded,setExpanded]=useState(false)
+ const detailId=useId()
  const fill=current.fillRate
- return <div className="dash-commercial-grid">
-  <DashboardPanel><CardHeading icon="ticket">Billets vendus</CardHeading><p className="dash-kpi-value">{number.format(current.paidTickets)}</p><Trend value={changes.paidTickets} compare={compare}/><p className="dash-muted dash-kpi-caption">Billets payants confirmés, hors retours.</p></DashboardPanel>
-  <DashboardPanel><CardHeading icon="fill">Taux de remplissage</CardHeading><p className="dash-kpi-value">{fill===null?'—':percent.format(fill)+' %'}</p>{fill!==null&&<div className="dash-fill-track" role="meter" aria-label="Taux de remplissage" aria-valuemin={0} aria-valuemax={Math.max(100,fill)} aria-valuenow={fill}><div className="dash-fill-bar" style={{width:Math.max(0,Math.min(100,fill))+'%'}}/></div>}<Trend value={changes.fillRate} compare={compare}/><p className="dash-muted dash-kpi-caption">{fill===null?'Capacité non disponible':number.format(current.reserved)+' / '+number.format(current.capacity)+' places'}</p>{current.excludedCapacityEvents>0&&<p className="dash-kpi-warning">Couverture partielle : {current.excludedCapacityEvents} événement(s) sans capacité.</p>}{fill!==null&&fill>100&&<p className="dash-kpi-warning">Capacité dépassée : données à vérifier.</p>}</DashboardPanel>
- </div>
+ return <DashboardPanel tone="dark">
+  <div className="dash-cockpit">
+   <div className="dash-kpi-heading"><h2 className="dash-muted">Performance financière</h2><button type="button" className="dash-cockpit-info" aria-label="Détail des revenus et de la commission" aria-expanded={expanded} aria-controls={detailId} onClick={()=>setExpanded(v=>!v)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div>
+   <div className="dash-kpi-group" aria-live="polite"><p className="dash-muted">{metric==='net'?'Revenus nets':'Chiffre d’affaires'}</p><Money value={current[metric]}/><Trend value={changes[metric]} compare={compare}/></div>
+   <div className="dash-cockpit-toggle" role="group" aria-label="Indicateur financier">
+    <button type="button" aria-pressed={metric==='net'} onClick={()=>setMetric('net')}>Revenus nets</button>
+    <button type="button" aria-pressed={metric==='gross'} onClick={()=>setMetric('gross')}>Chiffre d’affaires</button>
+   </div>
+   <div id={detailId} className="dash-cockpit-details" hidden={!expanded}>
+    <dl><div><dt>Chiffre d’affaires</dt><dd>{number.format(current.gross)}</dd></div><div><dt>Commission Looga</dt><dd>−{number.format(current.gross-current.net)}</dd></div><div><dt>Revenus nets</dt><dd>{number.format(current.net)}</dd></div></dl>
+    <p className="dash-muted dash-kpi-caption">Montants en FCFA · Commission organisateur : 8 % · Aucun frais acheteur. Montant net de commission issu des ventes enregistrées, sans nouvelle déduction.</p>
+   </div>
+   <div className="dash-kpi-divider"/>
+   <div className="dash-cockpit-metrics">
+    <section className="dash-kpi-group"><div className="dash-cockpit-label"><MetricIcon name="ticket"/><h3>Billets payants</h3></div><p className="dash-kpi-value">{number.format(current.paidTickets)}</p><Trend value={changes.paidTickets} compare={compare}/><p className="dash-muted dash-kpi-caption">Confirmés, hors retours</p></section>
+    <section className="dash-kpi-group"><div className="dash-cockpit-label"><MetricIcon name="fill"/><h3>Remplissage</h3></div><p className="dash-kpi-value">{fill===null?'—':percent.format(fill)+' %'}</p>{fill!==null&&<div className="dash-fill-track" role="meter" aria-label="Taux de remplissage" aria-valuemin={0} aria-valuemax={Math.max(100,fill)} aria-valuenow={fill}><div className="dash-fill-bar" style={{width:Math.max(0,Math.min(100,fill))+'%'}}/></div>}<Trend value={changes.fillRate} compare={compare}/><p className="dash-muted dash-kpi-caption">{fill===null?'Capacité non disponible':number.format(current.reserved)+' / '+number.format(current.capacity)+' places'}</p></section>
+   </div>
+   {current.excludedCapacityEvents>0&&<p className="dash-cockpit-warning">Couverture partielle : {current.excludedCapacityEvents} événement(s) sans capacité.</p>}
+   {fill!==null&&fill>100&&<p className="dash-cockpit-warning">Capacité dépassée : données à vérifier.</p>}
+  </div>
+ </DashboardPanel>
 }
 export function SituationCards({current,onEvents,onPayout}:{current:DashboardKpis;onEvents:()=>void;onPayout:()=>void}){
- return <div className="dash-situation-grid"><DashboardPanel><CardHeading icon="calendar">Événements à venir</CardHeading><p className="dash-kpi-value">{number.format(current.upcoming)}</p><p className="dash-muted dash-kpi-caption">Situation actuelle · hors filtre</p><DashboardButton variant="ghost" onClick={onEvents}>Voir les événements</DashboardButton></DashboardPanel><DashboardPanel><CardHeading icon="wallet">Solde disponible</CardHeading><Money value={current.available}/><p className="dash-muted dash-kpi-caption">Solde net · hors filtre</p><DashboardButton variant="secondary" disabled={current.available===null||current.available<=0} onClick={onPayout}>Demander un reversement</DashboardButton></DashboardPanel></div>
+ return <DashboardPanel><div className="dash-situation-compact">
+  <div className="dash-situation-row"><span className="dash-situation-icon"><MetricIcon name="wallet"/></span><div className="dash-kpi-group"><h2>Solde disponible</h2><Money value={current.available}/><p className="dash-muted dash-kpi-caption">Solde net · hors filtre</p></div><button type="button" className="dash-situation-action" aria-label="Demander un reversement" title="Demander un reversement" disabled={current.available===null||current.available<=0} onClick={onPayout}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>
+  <div className="dash-situation-divider"/>
+  <button type="button" className="dash-situation-row dash-situation-events" onClick={onEvents}><span className="dash-situation-icon"><MetricIcon name="calendar"/></span><span className="dash-kpi-group"><span className="dash-situation-label">Événements à venir</span><span className="dash-kpi-value">{number.format(current.upcoming)}</span><span className="dash-muted dash-kpi-caption">Situation actuelle · hors filtre</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 6 6 6-6 6"/></svg></button>
+ </div></DashboardPanel>
 }

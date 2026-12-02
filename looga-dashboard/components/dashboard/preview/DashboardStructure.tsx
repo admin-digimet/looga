@@ -9,7 +9,7 @@ import DashboardUpcoming from './DashboardUpcoming'
 import DashboardPerformanceChart from './DashboardPerformanceChart'
 import DashboardPeriodFilter from './DashboardPeriodFilter'
 import { useRef } from 'react'
-import { FinanceCard, CommerceCards, SituationCards } from './DashboardKpiCards'
+import { FinanceCard, SituationCards } from './DashboardKpiCards'
 import { DashboardLayout } from './DashboardLayout'
 import { DashboardButton } from './DashboardUI'
 
@@ -25,7 +25,6 @@ export default function DashboardStructure({ snapshot, period, onPeriodChange, o
   alertSummary: alerts.length?<DashboardButton variant="secondary" className="dash-alert-summary" onClick={()=>{alertsRef.current?.scrollIntoView({block:'start'});alertsRef.current?.focus({preventScroll:true})}}>{alerts.length} alerte(s) active(s) · {alerts.filter(a=>a.priority==='urgent').length} urgente(s) →</DashboardButton>:null,
   period: <DashboardPeriodFilter period={period} asOf={snapshot.asOf} onChange={onPeriodChange}/>,
   finance: <FinanceCard current={current} changes={changes} compare={compare}/>,
-  commerce: <CommerceCards current={current} changes={changes} compare={compare}/>,
   balance: <SituationCards current={current} onEvents={()=>{eventsRef.current?.scrollIntoView({block:'start'});eventsRef.current?.focus({preventScroll:true})}} onPayout={()=>payoutDialog.current?.showModal()}/>,
   events: <div ref={eventsRef} tabIndex={-1}><DashboardUpcoming snapshot={snapshot} onCreate={onCreate}/></div>,
   chart: <div ref={chartRef} tabIndex={-1}><DashboardPerformanceChart snapshot={snapshot} period={period}/></div>,

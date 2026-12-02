@@ -265,3 +265,36 @@
 .pro-dashboard .dash-period-details{border:1px solid var(--dash-border);border-radius:8px;background:white;padding:12px;font-size:12px}
 .pro-dashboard .dash-period-details:not([hidden]){display:grid;gap:6px}
 .pro-dashboard .dash-period-details[hidden]{display:none}
+
+/* D17.04 — compact financial cockpit; existing KPI engine remains unchanged. */
+.pro-dashboard .dash-cockpit{display:grid;gap:14px;min-width:0}
+.pro-dashboard .dash-cockpit-info{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:8px;color:#D6D3D1;cursor:pointer}
+.pro-dashboard .dash-cockpit-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#303030;border-radius:9px;padding:4px}
+.pro-dashboard .dash-cockpit-toggle button{min-width:0;min-height:44px;padding:6px;border-radius:6px;color:#D6D3D1;font-size:12px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.pro-dashboard .dash-cockpit-toggle button[aria-pressed=true]{background:#FF5C1A;color:#191919}
+.pro-dashboard .dash-cockpit :is(button):focus-visible{outline-color:#FFB38F}
+.pro-dashboard .dash-cockpit-details{background:#303030;border-radius:8px;padding:12px;font-size:13px}
+.pro-dashboard .dash-cockpit-details[hidden]{display:none}
+.pro-dashboard .dash-cockpit-details dl{display:grid;gap:8px;margin-bottom:10px}
+.pro-dashboard .dash-cockpit-details dl div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pro-dashboard .dash-cockpit-details dd{font-variant-numeric:tabular-nums}
+.pro-dashboard .dash-cockpit-details dl div:last-child{border-top:1px solid #555;padding-top:8px;font-weight:700}
+.pro-dashboard .dash-cockpit-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.pro-dashboard .dash-cockpit-metrics section+section{border-left:1px solid #444;padding-left:12px}
+.pro-dashboard .dash-cockpit-label{display:flex;align-items:center;gap:5px;min-width:0}
+.pro-dashboard .dash-cockpit-label h3{font-family:inherit;font-size:12px;color:#D6D3D1;font-weight:600}
+.pro-dashboard .dash-cockpit-metrics .dash-kpi-value{font-size:clamp(20px,4vw,26px)}
+.pro-dashboard .dash-cockpit .dash-fill-track{background:#444}
+.pro-dashboard .dash-cockpit-warning{color:#FCD34D;font-size:12px}
+.pro-dashboard .dash-situation-compact{display:grid;gap:12px}
+.pro-dashboard .dash-situation-row{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
+.pro-dashboard .dash-situation-row .dash-kpi-group{flex:1}
+.pro-dashboard .dash-situation-row h2,.pro-dashboard .dash-situation-label{font-family:inherit;font-size:13px;font-weight:600;color:var(--dash-muted)}
+.pro-dashboard .dash-situation-row .dash-kpi-value{font-size:clamp(18px,4vw,24px)}
+.pro-dashboard .dash-situation-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;background:#FFF0E8;border-radius:8px}
+.pro-dashboard .dash-situation-action{display:grid;place-items:center;width:44px;height:44px;flex:none;background:#FF5C1A;color:#191919;border-radius:8px;cursor:pointer}
+.pro-dashboard .dash-situation-action:disabled{background:#E4E1DC;color:#78716C;cursor:not-allowed}
+.pro-dashboard .dash-situation-divider{border-top:1px solid var(--dash-border)}
+.pro-dashboard .dash-situation-events{width:100%;min-height:44px;cursor:pointer}
+.pro-dashboard .dash-situation-events:hover{background:#FCFBF9}
+@media(max-width:359px){.pro-dashboard .dash-cockpit-metrics{gap:8px}.pro-dashboard .dash-cockpit-metrics section+section{padding-left:8px}.pro-dashboard .dash-situation-icon{width:32px;height:32px}}
