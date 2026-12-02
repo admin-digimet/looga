@@ -4,7 +4,7 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
 import EventLineupPlanner from './EventLineupPlanner'
-import { validateEventDateTime } from '@/lib/api/validateEvent'
+import { validateEventDateTime, validateTicketTypes } from '@/lib/api/validateEvent'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
 
 const CATEGORIES: { value: EventCategory; label: string }[] = [
@@ -58,6 +58,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
   const [dateError, setDateError] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [pendingPlanning, setPendingPlanning] = useState(false)
+  const [ticketError, setTicketError] = useState<string | null>(null)
   const [city, setCity] = useState('')
   const [country, setCountry] = useState('Côte d’Ivoire')
   const [dragging, setDragging] = useState(false)
@@ -167,14 +168,39 @@ export default function EventForm({ event, mode }: EventFormProps) {
   const locationReady = Boolean(form.location_name.trim() && city.trim() && country.trim())
 
   function handleTicketChange(index: number, field: keyof CreateTicketTypePayload, value: string | number) {
+    setTicketError(null)
     setTicketTypes((prev) => prev.map((t, i) => i === index ? { ...t, [field]: value } : t))
   }
 
-  function addTicketType() {
-    setTicketTypes((prev) => [...prev, { ...emptyTicketType }])
+  function addTicketType(preset = '') {
+    setTicketError(null)
+    setTicketTypes(prev => [...prev, { ...emptyTicketType, name: preset }])
+  }
+
+  function duplicateTicket(index: number) {
+    setTicketTypes(prev => {
+      const source = prev[index]
+      if (!source) return prev
+      const next = [...prev]
+      next.splice(index + 1, 0, { name: source.name ? source.name + ' (copie)' : '', description: source.description, price: source.price, stock_total: source.stock_total, advantages: source.advantages })
+      return next
+    })
+    setTicketError(null)
+  }
+
+  function moveTicket(index: number, delta: number) {
+    setTicketTypes(prev => {
+      const next = [...prev]
+      const target = index + delta
+      if (target < 0 || target >= next.length) return prev
+      ;[next[index], next[target]] = [next[target], next[index]]
+      return next
+    })
   }
 
   function removeTicketType(index: number) {
+    if (mode === 'create' && !window.confirm('Retirer ce type de billet ?')) return
+    setTicketError(null)
     setTicketTypes((prev) => {
       const next = [...prev]
       next.splice(index, 1)
@@ -234,6 +260,15 @@ export default function EventForm({ event, mode }: EventFormProps) {
     if (ticketTypes.length === 0) {
       setError('Ajoute au moins un type de billet.')
       return
+    }
+
+    if (mode === 'create') {
+      const invalidTickets = validateTicketTypes(ticketTypes, true)
+      if (invalidTickets) {
+        setTicketError(invalidTickets)
+        document.getElementById('studio-tickets')?.scrollIntoView({ block: 'start' })
+        return
+      }
     }
 
     setLoading(true)
@@ -654,7 +689,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
         <div className="card-body gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-heading font-bold text-lg">Types de billets</h2>
-            <button type="button" onClick={addTicketType} className="btn btn-outline btn-primary btn-sm gap-1">
+            <button type="button" onClick={() => addTicketType()} className="btn btn-outline btn-primary btn-sm gap-1">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
               </svg>
@@ -662,11 +697,27 @@ export default function EventForm({ event, mode }: EventFormProps) {
             </button>
           </div>
 
+          {mode === 'create' && <>
+            <p className="text-sm text-[#57534E]">Configure les catégories de billets, les tarifs et les quantités. Un prix de 0 FCFA correspond à un billet gratuit.</p>
+            <div className="flex flex-wrap gap-2">
+              {['Standard', 'VIP', 'Early Bird', 'Gratuit'].map(preset => <button key={preset} type="button" className="btn btn-outline btn-sm" onClick={() => addTicketType(preset)}>+ {preset}</button>)}
+            </div>
+            <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#F4F3EF] p-3">
+              <div><p className="text-xs text-[#57534E]">Catégories</p><p className="text-xl font-semibold">{ticketTypes.length}</p></div>
+              <div><p className="text-xs text-[#57534E]">Quantité totale configurée</p><p className="text-xl font-semibold">{ticketTypes.reduce((sum,t) => sum + (Number.isSafeInteger(t.stock_total) && t.stock_total > 0 ? t.stock_total : 0),0).toLocaleString('fr-FR')}</p></div>
+            </div>
+            {ticketError && <p role="alert" className="text-sm text-error">{ticketError}</p>}
+          </>}
           <div className="flex flex-col gap-4">
             {ticketTypes.map((ticket, idx) => (
               <div key={(ticket as { id?: string }).id ?? `new-${idx}`} className="bg-base-100 rounded-xl p-4 border border-base-300">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-base-content/60">Billet #{idx + 1}</span>
+                  <span className="text-sm font-medium text-base-content/60">{ticket.name.trim() || 'Billet #' + (idx + 1)}</span>
+                  {mode === 'create' && <div className="flex flex-wrap gap-1">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => duplicateTicket(idx)}>Dupliquer</button>
+                    <button type="button" className="btn btn-ghost btn-sm" aria-label="Monter le billet" disabled={idx === 0} onClick={() => moveTicket(idx,-1)}>↑</button>
+                    <button type="button" className="btn btn-ghost btn-sm" aria-label="Descendre le billet" disabled={idx === ticketTypes.length-1} onClick={() => moveTicket(idx,1)}>↓</button>
+                  </div>}
                   <button
                     type="button"
                     onClick={() => removeTicketType(idx)}
@@ -699,6 +750,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
                     <input
                       type="number"
                       min={0}
+                      step={mode === 'create' ? 1 : "any"}
                       placeholder="0 = gratuit, sinon montant"
                       className="input input-bordered input-sm"
                       value={ticket.price}
@@ -711,6 +763,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
                     <input
                       type="number"
                       min={1}
+                      step={1}
+                      max={2147483647}
                       placeholder="100"
                       className="input input-bordered input-sm"
                       value={ticket.stock_total}
@@ -744,6 +798,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
           </div>
         </div>
       </div>
+
+      {mode === 'create' && <p className="text-xs text-[#78716C]">Les périodes de vente, accès par journée, billets privés, limites par commande et ordre d’affichage public nécessitent une évolution du stockage et du parcours d’achat. Early Bird est actuellement un nom de catégorie, sans fermeture programmée.</p>}
 
       {/* Actions */}
       {mode === 'create' && (
