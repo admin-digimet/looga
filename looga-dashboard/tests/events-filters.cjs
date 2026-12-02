@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript')
+const cache=new Map()
+function load(name){if(cache.has(name))return cache.get(name).exports;const mod={exports:{}};cache.set(name,mod);new Function('module','exports','require',ts.transpileModule(fs.readFileSync('lib/events/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(mod,mod.exports,p=>load(p.replace(/^\.\//,'')));return mod.exports}
+const {filterList,parseScope,EMPTY_FILTERS}=load('list-filters'),{fixture}=load('fixtures')
+const run=(d,f={},page=1,scope='all')=>filterList(d,scope,{...EMPTY_FILTERS,...f},page)
+test('URL scope accepts known single values only',()=>{assert.equal(parseScope('upcoming'),'upcoming');assert.equal(parseScope(['upcoming','past']),'all');assert.equal(parseScope('bad'),'all');assert.equal(parseScope(undefined),'all')})
+test('accent insensitive title search runs before pagination',()=>{const o=run(fixture('S14'),{query:'evenement 65'});assert.equal(o.matched,1);assert.equal(o.visible[0].title,'Événement 65')})
+test('category price date filters intersect and counts remain global',()=>{const o=run(fixture('S05'),{category:'food',price:'free',from:'2026-12-27',to:'2026-12-27'});assert.equal(o.matched,1);assert.equal(o.visible[0].id,'brunch');assert.equal(o.counts.upcoming,3);assert.equal(run(fixture('S05'),{price:'paid'}).matched,2)})
+test('invalid dates and missing dates do not match',()=>{assert.equal(run(fixture('S05'),{from:'2026-12-28',to:'2026-12-01'}).dateError,true);assert.equal(run(fixture('S02'),{from:'2026-12-01'}).matched,0)})
+test('explicit sort respects order, no pinned card',()=>{const o=run(fixture('S05'),{sort:'desc'});assert.equal(o.visible[0].id,'brunch');assert.equal(o.priority,null);assert.equal(run(fixture('S05'),{sort:'name'}).visible[0].id,'afro')})
+test('pagination includes priority once and clamps page',()=>{const d=fixture('S14'),pages=[1,2,3,4].map(p=>run(d,{},p));assert.deepEqual(pages.map(p=>p.visible.length),[20,20,20,5]);assert.equal(new Set(pages.flatMap(p=>p.visible.map(e=>e.id))).size,65);assert.equal(pages[1].priority,null);assert.equal(run(d,{},99).page,4)})
+test('scope applies before search and pagination',()=>{assert.equal(run(fixture('S05'),{},1,'past').matched,0);assert.equal(run(fixture('S05'),{},1,'upcoming').matched,3)})

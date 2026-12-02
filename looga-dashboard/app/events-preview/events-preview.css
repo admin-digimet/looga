@@ -56,3 +56,18 @@
 .events-preview-shell .ep-hero button:focus-visible{outline-color:#FFB38F}
 @media(max-width:1050px){.events-preview-shell .ep-hybrid[data-featured=true]{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:767px){.events-preview-shell .ep-hero{padding:16px}.events-preview-shell .ep-counts button{padding:8px 6px}.events-preview-shell .ep-featured,.events-preview-shell .ep-event-row{padding:14px}.events-preview-shell .ep-demo-controls{display:grid}.events-preview-shell .ep-demo-controls select{width:100%}}
+
+.events-preview-shell .ep-filters{display:grid;gap:10px}
+.events-preview-shell .ep-searchbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.events-preview-shell .ep-search{display:flex;align-items:center;gap:8px;flex:1;min-width:160px;background:white;border:1px solid var(--ep-line);border-radius:10px;padding:0 12px}
+.events-preview-shell .ep-search input{min-width:0;width:100%;min-height:44px;background:transparent}
+.events-preview-shell .ep-sort,.events-preview-shell .ep-filter-fields label{display:grid;gap:4px;font-size:13px;color:#57534E;min-width:0}
+.events-preview-shell .ep-sort select,.events-preview-shell .ep-filter-fields :is(select,input){min-height:44px;border:1px solid var(--ep-line);background:white;color:#191919;border-radius:8px;padding:8px 10px;max-width:100%;min-width:0}
+.events-preview-shell .ep-filter-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.events-preview-shell .ep-filter-actions,.events-preview-shell .ep-filter-chips,.events-preview-shell .ep-pagination{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.events-preview-shell .ep-filter-chips button{background:#FFF0E8;color:#B93808;border-radius:99px;padding:8px 12px;min-height:44px;font-size:13px}
+.events-preview-shell .ep-reset{color:#B93808;text-align:left;font-size:13px;min-height:44px}
+.events-preview-shell .ep-pagination{justify-content:center}
+.events-preview-shell .ep-pagination button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:1050px){.events-preview-shell .ep-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.events-preview-shell .ep-sort{width:100%}.events-preview-shell .ep-filter-fields{grid-template-columns:minmax(0,1fr)}}
