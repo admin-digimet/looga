@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import TopNav from '@/components/layout/TopNav'
 import StatsCard from '@/components/dashboard/StatsCard'
@@ -25,6 +26,9 @@ const scanStatusLabel: Record<ScanStatus, string> = {
 }
 
 export default async function DashboardPage() {
+  // Only the authorized feature-branch preview may show synthetic dashboard data.
+  if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'feature/pro-event-studio') redirect('/dashboard-preview')
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

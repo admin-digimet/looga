@@ -30,3 +30,6 @@ Accéder à /dashboard-preview sur un déploiement preview autorisé ; ne pas mo
 
 ## Critères de sortie
 Tests et compilations réussis, contrôles navigateur consignés sur les huit scénarios, anomalies bloquantes corrigées, validation utilisateur. Les seuils métier et le raccordement aux données réelles restent hors périmètre. La recette ne vaut pas autorisation de fusion ni de mise en production.
+
+## D15.2 — Entrée directe du preview (autorisation utilisateur)
+La route / redirige vers /dashboard-preview uniquement si VERCEL_ENV=preview et VERCEL_GIT_COMMIT_REF=feature/pro-event-studio. La redirection précède les requêtes métier de la page ; le layout et le proxy d'authentification existants restent inchangés. La page historique est conservée intégralement comme repli hors de cette condition. Aucune donnée réelle dans le nouveau tableau. La navigation latérale historique n'est pas rendue dans /dashboard-preview. Vérifier le lien du déploiement du commit exact, puis la redirection et les scénarios. Aucun changement Supabase ni fusion.
