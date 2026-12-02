@@ -1,0 +1,43 @@
+/* D02: Warm Premium, isolated from existing Organizer pages. */
+.pro-dashboard {
+ --dash-nav:#181818; --dash-bg:#F4F3EF; --dash-surface:#FFFFFF;
+ --dash-field:#FCFBF9; --dash-border:#E4E1DC; --dash-orange:#FF5C1A;
+ --dash-orange-hover:#E84B0B; --dash-orange-soft:#FFF0E8; --dash-orange-text:#B93808;
+ --dash-text:#191919; --dash-muted:#57534E; --dash-success:#16836D;
+ --dash-warning:#92400E; --dash-error:#B91C1C; --dash-info:#2563EB;
+ --dash-radius:12px; --dash-control-radius:8px; --dash-gap:16px;
+ color-scheme:light; min-height:100dvh; min-width:0; background:var(--dash-bg);
+ color:var(--dash-text); font-family:var(--font-dm-sans), "DM Sans", sans-serif;
+ font-size:14px; line-height:1.5; padding:24px;
+}
+.pro-dashboard :is(h1,h2,h3){font-family:var(--font-syne),Syne,sans-serif;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.pro-dashboard h1{font-size:clamp(22px,3vw,30px)}
+.pro-dashboard h2{font-size:20px}
+.pro-dashboard .dash-stack{display:flex;flex-direction:column;gap:var(--dash-gap);min-width:0}
+.pro-dashboard .dash-probe{max-width:960px;margin-inline:auto}
+.pro-dashboard .dash-panel{min-width:0;background:var(--dash-surface);border:1px solid var(--dash-border);border-radius:var(--dash-radius);padding:20px;box-shadow:none}
+.pro-dashboard .dash-panel[data-tone="dark"]{background:var(--dash-nav);border-color:var(--dash-nav);color:white;--dash-muted:#D6D3D1}
+.pro-dashboard .dash-muted{color:var(--dash-muted)}
+.pro-dashboard .dash-eyebrow{font-size:12px;font-weight:700;color:var(--dash-orange-text);letter-spacing:.04em}
+.pro-dashboard .dash-number{font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;overflow-wrap:anywhere}
+.pro-dashboard .dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--dash-gap)}
+.pro-dashboard .dash-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pro-dashboard :is(.dash-button,.dash-select){min-height:48px;min-width:0;max-width:100%;border:1px solid var(--dash-border);border-radius:var(--dash-control-radius);padding:10px 14px;font:inherit;color:var(--dash-text);background:var(--dash-field)}
+.pro-dashboard .dash-button{font-weight:600;cursor:pointer;transition:background-color 150ms,border-color 150ms}
+.pro-dashboard .dash-button[data-variant="primary"]{background:var(--dash-orange);border-color:var(--dash-orange)}
+.pro-dashboard .dash-button[data-variant="primary"]:not(:disabled):hover{background:var(--dash-orange-hover)}
+.pro-dashboard .dash-button[data-variant="secondary"]:not(:disabled):hover{background:var(--dash-orange-soft)}
+.pro-dashboard .dash-button[data-variant="ghost"]{background:transparent;border-color:transparent;color:var(--dash-orange-text)}
+.pro-dashboard .dash-button[data-variant="ghost"]:not(:disabled):hover{background:var(--dash-orange-soft)}
+.pro-dashboard .dash-button:disabled{background:#F0EEEA;border-color:#F0EEEA;color:#57534E;cursor:not-allowed}
+.pro-dashboard :is(button,select,a):focus-visible{outline:2px solid var(--dash-orange-text);outline-offset:3px}
+.pro-dashboard .dash-notice{border:1px solid currentColor;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.pro-dashboard .dash-notice[data-tone="success"]{color:#126B59;background:#ECFDF5}
+.pro-dashboard .dash-notice[data-tone="warning"]{color:var(--dash-warning);background:#FFFBEB}
+.pro-dashboard .dash-notice[data-tone="error"]{color:var(--dash-error);background:#FEF2F2}
+.pro-dashboard .dash-notice[data-tone="info"]{color:#1D4ED8;background:#EFF6FF}
+.pro-dashboard .dash-skeleton{height:16px;border-radius:6px;background:#E4E1DC;animation:dash-preview-pulse 1.5s ease-in-out infinite alternate}
+@keyframes dash-preview-pulse{from{opacity:.55}to{opacity:1}}
+@media(max-width:767px){.pro-dashboard{padding:16px;--dash-gap:12px}.pro-dashboard .dash-panel{padding:16px}.pro-dashboard .dash-select{font-size:16px}}
+@media(max-width:359px){.pro-dashboard .dash-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.pro-dashboard .dash-button{transition:none}.pro-dashboard .dash-skeleton{animation:none}}
