@@ -1,0 +1,89 @@
+/* V03: container width, not host viewport, governs shared layouts. */
+.looga-event-theme .looga-layout-root {
+  container: looga-layout / inline-size;
+  min-width: 0;
+  width: 100%;
+}
+.looga-event-theme .looga-layout-shell {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.looga-event-theme .looga-event-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.looga-event-theme .looga-event-grid > *,
+.looga-event-theme .looga-detail-layout > * { min-width: 0; }
+.looga-event-theme .looga-card-media,
+.looga-event-theme .looga-hero-media {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--looga-radius-card);
+  background: var(--looga-event-surface);
+}
+.looga-event-theme .looga-card-media { aspect-ratio: 16 / 10; }
+.looga-event-theme .looga-hero-media { aspect-ratio: 4 / 3; }
+.looga-event-theme :is(.looga-card-media,.looga-hero-media) > img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.looga-event-theme .looga-detail-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
+.looga-event-theme .looga-section-nav {
+  display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-inline: contain;
+  position: sticky; top: var(--looga-header-offset, 0px); z-index: 10;
+  background: var(--looga-event-bg); border-bottom: 1px solid var(--looga-event-border);
+}
+.looga-event-theme .looga-section-nav > a {
+  flex: 0 0 auto; display: flex; align-items: center; min-height: 48px;
+  color: var(--looga-text-muted); text-decoration: none;
+}
+.looga-event-theme .looga-section-nav > a[aria-current="location"] {
+  color: var(--looga-accent-soft); box-shadow: inset 0 -2px var(--looga-accent);
+}
+.looga-event-theme .looga-booking-mobile {
+  position: fixed; inset: auto 0 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--looga-event-card); border-top: 1px solid var(--looga-event-border);
+}
+.looga-event-theme .looga-booking-mobile > * { min-width: 0; }
+.looga-event-theme .looga-booking-desktop { display: none; }
+.looga-event-theme .looga-detail-page { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.looga-event-theme .looga-detail-page[data-overlay-open="true"] .looga-booking-mobile { visibility: hidden; pointer-events: none; }
+.looga-event-theme .looga-detail-page [id] { scroll-margin-top: calc(var(--looga-header-offset, 0px) + 64px); }
+/* Preview uses local positioning: never pin a booking bar to the host dashboard. */
+.looga-event-theme .looga-layout-root[data-preview="true"] .looga-booking-mobile { position: sticky; bottom: 0; inset-inline: auto; }
+.looga-event-theme .looga-layout-root[data-preview="true"] .looga-detail-page { padding-bottom: 0; }
+.looga-event-theme .looga-device-preview { width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.looga-event-theme .looga-device-preview > .looga-layout-root { flex-shrink: 0; max-width: none; }
+.looga-event-theme .looga-ui-dialog[data-presentation="sheet"] {
+  inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 100%;
+  max-height: calc(100dvh - 24px);
+  border-radius: 20px 20px 0 0;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .looga-event-theme .looga-ui-dialog[data-presentation="sheet"] {
+    inset: 0; margin: auto; width: min(calc(100% - 32px),560px);
+    max-height: calc(100dvh - 32px); border-radius: var(--looga-radius-card);
+  }
+}
+@container looga-layout (min-width: 768px) {
+  .looga-event-theme .looga-layout-shell { padding-inline: 24px; }
+  .looga-event-theme .looga-event-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+  .looga-event-theme .looga-hero-media { aspect-ratio: 16 / 9; }
+}
+@container looga-layout (min-width: 1024px) {
+  .looga-event-theme .looga-layout-shell { padding-inline: 32px; }
+  .looga-event-theme .looga-event-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .looga-event-theme .looga-hero-media { aspect-ratio: 21 / 9; }
+  .looga-event-theme .looga-detail-layout { grid-template-columns: minmax(0,7fr) minmax(0,3fr); gap: 32px; align-items: start; }
+  .looga-event-theme .looga-booking-desktop { display: block; position: sticky; top: calc(var(--looga-header-offset,0px) + 64px); }
+  .looga-event-theme .looga-booking-mobile { display: none; }
+  .looga-event-theme .looga-detail-page { padding-bottom: 0; }
+}

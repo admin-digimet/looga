@@ -12,6 +12,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 type DialogProps = {
   open: boolean;
+  presentation?: "center" | "sheet";
   onClose: () => void;
   title: string;
   children: React.ReactNode;
@@ -51,7 +52,7 @@ export function createEventUi(runtime: Runtime) {
       description ? h("p", null, description) : null, action);
   }
 
-  function Dialog({ open, onClose, title, children }: DialogProps) {
+  function Dialog({ open, onClose, title, children, presentation = "center" }: DialogProps) {
     const ref = runtime.useRef<HTMLDialogElement>(null);
     const titleId = runtime.useId();
     runtime.useEffect(() => {
@@ -61,7 +62,7 @@ export function createEventUi(runtime: Runtime) {
       else if (!open && dialog.open) dialog.close();
     }, [open]);
     return h("dialog", {
-      ref, className: "looga-ui-dialog", "aria-labelledby": titleId,
+      ref, className: "looga-ui-dialog", "data-presentation": presentation, "aria-labelledby": titleId,
       onCancel: (event: React.SyntheticEvent<HTMLDialogElement>) => {
         event.preventDefault();
         onClose();
