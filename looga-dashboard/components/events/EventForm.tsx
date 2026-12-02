@@ -371,7 +371,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
           <h2 className="font-heading font-bold text-lg">Informations générales</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label id={mode === 'create' ? 'studio-info' : undefined} className="form-control md:col-span-2">
+            <label className="form-control md:col-span-2">
               <div className="label"><span className="label-text font-medium">Titre de l&apos;événement *</span></div>
               <input
                 name="title"
@@ -402,7 +402,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
               </select>
             </label>
 
-            <label id={mode === 'create' ? 'studio-dates' : undefined} className="form-control">
+            <label className="form-control">
               <div className="label"><span className="label-text font-medium">Date *</span></div>
               <input
                 name="event_date"
@@ -426,7 +426,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
               />
             </label>
 
-            <label id={mode === 'create' ? 'studio-location' : undefined} className="form-control">
+            <label className="form-control">
               <div className="label"><span className="label-text font-medium">Lieu *</span></div>
               <input
                 name="location_name"
@@ -466,7 +466,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
               />
             </label>
 
-            <label id={mode === 'create' ? 'studio-media' : undefined} className="form-control md:col-span-2">
+            <label className="form-control md:col-span-2">
               <div className="label">
                 <span className="label-text font-medium">Image de l&apos;événement</span>
                 <span className="label-text-alt text-base-content/50">JPEG, PNG ou WebP · 5 Mo max</span>
