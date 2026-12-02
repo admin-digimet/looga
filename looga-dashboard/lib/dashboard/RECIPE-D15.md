@@ -33,3 +33,6 @@ Tests et compilations réussis, contrôles navigateur consignés sur les huit sc
 
 ## D15.2 — Entrée directe du preview (autorisation utilisateur)
 La route / redirige vers /dashboard-preview uniquement si VERCEL_ENV=preview et VERCEL_GIT_COMMIT_REF=feature/pro-event-studio. La redirection précède les requêtes métier de la page ; le layout et le proxy d'authentification existants restent inchangés. La page historique est conservée intégralement comme repli hors de cette condition. Aucune donnée réelle dans le nouveau tableau. La navigation latérale historique n'est pas rendue dans /dashboard-preview. Vérifier le lien du déploiement du commit exact, puis la redirection et les scénarios. Aucun changement Supabase ni fusion.
+
+## D15.3 — Suppression de la page historique
+Sur demande utilisateur, le code historique de la route / est retiré sur feature/pro-event-studio, sans repli. / redirige vers le nouveau tableau en preview de cette branche ou en développement local ; hors de ces environnements, / renvoie 404. Ne pas fusionner ou promouvoir cette version en production avant raccordement réel et validation d'une entrée de production. Le layout d'authentification et les autres pages sont inchangés. Les anciens déploiements Vercel immuables ne sont pas supprimés par ce commit.
