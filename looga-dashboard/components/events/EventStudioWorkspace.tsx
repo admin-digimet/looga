@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import Link from 'next/link'
 import EventLivePreview, { type LivePreviewProps } from './EventLivePreview'
 
@@ -64,6 +64,8 @@ export default function EventStudioWorkspace({ children, title, category, image,
   const preview = rawPreview === 'open' || rawPreview === 'closed' ? rawPreview : 'auto'
   const width = Math.min(460, Math.max(320, Number(rawWidth) || 360))
   const [active, setActive] = useState('studio-info')
+  const sectionsDialog = useRef<HTMLDialogElement>(null)
+  const activeLabel = groups.flatMap(group => group.items).find(item => item.id === active)?.label ?? 'Sections'
 
   function saveLayout(nextCollapsed = collapsed, nextPreview = preview as 'auto' | 'open' | 'closed', nextWidth = width) {
     const next = [nextCollapsed, nextPreview, nextWidth].join('|')
@@ -74,6 +76,11 @@ export default function EventStudioWorkspace({ children, title, category, image,
 
   function navigate(id: string) {
     setActive(id)
+    if (sectionsDialog.current?.open) sectionsDialog.current.close()
+    if (id === 'studio-preview' && window.matchMedia('(max-width: 767px)').matches) {
+      document.getElementById('studio-mobile-preview-trigger')?.click()
+      return
+    }
     if (id === 'studio-preview') {
       saveLayout(collapsed, 'open')
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'nearest' }))
@@ -97,12 +104,24 @@ export default function EventStudioWorkspace({ children, title, category, image,
               <p className="text-xs text-[#57534E]">Événement en création · non enregistré</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="studio-context-actions flex flex-wrap gap-2">
             <button type="button" className="btn btn-outline" onClick={() => navigate('studio-preview')}><StudioIcon name="AP" /> Aperçu</button>
             <button type="button" className="btn btn-primary" onClick={() => navigate('studio-publication')}>Enregistrement / publication</button>
           </div>
         </div>
       </header>
+      <div className="studio-mobile-toolbar" aria-label="Navigation mobile">
+        <button type="button" className="studio-mobile-sections btn btn-outline" onClick={() => sectionsDialog.current?.showModal()} aria-haspopup="dialog"><span className="studio-mobile-label"><small>Sections</small><strong>{activeLabel}</strong></span><span aria-hidden="true">⌄</span></button>
+        <button type="button" className="btn btn-outline" onClick={() => navigate('studio-preview')} aria-label="Ouvrir l’aperçu"><StudioIcon name="AP" /></button>
+        <button type="button" className="btn btn-primary" onClick={() => navigate('studio-publication')}>Publication</button>
+      </div>
+      <dialog ref={sectionsDialog} className="studio-sections-sheet" aria-label="Sections de création">
+        <div className="studio-sheet-header"><h2>Sections</h2><button type="button" className="btn btn-ghost" onClick={() => sectionsDialog.current?.close()} aria-label="Fermer les sections">×</button></div>
+        {groups.map(group => <div key={group.title} className="studio-sheet-group">
+          <p className="studio-nav-heading">{group.title}</p>
+          {group.items.map(item => <button type="button" key={item.id} className="studio-nav-item" aria-current={active === item.id ? 'location' : undefined} onClick={() => navigate(item.id)}><StudioIcon name={item.short}/><span>{item.label}</span></button>)}
+        </div>)}
+      </dialog>
       <div className="studio-tools">
         <button type="button" className="btn btn-outline" aria-expanded={!collapsed} aria-controls="studio-navigation" onClick={() => saveLayout(!collapsed)}>
           {collapsed ? 'Déployer les sections' : 'Réduire les sections'}
