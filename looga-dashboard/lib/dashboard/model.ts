@@ -13,6 +13,8 @@ export type DashboardEvent = {
   capacity: number | null
   remaining: number | null
   scannerCount: number | null
+  requiresScanner?: boolean
+  draftComplete?: boolean
 }
 export type DashboardSale = {
   id: string
@@ -45,6 +47,7 @@ export type DashboardSnapshot = {
   sales: readonly DashboardSale[]
   activities: readonly DashboardActivity[]
   balance: DashboardBalance | null
+  payouts?: readonly {id:string;status:'pending'|'approved'|'paid'|'rejected';reason?:string}[]
 }
 export type DashboardResult =
   | { status: 'ready'; source: 'demo' | 'live'; snapshot: DashboardSnapshot }

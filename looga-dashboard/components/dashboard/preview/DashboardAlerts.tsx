@@ -1,0 +1,14 @@
+'use client'
+import { useRef,useState } from 'react'
+import type { DashboardAlert } from '@/lib/dashboard/alerts'
+import { DashboardPanel,DashboardButton } from './DashboardUI'
+const labels={urgent:'Urgent',warning:'Attention',suggestion:'Suggestion'} as const
+export function AlertList({alerts,onAction}:{alerts:readonly DashboardAlert[];onAction:(a:DashboardAlert)=>void}){
+ return <div className="dash-alert-list">{alerts.map(a=><div key={a.id} className="dash-alert-item" data-priority={a.priority}><span className="dash-alert-level">{labels[a.priority]}</span><strong>{a.title}</strong><p>{a.detail}</p><DashboardButton variant="ghost" onClick={()=>onAction(a)}>{a.action} →</DashboardButton></div>)}</div>
+}
+export function DashboardAlerts({alerts}:{alerts:readonly DashboardAlert[]}){
+ const dialog=useRef<HTMLDialogElement>(null)
+ const [selected,setSelected]=useState<DashboardAlert|null>(null)
+ if(!alerts.length)return null
+ return <DashboardPanel><h2>Actions prioritaires</h2><AlertList alerts={alerts} onAction={a=>{setSelected(a);dialog.current?.showModal()}}/><dialog ref={dialog} className="dash-header-dialog" aria-labelledby="dash-alert-action-title"><div className="dash-stack"><h2 id="dash-alert-action-title">{selected?.action}</h2><p>{selected?.detail}</p><p className="dash-muted">Action de démonstration : aucun accès réel ni modification des données.</p><DashboardButton onClick={()=>dialog.current?.close()}>Fermer</DashboardButton></div></dialog></DashboardPanel>
+}

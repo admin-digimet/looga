@@ -22,6 +22,7 @@ function makeSnapshot(scenario: Exclude<PreviewScenario, 'unavailable'>): Dashbo
     startsAt: scenario === 'imminent' ? '2026-12-03T19:00:00Z' : scenario === 'live' ? '2026-12-02T10:00:00Z' : '2026-12-19T19:00:00Z',
     endsAt: scenario === 'live' ? '2026-12-02T20:00:00Z' : undefined,
     status: scenario === 'draft' ? 'draft' : 'published',
+    requiresScanner: true, draftComplete: scenario !== 'draft',
     capacity: 500, remaining: active ? 260 : 500, scannerCount: scenario === 'imminent' ? 0 : 2,
   }
   return {
@@ -48,6 +49,7 @@ function makeSnapshot(scenario: Exclude<PreviewScenario, 'unavailable'>): Dashbo
       { id: 'demo-activity-1', category: 'sales', title: 'Nouvelle vente', detail: 'Afro House Night', occurredAt: '2026-12-01T10:00:00Z' },
       { id: 'demo-activity-2', category: 'events', title: 'Événement publié', detail: 'Sunday Brunch', occurredAt: '2026-11-29T10:00:00Z' },
     ] : [],
+    payouts: scenario === 'payout' ? [{id:'demo-payout-pending',status:'pending'}] : [],
     balance: { basis: 'net', availableXof: active ? (scenario === 'payout' ? 850000 : 1932000) : 0, lockedXof: scenario === 'payout' ? 1082000 : 0 },
   }
 }
