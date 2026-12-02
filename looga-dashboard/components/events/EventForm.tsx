@@ -64,7 +64,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
     location_address: event?.location_address ?? '',
     location_url: event?.location_url ?? '',
     image_url: event?.image_url ?? '',
-    status: (event?.status ?? 'published') as EventStatus,
+    status: (event?.status ?? 'draft') as EventStatus,
   })
 
   const [ticketTypes, setTicketTypes] = useState<(CreateTicketTypePayload & { id?: string })[]>(
@@ -109,6 +109,12 @@ export default function EventForm({ event, mode }: EventFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+
+    if (mode === 'create' && (!form.title.trim() || form.title.length > 100 || !form.description.trim())) {
+      setError('Renseigne un titre de 100 caractères maximum et une description.')
+      document.getElementById('studio-info')?.scrollIntoView({ block: 'start' })
+      return
+    }
 
     if (ticketTypes.length === 0) {
       setError('Ajoute au moins un type de billet.')
@@ -200,6 +206,180 @@ export default function EventForm({ event, mode }: EventFormProps) {
         </div>
       )}
 
+      {mode === 'create' ? (
+        <>
+      <section id="studio-info" className="card bg-base-200 border border-base-300">
+        <div className="card-body gap-4">
+          <h2 className="font-heading font-bold text-lg">Informations générales</h2>
+          <p className="text-sm text-[#57534E]">Donnez une identité à votre événement.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="form-control md:col-span-2">
+              <div className="label"><span className="label-text font-medium">Titre de l&apos;événement *</span></div>
+              <input
+                name="title"
+                type="text"
+                placeholder="Afrobeat Night — Magic City"
+                className="input input-bordered w-full"
+                value={form.title}
+                onChange={handleFieldChange}
+                required
+                maxLength={100}
+              />
+              <span className="mt-1 text-xs text-[#78716C]">{form.title.length} / 100 caractères</span>
+            </label>
+
+            <label className="form-control md:col-span-2">
+              <div className="label"><span className="label-text font-medium">Catégorie *</span></div>
+              <select name="category" required className="select select-bordered w-full" value={form.category} onChange={handleFieldChange}>
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="form-control md:col-span-2">
+              <div className="label"><span className="label-text font-medium">Description *</span></div>
+              <textarea
+                name="description"
+                placeholder="Décris ton événement..."
+                required className="textarea textarea-bordered w-full min-h-40 resize-y"
+                value={form.description}
+                onChange={handleFieldChange}
+              />
+              <span className="mt-1 text-xs text-[#78716C]">Présentez le concept, l’ambiance et les temps forts de votre événement.</span>
+            </label>
+          </div>
+        </div>
+      </section>
+      <section id="studio-media" className="card bg-base-200 border border-base-300">
+        <div className="card-body gap-4">
+          <h2 className="font-heading font-bold text-lg">Visuels et médias</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="form-control md:col-span-2">
+              <div className="label">
+                <span className="label-text font-medium">Image de l&apos;événement</span>
+                <span className="label-text-alt text-base-content/50">JPEG, PNG ou WebP · 5 Mo max</span>
+              </div>
+              <div className="flex flex-col gap-3">
+                {imagePreview && (
+                  <div className="relative w-full h-48 rounded-xl overflow-hidden border border-base-300 bg-base-300">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={imagePreview} alt="Aperçu" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => { setImagePreview(''); setImageFile(null); if (fileInputRef.current) fileInputRef.current.value = '' }}
+                      className="absolute top-2 right-2 btn btn-xs btn-circle btn-ghost bg-black/50 text-white hover:bg-black/70"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="file-input file-input-bordered w-full"
+                  onChange={handleImageChange}
+                />
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+      <section id="studio-dates" className="card bg-base-200 border border-base-300">
+        <div className="card-body gap-4">
+          <h2 className="font-heading font-bold text-lg">Dates et horaires</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="form-control">
+              <div className="label"><span className="label-text font-medium">Date *</span></div>
+              <input
+                name="event_date"
+                type="date"
+                className="input input-bordered"
+                value={form.event_date}
+                onChange={handleFieldChange}
+                required
+              />
+            </label>
+
+            <label className="form-control">
+              <div className="label"><span className="label-text font-medium">Heure *</span></div>
+              <input
+                name="event_time"
+                type="time"
+                className="input input-bordered"
+                value={form.event_time}
+                onChange={handleFieldChange}
+                required
+              />
+            </label>
+          </div>
+        </div>
+      </section>
+      <section id="studio-location" className="card bg-base-200 border border-base-300">
+        <div className="card-body gap-4">
+          <h2 className="font-heading font-bold text-lg">Localisation</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="form-control">
+              <div className="label"><span className="label-text font-medium">Lieu *</span></div>
+              <input
+                name="location_name"
+                type="text"
+                placeholder="Magic City Club"
+                className="input input-bordered"
+                value={form.location_name}
+                onChange={handleFieldChange}
+                required
+              />
+            </label>
+
+            <label className="form-control">
+              <div className="label"><span className="label-text font-medium">Adresse</span></div>
+              <input
+                name="location_address"
+                type="text"
+                placeholder="Marcory, Abidjan"
+                className="input input-bordered"
+                value={form.location_address}
+                onChange={handleFieldChange}
+              />
+            </label>
+
+            <label className="form-control md:col-span-2">
+              <div className="label">
+                <span className="label-text font-medium">Lien Maps (Google Maps / Waze)</span>
+                <span className="label-text-alt text-base-content/50">Optionnel — les participants pourront l&apos;ouvrir depuis l&apos;app</span>
+              </div>
+              <input
+                name="location_url"
+                type="url"
+                placeholder="https://maps.google.com/?q=..."
+                className="input input-bordered w-full"
+                value={form.location_url}
+                onChange={handleFieldChange}
+              />
+            </label>
+          </div>
+        </div>
+      </section>
+      <section id="studio-status" className="card bg-base-200 border border-base-300">
+        <div className="card-body gap-4">
+          <h2 className="font-heading font-bold text-lg">Statut de publication</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="form-control">
+              <div className="label"><span className="label-text font-medium">Statut</span></div>
+              <select name="status" className="select select-bordered" value={form.status} onChange={handleFieldChange}>
+                <option value="published">Publié (visible sur l&apos;app)</option>
+                <option value="draft">Brouillon (non visible)</option>
+                <option value="cancelled">Annulé</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+        </>
+      ) : (
+        <>
       {/* Infos générales */}
       <div className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
@@ -344,6 +524,9 @@ export default function EventForm({ event, mode }: EventFormProps) {
         </div>
       </div>
 
+        </>
+      )}
+
       {/* Types de billets */}
       <div id={mode === 'create' ? 'studio-tickets' : undefined} className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
@@ -450,7 +633,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
             ? <><span className="loading loading-spinner loading-sm" /> Upload…</>
             : loading
               ? <span className="loading loading-spinner loading-sm" />
-              : mode === 'create' ? "Publier l'événement" : 'Enregistrer'
+              : mode === 'create' && form.status === 'published' ? "Publier l'événement" : 'Enregistrer'
           }
         </button>
       </div>
