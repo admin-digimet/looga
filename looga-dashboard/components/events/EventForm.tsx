@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
 import EventLineupPlanner from './EventLineupPlanner'
@@ -37,6 +37,7 @@ const CATEGORIES: { value: EventCategory; label: string }[] = [
 interface EventFormProps {
   event?: Event
   mode: 'create' | 'edit'
+  draftOwnerId?: string
 }
 
 const emptyTicketType: CreateTicketTypePayload = {
@@ -47,8 +48,14 @@ const emptyTicketType: CreateTicketTypePayload = {
   advantages: '',
 }
 
-export default function EventForm({ event, mode }: EventFormProps) {
+export default function EventForm({ event, mode, draftOwnerId }: EventFormProps) {
   const router = useRouter()
+  const submitLock = useRef(false)
+  const savedOnServer = useRef(false)
+  const [online, setOnline] = useState(true)
+  const [recoveryReady, setRecoveryReady] = useState(false)
+  const [localStatus, setLocalStatus] = useState('Initialisation de la sauvegarde locale…')
+  const draftKey = mode === 'create' && draftOwnerId ? 'looga-studio-draft-v1:' + draftOwnerId : null
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
@@ -90,6 +97,69 @@ export default function EventForm({ event, mode }: EventFormProps) {
       advantages: t.advantages ?? '',
     })) ?? [{ ...emptyTicketType }],
   )
+
+  type LocalDraft = { form: typeof form; tickets: typeof ticketTypes; city: string; country: string; hadImage: boolean; hadPlanning: boolean }
+  const [recovery, setRecovery] = useState<LocalDraft | null>(null)
+
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine)
+    sync()
+    window.addEventListener('online', sync)
+    window.addEventListener('offline', sync)
+    return () => { window.removeEventListener('online', sync); window.removeEventListener('offline', sync) }
+  }, [])
+
+  useEffect(() => {
+    if (!draftKey) { setRecoveryReady(true); setLocalStatus('Sauvegarde locale indisponible.'); return }
+    try {
+      const raw = localStorage.getItem(draftKey)
+      if (raw) {
+        const data = JSON.parse(raw)
+        const f = data?.form
+        const fields = ['title','description','category','event_date','event_time','location_name','location_address','location_url','image_url','status']
+        if (!f || !fields.every(k => typeof f[k] === 'string') || !CATEGORIES.some(c=>c.value===f.category) || !Array.isArray(data.tickets) || !data.tickets.every((t: CreateTicketTypePayload) => t && typeof t.name==='string' && typeof t.price==='number' && typeof t.stock_total==='number' && (t.description===undefined || typeof t.description==='string') && (t.advantages===undefined || typeof t.advantages==='string')) || typeof data.city!=='string' || typeof data.country!=='string') throw new Error('Brouillon invalide')
+        setRecovery(data as LocalDraft)
+        setLocalStatus('Brouillon local disponible.')
+        return
+      }
+      setRecoveryReady(true)
+    } catch { setLocalStatus('Impossible de lire le brouillon local.'); setRecoveryReady(true) }
+  }, [draftKey])
+
+  useEffect(() => {
+    if (!draftKey || !recoveryReady || savedOnServer.current) return
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ form: {...form, image_url:'', status:'draft'}, tickets:ticketTypes, city, country, hadImage:Boolean(imageFile), hadPlanning:pendingPlanning }))
+      setLocalStatus('Saisies sauvegardées sur cet appareil.')
+    } catch { setLocalStatus('Sauvegarde locale impossible : stockage indisponible ou plein.') }
+  }, [draftKey, recoveryReady, form, ticketTypes, city, country, imageFile, pendingPlanning])
+
+  useEffect(() => {
+    if (mode !== 'create') return
+    function warn(e: BeforeUnloadEvent) {
+      if (!savedOnServer.current && (imageFile || pendingPlanning || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [mode, imageFile, pendingPlanning, draftKey, form.title])
+
+  function restoreDraft() {
+    if (!recovery) return
+    setForm({...recovery.form, image_url:'', status:'draft'})
+    setTicketTypes(recovery.tickets.map(t=>({name:t.name,price:t.price,stock_total:t.stock_total,description:t.description,advantages:t.advantages})))
+    setCity(recovery.city)
+    setCountry(recovery.country)
+    if (recovery.hadImage || recovery.hadPlanning) setWarning('Saisies récupérées. Réimporte l’image et reconstitue la programmation locale si nécessaire.')
+    setRecovery(null)
+    setRecoveryReady(true)
+  }
+
+  function discardDraft() {
+    if (!window.confirm('Supprimer les saisies locales précédentes ?')) return
+    try { if (draftKey) localStorage.removeItem(draftKey) } catch { /* storage unavailable */ }
+    setRecovery(null)
+    setRecoveryReady(true)
+  }
 
   function selectImage(file: File) {
     if (mode === 'create') {
@@ -230,7 +300,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (busy) return
+    if (busy || submitLock.current || (mode === 'create' && !recoveryReady)) return
+    if (!navigator.onLine) { setError('Connexion indisponible. Reconnecte-toi avant de sauvegarder sur Looga.'); return }
     const submitter = (e.nativeEvent as SubmitEvent).submitter
     const requestedStatus: EventStatus = mode === 'create'
       ? (submitter instanceof HTMLButtonElement && submitter.value === 'published' ? 'published' : 'draft')
@@ -301,8 +372,9 @@ export default function EventForm({ event, mode }: EventFormProps) {
       if (!canPublish) { setError('Complète les éléments obligatoires avant de publier.'); return }
       if (!window.confirm('Publier cet événement maintenant ? Il deviendra visible sur Looga.')) return
     }
+    submitLock.current = true
     setLoading(true)
-
+    try {
     let finalImageUrl = form.image_url
 
     if (imageFile) {
@@ -352,7 +424,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
       body: JSON.stringify(mode === 'create' ? payload : { ...submitForm, ticket_types: ticketTypes }),
     })
 
-    const data = await res.json()
+    const data = await res.json().catch(() => null)
+    if (!data) throw new Error('Réponse serveur illisible')
 
     if (!res.ok) {
       setError(data.error ?? 'Une erreur est survenue.')
@@ -367,12 +440,30 @@ export default function EventForm({ event, mode }: EventFormProps) {
       return
     }
 
-    router.push(`/events/${data.id ?? event!.id}`)
+    const eventId = data.id ?? event?.id
+    if (!eventId) throw new Error('Identifiant de confirmation manquant')
+    savedOnServer.current = true
+    try { if (draftKey) localStorage.removeItem(draftKey) } catch { /* storage unavailable */ }
+    router.push(`/events/${eventId}`)
     router.refresh()
+    } catch {
+      setError('La réponse du serveur n’a pas été confirmée. Vérifie Mes événements avant de réessayer pour éviter un doublon.')
+    } finally {
+      submitLock.current = false
+      setLoading(false)
+      setUploading(false)
+    }
   }
 
   const editor = (
     <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+      {mode === 'create' && <div className="rounded-lg border border-[#E4E1DC] bg-white p-3 space-y-2">
+        <p role="status" className="text-sm">{localStatus}</p>
+        <p className="text-xs text-[#57534E]">Sauvegarde locale des champs et billets uniquement, pas de l’image ni du programme. Un seul brouillon par compte et navigateur. Ne pas utiliser sur un appareil partagé.</p>
+        {!online && <p role="alert" className="text-sm text-error">Hors connexion · enregistrement sur Looga indisponible.</p>}
+        {recovery && <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary" onClick={restoreDraft}>Reprendre les saisies</button><button type="button" className="btn btn-outline" onClick={discardDraft}>Nouveau brouillon</button></div>}
+      </div>}
+      {mode === 'create' && !recoveryReady ? null : <>
       {error && (
         <div className="alert alert-error text-sm">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
@@ -857,8 +948,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => router.back()}>Annuler</button>
-              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || pendingPlanning}>Enregistrer en brouillon</button>
-              <button type="submit" value="published" className="btn btn-primary" disabled={busy || !canPublish}>Publier maintenant</button>
+              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning}>Enregistrer en brouillon</button>
+              <button type="submit" value="published" className="btn btn-primary" disabled={busy || !online || !canPublish}>Publier maintenant</button>
             </div>
             {busy && <p role="status" className="text-sm">{uploading?'Téléversement de l’image…':cropping?'Recadrage…':'Enregistrement en cours…'}</p>}
             {!canPublish && <p className="text-xs text-[#57534E]">Complète la checklist pour activer la publication.</p>}
@@ -870,6 +961,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
           <button type="submit" className="btn btn-primary min-w-32" disabled={busy}>{loading || uploading ? 'Enregistrement…' : 'Enregistrer'}</button>
         </div>
       )}
+      </>}
     </form>
   )
 
