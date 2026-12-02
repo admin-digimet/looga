@@ -19,9 +19,7 @@ export default function NewEventPage() {
         backHref="/events"
       />
       <div className={`pro-event-studio ${inter.variable}`}>
-        <div className="max-w-3xl">
-          <EventForm mode="create" />
-        </div>
+        <EventForm mode="create" />
       </div>
     </>
   )

@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import EventStudioWorkspace from './EventStudioWorkspace'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
 
 const CATEGORIES: { value: EventCategory; label: string }[] = [
@@ -179,7 +180,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
     router.refresh()
   }
 
-  return (
+  const editor = (
     <form onSubmit={handleSubmit} className="flex flex-col gap-8">
       {error && (
         <div className="alert alert-error text-sm">
@@ -205,7 +206,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
           <h2 className="font-heading font-bold text-lg">Informations générales</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="form-control md:col-span-2">
+            <label id={mode === 'create' ? 'studio-info' : undefined} className="form-control md:col-span-2">
               <div className="label"><span className="label-text font-medium">Titre de l&apos;événement *</span></div>
               <input
                 name="title"
@@ -236,7 +237,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
               </select>
             </label>
 
-            <label className="form-control">
+            <label id={mode === 'create' ? 'studio-dates' : undefined} className="form-control">
               <div className="label"><span className="label-text font-medium">Date *</span></div>
               <input
                 name="event_date"
@@ -260,7 +261,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
               />
             </label>
 
-            <label className="form-control">
+            <label id={mode === 'create' ? 'studio-location' : undefined} className="form-control">
               <div className="label"><span className="label-text font-medium">Lieu *</span></div>
               <input
                 name="location_name"
@@ -300,7 +301,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
               />
             </label>
 
-            <label className="form-control md:col-span-2">
+            <label id={mode === 'create' ? 'studio-media' : undefined} className="form-control md:col-span-2">
               <div className="label">
                 <span className="label-text font-medium">Image de l&apos;événement</span>
                 <span className="label-text-alt text-base-content/50">JPEG, PNG ou WebP · 5 Mo max</span>
@@ -344,7 +345,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Types de billets */}
-      <div className="card bg-base-200 border border-base-300">
+      <div id={mode === 'create' ? 'studio-tickets' : undefined} className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-heading font-bold text-lg">Types de billets</h2>
@@ -440,7 +441,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Actions */}
-      <div className="flex justify-end gap-3">
+      <div id={mode === 'create' ? 'studio-publication' : undefined} className="flex justify-end gap-3">
         <button type="button" onClick={() => router.back()} className="btn btn-ghost">
           Annuler
         </button>
@@ -454,5 +455,20 @@ export default function EventForm({ event, mode }: EventFormProps) {
         </button>
       </div>
     </form>
+  )
+
+  if (mode === 'edit') return editor
+
+  return (
+    <EventStudioWorkspace
+      title={form.title}
+      category={CATEGORIES.find(c => c.value === form.category)?.label ?? ''}
+      image={imagePreview}
+      date={form.event_date}
+      time={form.event_time}
+      location={form.location_name}
+    >
+      {editor}
+    </EventStudioWorkspace>
   )
 }
