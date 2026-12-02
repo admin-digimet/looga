@@ -10,6 +10,37 @@ async function main(){
  try{
  await page.goto(origin+'/events',{waitUntil:'networkidle'})
  await page.getByRole('heading',{name:'Mes événements',exact:true}).waitFor()
+ const rail=page.locator('.looga-pro-sidebar'),nav=rail.getByRole('navigation',{name:'Rubriques principales',includeHidden:true})
+ const mobile=rail.locator('.lp-mobile-toggle'),toggle=rail.locator('.lp-rail-toggle')
+ const railWidth=async()=>Math.round((await rail.boundingBox()).width)
+ const verify=async()=>{
+  for(const [label,href] of [['Vue d’ensemble','/'],['Événements','/events'],['Mon équipe','/team'],['Reversements','/payouts'],['Paramètres','/settings']]){
+   const link=nav.getByRole('link',{name:label,exact:true})
+   assert.equal(await link.getAttribute('href'),href)
+   assert.equal(await link.getAttribute('aria-current'),href==='/events'?'page':null)
+  }
+  assert.equal(await rail.getByRole('link',{name:'Mon compte',exact:true}).getAttribute('href'),'/settings')
+  assert.equal(await rail.getByRole('button',{name:'Déconnexion',exact:true}).isVisible(),true)
+ }
+ if(width<768){
+  assert.equal(await nav.isVisible(),false)
+  await mobile.click();await nav.waitFor({state:'visible'});await verify()
+  await page.screenshot({path:path.join(out,width+'-menu-open.png'),fullPage:true})
+  await nav.getByRole('link',{name:'Événements',exact:true}).focus()
+  await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'})
+  assert.equal(await mobile.evaluate(el=>document.activeElement===el),true)
+  assert.equal(await mobile.getAttribute('aria-expanded'),'false')
+ }else{
+  await verify()
+  if(width<=1100){assert.equal(await railWidth(),72);assert.equal(await toggle.isVisible(),false)}
+  else{
+   assert.equal(await railWidth(),220)
+   await toggle.click();assert.equal(await railWidth(),72);await verify()
+   await page.screenshot({path:path.join(out,width+'-rail-collapsed.png'),fullPage:true})
+   await toggle.focus();await page.keyboard.press('Enter');assert.equal(await railWidth(),220)
+  }
+ }
+
  await page.getByRole('heading',{name:'CI Festival',exact:true}).waitFor()
  assert.equal(await page.locator('.real-event-card').count(),2)
  assert.equal(await page.locator('.real-create').getAttribute('href'),'/events/new')
