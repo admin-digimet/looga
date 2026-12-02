@@ -28,7 +28,7 @@ export function fixture(id:Exclude<ScenarioId,'S15'>):Dataset{
  case 'S06':add(d,'afro','Afro House Night',180,200,5000,{category:'club'});break
  case 'S07':add(d,'babi','Babi Music Festival',500,500,5000);break
  case 'S08':add(d,'babi','Babi Music Festival',240,500,5000,{startsAt:'2026-12-03T19:00:00Z',endsAt:'2026-12-04T02:00:00Z'});break
- case 'S09':add(d,'babi','Babi Music Festival',240,500,5000,{startsAt:'2026-12-02T19:00:00Z',endsAt:'2026-12-03T02:00:00Z'});addAgents(d,'babi',4);scan(d,'babi',185,'2026-12-02T19:42:00Z',8);break
+ case 'S09':add(d,'babi','Babi Music Festival',240,500,5000,{startsAt:'2026-12-02T19:00:00Z',endsAt:'2026-12-03T02:00:00Z'});addAgents(d,'babi',4);scan(d,'babi',185,'2026-12-02T19:42:00Z',8);d.agents.push({id:'reserve-1',name:'Agent 5',active:true},{id:'reserve-2',name:'Agent 6',active:false});break
  case 'S10':add(d,'babi','Babi Music Festival',480,500,5000,{startsAt:'2026-12-01T19:00:00Z',endsAt:'2026-12-02T02:00:00Z'});addAgents(d,'babi',4);scan(d,'babi',452,'2026-12-01T21:00:00Z',12);break
  case 'S11':add(d,'sunset','Sunset Party',12,100,5000,{status:'cancelled'});break
  case 'S12':add(d,'brunch','Sunday Brunch',35,150,0,{category:'food'});break

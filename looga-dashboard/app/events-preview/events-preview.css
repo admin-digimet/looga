@@ -156,3 +156,9 @@
 .events-preview-shell .ep-scan-list [data-result=duplicate]{color:#92400E}
 .events-preview-shell .ep-scan-list [data-result=invalid]{color:#B91C1C}
 @media(max-width:767px){.events-preview-shell .ep-scan-list article{grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ep-line);border-radius:8px}.events-preview-shell .ep-scan-list small{grid-column:1/-1}}
+
+.events-preview-shell .ep-team,.events-preview-shell .ep-team-select,.events-preview-shell .ep-team-history{display:grid;gap:12px;min-width:0}
+.events-preview-shell .ep-team h3{font-weight:700}
+.events-preview-shell .ep-team-select select{min-height:44px;border:1px solid var(--ep-line);border-radius:8px;background:white;color:#191919;padding:8px}
+.events-preview-shell .ep-team-history article{display:grid;gap:6px;padding:12px;border:1px solid var(--ep-line);border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+.events-preview-shell .ep-team button:disabled{opacity:.5;cursor:not-allowed}
