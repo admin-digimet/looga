@@ -169,3 +169,10 @@
 .events-preview-shell .ep-chart-frame{width:100%;min-width:0;height:220px;font-size:11px}
 .events-preview-shell .ep-statistics .ep-revenue-switch{flex-wrap:wrap}
 @media(max-width:767px){.events-preview-shell .ep-stat-chart{padding:8px}.events-preview-shell .ep-chart-frame{font-size:10px}}
+
+/* E14.13: narrow-screen and keyboard hardening, preview only. */
+.events-preview-shell .ep-featured button:focus-visible{outline-color:#FFB38F}
+.events-preview-shell .ep-confirm{max-height:calc(100dvh - 32px);overflow:auto}
+.events-preview-shell .ep-action-menu{max-height:min(65dvh,440px);overflow:auto}
+.events-preview-shell .ep-command h1:focus,.events-preview-shell #events-preview-title:focus{outline:none}
+@media(max-width:480px){.events-preview-shell .ep-command-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.events-preview-shell .ep-participant-filters{grid-template-columns:minmax(0,1fr)}.events-preview-shell .ep-command-kpis strong{font-size:20px}.events-preview-shell .ep-action-bar>*{max-width:100%}.events-preview-shell .ep-confirm{padding:16px}}

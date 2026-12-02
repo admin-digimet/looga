@@ -1,4 +1,5 @@
 import type {Dataset,DemoEvent,Lifecycle} from '@/lib/events/types'
+import type {Space} from '@/lib/events/command-model'
 import EventActions from './EventActions'
 import {cardModel} from '@/lib/events/card-model'
 const labels:Record<Lifecycle,string>={draft:'Brouillon',upcoming:'À venir',live:'En cours',past:'Passé',cancelled:'Annulé',unknown:'Date à vérifier'}
@@ -16,7 +17,7 @@ function Progress({label,value}:{label:string;value:number|null}){
  const bounded=Math.max(0,Math.min(100,value))
  return <><div className="ep-progress-label"><span>{label}</span><strong>{fmt.format(value)} %</strong></div><div className="ep-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bounded}><span style={{width:bounded+'%'}}/></div></>
 }
-export default function EventCard({event,data,featured=false,onOpen}:{event:DemoEvent;data:Dataset;featured?:boolean;onOpen?:()=>void}){
+export default function EventCard({event,data,featured=false,onOpen}:{event:DemoEvent;data:Dataset;featured?:boolean;onOpen?:(space?:Space)=>void}){
  const {state,metrics:m,days,availability,free,progress,visual}=cardModel(data,event)
  const full=featured||state==='past'
  return <article className={featured?'ep-featured ep-card':'ep-event-row ep-card'} data-state={state}>

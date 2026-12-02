@@ -8,10 +8,10 @@ import EventTicketing from './EventTicketing'
 import EventParticipants from './EventParticipants'
 import {commandModel,spaces,stateLabels,type Space} from '@/lib/events/command-model'
 const date=(v:string|null)=>v&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Abidjan'}).format(new Date(v)):'Date à définir'
-export default function EventCommandCenter({event,data,onBack}:{event:DemoEvent;data:Dataset;onBack:()=>void}){
+export default function EventCommandCenter({event,data,onBack,initialSpace}:{event:DemoEvent;data:Dataset;onBack:()=>void;initialSpace?:Space}){
  const [workingData,setWorkingData]=useState(data)
  const model=commandModel(workingData,event)
- const [space,setSpace]=useState<Space>(model.initialSpace)
+ const [space,setSpace]=useState<Space>(initialSpace??model.initialSpace)
  const [category,setCategory]=useState<string|null>(null)
  const heading=useRef<HTMLHeadingElement>(null)
  useEffect(()=>{heading.current?.focus()},[])
