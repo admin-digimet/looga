@@ -2,7 +2,8 @@
 
 import * as React from 'react'
 import { useRef, useState } from 'react'
-import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, galleryPhotos, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, galleryPhotos, type TicketPresentation, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+const { TicketList, TicketBasketPreview } = createEventTickets(React)
 const { EventGallery, EventLightbox } = createEventGallery(React)
 const { EventProgram } = createEventProgram(React)
 const { EventArtists } = createEventArtists(React)
@@ -21,9 +22,11 @@ const modes: { id: Mode; label: string }[] = [{id:'card',label:'Carte'},{id:'mob
 const money = (value: number) => new Intl.NumberFormat('fr-FR').format(value) + ' FCFA'
 
 function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewProps; mode: Mode; expanded?: boolean }) {
+  const [basket,setBasket]=useState<string|null>(null)
   const [activePhoto,setActivePhoto]=useState<string|null>(null)
   const { title, category, image, date, time, location, description, tickets } = data
   const available = tickets.filter(t => t.name.trim() && Number.isSafeInteger(t.price) && t.price >= 0 && Number.isSafeInteger(t.stock_total) && t.stock_total > 0)
+  const previewTickets:TicketPresentation[]=available.map((t,i)=>({id:'ticket-'+i,name:t.name,price:t.price,stock:t.stock_total,stockTotal:t.stock_total,description:t.description,advantages:t.advantages}))
   const artists=orderedArtists(data.artists||[])
   const headliner=artists.find(a=>a.headliner)
   const detail:EventDetailData={title,category,image,date,time,place:location,tickets:available.map(t=>({price:t.price,stock:t.stock_total})),pricePublished:available.length>0,headliner:headliner?{name:headliner.name,image:headliner.image}:undefined}
@@ -33,7 +36,7 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
   const gallery=galleryPhotos(image,data.photos||[])
   const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(artists.length?[{id:'artistes',label:'Artistes'}]:[]),...(activities.length?[{id:'programme',label:'Programme'}]:[]),...(gallery.some(p=>p.src!==image)?[{id:'galerie',label:'Galerie'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
   return <div className={expanded&&mode==='desktop'?'w-[1440px]':'mx-auto max-w-[390px]'}>
-    <EventDetailView preview header={<EventDetailHeader data={detail} preview onExpand={image?()=>setActivePhoto('hero'):undefined}/>} overlayOpen={activePhoto!==null} sections={sections}
+    <EventDetailView preview header={<EventDetailHeader data={detail} preview onExpand={image?()=>setActivePhoto('hero'):undefined}/>} overlayOpen={activePhoto!==null||basket!==null} sections={sections}
       desktopBooking={<EventBookingPanel data={detail} preview/>} mobileBooking={<EventBookingPanel data={detail} preview mobile/>}
       content={<div className="space-y-4">
         <EventAbout data={about}/>
@@ -43,7 +46,8 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
         <EventGallery photos={gallery} main={image} onOpen={setActivePhoto}/>
         <EventLightbox photos={gallery} active={activePhoto} onChange={setActivePhoto} title={title}/>
         <EventLocation title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
-        {available.length>0&&<section id="billetterie" className="looga-ui-card space-y-3"><h2 className="font-bold">Billets disponibles</h2>{available.map((t,i)=><div key={i} className="border-t border-white/10 pt-2 text-sm"><div className="flex justify-between gap-2"><span className="break-words min-w-0">{t.name}</span><strong>{t.price===0?'Gratuit':money(t.price)}</strong></div>{t.description&&<p>{t.description}</p>}{t.advantages&&<p>{t.advantages}</p>}</div>)}</section>}
+        <TicketList tickets={previewTickets} onChoose={setBasket}/>
+        <TicketBasketPreview tickets={previewTickets} initialId={basket} onClose={()=>setBasket(null)}/>
       </div>}/>
     </div>
 }

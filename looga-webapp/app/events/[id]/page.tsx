@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, galleryPhotos, visibleProgram, getEventCardState, type EventDetailData } from '@looga/event-ui';
+import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, galleryPhotos, visibleProgram, getEventCardState, type EventDetailData } from '@looga/event-ui';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Flag, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -17,6 +17,7 @@ import { formatEventDate, formatPrice } from '@/lib/utils';
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
 
 const { EventAbout } = createEventAbout(React);
+const { TicketList } = createEventTickets(React);
 const { EventGallery, EventLightbox } = createEventGallery(React);
 const { EventProgram } = createEventProgram(React);
 const { EventArtists } = createEventArtists(React);
@@ -49,6 +50,7 @@ export default function EventDetailPage() {
   const router = useRouter();
   const { data: event, isLoading, isError } = useEvent(id);
   const [showModal, setShowModal] = useState(false);
+  const [initialTicket,setInitialTicket]=useState<string|null>(null);
   const [artistOverlay,setArtistOverlay]=useState(false);
   const [programOverlay,setProgramOverlay]=useState(false);
   const { data: similarEvents } = useSimilarEvents({
@@ -141,7 +143,8 @@ export default function EventDetailPage() {
   const cardState=getEventCardState(detail);
   const bookingBlocked=cardState.cancelled||cardState.postponed||cardState.soldOut||!event.ticketTypes.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
   const sections=[...(event.description?[{id:'a-propos',label:'À propos'}]:[]),...(event.date?[{id:'dates',label:'Dates'}]:[]),...(event.artists?.length?[{id:'artistes',label:'Artistes'}]:[]),...(visibleProgram(event.program||[]).length?[{id:'programme',label:'Programme'}]:[]),...(hasGallery?[{id:'galerie',label:'Galerie'}]:[]),...(event.location?[{id:'lieu',label:'Lieu'}]:[]),...(event.ticketTypes.length?[{id:'billetterie',label:'Billets'}]:[])];
-  const book=()=>{if(!bookingBlocked)setShowModal(true);};
+  const book=()=>{if(!bookingBlocked){setInitialTicket(null);setShowModal(true);}};
+  const chooseTicket=(id:string)=>{if(!bookingBlocked){setInitialTicket(id);setShowModal(true);}};
 
   return (
     <div className="min-h-screen bg-[#130d1c] text-white font-sans">
@@ -164,31 +167,7 @@ export default function EventDetailPage() {
 
               <EventGallery photos={gallery} main={event.image} onOpen={setActivePhoto}/>
 
-              {/* Catégories de billets : présentation uniquement ; achat dans TicketModal */}
-              {event.ticketTypes?.length > 0 && (
-                <section data-event-reveal className="mb-9 sm:mb-12">
-                  <h2 id="billetterie" className="scroll-mt-24 text-2xl font-bold text-white mb-4">Billets disponibles</h2>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {event.ticketTypes.map((tt) => (
-                      <div key={tt.id} className={`relative overflow-hidden rounded-[22px] border bg-[#241a30] p-5 ${tt.soldOut ? 'border-white/10 opacity-65' : 'border-[#FF5C1A]/50'}`}>
-                        <div className="pointer-events-none absolute -left-2 top-[45%] h-4 w-4 rounded-full border border-[#FF5C1A]/50 bg-[#130d1c]" />
-                        <div className="pointer-events-none absolute -right-2 top-[45%] h-4 w-4 rounded-full border border-[#FF5C1A]/50 bg-[#130d1c]" />
-                        <div className="flex items-start justify-between gap-3">
-                          <h3 className="text-lg font-bold text-white">{tt.name}</h3>
-                          {tt.soldOut && <span className="rounded-full bg-white/10 px-2 py-1 text-xs font-bold text-[#c6bcd0]">Épuisé</span>}
-                        </div>
-                        {tt.description && <p className="mt-2 text-sm text-[#b9aec7]">{tt.description}</p>}
-                        {tt.advantages && <p className="mt-2 text-sm text-[#e8d8ef]">{tt.advantages}</p>}
-                        <div className="my-4 border-t border-dashed border-[#FF5C1A]/40" />
-                        <p className="mb-4 text-xl font-bold text-[#FF5C1A]">{formatPrice(tt.price)}</p>
-                        <button type="button" onClick={book} disabled={bookingBlocked || tt.soldOut || tt.active === false || tt.stock <= 0} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-3 font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-[#9f93ad]">
-                          {bookingBlocked || tt.soldOut || tt.active === false || tt.stock <= 0 ? 'Indisponible' : 'Réserver ma place'} {!bookingBlocked && !tt.soldOut && tt.active !== false && tt.stock > 0 && <ChevronRight className="h-5 w-5" />}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+              <TicketList tickets={event.ticketTypes} blocked={bookingBlocked} onChoose={chooseTicket}/>
 
               {/* FAQ interactive : ne pas inventer de conditions propres à l'organisateur */}
               <h2 className="text-2xl font-bold text-white mb-4 sm:mb-6">Foire aux questions</h2>
@@ -241,7 +220,7 @@ export default function EventDetailPage() {
       <div className="looga-event-theme"><EventLightbox photos={gallery} active={activePhoto} onChange={setActivePhoto} title={event.name}/></div>
 
       {/* Ticket purchase modal */}
-      {showModal && !bookingBlocked && <TicketModal event={event} onClose={() => setShowModal(false)} />}
+      {showModal && !bookingBlocked && <TicketModal event={event} initialTicketId={initialTicket} onClose={() => setShowModal(false)} />}
 
       {/* Report event modal */}
       <ReportEventModal

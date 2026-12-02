@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import * as React from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { createEventTickets, canChooseTicket } from '@looga/event-ui';
+const { TicketCard, TicketSummary } = createEventTickets(React);
 import { useRouter } from 'next/navigation';
 import { X, ChevronRight, ChevronLeft, ChevronDown, Minus, Plus, Loader2, Info, LockKeyhole, Check } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/authStore';
@@ -9,21 +12,21 @@ import { formatPrice } from '@/lib/utils';
 import type { Event, TicketType } from '@/types';
 import type { AxiosError } from 'axios';
 
-interface Props { event: Event; onClose: () => void; }
+interface Props { event: Event; onClose: () => void; initialTicketId?:string|null; }
 type Step = 'select' | 'payment' | 'redirecting';
 
-export function TicketModal({ event, onClose }: Props) {
+export function TicketModal({ event, onClose, initialTicketId }: Props) {
   const router = useRouter();
   const { isAuthenticated, logout } = useAuthStore();
   const initPaymentMutation = useInitPayment();
   const initFreeTicketMutation = useInitFreeTicket();
-  const availableTypes = event.ticketTypes.filter((type) => !type.soldOut);
+  const availableTypes = event.ticketTypes.filter(type=>canChooseTicket(type));
   const [step, setStep] = useState<Step>('select');
-  const [selectedTypeId, setSelectedTypeId] = useState<string | null>(availableTypes[0]?.id ?? null);
+  const [selectedTypeId, setSelectedTypeId] = useState<string | null>(availableTypes.find(t=>t.id===initialTicketId)?.id ?? availableTypes[0]?.id ?? null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [expanded, setExpanded] = useState(false);
-  const selectedType: TicketType | null = event.ticketTypes.find((type) => type.id === selectedTypeId && !type.soldOut) ?? null;
-  const quantity = selectedType ? (quantities[selectedType.id] ?? 1) : 0;
+  const selectedType: TicketType | null = event.ticketTypes.find((type) => type.id === selectedTypeId && canChooseTicket(type)) ?? null;
+  const quantity = selectedType ? Math.min(selectedType.stock,10,quantities[selectedType.id] ?? 1) : 0;
   const total = selectedType ? selectedType.price * quantity : 0;
   // This mirrors the existing payment initiation calculation; the provider/server remains authoritative.
   const serviceFee = total > 0 ? Math.round(total * 0.02) : 0;
@@ -39,9 +42,10 @@ export function TicketModal({ event, onClose }: Props) {
   }, [isPending, onClose]);
 
   function setActiveQuantity(type: TicketType, next: number) {
-    if (type.soldOut || isPending) return;
+    if (!canChooseTicket(type) || isPending) return;
+    if(next<=0){setSelectedTypeId(null);setQuantities(previous=>({...previous,[type.id]:0}));return;}
     setSelectedTypeId(type.id);
-    setQuantities((previous) => ({ ...previous, [type.id]: Math.max(1, Math.min(10, next)) }));
+    setQuantities((previous) => ({ ...previous, [type.id]: Math.max(1, Math.min(10, type.stock, next)) }));
   }
 
   const handleSessionMaybeExpired = (err: unknown): boolean => {
@@ -64,7 +68,7 @@ export function TicketModal({ event, onClose }: Props) {
   };
 
   const handleContinue = () => {
-    if (!selectedType || isPending) return;
+    if (!selectedType || quantity<1 || isPending) return;
     if (isFree) { void handleSubmit(); return; }
     setStep('payment');
   };
@@ -93,18 +97,11 @@ export function TicketModal({ event, onClose }: Props) {
     }
   };
 
-  const outlineButton = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#594568] text-white transition hover:border-[#FF5C1A] disabled:cursor-not-allowed disabled:opacity-40';
-  const recap = (
-    <div className="space-y-2.5 text-sm">
-      <div className="flex items-center justify-between gap-3"><span className="text-[#C7B7D0]">{selectedType?.name} × {quantity}</span><span className="font-semibold text-white">{formatPrice(total)}</span></div>
-      {serviceFee > 0 && <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1 text-[#C7B7D0]">Frais de service (2 %) <span title="Frais estimés selon le calcul actuel du paiement. Le serveur confirme le montant à débiter."><Info className="h-3.5 w-3.5" aria-label="Information sur les frais" /></span></span><span className="text-white">{formatPrice(serviceFee)}</span></div>}
-      <div className="flex items-center justify-between border-t border-[#574165] pt-3"><span className="font-bold text-white">Total</span><span className="font-extrabold text-[#FF5C1A]">{formatPrice(grandTotal)}</span></div>
-    </div>
-  );
+  const recap=<TicketSummary tickets={selectedType?[selectedType]:[]} quantities={selectedType?{[selectedType.id]:quantity}:{}} perTicket={false}/>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center sm:px-4" onClick={(e) => { if (e.target === e.currentTarget && !isPending) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label="Choix des billets" className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[#4A3657] bg-[#160B23] text-white shadow-2xl sm:max-w-xl sm:rounded-[24px]">
+      <div role="dialog" aria-modal="true" aria-label="Choix des billets" className="looga-event-theme flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[#4A3657] bg-[#160B23] text-white shadow-2xl sm:max-w-xl sm:rounded-[24px]">
         <div className="flex shrink-0 items-center justify-between border-b border-[#3F2C4C] px-5 py-4 sm:px-6">
           <div><h2 className="font-heading text-xl font-extrabold">Obtenir des billets</h2><p className="mt-1 text-xs text-[#BDAFC8]">Billets <span className="mx-1 text-[#FF5C1A]">→</span> Paiement <span className="mx-1 text-[#FF5C1A]">→</span> Confirmation</p></div>
           <button type="button" onClick={onClose} disabled={isPending} className="rounded-full p-2 text-[#D0C4D8] hover:bg-[#30203D] disabled:opacity-50" aria-label="Fermer"><X className="h-5 w-5" /></button>
@@ -122,17 +119,7 @@ export function TicketModal({ event, onClose }: Props) {
               {step === 'select' ? <>
                 <div><h3 className="mb-3 font-heading text-base font-bold">Choisis tes billets</h3>
                   <div className="space-y-3">
-                    {event.ticketTypes.map((type) => {
-                      const active = selectedTypeId === type.id && !type.soldOut;
-                      const count = active ? quantity : 0;
-                      return <div key={type.id} className={`rounded-2xl border p-4 transition-colors ${type.soldOut ? 'border-[#46354F] bg-[#21182B] opacity-60' : active ? 'border-[#FF5C1A] bg-[#2C1B37]' : 'border-[#493752] bg-[#251731]'}`}>
-                        <button type="button" disabled={type.soldOut || isPending} onClick={() => setActiveQuantity(type, quantities[type.id] ?? 1)} className="flex w-full items-start justify-between gap-4 text-left disabled:cursor-not-allowed" aria-pressed={active}>
-                          <div className="min-w-0"><p className="font-heading font-bold">{type.name}</p>{type.description && <p className="mt-1 text-xs text-[#BDAFC8]">{type.description}</p>}{type.advantages && <p className="mt-1.5 text-xs text-[#FFB08E]">{type.advantages}</p>}</div>
-                          <div className="shrink-0 text-right"><p className={`font-extrabold ${type.price === 0 ? 'text-[#FF5C1A]' : 'text-white'}`}>{type.price === 0 ? 'Gratuit' : formatPrice(type.price)}</p>{type.soldOut && <span className="mt-1 block text-xs text-[#D0C2D8]">Épuisé</span>}</div>
-                        </button>
-                        {!type.soldOut && <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#493752] pt-3"><span className="text-xs text-[#BDAFC8]">Quantité {active ? `· Sous-total : ${formatPrice(type.price * count)}` : ''}</span><div className="flex items-center gap-2"><button type="button" className={outlineButton} disabled={!active || count <= 1 || isPending} onClick={() => setActiveQuantity(type, count - 1)} aria-label={`Retirer un billet ${type.name}`}><Minus className="h-4 w-4"/></button><span className="w-6 text-center font-bold tabular-nums">{count}</span><button type="button" className={outlineButton} disabled={isPending || (active && count >= 10)} onClick={() => setActiveQuantity(type, count + 1 || 1)} aria-label={`Ajouter un billet ${type.name}`}><Plus className="h-4 w-4"/></button></div></div>}
-                      </div>;
-                    })}
+                    {event.ticketTypes.map(type=><TicketCard key={type.id} ticket={type} quantity={selectedTypeId===type.id?quantity:0} disabled={isPending} onQuantity={n=>setActiveQuantity(type,n)}/>)} 
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-[#BAABCA]">Pour le moment, une seule catégorie peut être réservée par transaction. La sélection de plusieurs catégories sera proposée après vérification du système.</p>
                 </div>
@@ -151,7 +138,7 @@ export function TicketModal({ event, onClose }: Props) {
         {step !== 'redirecting' && <div className="shrink-0 border-t border-[#493752] bg-[#1D1128] px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 sm:px-6">
           {step === 'select' && selectedType && <button type="button" onClick={() => setExpanded(!expanded)} className="mb-3 flex w-full items-center justify-between text-left text-sm" aria-expanded={expanded}><span className="font-medium">{quantity} billet{quantity > 1 ? 's' : ''} · <span className="text-[#FF5C1A] font-bold">{formatPrice(grandTotal)}</span></span><span className="flex items-center gap-1 text-[#BDAFC8]">Détails <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}/></span></button>}
           {step === 'select' && expanded && selectedType && <div className="mb-3 rounded-xl bg-[#2C1B37] p-3">{recap}</div>}
-          <button type="button" onClick={step === 'select' ? handleContinue : () => void handleSubmit()} disabled={!selectedType || isPending} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-3 font-bold text-white hover:bg-[#F15313] disabled:cursor-not-allowed disabled:opacity-45">
+          <button type="button" onClick={step === 'select' ? handleContinue : () => void handleSubmit()} disabled={!selectedType || quantity<1 || isPending} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-3 font-bold text-white hover:bg-[#F15313] disabled:cursor-not-allowed disabled:opacity-45">
             {!isAuthenticated ? 'Se connecter pour continuer' : step === 'payment' ? <> <LockKeyhole className="h-4 w-4"/> Payer {formatPrice(grandTotal)}</> : isFree ? 'Obtenir le billet gratuit' : 'Réserver'}
             {step === 'select' && <ChevronRight className="h-4 w-4"/>}
           </button>
