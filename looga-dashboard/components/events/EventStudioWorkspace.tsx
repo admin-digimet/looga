@@ -52,9 +52,10 @@ type Props = {
   date: string
   time: string
   location: string
+  description?: string
 }
 
-export default function EventStudioWorkspace({ children, title, category, image, date, time, location }: Props) {
+export default function EventStudioWorkspace({ children, title, category, image, date, time, location, description }: Props) {
   const stored = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
   const [rawCollapsed, rawPreview, rawWidth] = stored.split('|')
   const collapsed = rawCollapsed === 'true'
@@ -140,6 +141,7 @@ export default function EventStudioWorkspace({ children, title, category, image,
               <h3>{title.trim() || 'Nouvel événement'}</h3>
               <p>{[date, time].filter(Boolean).join(' · ') || 'Date et heure à renseigner'}</p>
               <p>{location || 'Lieu à renseigner'}</p>
+              {description?.trim() && <p className="whitespace-pre-wrap text-sm">{description}</p>}
             </div>
           </div>
           <label className="studio-preview-resize">Largeur : {width} px
