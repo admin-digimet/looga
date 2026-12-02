@@ -16,7 +16,7 @@ function Progress({label,value}:{label:string;value:number|null}){
  const bounded=Math.max(0,Math.min(100,value))
  return <><div className="ep-progress-label"><span>{label}</span><strong>{fmt.format(value)} %</strong></div><div className="ep-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bounded}><span style={{width:bounded+'%'}}/></div></>
 }
-export default function EventCard({event,data,featured=false}:{event:DemoEvent;data:Dataset;featured?:boolean}){
+export default function EventCard({event,data,featured=false,onOpen}:{event:DemoEvent;data:Dataset;featured?:boolean;onOpen?:()=>void}){
  const {state,metrics:m,days,availability,free,progress,visual}=cardModel(data,event)
  const full=featured||state==='past'
  return <article className={featured?'ep-featured ep-card':'ep-event-row ep-card'} data-state={state}>
@@ -28,6 +28,6 @@ export default function EventCard({event,data,featured=false}:{event:DemoEvent;d
  <Progress label={state==='live'?'Taux d’entrée':'Remplissage'} value={state==='live'?m.admissionRate:m.fill}/>
  {availability&&<p className="ep-stock" data-stock={availability}>{availability==='full'?'Complet':'Billetterie bientôt complète · '+m.remaining+' places restantes'}</p>}
  </>}
- <EventActions state={state} title={event.title} reserved={m.reserved}/>
+ <EventActions state={state} title={event.title} reserved={m.reserved} onOpen={onOpen}/>
  </div></article>
 }

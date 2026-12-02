@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState,useId} from 'react'
 import type {Lifecycle} from '@/lib/events/types'
 import {eventActions,confirmationText,type Action} from '@/lib/events/actions'
-export default function EventActions({state,title,reserved}:{state:Lifecycle;title:string;reserved:number}){
+export default function EventActions({state,title,reserved,onOpen}:{state:Lifecycle;title:string;reserved:number;onOpen?:()=>void}){
  const [menu,setMenu]=useState(false),[pending,setPending]=useState<Action|null>(null),[message,setMessage]=useState('')
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),root=useRef<HTMLDivElement>(null)
  const id=useId(),actions=eventActions[state]
@@ -11,7 +11,7 @@ export default function EventActions({state,title,reserved}:{state:Lifecycle;tit
  function run(action:Action){setMenu(false);if(action.sensitive){setPending(action);return}setMessage(action.label+' — simulation uniquement.');trigger.current?.focus()}
  function dismiss(){setPending(null);trigger.current?.focus()}
  return <div className="ep-actions" ref={root} onKeyDown={e=>{if(e.key==='Escape'&&menu){setMenu(false);trigger.current?.focus()}}}>
- <div className="ep-action-bar"><button type="button" className="ep-primary" onClick={()=>run(actions.primary)}>{actions.primary.label}</button><button ref={trigger} type="button" className="ep-more" aria-label={'Plus d’actions pour '+title} aria-expanded={menu} aria-controls={id} onClick={()=>setMenu(v=>!v)}>⋯</button></div>
+ <div className="ep-action-bar"><button type="button" className="ep-primary" onClick={()=>onOpen?onOpen():run(actions.primary)}>{actions.primary.label}</button><button ref={trigger} type="button" className="ep-more" aria-label={'Plus d’actions pour '+title} aria-expanded={menu} aria-controls={id} onClick={()=>setMenu(v=>!v)}>⋯</button></div>
  {menu&&<><button type="button" className="ep-action-backdrop" aria-label="Fermer les actions" onClick={()=>{setMenu(false);trigger.current?.focus()}}/><div id={id} className="ep-action-menu" role="group" aria-label={'Actions pour '+title}><strong>{title}</strong>{actions.secondary.map(action=><button type="button" key={action.label} data-danger={Boolean(action.sensitive)} onClick={()=>run(action)}>{action.label}</button>)}<button type="button" onClick={()=>{setMenu(false);trigger.current?.focus()}}>Fermer</button></div></>}
  {message&&<p role="status" className="ep-action-message">{message}</p>}
  <dialog ref={dialog} className="ep-confirm" aria-labelledby={id+'-title'} onCancel={e=>{e.preventDefault();dismiss()}}>{pending&&<><h3 id={id+'-title'}>{pending.label} ?</h3><p>{title}</p><p>{confirmationText(pending,reserved)}</p><div className="ep-action-bar"><button type="button" className="ep-secondary" autoFocus onClick={dismiss}>Retour</button><button type="button" className="ep-danger" onClick={()=>{setMessage(pending.label+' — opération simulée, aucune donnée modifiée.');dismiss()}}>Confirmer la simulation</button></div></>}</dialog>
