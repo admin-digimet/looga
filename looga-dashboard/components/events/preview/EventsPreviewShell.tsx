@@ -9,7 +9,7 @@ export default function EventsPreviewShell({ children }: { children: ReactNode }
       <span className="events-preview-note">Prévisualisation isolée</span>
     </aside>
     <main className="events-preview-main">
-      <header className="events-preview-banner"><span>MODE DÉMONSTRATION</span><span>E14.01</span></header>
+      <header className="events-preview-banner"><span>MODE DÉMONSTRATION</span><span>E14.03</span></header>
       {children}
     </main>
   </div>
