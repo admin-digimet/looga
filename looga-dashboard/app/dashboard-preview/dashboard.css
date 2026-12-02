@@ -172,10 +172,7 @@
 .pro-dashboard .dash-alert-item[data-priority="warning"] .dash-alert-level{color:var(--dash-warning)}
 .pro-dashboard .dash-alert-item .dash-button{justify-self:start;text-align:left}
 .pro-dashboard .dash-alert-summary{width:100%;text-align:left}
-.pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary)){grid-template-rows:0 repeat(9,auto);row-gap:0}
-.pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary))>.dash-slot{margin-bottom:var(--dash-gap)}
-@container dash-content (min-width:720px){.pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary)){grid-template-rows:none;row-gap:var(--dash-gap)}.pro-dashboard .dash-layout:not(:has(.dash-slot-alert-summary))>.dash-slot{margin-bottom:0}}
-
+@container dash-content (min-width:720px){
 /* D12 — contextual shortcuts. */
 .pro-dashboard .dash-context-list{display:grid;gap:8px;min-width:0}
 .pro-dashboard .dash-context-row{display:flex;align-items:center;gap:10px;min-height:64px;width:100%;text-align:left;padding:10px;border:1px solid var(--dash-border);border-radius:8px;background:white;color:var(--dash-text);cursor:pointer}
@@ -191,3 +188,48 @@
 .pro-dashboard .dash-onboarding-step strong{flex:1;min-width:100px}
 .pro-dashboard .dash-step-mark{font-size:20px;color:var(--dash-muted)}
 .pro-dashboard .dash-step-mark[data-done="true"]{color:var(--dash-success)}
+
+/* D14 — independent desktop stacks, explicit compact layout. */
+.pro-dashboard .dash-demo-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--dash-border);border-radius:12px;background:var(--dash-surface)}
+.pro-dashboard .dash-demo-label{display:grid;gap:2px;font-size:12px;color:var(--dash-muted)}
+.pro-dashboard .dash-demo-label strong{color:var(--dash-orange-text);letter-spacing:.04em}
+.pro-dashboard .dash-demo-settings{min-width:0;max-width:100%}
+.pro-dashboard .dash-demo-settings[open]{flex:1 1 100%}
+.pro-dashboard :is(.dash-demo-settings,.dash-demo-diagnostics) summary{cursor:pointer;font-weight:600;padding:8px 0}
+.pro-dashboard .dash-demo-settings summary{min-height:36px}
+.pro-dashboard .dash-demo-settings[open] summary{margin-bottom:12px}
+.pro-dashboard .dash-demo-diagnostics,.pro-dashboard .dash-demo-footer{color:var(--dash-muted);font-size:12px}
+.pro-dashboard .dash-demo-diagnostics p{padding-block:8px}
+.pro-dashboard .dash-demo-footer{padding-block:12px;border-top:1px solid var(--dash-border)}
+.pro-dashboard .dash-layout{grid-template-areas:none;grid-template-rows:none;grid-auto-rows:auto;gap:var(--dash-gap);grid-template-columns:minmax(0,1fr)}
+.pro-dashboard .dash-layout>.dash-slot,.pro-dashboard .dash-layout-primary>.dash-slot,.pro-dashboard .dash-layout-secondary>.dash-slot{grid-area:auto;margin:0;min-width:0}
+.pro-dashboard .dash-layout-primary,.pro-dashboard .dash-layout-secondary{display:contents}
+.pro-dashboard .dash-slot-alert-summary{order:0}
+.pro-dashboard .dash-slot-period{order:1}
+.pro-dashboard .dash-slot-finance{order:2}
+.pro-dashboard .dash-slot-commerce{order:3}
+.pro-dashboard .dash-slot-balance{order:4}
+.pro-dashboard .dash-slot-events{order:5}
+.pro-dashboard .dash-slot-chart{order:6}
+.pro-dashboard .dash-slot-alerts{order:7}
+.pro-dashboard .dash-slot-actions{order:8}
+.pro-dashboard .dash-slot-activity{order:9}
+.pro-dashboard .dash-slot :is([tabindex="-1"]){scroll-margin-top:16px}
+.pro-dashboard .dash-header-dialog{overscroll-behavior:contain;overflow-wrap:anywhere}
+.pro-dashboard .dash-upcoming-main,.pro-dashboard .dash-context-row,.pro-dashboard .dash-activity-row{max-width:100%}
+.pro-dashboard .dash-panel[data-tone="dark"] .dash-button[data-variant="primary"]{color:var(--dash-text)}
+@container dash-content (min-width:720px){
+ .pro-dashboard .dash-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pro-dashboard .dash-layout>.dash-slot,.pro-dashboard .dash-slot-finance,.pro-dashboard .dash-slot-commerce,.pro-dashboard .dash-slot-chart,.pro-dashboard .dash-slot-activity{grid-column:1/-1}
+ .pro-dashboard .dash-slot-balance,.pro-dashboard .dash-slot-events,.pro-dashboard .dash-slot-alerts,.pro-dashboard .dash-slot-actions{grid-column:auto}
+}
+@container dash-content (min-width:1000px){
+ .pro-dashboard .dash-layout{grid-template-columns:minmax(0,65fr) minmax(0,35fr)}
+ .pro-dashboard .dash-layout-primary,.pro-dashboard .dash-layout-secondary{display:flex;flex-direction:column;gap:var(--dash-gap);min-width:0}
+ .pro-dashboard .dash-layout-primary{grid-column:1;order:2}
+ .pro-dashboard .dash-layout-secondary{grid-column:2;order:3}
+ .pro-dashboard .dash-slot-period{grid-column:1/-1}
+ .pro-dashboard .dash-slot-alert-summary{display:none}
+}
+@media(max-width:480px){.pro-dashboard .dash-demo-toolbar{padding:10px 12px}.pro-dashboard .dash-demo-settings{flex:1 1 100%}.pro-dashboard .dash-header-dialog{padding:16px}.pro-dashboard .dash-number{font-size:clamp(18px,6vw,24px)}}
+@media(prefers-reduced-motion:reduce){.pro-dashboard *{scroll-behavior:auto!important}}
