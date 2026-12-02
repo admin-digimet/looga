@@ -1,6 +1,5 @@
 import { Inter } from 'next/font/google'
 import './event-studio.css'
-import TopNav from '@/components/layout/TopNav'
 import EventForm from '@/components/events/EventForm'
 
 const inter = Inter({
@@ -12,15 +11,8 @@ const inter = Inter({
 
 export default function NewEventPage() {
   return (
-    <>
-      <TopNav
-        title="Créer un événement"
-        subtitle="L'événement sera visible sur l'app mobile après publication"
-        backHref="/events"
-      />
-      <div className={`pro-event-studio ${inter.variable}`}>
-        <EventForm mode="create" />
-      </div>
-    </>
+    <div className={`pro-event-studio ${inter.variable}`}>
+      <EventForm mode="create" />
+    </div>
   )
 }
