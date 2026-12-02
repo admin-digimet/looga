@@ -20,7 +20,7 @@ export default function EventLineupPlanner({ date, onPendingChange }: { date: st
     onPendingChange(artists.length > 0 || next.length > 0)
   }
   function editArtist(id: string, patch: Partial<Artist>) {
-    updateArtists(artists.map(a => a.id === id ? { ...a, ...patch } : a))
+    updateArtists(artists.map(a => a.id === id ? { ...a, ...patch } : patch.headliner === true ? { ...a, headliner: false } : a))
   }
   function editActivity(id: string, patch: Partial<Activity>) {
     updateActivities(activities.map(a => a.id === id ? { ...a, ...patch } : a))
@@ -49,7 +49,7 @@ export default function EventLineupPlanner({ date, onPendingChange }: { date: st
     <section id="studio-lineup" className="card bg-base-200 border border-base-300">
       <div className="card-body gap-4">
         <h2 className="font-heading font-bold text-lg">Artistes et intervenants</h2>
-        <p className="text-sm text-[#57534E]">Facultatif · Prépare les profils et les têtes d’affiche.</p>
+        <p className="text-sm text-[#57534E]">Facultatif · Prépare les profils et sélectionne au maximum une tête d’affiche.</p>
         <div className="alert alert-warning text-sm">Maquette locale : ces données ne sont ni enregistrées ni publiées. La sauvegarde de l’événement est bloquée tant que cette maquette contient des éléments. Une migration est nécessaire.</div>
         {artists.length === 0 && <p className="text-sm text-[#78716C]">Aucun artiste ou intervenant ajouté.</p>}
         {artists.map((a, i) => <div key={a.id} className="rounded-xl border border-[#E4E1DC] p-4 flex flex-col gap-3">
