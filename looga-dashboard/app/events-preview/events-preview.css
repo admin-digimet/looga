@@ -229,3 +229,26 @@
 .events-preview-shell .ep-premium-featured .ep-actions{border-top:1px solid var(--ep-line);padding-top:12px}
 .events-preview-shell .ep-premium-featured .ep-card-body button:focus-visible{outline-color:#B93808}
 @media(max-width:400px){.events-preview-shell .ep-premium-featured .ep-featured-heading{padding:12px}.events-preview-shell .ep-premium-featured .ep-featured-heading .ep-event-heading{gap:10px}.events-preview-shell .ep-premium-featured .ep-card-body{padding:12px}}
+
+/* E14.17.04: compact premium secondary cards; priority and command center unchanged. */
+.events-preview-shell .ep-other-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.events-preview-shell .ep-other-heading span{font-size:12px;color:#57534E}
+.events-preview-shell .ep-premium-row .ep-card-body{padding:14px;gap:8px}
+.events-preview-shell .ep-premium-row .ep-event-heading{align-items:center;gap:12px}
+.events-preview-shell .ep-premium-row .ep-art{width:76px;height:auto;aspect-ratio:4/5;border-radius:8px;object-fit:cover}
+.events-preview-shell .ep-premium-row .ep-event-ident{display:grid;gap:4px;min-width:0}
+.events-preview-shell .ep-premium-row .ep-row-state{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.events-preview-shell .ep-premium-row[data-state=upcoming] .ep-event-state{color:#126B59;font-weight:600}
+.events-preview-shell .ep-premium-row .ep-countdown{padding:3px 6px}
+.events-preview-shell .ep-premium-row h3{font-size:18px;margin:0;line-height:1.2}
+.events-preview-shell .ep-premium-row .ep-event-ident p{display:flex;align-items:flex-start;gap:5px;font-size:12px}
+.events-preview-shell .ep-premium-row .ep-event-ident p svg{flex:none;margin-top:2px}
+.events-preview-shell .ep-premium-row .ep-event-metrics{gap:6px 16px}
+.events-preview-shell .ep-premium-row .ep-event-metrics div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
+.events-preview-shell .ep-premium-row .ep-event-metrics strong{font-size:16px}
+.events-preview-shell .ep-premium-row .ep-stock{padding:5px 8px;font-size:12px}
+.events-preview-shell .ep-premium-row .ep-actions{border-top:1px solid var(--ep-line);padding-top:6px}
+.events-preview-shell .ep-premium-row .ep-action-bar>.ep-primary{background:transparent;color:#B93808;text-align:left;padding:8px 0;font-weight:700}
+.events-preview-shell .ep-premium-row .ep-action-bar>.ep-primary::after{content:' →';}
+.events-preview-shell .ep-premium-row .ep-action-bar>.ep-primary:hover{text-decoration:underline}
+@media(max-width:400px){.events-preview-shell .ep-premium-row .ep-card-body{padding:10px}.events-preview-shell .ep-premium-row .ep-art{width:60px}.events-preview-shell .ep-premium-row .ep-event-heading{gap:8px}.events-preview-shell .ep-premium-row h3{font-size:16px}}
