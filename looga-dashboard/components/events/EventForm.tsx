@@ -55,6 +55,9 @@ export default function EventForm({ event, mode }: EventFormProps) {
   const [uploading, setUploading] = useState(false)
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [dateError, setDateError] = useState<string | null>(null)
+  const [locationError, setLocationError] = useState<string | null>(null)
+  const [city, setCity] = useState('')
+  const [country, setCountry] = useState('Côte d’Ivoire')
   const [dragging, setDragging] = useState(false)
   const [cropping, setCropping] = useState(false)
   const cropVersion = useRef(0)
@@ -155,6 +158,12 @@ export default function EventForm({ event, mode }: EventFormProps) {
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
+  const fullAddress = [form.location_address.trim(), city.trim(), country.trim()].filter(Boolean).join(', ')
+  const mapQuery = [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
+  const googleLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)
+  const wazeLink = 'https://www.waze.com/ul?q=' + encodeURIComponent(mapQuery) + '&navigate=yes'
+  const locationReady = Boolean(form.location_name.trim() && city.trim() && country.trim())
+
   function handleTicketChange(index: number, field: keyof CreateTicketTypePayload, value: string | number) {
     setTicketTypes((prev) => prev.map((t, i) => i === index ? { ...t, [field]: value } : t))
   }
@@ -194,6 +203,22 @@ export default function EventForm({ event, mode }: EventFormProps) {
       if (invalidDate) {
         setDateError(invalidDate)
         document.getElementById('studio-dates')?.scrollIntoView({ block: 'start' })
+        return
+      }
+    }
+
+    if (mode === 'create' && !locationReady) {
+      setLocationError('Renseigne le nom du lieu, la ville et le pays.')
+      document.getElementById('studio-location')?.scrollIntoView({ block: 'start' })
+      return
+    }
+
+    if (mode === 'create' && form.location_url.trim()) {
+      try {
+        const url = new URL(form.location_url)
+        if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid URL')
+      } catch {
+        setLocationError('Renseigne un lien HTTPS valide, ou laisse le lien vide.')
         return
       }
     }
@@ -242,7 +267,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
       }
     }
 
-    const submitForm = { ...form, image_url: finalImageUrl }
+    const submitForm = { ...form, image_url: finalImageUrl, ...(mode === 'create' ? { location_name: form.location_name.trim(), location_address: fullAddress, location_url: form.location_url.trim() || googleLink } : {}) }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
@@ -425,47 +450,43 @@ export default function EventForm({ event, mode }: EventFormProps) {
       <section id="studio-location" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Localisation</h2>
+          <p className="text-sm text-[#57534E]">Indique où les participants doivent se rendre. Vérifie le lieu sur une carte avant de publier.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Lieu *</span></div>
-              <input
-                name="location_name"
-                type="text"
-                placeholder="Magic City Club"
-                className="input input-bordered"
-                value={form.location_name}
-                onChange={handleFieldChange}
-                required
-              />
+              <div className="label"><span className="label-text font-medium">Pays *</span></div>
+              <input type="text" className="input input-bordered w-full" value={country} onChange={e => { setCountry(e.target.value); setLocationError(null) }} required />
             </label>
-
             <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Adresse</span></div>
-              <input
-                name="location_address"
-                type="text"
-                placeholder="Marcory, Abidjan"
-                className="input input-bordered"
-                value={form.location_address}
-                onChange={handleFieldChange}
-              />
+              <div className="label"><span className="label-text font-medium">Ville *</span></div>
+              <input type="text" placeholder="Abidjan" className="input input-bordered w-full" value={city} onChange={e => { setCity(e.target.value); setLocationError(null) }} required />
             </label>
-
             <label className="form-control md:col-span-2">
-              <div className="label">
-                <span className="label-text font-medium">Lien Maps (Google Maps / Waze)</span>
-                <span className="label-text-alt text-base-content/50">Optionnel — les participants pourront l&apos;ouvrir depuis l&apos;app</span>
-              </div>
-              <input
-                name="location_url"
-                type="url"
-                placeholder="https://maps.google.com/?q=..."
-                className="input input-bordered w-full"
-                value={form.location_url}
-                onChange={handleFieldChange}
-              />
+              <div className="label"><span className="label-text font-medium">Nom du lieu *</span></div>
+              <input name="location_name" type="text" placeholder="Nom de la salle, du club ou du site" className="input input-bordered w-full" value={form.location_name} onChange={e => { handleFieldChange(e); setLocationError(null) }} required />
+            </label>
+            <label className="form-control md:col-span-2">
+              <div className="label"><span className="label-text font-medium">Adresse et indications complémentaires</span></div>
+              <input name="location_address" type="text" placeholder="Quartier, rue, repère, entrée..." className="input input-bordered w-full" value={form.location_address} onChange={handleFieldChange} />
+            </label>
+            <label className="form-control md:col-span-2">
+              <div className="label"><span className="label-text font-medium">Lien de localisation personnalisé (facultatif)</span></div>
+              <input name="location_url" type="url" placeholder="https://maps.google.com/..." className="input input-bordered w-full" value={form.location_url} onChange={e => { handleFieldChange(e); setLocationError(null) }} />
+              <p className="text-xs text-[#78716C] mt-1">Si ce champ reste vide, Looga enregistrera automatiquement le lien Google Maps de recherche du lieu.</p>
             </label>
           </div>
+          {locationError && <p role="alert" className="text-sm text-error">{locationError}</p>}
+          <div className="rounded-lg bg-[#F4F3EF] p-3">
+            <p className="font-medium">Vérification du lieu</p>
+            {locationReady ? <>
+              <p className="text-sm mt-1 break-words">{form.location_name.trim()} · {fullAddress}</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <a href={googleLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Ouvrir Google Maps</a>
+                <a href={wazeLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Ouvrir Waze</a>
+              </div>
+              <p className="text-xs text-[#57534E] mt-2">Liens de recherche générés à partir de la saisie, sans vérification automatique des coordonnées.</p>
+            </> : <p className="text-xs text-[#57534E] mt-1">Renseigne le lieu, la ville et le pays pour générer les liens.</p>}
+          </div>
+          <p className="text-xs text-[#78716C]">La recherche intégrée et le déplacement d’un repère GPS nécessitent un fournisseur de cartographie.</p>
         </div>
       </section>
         </>
@@ -757,7 +778,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
       image={imagePreview}
       date={form.event_date}
       time={form.event_time}
-      location={form.location_name}
+      location={[form.location_name.trim(), city.trim(), country.trim()].filter(Boolean).join(' · ')}
       description={form.description}
     >
       {editor}
