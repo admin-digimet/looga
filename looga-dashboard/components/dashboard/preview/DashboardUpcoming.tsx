@@ -16,7 +16,7 @@ export default function DashboardUpcoming({snapshot,onCreate}:{snapshot:Dashboar
  const dialog=useRef<HTMLDialogElement>(null)
  function open(event?:DashboardEvent){setSelected(event??null);setMode(event?'event':'all');dialog.current?.showModal()}
  const main=summaries[0]
- return <DashboardPanel><div className="dash-upcoming-heading"><h2>Prochains événements</h2>{events.length>0&&<DashboardButton variant="ghost" onClick={()=>open()}>Voir tout</DashboardButton>}</div>
+ return <DashboardPanel><div className="dash-upcoming-heading dash-section-heading"><h2>Prochains événements</h2>{events.length>0&&<DashboardButton variant="ghost" onClick={()=>open()}>Voir tout</DashboardButton>}</div>
  {!main?<><DashboardEmpty title="Aucun événement à venir" detail="Prépare ton prochain événement et retrouve-le ici après publication."/><DashboardButton onClick={onCreate}>Créer un événement</DashboardButton></>:<>
  <div className="dash-upcoming-main"><div className="dash-upcoming-heading"><span className="dash-upcoming-label">PROCHAIN ÉVÉNEMENT</span><span className="dash-countdown">{main.days===0?'Jour J':'J-'+main.days}</span></div>
  <h3>{main.event.title}</h3><p className="dash-upcoming-label">{date.format(new Date(main.event.startsAt))} · {time.format(new Date(main.event.startsAt))}</p>

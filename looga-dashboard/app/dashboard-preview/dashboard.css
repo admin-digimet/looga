@@ -341,3 +341,32 @@
  .pro-dashboard .dash-period-segmented .dash-period-button{font-size:12px}
  .pro-dashboard .dash-activity-time{margin-left:44px}
 }
+
+/* D18.03 — approved final mobile refinements; presentation only. */
+.pro-dashboard .dash-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.pro-dashboard .dash-layout .dash-slot-alert-summary{display:block;grid-column:1/-1}
+.pro-dashboard .dash-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.pro-dashboard .dash-overview-heading h2{flex:1;min-width:0;font-size:clamp(16px,4.8vw,20px)}
+.pro-dashboard .dash-overview-heading .dash-alert-summary{width:auto;flex:none;max-width:48%;display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:6px 4px;font-size:12px;min-height:44px;text-align:right}
+.pro-dashboard .dash-alert-summary svg{flex:none}
+.pro-dashboard .dash-cockpit-comparison{border-top:1px solid #444;padding-top:10px}
+.pro-dashboard .dash-section-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.pro-dashboard .dash-section-heading h2{font-size:clamp(16px,4.4vw,20px)}
+.pro-dashboard .dash-section-heading .dash-button{white-space:nowrap;font-size:12px;padding:6px 4px}
+.pro-dashboard .dash-period-controls.dash-chart-segmented{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#E9E6E1;border-radius:10px;overflow:visible}
+.pro-dashboard .dash-chart-segmented .dash-period-button{min-width:0;min-height:44px;border-color:transparent;background:transparent;color:#57534E;padding:6px 2px;font-size:13px}
+.pro-dashboard .dash-chart-segmented .dash-period-button[aria-pressed=true]{background:#181818;color:white}
+.pro-dashboard .dash-activity-copy{gap:3px}
+.pro-dashboard .dash-activity-row{min-height:56px}
+.pro-dashboard .dash-activity-time{white-space:nowrap;max-width:none}
+@media(max-width:767px){
+ .pro-dashboard .dash-layout{row-gap:12px}
+ .pro-dashboard .dash-period-filter{gap:0}
+ .pro-dashboard .dash-period-caption{min-height:44px}
+ .pro-dashboard .dash-cockpit{gap:12px}
+ .pro-dashboard .dash-slot-finance{margin-top:-4px}
+ .pro-dashboard .dash-activity-row{flex-wrap:nowrap}
+ .pro-dashboard .dash-activity-time{margin-left:0;text-align:right}
+ .pro-dashboard .dash-activity-copy{font-size:13px}
+}
+@media(max-width:359px){.pro-dashboard .dash-section-heading h2{font-size:16px}.pro-dashboard .dash-activity-row{gap:6px}}

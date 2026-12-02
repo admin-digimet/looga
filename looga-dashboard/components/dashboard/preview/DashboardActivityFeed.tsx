@@ -9,8 +9,8 @@ const absolute=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'sh
 function ActivityRow({item,asOf,onOpen}:{item:DashboardActivity;asOf:string;onOpen:()=>void}){
  return <button className="dash-activity-row" type="button" onClick={onOpen}>
   <span className="dash-activity-icon" data-category={item.category}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[item.category]}/></svg></span>
-  <span className="dash-activity-copy"><strong>{item.title}</strong><span className="dash-muted">{item.detail}</span><span className="dash-activity-category">{labels[item.category]}</span></span>
-  <time className="dash-muted dash-activity-time" dateTime={item.occurredAt} title={absolute.format(new Date(item.occurredAt))}>{activityAge(item.occurredAt,asOf)}</time><span aria-hidden="true">›</span>
+  <span className="dash-activity-copy"><strong>{item.title}</strong><span className="dash-muted">{item.detail}</span><span className="dash-sr-only">{labels[item.category]}</span></span>
+  <time className="dash-muted dash-activity-time" dateTime={item.occurredAt} title={absolute.format(new Date(item.occurredAt))}>{activityAge(item.occurredAt,asOf).replace(/^Il y a /,'')}</time><span aria-hidden="true">›</span>
  </button>
 }
 export default function DashboardActivityFeed({snapshot}:{snapshot:DashboardSnapshot}){
@@ -20,7 +20,7 @@ export default function DashboardActivityFeed({snapshot}:{snapshot:DashboardSnap
  const items=activityFeed(snapshot,filter)
  function open(item:DashboardActivity|null){setSelected(item);dialog.current?.showModal()}
  return <DashboardPanel>
-  <div className="dash-upcoming-heading"><h2>Activité récente</h2>{items.length>0&&<DashboardButton variant="ghost" onClick={()=>open(null)}>Voir tout</DashboardButton>}</div>
+  <div className="dash-upcoming-heading dash-section-heading"><h2>Activité récente</h2>{items.length>0&&<DashboardButton variant="ghost" onClick={()=>open(null)}>Voir tout</DashboardButton>}</div>
   <div className="dash-period-controls" role="group" aria-label="Catégorie d’activité">{ACTIVITY_FILTERS.map(f=><button key={f.id} type="button" className="dash-period-button" aria-pressed={filter===f.id} onClick={()=>setFilter(f.id)}>{f.label}</button>)}</div>
   <p className="dash-muted dash-kpi-caption" aria-live="polite">{items.length?Math.min(5,items.length)+' sur '+items.length+(items.length===1?' activité':' activités'):'Aucune activité dans cette catégorie'}</p>
   {items.length?<div className="dash-activity-list">{items.slice(0,5).map(item=><ActivityRow key={item.id} item={item} asOf={snapshot.asOf} onOpen={()=>open(item)}/>)}</div>:<div className="dash-chart-space"><p className="dash-muted">{filter==='all'?'Les prochaines activités de ton organisation apparaîtront ici.':'Aucune activité pour ce filtre.'}</p>{filter!=='all'&&<DashboardButton variant="ghost" onClick={()=>setFilter('all')}>Afficher toutes les activités</DashboardButton>}</div>}

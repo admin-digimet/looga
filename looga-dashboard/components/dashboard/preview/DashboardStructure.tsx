@@ -23,7 +23,7 @@ export default function DashboardStructure({ snapshot, period, onPeriodChange, o
  const compare=previous!==null
  const urgentCount=alerts.filter(a=>a.priority==='urgent').length
  return <><DashboardLayout slots={{
-  alertSummary: alerts.length?<DashboardButton variant="secondary" className="dash-alert-summary" onClick={()=>{alertsRef.current?.scrollIntoView({block:'start'});alertsRef.current?.focus({preventScroll:true})}}>{alerts.length} {alerts.length===1?'alerte active':'alertes actives'}{urgentCount>0?' · '+urgentCount+(urgentCount===1?' urgente':' urgentes'):''} <span aria-hidden="true">→</span></DashboardButton>:null,
+  alertSummary: <div className="dash-overview-heading"><h2 className="dash-overview-title">Vue d’ensemble</h2>{alerts.length>0&&<DashboardButton variant="ghost" className="dash-alert-summary" onClick={()=>{alertsRef.current?.scrollIntoView({block:'start'});alertsRef.current?.focus({preventScroll:true})}}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>{alerts.length} {alerts.length===1?'alerte':'alertes'}{urgentCount>0?' · '+urgentCount+(urgentCount===1?' urgente':' urgentes'):''}</span></DashboardButton>}</div>,
   period: <DashboardPeriodFilter period={period} asOf={snapshot.asOf} onChange={onPeriodChange}/>,
   finance: <FinanceCard current={current} changes={changes} compare={compare}/>,
   balance: <SituationCards current={current} onEvents={()=>{eventsRef.current?.scrollIntoView({block:'start'});eventsRef.current?.focus({preventScroll:true})}} onPayout={()=>payoutDialog.current?.showModal()}/>,

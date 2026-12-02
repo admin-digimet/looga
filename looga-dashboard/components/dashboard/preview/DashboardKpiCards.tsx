@@ -13,7 +13,7 @@ function Money({value}:{value:number|null}){
 function Trend({value,compare}:{value:number|null;compare:boolean}){
  if(!compare)return null
  if(value===null)return <p className="dash-muted dash-kpi-caption">Comparaison indisponible</p>
- return <p className="dash-trend" data-direction={value>0?'up':value<0?'down':'flat'}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{display:'inline-block',verticalAlign:'middle',marginRight:4}}><path d={value>0?'M7 17 17 7M7 7h10v10':value<0?'M7 7l10 10M7 17h10V7':'M4 12h16m-6-6 6 6-6 6'}/></svg>{value>0?'+':''}{percent.format(value)} %<span className="dash-muted dash-kpi-caption"> · vs période précédente</span></p>
+ return <p className="dash-trend" data-direction={value>0?'up':value<0?'down':'flat'}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{display:'inline-block',verticalAlign:'middle',marginRight:4}}><path d={value>0?'M7 17 17 7M7 7h10v10':value<0?'M7 7l10 10M7 17h10V7':'M4 12h16m-6-6 6 6-6 6'}/></svg>{value>0?'+':''}{percent.format(value)} %<span className="dash-sr-only"> par rapport à la période précédente</span></p>
 }
 const paths={wallet:'M3 6h18v14H3z M3 6l14-3v3 M16 12h5v4h-5z',ticket:'M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M15 7v2 M15 12v2 M15 17v1',fill:'M12 3v9h9 M21 14a9 9 0 1 1-11-11 M14 3a9 9 0 0 1 7 7',calendar:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18'}
 function MetricIcon({name}:{name:keyof typeof paths}){
@@ -42,6 +42,7 @@ export function FinanceCard({current,changes,compare}:{current:DashboardKpis;cha
     <section className="dash-kpi-group"><div className="dash-cockpit-label"><MetricIcon name="ticket"/><h3>Billets payants</h3></div><p className="dash-kpi-value">{number.format(current.paidTickets)}</p><Trend value={changes.paidTickets} compare={compare}/><p className="dash-muted dash-kpi-caption">Confirmés, hors retours</p></section>
     <section className="dash-kpi-group"><div className="dash-cockpit-label"><MetricIcon name="fill"/><h3>Remplissage</h3></div><p className="dash-kpi-value">{fill===null?'—':percent.format(fill)+' %'}</p>{fill!==null&&<div className="dash-fill-track" role="meter" aria-label="Taux de remplissage" aria-valuemin={0} aria-valuemax={Math.max(100,fill)} aria-valuenow={fill}><div className="dash-fill-bar" style={{width:Math.max(0,Math.min(100,fill))+'%'}}/></div>}<Trend value={changes.fillRate} compare={compare}/><p className="dash-muted dash-kpi-caption">{fill===null?'Capacité non disponible':number.format(current.reserved)+' / '+number.format(current.capacity)+' places'}</p></section>
    </div>
+   {compare&&<p className="dash-muted dash-kpi-caption dash-cockpit-comparison">Variations par rapport à la période précédente.</p>}
    {current.excludedCapacityEvents>0&&<p className="dash-cockpit-warning">Couverture partielle : {current.excludedCapacityEvents} {current.excludedCapacityEvents===1?'événement':'événements'} sans capacité.</p>}
    {fill!==null&&fill>100&&<p className="dash-cockpit-warning">Capacité dépassée : données à vérifier.</p>}
   </div>

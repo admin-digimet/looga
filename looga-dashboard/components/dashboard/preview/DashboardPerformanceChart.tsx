@@ -20,7 +20,7 @@ export default function DashboardPerformanceChart({snapshot,period}:{snapshot:Da
  const visible=rows.some(p=>p.current!==0||(comparison&&p.previous!==null&&p.previous!==0))
  return <DashboardPanel>
   <h2>Performance des ventes</h2>
-  <div className="dash-period-controls" role="group" aria-label="Indicateur du graphique">{choices.map(m=><button type="button" key={m.id} className="dash-period-button" aria-pressed={metric===m.id} onClick={()=>setMetric(m.id)}>{m.label}</button>)}</div>
+  <div className="dash-period-controls dash-chart-segmented" role="group" aria-label="Indicateur du graphique">{choices.map(m=><button type="button" key={m.id} className="dash-period-button" aria-label={m.label} aria-pressed={metric===m.id} onClick={()=>setMetric(m.id)}>{m.id==='net'?'Net':m.id==='gross'?'Brut':'Billets'}</button>)}</div>
   {series.hasComparison&&<label className="dash-chart-toggle"><input type="checkbox" checked={showPrevious} onChange={e=>setShowPrevious(e.target.checked)}/> Comparer à la période précédente</label>}
   <p className="dash-muted dash-kpi-caption">{series.bucketDays<=1.01?'Par jour':series.bucketDays<=8?'Par intervalle proche d’une semaine':'Intervalles de '+Math.max(1,Math.round(series.bucketDays))+' jours'} · {label}</p>
   {!visible?<div className="dash-chart-space" role="status"><p className="dash-muted">Aucune valeur pour cet indicateur sur les périodes affichées.</p></div>:<div className="dash-performance-chart">
