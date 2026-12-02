@@ -849,6 +849,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
       time={form.event_time}
       location={[form.location_name.trim(), city.trim(), country.trim()].filter(Boolean).join(' · ')}
       description={form.description}
+      tickets={ticketTypes}
     >
       {editor}
     </EventStudioWorkspace>
