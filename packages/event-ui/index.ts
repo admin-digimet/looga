@@ -13,3 +13,5 @@ export { createEventArtists, orderedArtists } from "./event-artists";
 export type { ArtistProfile } from "./event-artists";
 export { createEventProgram, validActivity, programConflict, visibleProgram } from "./event-program";
 export type { ProgramActivity } from "./event-program";
+export { createEventGallery, galleryPhotos } from "./event-gallery";
+export type { GalleryPhoto } from "./event-gallery";

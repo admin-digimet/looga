@@ -2,7 +2,8 @@
 
 import * as React from 'react'
 import { useRef, useState } from 'react'
-import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, galleryPhotos, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+const { EventGallery, EventLightbox } = createEventGallery(React)
 const { EventProgram } = createEventProgram(React)
 const { EventArtists } = createEventArtists(React)
 const { EventAbout } = createEventAbout(React)
@@ -13,13 +14,14 @@ import type { CreateTicketTypePayload } from '@/types'
 
 type Mode = 'card' | 'mobile' | 'desktop'
 export type LivePreviewProps = {
-  title: string; category: string; image: string; date: string; time: string;
+  title: string; category: string; image: string; photos?: GalleryPhoto[]; date: string; time: string;
   location: string; description?: string; about?: EventAboutData; schedule?: ScheduleData; artists?: ArtistProfile[]; activities?: ProgramActivity[]; tickets: CreateTicketTypePayload[]
 }
 const modes: { id: Mode; label: string }[] = [{id:'card',label:'Carte'},{id:'mobile',label:'Mobile'},{id:'desktop',label:'Desktop'}]
 const money = (value: number) => new Intl.NumberFormat('fr-FR').format(value) + ' FCFA'
 
 function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewProps; mode: Mode; expanded?: boolean }) {
+  const [activePhoto,setActivePhoto]=useState<string|null>(null)
   const { title, category, image, date, time, location, description, tickets } = data
   const available = tickets.filter(t => t.name.trim() && Number.isSafeInteger(t.price) && t.price >= 0 && Number.isSafeInteger(t.stock_total) && t.stock_total > 0)
   const artists=orderedArtists(data.artists||[])
@@ -28,15 +30,18 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
   if(mode==='card') return <div className="mx-auto max-w-[380px]"><EventCardView preview data={detail}/></div>
   const about={...data.about,description}
   const activities=visibleProgram(data.activities||[])
-  const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(artists.length?[{id:'artistes',label:'Artistes'}]:[]),...(activities.length?[{id:'programme',label:'Programme'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
+  const gallery=galleryPhotos(image,data.photos||[])
+  const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(artists.length?[{id:'artistes',label:'Artistes'}]:[]),...(activities.length?[{id:'programme',label:'Programme'}]:[]),...(gallery.some(p=>p.src!==image)?[{id:'galerie',label:'Galerie'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
   return <div className={expanded&&mode==='desktop'?'w-[1440px]':'mx-auto max-w-[390px]'}>
-    <EventDetailView preview header={<EventDetailHeader data={detail} preview/>} sections={sections}
+    <EventDetailView preview header={<EventDetailHeader data={detail} preview onExpand={image?()=>setActivePhoto('hero'):undefined}/>} overlayOpen={activePhoto!==null} sections={sections}
       desktopBooking={<EventBookingPanel data={detail} preview/>} mobileBooking={<EventBookingPanel data={detail} preview mobile/>}
       content={<div className="space-y-4">
         <EventAbout data={about}/>
         <EventSchedule title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
         <EventArtists artists={artists}/>
         <EventProgram activities={activities} artists={artists} recurring={data.schedule?.kind==='recurring'}/>
+        <EventGallery photos={gallery} main={image} onOpen={setActivePhoto}/>
+        <EventLightbox photos={gallery} active={activePhoto} onChange={setActivePhoto} title={title}/>
         <EventLocation title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
         {available.length>0&&<section id="billetterie" className="looga-ui-card space-y-3"><h2 className="font-bold">Billets disponibles</h2>{available.map((t,i)=><div key={i} className="border-t border-white/10 pt-2 text-sm"><div className="flex justify-between gap-2"><span className="break-words min-w-0">{t.name}</span><strong>{t.price===0?'Gratuit':money(t.price)}</strong></div>{t.description&&<p>{t.description}</p>}{t.advantages&&<p>{t.advantages}</p>}</div>)}</section>}
       </div>}/>

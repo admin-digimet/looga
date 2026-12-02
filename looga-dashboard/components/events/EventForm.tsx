@@ -1,4 +1,6 @@
 'use client'
+import EventGalleryEditor from './EventGalleryEditor'
+import type { GalleryPhoto } from '@looga/event-ui'
 import type { ArtistProfile, ProgramActivity } from '@looga/event-ui'
 import EventScheduleEditor from './EventScheduleEditor'
 import { hasScheduleExtras, type ScheduleData } from '@looga/event-ui'
@@ -64,6 +66,9 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
+  const [photos,setPhotos]=useState<GalleryPhoto[]>([])
+  const [galleryBusy,setGalleryBusy]=useState(false)
+  const pendingGallery=photos.length>0||galleryBusy
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string>(event?.image_url ?? '')
   const [uploading, setUploading] = useState(false)
@@ -148,11 +153,11 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   useEffect(() => {
     if (mode !== 'create') return
     function warn(e: BeforeUnloadEvent) {
-      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingAbout || pendingSchedule || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
+      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingAbout || pendingSchedule || pendingGallery || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [mode, imageFile, pendingPlanning, pendingAbout, pendingSchedule, draftKey, form.title])
+  }, [mode, imageFile, pendingPlanning, pendingAbout, pendingSchedule, pendingGallery, draftKey, form.title])
 
   function restoreDraft() {
     if (!recovery) return
@@ -298,7 +303,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     { label: 'Billetterie', id: 'studio-tickets', ready: !validateTicketTypes(ticketTypes, true) },
   ]
   const completedChecks = publicationChecks.filter(check => check.ready).length
-  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingAbout && !pendingSchedule
+  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingAbout && !pendingSchedule && !pendingGallery
   const busy = loading || uploading || cropping
 
   function validLocationLink(value: string) {
@@ -320,6 +325,10 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     setError(null)
     setWarning(null)
 
+    if (mode === 'create' && pendingGallery) {
+      setError('Les photos supplémentaires sont en aperçu local uniquement. Efface-les avant de sauvegarder ou publier.')
+      return
+    }
     if (mode === 'create' && pendingSchedule) {
       setError('Le calendrier et les indications avancées sont en aperçu local. Efface-les avant de sauvegarder ou publier.')
       return
@@ -589,6 +598,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             {uploading && <p role="status" className="text-sm">Compression et téléversement en cours…</p>}
           </div>
         </div>
+      <div className="px-4 pb-4"><EventGalleryEditor photos={photos} onChange={setPhotos} onBusy={setGalleryBusy} disabled={loading||uploading||cropping}/></div>
       </section>
       <section id="studio-dates" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
@@ -947,6 +957,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => document.getElementById(check.id)?.scrollIntoView({block:'start'})}>{check.ready?'Vérifier':'Compléter'}</button>
               </li>)}
             </ul>
+            {pendingGallery && <p role="alert" className="text-sm text-error">Efface les photos supplémentaires de démonstration avant de sauvegarder ou publier.</p>}
             {pendingSchedule && <p role="alert" className="text-sm text-error">Efface le calendrier et les indications avancées de démonstration avant de sauvegarder ou publier.</p>}
              {pendingAbout && <p role="alert" className="text-sm text-error">Efface les informations complémentaires de démonstration avant de sauvegarder ou publier.</p>}
              {pendingPlanning && <p role="alert" className="text-sm text-error">Les éléments de programmation locale ne peuvent pas encore être enregistrés. Retire-les avant de sauvegarder ou publier.</p>}
@@ -957,7 +968,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => router.back()}>Annuler</button>
-              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingAbout || pendingSchedule}>Enregistrer en brouillon</button>
+              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingAbout || pendingSchedule || pendingGallery}>Enregistrer en brouillon</button>
               <button type="submit" value="published" className="btn btn-primary" disabled={busy || !online || !canPublish}>Publier maintenant</button>
             </div>
             {busy && <p role="status" className="text-sm">{uploading?'Téléversement de l’image…':cropping?'Recadrage…':'Enregistrement en cours…'}</p>}
@@ -981,6 +992,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       title={form.title}
       category={CATEGORIES.find(c => c.value === form.category)?.label ?? ''}
       image={imagePreview}
+      photos={photos}
       date={form.event_date}
       time={form.event_time}
       location={[form.location_name.trim(), city.trim(), country.trim()].filter(Boolean).join(' · ')}

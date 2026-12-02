@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, visibleProgram, getEventCardState, type EventDetailData } from '@looga/event-ui';
+import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, galleryPhotos, visibleProgram, getEventCardState, type EventDetailData } from '@looga/event-ui';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Flag, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -17,6 +17,7 @@ import { formatEventDate, formatPrice } from '@/lib/utils';
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
 
 const { EventAbout } = createEventAbout(React);
+const { EventGallery, EventLightbox } = createEventGallery(React);
 const { EventProgram } = createEventProgram(React);
 const { EventArtists } = createEventArtists(React);
 const { EventSchedule, EventLocation } = createEventSchedule(React);
@@ -61,21 +62,8 @@ export default function EventDetailPage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [now, setNow] = useState<number | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const galleryCountRef = useRef(1);
-  const artistsCarouselRef = useRef<HTMLDivElement | null>(null);
+  const [activePhoto,setActivePhoto]=useState<string|null>(null);
   const similarCarouselRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (photoIndex === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPhotoIndex(null);
-      if (e.key === 'ArrowRight') setPhotoIndex((i) => i === null ? null : (i + 1) % galleryCountRef.current);
-      if (e.key === 'ArrowLeft') setPhotoIndex((i) => i === null ? null : (i - 1 + galleryCountRef.current) % galleryCountRef.current);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [photoIndex]);
   useEffect(() => {
     setNow(Date.now());
     const interval = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -147,9 +135,8 @@ export default function EventDetailPage() {
   }
 
   // Uniquement les médias effectivement transmis par l'API.
-  const gallery = Array.from(new Set([event.image, ...(event.images ?? [])].filter((image): image is string => typeof image === 'string' && image.trim().length > 0)));
-  galleryCountRef.current = Math.max(1, gallery.length);
-  const hasGallery = gallery.length > 1;
+  const gallery=galleryPhotos(event.image||'',(event.images||[]).map((src,i)=>({id:'photo-'+i,src})));
+  const hasGallery=gallery.some(p=>p.src!==event.image);
   const detail:EventDetailData = { title:event.name,category:event.category,image:event.image,date:event.date,time:event.time,place:event.location,organizer:event.organizer?.name||event.organizerName,organizerLogo:event.organizer?.logo_url||undefined,organizerDescription:event.organizer?.description||undefined,organizerWebsite:event.organizer?.website||undefined,status:event.status,rescheduledDate:event.rescheduledDate,tickets:event.ticketTypes,minPrice:event.minPrice,pricePublished:event.pricePublished,isSoldOut:event.isSoldOut };
   const cardState=getEventCardState(detail);
   const bookingBlocked=cardState.cancelled||cardState.postponed||cardState.soldOut||!event.ticketTypes.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
@@ -161,9 +148,9 @@ export default function EventDetailPage() {
       <PublicHeader />
       <main>
         <EventDetailView
-          header={<EventDetailHeader data={detail} now={now} saved={isSaved} onBack={()=>router.back()} onSave={()=>toggleSaved(event.id)} onShare={handleShare} onExpand={gallery.length?()=>setPhotoIndex(0):undefined} shareMessage={shareMessage}/>}
+          header={<EventDetailHeader data={detail} now={now} saved={isSaved} onBack={()=>router.back()} onSave={()=>toggleSaved(event.id)} onShare={handleShare} onExpand={event.image?()=>setActivePhoto('hero'):undefined} shareMessage={shareMessage}/>}
           sections={sections}
-          overlayOpen={showModal||reportOpen||photoIndex!==null||artistOverlay||programOverlay}
+          overlayOpen={showModal||reportOpen||activePhoto!==null||artistOverlay||programOverlay}
           desktopBooking={<EventBookingPanel data={detail} onBook={book}/>}
           mobileBooking={<EventBookingPanel data={detail} onBook={book} mobile/>}
           content={<>
@@ -175,13 +162,7 @@ export default function EventDetailPage() {
               <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>
               <EventProgram activities={event.program||[]} artists={event.artists||[]} onOverlayChange={setProgramOverlay}/>
 
-              {/* Galerie uniquement si plusieurs photos réelles */}
-              {hasGallery && <section id="galerie" data-event-reveal className="mb-8 sm:mb-10">
-                <h2 className="mb-4 text-2xl font-bold text-white">Galerie photos</h2>
-                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none]">
-                  {gallery.map((src, index) => <button key={src} type="button" onClick={() => setPhotoIndex(index)} aria-label={`Agrandir la photo ${index+1} sur ${gallery.length}`} className="relative aspect-[4/3] w-[85%] shrink-0 snap-start overflow-hidden rounded-[22px] sm:w-[55%]"><img src={src} alt={`${event.name}, photo ${index+1}`} className="h-full w-full object-cover" /><span className="absolute bottom-3 right-3 rounded-full bg-[#130d1c]/80 px-3 py-1 text-xs text-white">{index+1} / {gallery.length}</span></button>)}
-                </div>
-              </section>}
+              <EventGallery photos={gallery} main={event.image} onOpen={setActivePhoto}/>
 
               {/* Catégories de billets : présentation uniquement ; achat dans TicketModal */}
               {event.ticketTypes?.length > 0 && (
@@ -257,13 +238,7 @@ export default function EventDetailPage() {
       </main>
       <div className="pb-28 lg:pb-0"><PublicFooter /></div>
 
-      {photoIndex !== null && <div role="dialog" aria-modal="true" aria-label="Galerie photos agrandie" className="fixed inset-0 z-[90] flex items-center justify-center bg-[#090510]/95 p-4" tabIndex={-1}>
-        <button type="button" onClick={() => setPhotoIndex(null)} aria-label="Fermer la photo" className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] rounded-full bg-white/10 p-3 text-white"><X className="h-6 w-6" /></button>
-        <button type="button" onClick={() => setPhotoIndex((photoIndex-1+gallery.length)%gallery.length)} aria-label="Photo précédente" className="absolute left-2 top-1/2 rounded-full bg-white/10 p-2 text-white sm:left-5"><ChevronLeft /></button>
-        <img src={gallery[photoIndex]} alt={`${event.name}, photo ${photoIndex+1}`} className="max-h-[80vh] max-w-[calc(100vw-6rem)] object-contain" onTouchStart={(e) => setTouchStart(e.touches[0].clientX)} onTouchEnd={(e) => {if(touchStart!==null){const distance=e.changedTouches[0].clientX-touchStart;if(Math.abs(distance)>50)setPhotoIndex((photoIndex+(distance<0?1:-1)+gallery.length)%gallery.length);}setTouchStart(null);}} />
-        <button type="button" onClick={() => setPhotoIndex((photoIndex+1)%gallery.length)} aria-label="Photo suivante" className="absolute right-2 top-1/2 rounded-full bg-white/10 p-2 text-white sm:right-5"><ChevronRight /></button>
-        <span className="absolute bottom-[max(2rem,env(safe-area-inset-bottom))] text-sm text-white">{photoIndex+1} / {gallery.length}</span>
-      </div>}
+      <div className="looga-event-theme"><EventLightbox photos={gallery} active={activePhoto} onChange={setActivePhoto} title={event.name}/></div>
 
       {/* Ticket purchase modal */}
       {showModal && !bookingBlocked && <TicketModal event={event} onClose={() => setShowModal(false)} />}

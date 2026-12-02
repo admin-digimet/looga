@@ -37,7 +37,7 @@ export function createEventDetail(runtime:Runtime) {
         h("div",{className:"looga-detail-actions-right"},action("heart",saved?"Retirer des favoris":"Ajouter aux favoris",onSave,!!saved),action("share","Partager l’événement",onShare))),
       h("div",{className:"looga-hero-media looga-detail-hero"},
         hasImage?h("img",{src:data.image,alt:title,onError:()=>setFailed(data.image||null)}):h("div",{className:"looga-detail-image-fallback"},preview?"Image à ajouter":"Visuel indisponible"),
-        hasImage&&onExpand&&!preview?h("button",{type:"button",className:"looga-detail-expand looga-detail-icon-button",onClick:onExpand,"aria-label":"Agrandir le visuel"},icon("expand")):null),
+        hasImage&&onExpand?h("button",{type:"button",className:"looga-detail-expand looga-detail-icon-button",onClick:onExpand,"aria-label":"Agrandir le visuel"},icon("expand")):null),
       status?h("div",{className:"looga-detail-status","data-tone":state.cancelled?"error":state.postponed?"warning":"info"},h("strong",null,status),state.postponed?h("p",null,date.label||"Nouvelle date à confirmer"):null):null,
       h("div",{className:"looga-detail-heading"},
         data.category&&data.category!=="tout"?h("p",{className:"looga-detail-category"},data.category.replace(/_/g," ")):null,
