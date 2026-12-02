@@ -44,22 +44,23 @@ export function validateEventDateTime(date: unknown, time: unknown): string | nu
  * champs requis), false à l'édition partielle (on ne valide que ce qui est fourni).
  */
 export function validateTicketTypes(list: unknown, requireFull: boolean): string | null {
-  if (list == null) return null
+  if (list == null && !requireFull) return null
   if (!Array.isArray(list)) return 'Les types de billets sont invalides.'
-  for (const raw of list as TicketTypeInput[]) {
-    if (requireFull && !isNonEmptyString(raw.name)) {
+  if (requireFull && list.length === 0) return 'Ajoute au moins un type de billet.'
+  for (const item of list) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return 'Un type de billet est invalide.'
+    const raw = item as TicketTypeInput
+    if ((requireFull || raw.name !== undefined) && !isNonEmptyString(raw.name)) {
       return 'Chaque type de billet doit avoir un nom.'
     }
-    if (raw.price !== undefined) {
-      const price = Number(raw.price)
-      if (!Number.isFinite(price) || price < 0) {
-        return 'Le prix d’un billet ne peut pas être négatif.'
+    if (requireFull || raw.price !== undefined) {
+      if (typeof raw.price !== 'number' || !Number.isFinite(raw.price) || raw.price < 0 || (requireFull && !Number.isSafeInteger(raw.price))) {
+        return 'Le prix doit être un montant valide en FCFA, entier à la création.'
       }
     }
-    if (raw.stock_total !== undefined) {
-      const stock = Number(raw.stock_total)
-      if (!Number.isInteger(stock) || stock < 1) {
-        return 'La quantité d’un billet doit être d’au moins 1.'
+    if (requireFull || raw.stock_total !== undefined) {
+      if (typeof raw.stock_total !== 'number' || !Number.isSafeInteger(raw.stock_total) || raw.stock_total < 1 || raw.stock_total > 2147483647) {
+        return 'La quantité d’un billet doit être un entier positif valide.'
       }
     }
   }
