@@ -41,3 +41,31 @@
 @media(max-width:767px){.pro-dashboard{padding:16px;--dash-gap:12px}.pro-dashboard .dash-panel{padding:16px}.pro-dashboard .dash-select{font-size:16px}}
 @media(max-width:359px){.pro-dashboard .dash-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.pro-dashboard .dash-button{transition:none}.pro-dashboard .dash-skeleton{animation:none}}
+
+/* D03: responsive slot grid, driven by available content width. */
+.pro-dashboard .dash-probe{max-width:1440px}
+.pro-dashboard .dash-layout-container{container:dash-content / inline-size;min-width:0}
+.pro-dashboard .dash-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--dash-gap);align-items:start;grid-template-areas:"summary" "period" "finance" "commerce" "balance" "events" "chart" "alerts" "actions" "activity"}
+.pro-dashboard .dash-slot{min-width:0;overflow-wrap:anywhere}
+.pro-dashboard .dash-slot-alert-summary{grid-area:summary}
+.pro-dashboard .dash-slot-period{grid-area:period}
+.pro-dashboard .dash-slot-finance{grid-area:finance}
+.pro-dashboard .dash-slot-commerce{grid-area:commerce}
+.pro-dashboard .dash-slot-balance{grid-area:balance}
+.pro-dashboard .dash-slot-events{grid-area:events}
+.pro-dashboard .dash-slot-chart{grid-area:chart}
+.pro-dashboard .dash-slot-alerts{grid-area:alerts}
+.pro-dashboard .dash-slot-actions{grid-area:actions}
+.pro-dashboard .dash-slot-activity{grid-area:activity}
+.pro-dashboard .dash-commercial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--dash-gap)}
+.pro-dashboard .dash-chart-space{min-height:220px;border:1px dashed var(--dash-border);border-radius:8px;display:grid;place-items:center;text-align:center;padding:16px}
+@container dash-content (min-width: 720px) {
+ .pro-dashboard .dash-layout{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"summary summary" "period period" "finance finance" "commerce commerce" "balance events" "chart chart" "alerts actions" "activity activity"}
+}
+@container dash-content (min-width: 1000px) {
+ .pro-dashboard .dash-layout{grid-template-columns:minmax(0,65fr) minmax(0,35fr);grid-template-areas:"summary summary" "period balance" "finance events" "commerce events" "chart alerts" "activity actions"}
+ .pro-dashboard .dash-slot-alert-summary{display:none}
+}
+@container dash-content (max-width: 300px) {
+ .pro-dashboard .dash-commercial-grid{grid-template-columns:minmax(0,1fr)}
+}

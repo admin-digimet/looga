@@ -4,7 +4,7 @@ import DashboardPreview from '@/components/dashboard/preview/DashboardPreview'
 import './dashboard.css'
 
 export const metadata = {
-  title: 'Looga Pro — Dashboard Preview D02',
+  title: 'Looga Pro — Dashboard Preview D03',
   robots: { index: false, follow: false },
 }
 export const dynamic = 'force-dynamic'

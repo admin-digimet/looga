@@ -9,3 +9,6 @@ Architecture isolée du tableau de bord actuel (route /). La route /dashboard-pr
 - Intégration serveur ultérieure : vérifier sémantique total_price, horodatage de confirmation, remboursements, arrondis par billet, capacité et commission au reversement. Ne jamais utiliser les fixtures comme repli pour des données réelles indisponibles. Le solde indique sa base brute ou nette ; aucune conversion implicite. Les ventes sont des groupes de billets homogènes dans les fixtures ; le contrat devra être validé lors de D05. L'historique de publication ne doit pas être déduit uniquement du statut actuel.
 
 Le scénario actif inclut plusieurs événements. Les compteurs de D01 comptent des enregistrements, non des billets. Les KPI métier ne sont pas implémentés ici.
+
+## D03 — Structure responsive
+Slots uniques, grille CSS par largeur disponible : une colonne sous 720 px, disposition intermédiaire à partir de 720 px, 65/35 à partir de 1000 px. Les seuils concernent le conteneur, pas la fenêtre. Les composants définitifs remplaceront les emplacements D04–D13. L'ordre visuel desktop diffère partiellement de l'ordre DOM mobile ; vérifier focus clavier et lecture assistée à D15. Les colonnes sont une grille à rangées partagées (espaces possibles selon la hauteur des blocs), à affiner à D14. Aucun KPI ni lien métier simulé comme fonctionnel. Route / inchangée.
