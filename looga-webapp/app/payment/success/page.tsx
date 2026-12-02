@@ -1,6 +1,9 @@
 'use client';
 
+import * as React from 'react';
 import { useEffect, useState, Suspense } from 'react';
+import { createEventCheckout } from '@looga/event-ui';
+const { CheckoutConfirmation } = createEventCheckout(React);
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -91,25 +94,7 @@ function PaymentSuccessContent() {
   }
 
   if (confirmed && ticket) {
-    return <>
-      <p className="mb-5 text-xs font-semibold text-[#FF5C1A]">Billets ✓ &nbsp; → &nbsp; Paiement ✓ &nbsp; → &nbsp; Confirmation ✓</p>
-      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#204734]">
-        <Check className="h-9 w-9 text-[#71e3a5]" strokeWidth={3} aria-hidden="true" />
-      </div>
-      <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">C’est confirmé !</h1>
-      <p className="mt-3 text-sm leading-relaxed text-[#c7b9d0]">
-        Ton paiement est confirmé et ton billet pour <strong className="text-white">{ticket.eventName}</strong> est prêt.
-      </p>
-      <div className="mt-6 rounded-xl bg-[#352440] p-4 text-left">
-        <div className="flex items-center gap-2 text-sm font-semibold text-white"><Ticket className="h-5 w-5 text-[#FF5C1A]" aria-hidden="true" />Ton billet est disponible</div>
-        <p className="mt-2 text-xs leading-relaxed text-[#b8a8c9]">Retrouve ton billet et son QR code dans « Mes billets ».</p>
-      </div>
-      <div className="mt-6 space-y-3">
-        <TicketLink />
-        <Link href="/" className={secondaryButton}><Compass className="h-4 w-4" aria-hidden="true" />Découvrir d&apos;autres événements</Link>
-      </div>
-      <p className="mt-6 break-all text-xs text-[#9f8eb0]">Référence : {reference}</p>
-    </>;
+    return <div className="looga-event-theme"><CheckoutConfirmation title={ticket.eventName} reference={reference} ticketsHref="/tickets" discoverHref="/"/></div>;
   }
 
   if (expired) {

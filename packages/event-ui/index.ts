@@ -17,3 +17,4 @@ export { createEventGallery, galleryPhotos } from "./event-gallery";
 export type { GalleryPhoto } from "./event-gallery";
 export { createEventTickets, ticketAvailability, canChooseTicket, ticketStyle, ticketTotals, ticketMoney } from "./event-tickets";
 export type { TicketPresentation, TicketStyle } from "./event-tickets";
+export { createEventCheckout } from "./event-checkout";

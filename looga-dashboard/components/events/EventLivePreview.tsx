@@ -2,7 +2,8 @@
 
 import * as React from 'react'
 import { useRef, useState } from 'react'
-import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, galleryPhotos, type TicketPresentation, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, createEventCheckout, galleryPhotos, type TicketPresentation, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+const { CheckoutPreview } = createEventCheckout(React)
 const { TicketList, TicketBasketPreview } = createEventTickets(React)
 const { EventGallery, EventLightbox } = createEventGallery(React)
 const { EventProgram } = createEventProgram(React)
@@ -47,7 +48,7 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
         <EventLightbox photos={gallery} active={activePhoto} onChange={setActivePhoto} title={title}/>
         <EventLocation title={title} date={date} time={time} place={location} extras={data.schedule} preview/>
         <TicketList tickets={previewTickets} onChoose={setBasket}/>
-        <TicketBasketPreview tickets={previewTickets} initialId={basket} onClose={()=>setBasket(null)}/>
+        <TicketBasketPreview tickets={previewTickets} initialId={basket} onClose={()=>setBasket(null)} renderCheckout={(q,back)=><CheckoutPreview tickets={previewTickets} quantities={q} title={title} onBack={back}/>}/>
       </div>}/>
     </div>
 }
