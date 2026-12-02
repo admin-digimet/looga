@@ -12,3 +12,6 @@ Le scénario actif inclut plusieurs événements. Les compteurs de D01 comptent 
 
 ## D03 — Structure responsive
 Slots uniques, grille CSS par largeur disponible : une colonne sous 720 px, disposition intermédiaire à partir de 720 px, 65/35 à partir de 1000 px. Les seuils concernent le conteneur, pas la fenêtre. Les composants définitifs remplaceront les emplacements D04–D13. L'ordre visuel desktop diffère partiellement de l'ordre DOM mobile ; vérifier focus clavier et lecture assistée à D15. Les colonnes sont une grille à rangées partagées (espaces possibles selon la hauteur des blocs), à affiner à D14. Aucun KPI ni lien métier simulé comme fonctionnel. Route / inchangée.
+
+## D04 — En-tête
+Nom issu du snapshot, date de référence en français (Africa/Abidjan), initiales en repli, CTA de création simulé via le scénario draft (aucune écriture), dialogue notifications informatif jusqu'à D11. Aucun compteur inventé. En-tête disponible pour les snapshots prêts ; chargement et erreur restent dans les panneaux existants. Les contrôles de démonstration restent hors de la future interface réelle. Navigation globale hors périmètre.
