@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
+import EventLineupPlanner from './EventLineupPlanner'
 import { validateEventDateTime } from '@/lib/api/validateEvent'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
 
@@ -56,6 +57,7 @@ export default function EventForm({ event, mode }: EventFormProps) {
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [dateError, setDateError] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
+  const [pendingPlanning, setPendingPlanning] = useState(false)
   const [city, setCity] = useState('')
   const [country, setCountry] = useState('Côte d’Ivoire')
   const [dragging, setDragging] = useState(false)
@@ -183,6 +185,12 @@ export default function EventForm({ event, mode }: EventFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+
+    if (mode === 'create' && pendingPlanning) {
+      setError('Les artistes et activités de la maquette locale ne peuvent pas encore être enregistrés. Efface la maquette avant de continuer.')
+      document.getElementById('studio-lineup')?.scrollIntoView({ block: 'start' })
+      return
+    }
 
     if (mode === 'create' && (!form.title.trim() || form.title.length > 100 || !form.description.trim())) {
       setError('Renseigne un titre de 100 caractères maximum et une description.')
@@ -638,6 +646,8 @@ export default function EventForm({ event, mode }: EventFormProps) {
 
         </>
       )}
+
+      {mode === 'create' && <EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} />}
 
       {/* Types de billets */}
       <div id={mode === 'create' ? 'studio-tickets' : undefined} className="card bg-base-200 border border-base-300">
