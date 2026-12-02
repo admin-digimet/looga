@@ -6,14 +6,13 @@ import Link from 'next/link';
 import { Heart, Loader2, UserRound, ArrowRight, MapPin } from 'lucide-react';
 import { ProfileMenu } from '@/components/ProfileMenu';
 import { useAuthStore } from '@/lib/store/authStore';
-import { formatEventDate, formatPriceFrom } from '@/lib/utils';
+import { EventCard } from '@/components/EventCard';
 import { getEventById } from '@/lib/api/events';
 import { useSavedStore } from '@/lib/store/savedStore';
 import type { Event } from '@/types';
 
 export default function FavoritesPage() {
   const saved = useSavedStore((state) => state.saved);
-  const toggleSaved = useSavedStore((state) => state.toggle);
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
   const [hydrated, setHydrated] = useState(false);
   const [events, setEvents] = useState<Event[]>([]);
@@ -73,27 +72,8 @@ export default function FavoritesPage() {
               </div>
             )}
             {visibleEvents.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {visibleEvents.map((event) => (
-                  <article key={event.id} className="min-w-0 flex flex-col rounded-[26px] border border-[#4b3158] bg-[#25142f] p-3.5 shadow-lg">
-                    <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#3a2549]">
-                      <Link href={`/events/${event.id}`} aria-label={`Voir ${event.name}`} className="absolute inset-0 block overflow-hidden">
-                        {event.image ? <img src={event.image} alt={event.name} className="h-full w-full object-cover hover:scale-105 transition-transform duration-300" /> : <span className="h-full w-full flex items-center justify-center text-5xl" aria-hidden="true">🎉</span>}
-                      </Link>
-                      <button type="button" onClick={() => toggleSaved(event.id)} aria-label={`Retirer ${event.name} des favoris`} aria-pressed={true} className="absolute right-3 top-3 z-10 rounded-full bg-white p-2.5 text-[#ff791f] hover:scale-105 focus-visible:outline-2 focus-visible:outline-[#ff791f]">
-                        <Heart className="w-5 h-5 fill-current" />
-                      </button>
-                    </div>
-                    <div className="px-1 pt-4 flex flex-col flex-1">
-                      <Link href={`/events/${event.id}`} className="font-heading font-bold text-lg sm:text-xl leading-snug hover:text-[#ff791f] line-clamp-2">{event.name}</Link>
-                      <p className="mt-2 text-sm font-semibold text-[#ff791f]">{formatEventDate(event.date, event.time).replace(/(\d{1,2}):(\d{2})(?::\d{2})?/g, '$1h$2')}</p>
-                      <p className="mt-1 text-sm text-[#c4b7ce] flex items-center gap-1"><MapPin className="w-3.5 h-3.5 shrink-0" />{event.location}</p>
-                      <p className="mt-1 text-sm font-semibold">{formatPriceFrom(event.minPrice)}</p>
-                      <p className="mt-1 mb-5 text-sm text-[#c4b7ce]">{event.organizerName}</p>
-                      <Link href={`/events/${event.id}`} className="mt-auto flex items-center justify-center gap-3 rounded-xl bg-[#ff791f] px-4 py-3 text-sm font-bold text-[#150b1e] hover:bg-[#ff9148] transition-colors">Réserver <ArrowRight className="w-4 h-4" /></Link>
-                    </div>
-                  </article>
-                ))}
+              <div className="looga-card-grid">
+                {visibleEvents.map(event => <EventCard key={event.id} event={event}/>)}
               </div>
             ) : !failed ? (
               <div className="rounded-2xl border border-[#4b3158] bg-[#25142f] py-16 px-5 text-center">

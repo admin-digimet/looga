@@ -281,7 +281,7 @@ export default function EventDetailPage() {
               {/* Catégories de billets : présentation uniquement ; achat dans TicketModal */}
               {event.ticketTypes?.length > 0 && (
                 <section data-event-reveal className="mb-9 sm:mb-12">
-                  <h2 className="text-2xl font-bold text-white mb-4">Billets disponibles</h2>
+                  <h2 id="billetterie" className="scroll-mt-24 text-2xl font-bold text-white mb-4">Billets disponibles</h2>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {event.ticketTypes.map((tt) => (
                       <div key={tt.id} className={`relative overflow-hidden rounded-[22px] border bg-[#241a30] p-5 ${tt.soldOut ? 'border-white/10 opacity-65' : 'border-[#FF5C1A]/50'}`}>
@@ -331,8 +331,8 @@ export default function EventDetailPage() {
                   </h2>
                   <div ref={similarCarouselRef} className="mb-9 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] sm:mb-12">
                     {similarEvents.map((e) => (
-                      <div key={e.id} className="flex w-[85%] shrink-0 snap-start flex-col rounded-[22px] border border-white/10 bg-[#24152f] p-4 text-white sm:w-[48%]">
-                        <EventCard event={e} compactTime highlightFreePrice hideOrganizer darkVariant showAction />
+                      <div key={e.id} className="flex w-[85%] shrink-0 snap-start flex-col sm:w-[48%]">
+                        <EventCard event={e} />
                       </div>
                     ))}
                   </div>

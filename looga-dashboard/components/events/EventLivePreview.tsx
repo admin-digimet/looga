@@ -1,6 +1,9 @@
 'use client'
 
+import * as React from 'react'
 import { useRef, useState } from 'react'
+import { createEventCard } from '@looga/event-ui'
+const { EventCardView } = createEventCard(React)
 import type { CreateTicketTypePayload } from '@/types'
 
 type Mode = 'card' | 'mobile' | 'desktop'
@@ -32,14 +35,7 @@ function PreviewContent({ data, mode, expanded = false }: { data: LivePreviewPro
     {available.map((t,i)=><div key={i} className="border-t border-white/10 pt-2 text-sm"><div className="flex justify-between gap-2"><span className="break-words min-w-0">{t.name}</span><strong className="shrink-0">{t.price===0?'Gratuit':money(t.price)}</strong></div>{t.description && <p className="text-xs text-[#c6bcd0] whitespace-pre-wrap">{t.description}</p>}{t.advantages && <p className="text-xs text-[#c6bcd0] whitespace-pre-wrap">{t.advantages}</p>}</div>)}
     <div className="rounded-lg bg-[#FF5C1A] text-[#191919] p-3 text-center font-semibold opacity-75" aria-disabled="true">Obtenir des billets · aperçu</div>
   </div>
-  if (mode==='card') return <article className="mx-auto max-w-[380px] rounded-xl bg-[#130d1c] text-white p-3 overflow-hidden break-words">
-    {cover('aspect-[16/10]')}
-    <p className="mt-3 text-xs font-bold uppercase text-[#FF9A70]">{category}</p>
-    <h3 className="my-1 text-lg font-bold line-clamp-2">{eventTitle}</h3>
-    <p className="text-sm text-[#FF9A70]">{dateLine}</p>
-    <p className="text-sm text-[#c6bcd0] line-clamp-1">{location || 'Lieu à renseigner'}</p>
-    <p className="mt-2 text-sm font-semibold">{priceLabel}</p>
-  </article>
+  if (mode==='card') return <div className="mx-auto max-w-[380px]"><EventCardView preview data={{title,category,image,date,time,place:location,tickets:available.map(t=>({price:t.price,stock:t.stock_total})),pricePublished:available.length>0}}/></div>
   return <article className={'mx-auto rounded-xl bg-[#130d1c] text-white p-3 sm:p-4 break-words '+(mode==='mobile'?'max-w-[390px]':'max-w-[1100px]')}>
     <p className="mb-3 text-sm font-bold tracking-widest text-[#FF9A70]">LOOGA</p>
     {cover(mode==='mobile'?'aspect-[4/3]':'aspect-[21/9]')}

@@ -1,0 +1,45 @@
+.looga-event-theme.looga-event-card {
+  position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0;
+  background: var(--looga-event-card); border: 1px solid var(--looga-event-border);
+  border-radius: var(--looga-radius-card); overflow: hidden; padding: 12px;
+  transition: border-color var(--looga-transition), box-shadow var(--looga-transition);
+}
+.looga-event-card:hover { border-color: var(--looga-accent); }
+.looga-event-card .looga-card-cover-link { position:absolute; inset:0; z-index:2; border-radius:12px; }
+.looga-event-card .looga-card-cover-link:focus-visible { outline-offset:-3px; }
+.looga-event-card .looga-card-image { position:relative; flex-shrink:0; }
+.looga-event-card .looga-card-image img { transition:transform 220ms ease; }
+@media (hover:hover) { .looga-event-card:hover .looga-card-image img { transform:scale(1.035); } .looga-event-card:hover .looga-card-title { color:var(--looga-accent-soft); } }
+.looga-event-card .looga-card-fallback { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--looga-text-muted); font-size:13px; background:linear-gradient(145deg,#30243D,#130D1C); }
+.looga-event-card .looga-card-fallback > span:first-child { font-size:36px; color:var(--looga-accent-soft); }
+.looga-event-card .looga-card-date { position:absolute; top:8px; left:8px; display:grid; text-align:center; padding:4px 9px; min-width:48px; border-radius:8px; background:#fff; color:#24152f; line-height:1.15; }
+.looga-event-card .looga-card-date strong { font-size:22px; font-variant-numeric:tabular-nums; }
+.looga-event-card .looga-card-date span { color:#9d3208; font-size:11px; font-weight:700; }
+.looga-event-card .looga-card-heart { position:absolute; top:6px; right:6px; z-index:3; width:48px; height:48px; display:grid; place-items:center; border-radius:50%; background:#fff; color:#24152f; cursor:pointer; }
+.looga-event-card .looga-card-heart[aria-pressed="true"] { color:#c23d0a; }
+.looga-event-card .looga-card-badge { position:absolute; bottom:8px; padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px; background:#130D1C; color:#fff; }
+.looga-event-card .looga-card-status { left:8px; }
+.looga-event-card[data-status="Annulé"] .looga-card-status { color:var(--looga-error); }
+.looga-event-card[data-status="Reporté"] .looga-card-status { color:var(--looga-warning); }
+.looga-event-card .looga-card-promo { right:8px; }
+.looga-event-card .looga-card-body { display:flex; flex-direction:column; flex:1; min-width:0; gap:6px; padding-top:12px; }
+.looga-event-card .looga-card-category { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase; color:var(--looga-accent-soft); }
+.looga-event-card .looga-card-new { padding:2px 6px; border-radius:5px; background:var(--looga-accent); color:var(--looga-on-accent); }
+.looga-event-card .looga-card-title { font-size:18px; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.looga-event-card :is(.looga-card-organizer,.looga-card-place,.looga-card-date-line) { font-size:14px; color:var(--looga-text-muted); }
+.looga-event-card .looga-card-date-line { color:var(--looga-accent-soft); font-weight:600; }
+.looga-event-card :is(.looga-card-organizer,.looga-card-place) { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.looga-event-card .looga-card-headliner { display:flex; align-items:center; gap:8px; font-size:13px; }
+.looga-event-card .looga-card-avatar { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--looga-event-surface); color:var(--looga-accent-soft); }
+.looga-event-card .looga-card-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:12px; border-top:1px solid var(--looga-event-border); }
+.looga-event-card .looga-card-price { display:flex; flex-direction:column; min-width:0; flex:1 1 90px; }
+.looga-event-card .looga-card-price span { font-size:12px; color:var(--looga-text-muted); }
+.looga-event-card .looga-card-price strong { font-size:16px; font-weight:700; overflow-wrap:anywhere; }
+.looga-event-card .looga-card-price .looga-card-early { color:var(--looga-success); }
+.looga-event-card .looga-card-cta { position:relative; z-index:3; display:inline-flex; justify-content:center; align-items:center; min-height:48px; padding:10px 14px; border-radius:8px; background:var(--looga-accent); color:var(--looga-on-accent); font-weight:700; font-size:14px; text-decoration:none; text-align:center; }
+.looga-event-card .looga-card-cta:disabled { background:var(--looga-disabled-bg); color:var(--looga-text-muted); cursor:not-allowed; }
+.looga-event-card .looga-card-cta:not(:disabled):hover { background:var(--looga-accent-soft); }
+.looga-card-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+@media (min-width:768px) { .looga-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; } }
+@media (min-width:1024px) { .looga-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (prefers-reduced-motion:reduce) { .looga-event-card, .looga-event-card .looga-card-image img { transition:none; } .looga-event-card:hover .looga-card-image img { transform:none; } }
