@@ -39,12 +39,47 @@ test('server page gates content, requests no indexing and imports no financial d
   assert.doesNotMatch(page, /<button|<form|<input|\bFCFA\b/)
 })
 
-test('every dedicated CSS selector is scoped to the wallet root', () => {
-  const selectors = read('wallet.css').split('}').map(block => block.split('{')[0].trim()).filter(Boolean)
-  assert.ok(selectors.length > 0)
-  for (const selector of selectors) for (const part of selector.split(',')) {
-    assert.match(part.trim(), /^\.looga-wallet(?:\s|$)/)
+// This checker deliberately accepts only flat, scoped rules. Unsupported selector
+// structures fail closed rather than being interpreted as safe.
+function assertScopedWalletCss(css) {
+  // Remove comments without introducing a descendant combinator.
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.doesNotMatch(clean, /\/\*|\*\//, 'Unterminated CSS comment')
+  const blocks = clean.split('}')
+  assert.equal(blocks.pop().trim(), '', 'Unclosed CSS rule')
+  assert.ok(blocks.length > 0)
+  for (const block of blocks) {
+    const parts = block.split('{')
+    assert.equal(parts.length, 2, 'Only flat CSS rules are supported')
+    for (const selector of parts[0].trim().split(',')) {
+      const part = selector.trim()
+      assert.match(part, /^\.looga-wallet(?:\s|$)/)
+      // Keep this flat-rule checker conservative: sibling combinators and
+      // functional selectors are unsupported and must not escape the root.
+      assert.doesNotMatch(part, /[+~()|\\]/)
+    }
   }
+}
+
+test('every dedicated CSS selector is scoped to the wallet root', () => {
+  assertScopedWalletCss(read('wallet.css'))
+})
+
+test('CSS comments do not hide unscoped rules or create false positives', () => {
+  for (const css of [
+    '/* A comment, with { } */ .looga-wallet { color: red; }',
+    '.looga-wallet h1, /* note */ .looga-wallet p { color: red; }',
+    '.looga-wallet { color: red; } /* trailing comment */',
+  ]) assert.doesNotThrow(() => assertScopedWalletCss(css))
+  for (const css of [
+    '/* .looga-wallet */ body { color: red; }',
+    '.looga-wallet h1, /* note */ body { color: red; }',
+    '.looga-wallet { color: red; } /* note */ body { color: red; }',
+    '.looga-wallet /* note */ + body { color: red; }',
+    '.looga-wallet ~ body { color: red; }',
+    '.looga-wallet { color: red; } /* unclosed',
+    '.looga-wallet { body { color: red; } }',
+  ]) assert.throws(() => assertScopedWalletCss(css))
 })
 
 test('existing navigation contains no link to the isolated route', () => {
@@ -169,7 +204,7 @@ test('R23.04.01 CI-only correction and exact probe allowlists', () => {
 test('R23.05 exact incremental perimeter and static server shell', () => {
   const base = '00733e8406e0ebe842ff324594c62c7dfce46ce8'
   const expected = ["looga-dashboard/app/(dashboard)/wallet-preview/page.tsx","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletHeader.tsx","looga-dashboard/components/wallet/WalletOverview.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs"]
-  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'0e618e4b4d343b7ce42cf256e2e0eb095d4977a3'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
   const original = execFileSync('git',['show',base+':looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'],{cwd:root,encoding:'utf8'})
   const gate = /if \(!canViewWalletPreview\([\s\S]*?\)\) notFound\(\)/
@@ -189,4 +224,11 @@ test('R23.05 exact incremental perimeter and static server shell', () => {
   const overview=fs.readFileSync(path.join(components,'WalletOverview.tsx'),'utf8')
   assert.match(overview,/<h2 id="wallet-overview-title">Vue d’ensemble<\/h2>/)
   assert.match(overview,/<h3>Informations financières indisponibles<\/h3>/)
+})
+
+
+test('R23.05.01 changes the CSS checker only', () => {
+  const base = '0e618e4b4d343b7ce42cf256e2e0eb095d4977a3'
+  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean)
+  assert.deepEqual(changed,['looga-dashboard/tests/wallet-isolation.cjs'])
 })
