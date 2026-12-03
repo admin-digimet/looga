@@ -417,3 +417,26 @@
  .pro-dashboard .dash-period-controls.dash-activity-filters{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-width:0;width:100%;max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;justify-content:flex-start}
  .pro-dashboard .dash-activity-filters .dash-period-button{flex:0 0 auto;min-height:44px;white-space:nowrap}
 }
+
+/* MOB.05 — explicit refresh, localized errors, route loading. */
+.pro-dashboard .dash-refresh-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.pro-dashboard .dash-refresh-bar p{font-size:12px;overflow-wrap:anywhere}
+.pro-dashboard .dash-refresh-bar>div{flex:1;min-width:0}
+.pro-dashboard .dash-refresh-button{display:inline-flex;align-items:center;gap:6px;min-height:44px;flex:none}
+.pro-dashboard .dash-local-error{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--dash-border);border-left:3px solid #D97706;border-radius:8px;padding:10px;font-size:13px}
+.pro-dashboard .dash-local-error p{flex:1;min-width:100px;overflow-wrap:anywhere}
+.pro-dashboard .dash-local-error button{min-height:44px}
+.pro-dashboard .dash-panel[data-tone=dark] .dash-local-error{border-color:#555;border-left-color:#D97706}
+.pro-dashboard .dash-skeleton-panel{display:grid;gap:12px;min-height:120px}
+.pro-dashboard .dash-skeleton-panel[data-kind=header]{min-height:122px;background:#181818}
+.pro-dashboard .dash-skeleton-panel[data-kind=finance]{min-height:290px;background:#181818}
+.pro-dashboard .dash-skeleton-panel[data-kind=period]{min-height:100px}
+.pro-dashboard .dash-skeleton-panel[data-kind=events]{min-height:250px}
+.pro-dashboard .dash-skeleton-panel[data-kind=chart]{min-height:340px}
+.pro-dashboard .dash-skeleton-panel[data-kind=activity]{min-height:220px}
+.pro-dashboard .dash-skeleton-line{display:block;height:16px;width:65%;background:#E5E2DE;border-radius:8px;animation:dash-skeleton-pulse 1.5s ease-in-out infinite}
+.pro-dashboard .dash-skeleton-line:nth-child(2){width:85%;height:32px}
+.pro-dashboard .dash-skeleton-line:nth-child(3){width:45%}
+.pro-dashboard .dash-skeleton-panel:is([data-kind=header],[data-kind=finance]) .dash-skeleton-line{background:#444}
+@keyframes dash-skeleton-pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.pro-dashboard .dash-skeleton-line{animation:none}}

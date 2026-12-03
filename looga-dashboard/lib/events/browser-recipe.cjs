@@ -85,6 +85,16 @@ async function main(){
  assert.equal(await page.getByText(/selon le modèle existant|données à rapprocher avant affichage/i).count(),0)
 
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
+ const refresh=page.getByRole('button',{name:'Actualiser',exact:true})
+ await refresh.waitFor({state:'visible'})
+ const stamp=page.locator('.dash-refresh-bar time')
+ await stamp.waitFor({state:'visible'})
+ const oldStamp=await stamp.getAttribute('datetime')
+ await refresh.click()
+ await page.waitForFunction(old=>document.querySelector('.dash-refresh-bar time')?.getAttribute('datetime')!==old,oldStamp)
+ assert.equal(await page.locator('.dash-fintech-header').count(),1)
+ assert.equal(await page.locator('.dash-adaptive-amount').innerText().then(x=>x.replace(/\s/g,'')),'1400')
+
  const actions=page.locator('.dash-slot-actions'),upcoming=page.locator('.dash-slot-events')
  const actionLinks=actions.locator('.dash-context-row')
  assert.equal(await actionLinks.count(),4)
