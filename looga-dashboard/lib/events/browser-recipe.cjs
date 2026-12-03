@@ -120,7 +120,17 @@ async function main(){
  await page.getByText('Les données par date ne sont pas encore disponibles.',{exact:true}).waitFor()
  await presentation.getByRole('button',{name:'Par événement',exact:true}).click()
  await page.getByText('Voir les valeurs détaillées',{exact:true}).click()
- await page.getByText('Aucune vente payante enregistrée.',{exact:true}).first().waitFor()
+ const detail=page.locator('.dash-chart-details')
+ assert.equal(await detail.locator('table').isVisible(),width>=768)
+ assert.equal(await detail.locator('.dash-chart-mobile-list').isVisible(),width<768)
+ assert.equal(await detail.locator(width<768?'.dash-chart-mobile-list li':'tbody tr').count(),2)
+ assert.ok((await detail.innerText()).includes('2099'))
+ assert.equal(await page.locator('.dash-situation-action svg').count(),1)
+ assert.equal(await page.locator('.dash-situation-action').innerText(),'')
+ assert.ok((await page.locator('.dash-adaptive-amount').innerText()).replace(/\s/g,'')==='1400')
+ const chartTicks=await page.locator('.recharts-yAxis .recharts-cartesian-axis-tick-value').allTextContents()
+ assert.ok(chartTicks.length>0&&chartTicks.every(x=>!/[KM]/.test(x)))
+
 
  const periods=page.getByRole('group',{name:'Choisir la période'})
  assert.equal(await periods.getByRole('button',{name:'Tout',exact:true}).getAttribute('aria-pressed'),'true')

@@ -5,7 +5,7 @@ const events=[
 ]
 class Query {
  private rows:any[]; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
- constructor(table:string){this.rows=table==='events'?[...events]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI'}]:[]}
+ constructor(table:string){this.rows=table==='events'?[...events]:table==='tickets'?[{event_id:'ci-event-1',status:'valid',quantity:6,total_price:1200},{event_id:'ci-event-2',status:'used',quantity:3,total_price:200}]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI'}]:[]}
  select(_columns:string,options?:any){this.head=!!options?.head;return this}
  eq(key:string,value:any){this.rows=this.rows.filter(r=>r[key]===value);return this}
  or(_expr:string){return this}

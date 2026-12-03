@@ -11,14 +11,17 @@ import {
 } from 'recharts'
 import type { RevenueByEvent } from '@/types'
 
+export type DatedRevenue = RevenueByEvent & {event_date?:string}
 interface RevenueChartProps {
-  data: RevenueByEvent[]
+  data: DatedRevenue[]
+}
+export function eventDateLabel(date?:string){
+ if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return 'Date indisponible'
+ const parsed=new Date(date+'T00:00:00Z');return Number.isNaN(parsed.getTime())?'Date indisponible':new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Abidjan'}).format(parsed)
 }
 
 function formatPrice(value: number) {
-  if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`
-  if (value >= 1000) return `${(value / 1000).toFixed(0)}K`
-  return String(value)
+  return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:20}).format(value)
 }
 
 export default function RevenueChart({ data }: RevenueChartProps) {
@@ -31,7 +34,9 @@ export default function RevenueChart({ data }: RevenueChartProps) {
   }
 
   const chartData = data.map((d) => ({
-    name: d.title.length > 16 ? d.title.slice(0, 16) + '…' : d.title,
+    name: d.title.length > 12 ? d.title.slice(0, 12) + '…' : d.title,
+    fullName: d.title,
+    date: eventDateLabel(d.event_date),
     revenue: d.revenue,
     billets: d.tickets_sold,
   }))
@@ -42,7 +47,9 @@ export default function RevenueChart({ data }: RevenueChartProps) {
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
         <XAxis
           dataKey="name"
-          tick={{ fontSize: 11, fill: 'rgba(26,26,26,0.5)' }}
+          interval={0}
+          height={48}
+          tick={(props:any)=>{const {x,y,index}=props;const row=chartData[index];if(!row)return <g/>;return <g transform={`translate(${x},${y})`}><text textAnchor="middle" fill="rgba(26,26,26,0.7)" fontSize={10}><tspan x="0" dy="10">{row.name}</tspan><tspan x="0" dy="12" fontSize={9}>{row.date}</tspan></text></g>}}
           axisLine={false}
           tickLine={false}
         />
@@ -51,9 +58,10 @@ export default function RevenueChart({ data }: RevenueChartProps) {
           tick={{ fontSize: 11, fill: 'rgba(26,26,26,0.5)' }}
           axisLine={false}
           tickLine={false}
-          width={44}
+          width={Math.max(44,formatPrice(Math.max(...data.map(d=>d.revenue))*1.25).length*7+8)}
         />
         <Tooltip
+          labelFormatter={(_label,payload)=>{const row=payload?.[0]?.payload;return row?row.fullName+' · '+row.date:_label}}
           formatter={(value) => [`${new Intl.NumberFormat('fr-FR').format(Number(value))} FCFA`, 'Revenus']}
           contentStyle={{
             background: '#EDEAE4',

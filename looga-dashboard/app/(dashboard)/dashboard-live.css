@@ -385,3 +385,20 @@
  .pro-dashboard .dash-context-row[data-primary=true]{background:#FF5C1A;border-color:#FF5C1A;color:#191919}
  .pro-dashboard .dash-context-row[data-primary=true] .dash-context-icon{color:#191919}
 }
+
+/* MOB.03 — precise amounts and responsive event details. */
+.pro-dashboard .dash-chart-event-date{display:block;font-size:12px;color:var(--dash-muted);margin-top:3px}
+.pro-dashboard .dash-chart-mobile-list{display:none}
+.pro-dashboard .dash-situation-action svg{color:inherit}
+@media(max-width:767px){
+ .pro-dashboard .dash-money{min-width:0;flex-wrap:wrap}
+ .pro-dashboard .dash-adaptive-amount{white-space:nowrap;max-width:100%;min-width:0}
+ .pro-dashboard .dash-chart-desktop-table{display:none}
+ .pro-dashboard .dash-chart-mobile-list{display:grid;gap:0;list-style:none;margin:0;padding:0}
+ .pro-dashboard .dash-chart-mobile-list li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--dash-border);min-width:0}
+ .pro-dashboard .dash-chart-mobile-list li:last-child{border:0}
+ .pro-dashboard .dash-chart-list-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;background:#FFF0E8;border-radius:8px;color:#B93808}
+ .pro-dashboard .dash-chart-list-name{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+ .pro-dashboard .dash-chart-list-name .dash-muted{font-size:11px}
+ .pro-dashboard .dash-chart-list-money{font-size:13px;max-width:43%;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+}
