@@ -448,3 +448,5 @@
 .pro-dashboard .dash-fintech-copy h1{white-space:normal;overflow-wrap:anywhere}
 .pro-dashboard .dash-organization-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:#ff9a6b;font-size:13px;font-weight:600;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
 .pro-dashboard .dash-organization-link:hover{text-decoration:underline}
+
+.pro-dashboard .dash-personal-name{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:inherit;text-decoration:none;overflow-wrap:anywhere}.pro-dashboard .dash-personal-name:hover{text-decoration:underline}.pro-dashboard .dash-personal-name:focus-visible{outline:2px solid #FFB38F;outline-offset:2px}

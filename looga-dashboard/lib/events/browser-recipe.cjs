@@ -625,6 +625,80 @@ async function main(){
   }catch(e){report.push({width,scope:'refresh',scenario,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-refresh-'+scenario+'-failure.png'),fullPage:true}).catch(()=>{})}
   finally{await page.close()}
  }
+
+ // MOB.07.06 — separate identities, broken images, contact states and isolated logout.
+ for(const width of [320,360,390,430,768,1024,1280,1440,1920])for(const scenario of ['baseline','long','unknown','logout']){
+  const page=await browser.newPage({viewport:{width,height:width===320?640:900},deviceScaleFactor:1}),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  const cookie=async(name,value)=>page.context().addCookies([{name,value,url:origin}])
+  try{
+   await cookie('ci-identity',scenario)
+   await page.route('**/ci-broken-*.png',route=>route.fulfill({status:404,body:''}))
+   await page.goto(origin+'/',{waitUntil:'networkidle'})
+   const identity=page.locator('.dash-fintech-identity'),personal=scenario==='long'?'CI Personnel '+'P'.repeat(107):'CI Personnel',org=scenario==='long'?'Organisation CI '+'O'.repeat(104):'Organisation CI'
+   const name=identity.locator('h1 a'),avatar=identity.locator('.dash-fintech-avatar')
+   assert.equal(await name.innerText(),personal)
+   assert.equal(await name.getAttribute('href'),'/account')
+   assert.equal(await avatar.getAttribute('href'),'/account')
+   assert.equal(await identity.locator('.dash-organization-link').getAttribute('href'),'/settings')
+   assert.ok((await identity.locator('.dash-organization-link').innerText()).includes(org))
+   await avatar.getByText('CP',{exact:true}).count()
+   await page.waitForFunction(()=>document.querySelector('.dash-fintech-avatar')?.textContent==='CP')
+   assert.equal(await page.locator('.pro-dashboard').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+   await name.click();await page.waitForURL('**/account')
+   const account=page.locator('.pro-account')
+   await account.getByRole('heading',{name:personal,exact:true}).waitFor()
+   await page.waitForFunction(()=>document.querySelector('.account-avatar')?.textContent==='CP')
+   assert.equal(await account.locator('form,input').count(),0)
+   assert.equal(await account.getByText(org,{exact:true}).count(),0)
+   const contacts=account.locator('.account-contact-status')
+   assert.deepEqual(await contacts.allTextContents(),scenario==='long'?['Vérifié','Non vérifié']:scenario==='unknown'?['Non vérifié','Vérification indisponible']:['Vérifié'])
+   assert.equal(await account.getByText('E-mail',{exact:true}).count(),1)
+   assert.equal(await account.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+   if(scenario==='logout'){
+    await cookie('ci-logout-fail','1')
+    await account.getByRole('button',{name:'Se déconnecter',exact:true}).click()
+    await account.getByText('Déconnexion impossible. Réessaie.',{exact:true}).waitFor()
+    await cookie('ci-logout-fail','0')
+    await account.getByRole('button',{name:'Se déconnecter',exact:true}).click()
+    await page.waitForURL('**/login')
+    await page.goto(origin+'/account',{waitUntil:'networkidle'})
+    await page.waitForURL('**/login')
+   }else{
+    await page.goto(origin+'/',{waitUntil:'networkidle'})
+    await page.locator('.dash-organization-link').click();await page.waitForURL('**/settings')
+    const settings=page.locator('.pro-settings')
+    await settings.getByRole('heading',{name:org,exact:true}).waitFor()
+    await page.waitForFunction(()=>document.querySelector('.settings-logo')?.textContent==='O')
+    assert.equal(await settings.getByText(personal,{exact:true}).count(),0)
+    assert.equal(await settings.locator('form').count(),0)
+    assert.equal(await settings.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+    let patches=0
+    await page.route('**/api/organizer',async route=>{patches++;assert.deepEqual(route.request().postDataJSON(),{name:'Organisation corrigée'});await route.fulfill({status:patches===1?500:200,contentType:'application/json',body:patches===1?'{"error":"Enregistrement impossible."}':'{"ok":true}'})})
+    const modify=settings.getByRole('button',{name:'Modifier',exact:true}),field=settings.getByLabel('Nom de l’organisation',{exact:true}),save=settings.getByRole('button',{name:'Enregistrer',exact:true})
+    await modify.click();await save.click();await modify.waitFor();assert.equal(patches,0)
+    await modify.click();await field.fill('Organisation annulée');await settings.getByRole('button',{name:'Annuler',exact:true}).click()
+    await modify.click();assert.equal(await field.inputValue(),org)
+    const file=settings.getByLabel('Modifier le logo',{exact:true})
+    await file.setInputFiles({name:'invalid.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')})
+    await settings.getByRole('alert').waitFor()
+    await file.setInputFiles({name:'too-large.png',mimeType:'image/png',buffer:Buffer.alloc(2*1024*1024+1)})
+    await settings.getByRole('alert').waitFor()
+    await field.fill('Organisation corrigée');await save.click()
+    await settings.getByText('Enregistrement impossible.',{exact:true}).waitFor()
+    assert.equal(await field.inputValue(),'Organisation corrigée')
+    await save.click();await settings.getByRole('heading',{name:'Organisation corrigée',exact:true}).waitFor()
+    assert.equal(patches,2)
+    await page.goto(origin+'/account',{waitUntil:'networkidle'})
+    await account.getByRole('heading',{name:personal,exact:true}).waitFor()
+    assert.equal(await account.getByText('Organisation corrigée',{exact:true}).count(),0)
+   }
+   assert.deepEqual(errors,[])
+   await page.screenshot({path:path.join(out,width+'-identity-'+scenario+'.png'),fullPage:true})
+   report.push({width,scope:'identity',scenario,status:'passed'})
+  }catch(e){report.push({width,scope:'identity',scenario,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-identity-'+scenario+'-failure.png'),fullPage:true}).catch(()=>{})}
+  finally{await page.close()}
+ }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
  assert.ok(report.every(r=>r.status==='passed'),JSON.stringify(report))
 }
