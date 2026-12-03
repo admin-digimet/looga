@@ -5,7 +5,7 @@
 .lp-rail-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:52px;margin-bottom:16px}
 .looga-pro-brand{font-family:var(--font-syne),sans-serif;font-weight:800;font-size:30px;color:#FF5C1A;text-decoration:none;white-space:nowrap}
 .looga-pro-brand small{font:700 12px var(--font-dm-sans),sans-serif;color:#FF5C1A}
-.lp-brand-short,.lp-mobile-toggle{display:none}
+.lp-brand-short,.lp-mobile-toggle,.lp-drawer-header,.lp-drawer-caption,.lp-mobile-backdrop{display:none}
 .lp-rail-toggle,.lp-mobile-toggle{cursor:pointer;min-height:44px;min-width:32px;color:white;flex:none;align-items:center;justify-content:center}
 .lp-rail-toggle{display:flex}
 .lp-rail-content{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
@@ -35,11 +35,23 @@
 }
 @media(max-width:767px){
  .looga-pro-shell{flex-direction:column}
- .looga-pro-sidebar{width:100%;max-height:60dvh;padding:8px 12px;flex:none}
+ .looga-pro-sidebar{width:100%;padding:6px 12px;flex:none;overflow:visible;position:relative;z-index:40;padding-top:max(6px,env(safe-area-inset-top))}
  .lp-rail-top{margin-bottom:0;min-height:44px}
+ .looga-pro-sidebar .looga-pro-brand{font-size:22.5px}
+ .looga-pro-sidebar .looga-pro-brand small{font-size:9px}
  .lp-rail-toggle{display:none}
  .lp-mobile-toggle{display:flex;min-width:44px}
  .looga-pro-sidebar[data-menu-open=false] .lp-rail-content{display:none}
- .looga-pro-sidebar[data-menu-open=true] .lp-rail-content{flex:none;padding-block:8px}
- .looga-pro-sidebar-footer{margin-top:0}
+ .looga-pro-sidebar[data-menu-open=true] .lp-mobile-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:41;border:0}
+ .looga-pro-sidebar[data-menu-open=true] .lp-rail-content{position:fixed;inset:0 auto 0 0;width:min(82vw,320px);height:100dvh;box-sizing:border-box;z-index:42;background:#181818;padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-shadow:8px 0 32px #0003;animation:lp-drawer-in .18s ease-out}
+ .lp-drawer-header{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+ .lp-drawer-close{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:white}
+ .lp-drawer-caption{display:block;color:#a3a3a3;font-size:10px;letter-spacing:.08em;margin:0 0 2px 10px}
+ .looga-pro-sidebar nav{gap:3px}
+ .looga-pro-sidebar :is(nav a,.looga-pro-sidebar-footer a,.looga-pro-sidebar-footer button){padding:8px 10px}
+ .looga-pro-sidebar-footer{margin-top:auto;padding-top:8px}
+ .looga-pro-sidebar-footer button{color:#f87171}
+ .looga-pro-shell:has(.looga-pro-sidebar[data-menu-open=true]) .looga-pro-content{overflow:hidden}
 }
+@keyframes lp-drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.looga-pro-sidebar .lp-rail-content{animation:none!important}}
