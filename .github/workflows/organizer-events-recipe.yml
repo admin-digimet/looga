@@ -55,7 +55,7 @@ jobs:
       - name: Verify isolation from E14 baseline
         run: |
           git diff --name-only c7a43b1de603c4ecdd809696367e72bde4d56535 HEAD | tee "$RUNNER_TEMP/events-changes"
-          if grep -Ev '^looga-dashboard/app/globals\.css$|^looga-dashboard/components/events/EventLivePreview\.tsx$|^looga-dashboard/app/(visual-probe|responsive-probe)/page\.tsx$|^looga-dashboard/package\.json$|^looga-dashboard/lib/dashboard/organization\.ts$|^looga-dashboard/tests/dashboard-organization\.cjs$|^looga-dashboard/app/\(dashboard\)/settings/(page\.tsx|SettingsClient\.tsx|settings\.css)$|^looga-dashboard/app/api/organizer/route\.ts$|^looga-dashboard/lib/dashboard/account\.ts$|^looga-dashboard/tests/dashboard-account\.cjs$|^looga-dashboard/app/\(dashboard\)/account/(page\.tsx|AccountLogout\.tsx|account\.css)$|^looga-dashboard/app/\(dashboard\)/dashboard-live\.css$|^looga-dashboard/components/dashboard/(DashboardLive(Layout|Header|Visual)|RevenueChart)\.tsx$|^looga-dashboard/app/\(dashboard\)/(page|loading|error)\.tsx$|^looga-dashboard/components/AutoRefresh\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/app/dashboard-preview/|^looga-dashboard/components/dashboard/preview/|^looga-dashboard/tests/events-browser-(server|client)\.txt$|^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$' "$RUNNER_TEMP/events-changes"; then
+          if grep -Ev '^looga-dashboard/app/\(dashboard\)/route-state\.css$|^looga-dashboard/lib/dashboard/revenue-date\.ts$|^looga-dashboard/app/globals\.css$|^looga-dashboard/components/events/EventLivePreview\.tsx$|^looga-dashboard/app/(visual-probe|responsive-probe)/page\.tsx$|^looga-dashboard/package\.json$|^looga-dashboard/lib/dashboard/organization\.ts$|^looga-dashboard/tests/dashboard-organization\.cjs$|^looga-dashboard/app/\(dashboard\)/settings/(page\.tsx|SettingsClient\.tsx|settings\.css)$|^looga-dashboard/app/api/organizer/route\.ts$|^looga-dashboard/lib/dashboard/account\.ts$|^looga-dashboard/tests/dashboard-account\.cjs$|^looga-dashboard/app/\(dashboard\)/account/(page\.tsx|AccountLogout\.tsx|account\.css)$|^looga-dashboard/app/\(dashboard\)/dashboard-live\.css$|^looga-dashboard/components/dashboard/(DashboardLive(Layout|Header|Visual)|RevenueChart)\.tsx$|^looga-dashboard/app/\(dashboard\)/(page|loading|error)\.tsx$|^looga-dashboard/components/AutoRefresh\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/app/dashboard-preview/|^looga-dashboard/components/dashboard/preview/|^looga-dashboard/tests/events-browser-(server|client)\.txt$|^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$' "$RUNNER_TEMP/events-changes"; then
             echo "Unexpected change outside E14 scope"
             exit 1
           fi
@@ -140,11 +140,11 @@ jobs:
           set -o pipefail
           node lib/events/bundle-map.cjs
           # Rebuild the exact previous production sources with the same CI adapters.
-          for f in app/globals.css components/events/EventLivePreview.tsx app/visual-probe/page.tsx app/responsive-probe/page.tsx components/dashboard/DashboardLiveHeader.tsx; do
+          for f in 'app/(dashboard)/dashboard-live.css' 'app/(dashboard)/loading.tsx' 'app/(dashboard)/error.tsx' components/dashboard/DashboardLiveVisual.tsx components/dashboard/RevenueChart.tsx; do
             git show "HEAD^:looga-dashboard/$f" > "$f"
           done
           LOOGA_BUNDLE_PHASE=baseline LOOGA_BUNDLE_MAP_DIR="$RUNNER_TEMP/lighthouse-output/bundles/baseline" npm run build 2>&1 | tee "$RUNNER_TEMP/lighthouse-baseline-build.log"
-          for f in app/globals.css components/events/EventLivePreview.tsx app/visual-probe/page.tsx app/responsive-probe/page.tsx components/dashboard/DashboardLiveHeader.tsx; do
+          for f in 'app/(dashboard)/dashboard-live.css' 'app/(dashboard)/loading.tsx' 'app/(dashboard)/error.tsx' components/dashboard/DashboardLiveVisual.tsx components/dashboard/RevenueChart.tsx; do
             git show "HEAD:looga-dashboard/$f" > "$f"
           done
           rm -rf .next

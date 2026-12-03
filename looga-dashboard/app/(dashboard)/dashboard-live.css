@@ -427,20 +427,6 @@
 .pro-dashboard .dash-local-error p{flex:1;min-width:100px;overflow-wrap:anywhere}
 .pro-dashboard .dash-local-error button{min-height:44px}
 .pro-dashboard .dash-panel[data-tone=dark] .dash-local-error{border-color:#555;border-left-color:#D97706}
-.pro-dashboard .dash-skeleton-panel{display:grid;gap:12px;min-height:120px}
-.pro-dashboard .dash-skeleton-panel[data-kind=header]{min-height:122px;background:#181818}
-.pro-dashboard .dash-skeleton-panel[data-kind=finance]{min-height:290px;background:#181818}
-.pro-dashboard .dash-skeleton-panel[data-kind=period]{min-height:100px}
-.pro-dashboard .dash-skeleton-panel[data-kind=events]{min-height:250px}
-.pro-dashboard .dash-skeleton-panel[data-kind=chart]{min-height:340px}
-.pro-dashboard .dash-skeleton-panel[data-kind=activity]{min-height:220px}
-.pro-dashboard .dash-skeleton-line{display:block;height:16px;width:65%;background:#E5E2DE;border-radius:8px;animation:dash-skeleton-pulse 1.5s ease-in-out infinite}
-.pro-dashboard .dash-skeleton-line:nth-child(2){width:85%;height:32px}
-.pro-dashboard .dash-skeleton-line:nth-child(3){width:45%}
-.pro-dashboard .dash-skeleton-panel:is([data-kind=header],[data-kind=finance]) .dash-skeleton-line{background:#444}
-@keyframes dash-skeleton-pulse{50%{opacity:.55}}
-@media(prefers-reduced-motion:reduce){.pro-dashboard .dash-skeleton-line{animation:none}}
-
 /* MOB.06.14 — distinct personal and professional identities. */
 .pro-dashboard .dash-fintech-avatar{overflow:hidden;text-decoration:none;flex:none;min-width:44px;min-height:44px}
 .pro-dashboard .dash-fintech-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
