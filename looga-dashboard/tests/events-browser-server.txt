@@ -1,6 +1,6 @@
 // Test-only server adapter. Copied over the real adapter in disposable CI only.
 import { cookies } from 'next/headers'
-type Scenario='baseline'|'empty'|'free'|'paid'|'multiple'
+type Scenario='baseline'|'empty'|'free'|'paid'|'multiple'|'chart-six'|'chart-unavailable'
 const events=[
  {id:'ci-event-1',organizer_id:'ci-org',title:'CI Festival',event_date:'2099-12-19',event_time:'19:00:00',location_name:'Abidjan',category:'concerts',status:'published',min_price:5000,image_url:null,views_count:30,ticket_types:[{stock_total:100,stock_remaining:60}]},
  {id:'ci-event-2',organizer_id:'ci-org',title:'CI Brunch',event_date:'2099-12-20',event_time:'11:00:00',location_name:'Abidjan',category:'gastronomie',status:'published',min_price:0,image_url:null,views_count:20,ticket_types:[{stock_total:100,stock_remaining:10}]}
@@ -9,6 +9,10 @@ const scans=Array.from({length:8},(_,i)=>{const day=new Date();day.setUTCDate(da
 // Each browser context selects its own scenario; no shared mutation or real database access.
 const baselineTickets=[{event_id:'ci-event-1',status:'valid',quantity:6,total_price:1200},{event_id:'ci-event-2',status:'used',quantity:3,total_price:200}]
 function scenarioRows(s:Scenario){
+ if(s==='chart-six'){
+  const rows=Array.from({length:6},(_,i)=>({...events[0],id:'chart-'+i,title:'Festival international de musique et des arts contemporains — édition spéciale '+(i+1),event_date:'2099-12-'+(19+i),ticket_types:[{stock_total:100,stock_remaining:90-i}]}))
+  return {events:rows,tickets:rows.map((e,i)=>({event_id:e.id,status:'valid',quantity:10+i,total_price:(6-i)*1000000000})),scans:[]}
+ }
  const free={...events[1],title:'CI Gratuit',ticket_types:[{stock_total:100,stock_remaining:93}]}
  const paid={...events[0],title:'CI Payant',ticket_types:[{stock_total:100,stock_remaining:95}]}
  const freeTickets=[{event_id:free.id,status:'valid',quantity:4,total_price:0},{event_id:free.id,status:'used',quantity:3,total_price:0}]
@@ -20,8 +24,8 @@ function scenarioRows(s:Scenario){
  return {events:[...ownEvents,{...events[0],id:'ci-foreign',organizer_id:'other-org',title:'CI Autre organisation'}],tickets:[...ownTickets,{event_id:'ci-foreign',status:'valid',quantity:90,total_price:900000},{event_id:paid.id,status:'cancelled',quantity:20,total_price:100000}],scans:[]}
 }
 class Query {
- private rows:any[]; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
- constructor(table:string,scenario:Scenario){const data=scenarioRows(scenario);this.rows=table==='events'?[...data.events]:table==='ticket_scans'?[...data.scans]:table==='tickets'?[...data.tickets]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI Personnel',email:'ci@example.invalid',phone:null,avatar_url:null}]:[]}
+ private rows:any[]; private failed=false; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
+ constructor(table:string,scenario:Scenario){this.failed=scenario==='chart-unavailable'&&table==='tickets';const data=scenarioRows(scenario);this.rows=table==='events'?[...data.events]:table==='ticket_scans'?[...data.scans]:table==='tickets'?[...data.tickets]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI Personnel',email:'ci@example.invalid',phone:null,avatar_url:null}]:[]}
  select(_columns:string,options?:any){this.head=!!options?.head;return this}
  eq(key:string,value:any){this.rows=this.rows.filter(r=>r[key]===value);return this}
  or(_expr:string){return this}
@@ -33,8 +37,8 @@ class Query {
  range(a:number,b:number){this.bounds=[a,b];return this}
  limit(n:number){this.rows=this.rows.slice(0,n);return this}
  single(){this.singleRow=true;return this}
- then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return Promise.resolve({data:this.head?null:this.singleRow?rows[0]??null:rows,error:null,count}).then(resolve,reject)}
+ then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return Promise.resolve({data:this.failed?null:this.head?null:this.singleRow?rows[0]??null:rows,error:this.failed?{message:'CI unavailable'}:null,count}).then(resolve,reject)}
 }
 const makeClient=(scenario:Scenario)=>({auth:{getUser:async()=>({data:{user:{id:'ci-user',email:'ci@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'email'}}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table,scenario)})
-export async function createClient():Promise<any>{const value=(await cookies()).get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'?value:'baseline';return makeClient(scenario)}
+export async function createClient():Promise<any>{const value=(await cookies()).get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'||value==='chart-six'||value==='chart-unavailable'?value:'baseline';return makeClient(scenario)}
 export function createAdminClient():any{return makeClient('baseline')}

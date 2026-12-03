@@ -397,6 +397,64 @@ async function main(){
   }catch(e){report.push({width,scope:'dashboard',scenario:scenario.id,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-dashboard-'+scenario.id+'-failure.png'),fullPage:true}).catch(()=>{})}
   finally{await page.close()}
  }
+
+ // MOB.07.03 — exact chart data and geometry at all nine widths.
+ for(const width of [320,360,390,430,768,1024,1280,1440,1920])for(const scenario of ['empty','paid','chart-six','chart-unavailable']){
+  const page=await browser.newPage({viewport:{width,height:width===320?640:900},deviceScaleFactor:1}),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  try{
+   await page.context().addCookies([{name:'ci-dashboard-scenario',value:scenario,url:origin}])
+   const response=await page.goto(origin+'/',{waitUntil:'networkidle'})
+   assert.equal(response.status(),200)
+   const dashboard=page.locator('.pro-dashboard'),chart=dashboard.locator('.dash-slot-chart'),amount=dashboard.locator('.dash-adaptive-amount')
+   await chart.getByRole('heading',{name:'Performance des ventes',exact:true}).waitFor()
+   const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:20}).format(n)
+   const clean=t=>t.replace(/\s/g,'')
+   const rows=scenario==='chart-six'?Array.from({length:6},(_,i)=>({title:'Festival international de musique et des arts contemporains — édition spéciale '+(i+1),date:'2099-12-'+(19+i),revenue:(6-i)*1000000000,sold:10+i})):scenario==='paid'?[{title:'CI Payant',date:'2099-12-19',revenue:25000,sold:5}]:[]
+   assert.equal(clean(await amount.innerText()),scenario==='chart-unavailable'?'—':String(rows.reduce((sum,r)=>sum+r.revenue,0)))
+   await page.evaluate(()=>document.fonts.ready)
+   assert.ok(await amount.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Primary amount clipped')
+   if(!rows.length){
+    await chart.getByText(scenario==='chart-unavailable'?'Données de ventes indisponibles.':'Aucune vente payante enregistrée.',{exact:true}).first().waitFor()
+    assert.equal(await chart.locator('.recharts-bar-rectangle').count(),0)
+   }else{
+    const bars=chart.locator('.recharts-bar-rectangle path')
+    await bars.first().waitFor({state:'visible'})
+    assert.equal(await bars.count(),rows.length)
+    const ticks=chart.locator('[data-revenue-axis-tick]')
+    await ticks.first().waitFor({state:'visible'})
+    for(const tick of await ticks.evaluateAll(els=>els.map(el=>({value:Number(el.getAttribute('data-revenue-axis-tick')),text:el.textContent})))){
+     assert.ok(Number.isFinite(tick.value))
+     assert.equal(tick.text,fmt(tick.value))
+    }
+    // Hover each real bar after the Recharts animation settles.
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.dash-slot-chart .recharts-bar-rectangle path')).every(el=>el.getBoundingClientRect().height>0))
+    for(let i=0;i<rows.length;i++){
+     const row=rows[i]
+     await bars.nth(i).hover()
+     const tooltip=chart.locator('.recharts-tooltip-wrapper')
+     await tooltip.getByText(row.title+' · '+new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Abidjan'}).format(new Date(row.date+'T00:00:00Z')),{exact:true}).waitFor()
+     await tooltip.getByText(fmt(row.revenue)+' FCFA',{exact:true}).waitFor()
+    }
+   }
+   const details=chart.locator('.dash-chart-details')
+   if(!await details.evaluate(el=>el.open))await details.locator('summary').click()
+   const list=details.locator(width<768?'.dash-chart-mobile-list li':'tbody tr')
+   assert.equal(await list.count(),rows.length)
+   for(let i=0;i<rows.length;i++){
+    const row=rows[i],item=list.nth(i)
+    await item.getByText(row.title,{exact:true}).waitFor()
+    assert.ok(clean(await item.innerText()).includes(clean(fmt(row.revenue)+' FCFA')))
+    assert.ok((await item.innerText()).includes(new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Abidjan'}).format(new Date(row.date+'T00:00:00Z'))))
+    assert.ok((await item.innerText()).includes(String(row.sold)))
+   }
+   assert.equal(await dashboard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+   assert.deepEqual(errors,[])
+   await page.screenshot({path:path.join(out,width+'-chart-'+scenario+'.png'),fullPage:true})
+   report.push({width,scope:'chart',scenario,status:'passed'})
+  }catch(e){report.push({width,scope:'chart',scenario,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-chart-'+scenario+'-failure.png'),fullPage:true}).catch(()=>{})}
+  finally{await page.close()}
+ }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
  assert.ok(report.every(r=>r.status==='passed'),JSON.stringify(report))
 }
