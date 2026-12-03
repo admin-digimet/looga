@@ -4,6 +4,7 @@ on:
     branches: [feature/pro-event-studio]
     paths:
       - 'looga-dashboard/lib/dashboard/**'
+      - 'looga-dashboard/lib/events/browser-recipe.cjs'
       - 'looga-dashboard/tests/dashboard-*.cjs'
       - 'looga-dashboard/components/dashboard/preview/**'
       - 'looga-dashboard/app/dashboard-preview/**'
