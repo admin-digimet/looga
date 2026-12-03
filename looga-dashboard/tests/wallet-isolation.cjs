@@ -131,7 +131,7 @@ test('R23.03 exact incremental perimeter and isolated financial selectors', () =
 test('R23.04 exact perimeter and provider has no real transport or persistence', () => {
   const base = '2ca5bf9594f36a51c6dd00adc91940172cf17048'
   const expected = [".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/hooks/wallet/useWallet.ts","looga-dashboard/lib/wallet/provider.ts","looga-dashboard/lib/wallet/types.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-provider.cjs"].sort()
-  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'ed4a2d07e6b5675f42a3da92b1385e1d95d1ba22'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
   for (const name of ['lib/wallet/provider.ts','hooks/wallet/useWallet.ts']) {
     const source = fs.readFileSync(path.join(root,'looga-dashboard',name),'utf8')
@@ -140,4 +140,24 @@ test('R23.04 exact perimeter and provider has no real transport or persistence',
     for (const node of ast.statements) if (ts.isImportDeclaration(node)) assert.ok(['react','./adapter','./types','./validation','../../lib/wallet/provider','../../lib/wallet/types'].includes(node.moduleSpecifier.text))
   }
   assert.equal(fs.existsSync(path.join(route,'provider-probe')),false)
+})
+
+
+test('R23.04.01 CI-only correction and exact probe allowlists', () => {
+  const base = 'ed4a2d07e6b5675f42a3da92b1385e1d95d1ba22'
+  const expected = [".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/tests/wallet-isolation.cjs"]
+  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  for (const file of ['.github/workflows/organizer-dashboard-recipe.yml','.github/workflows/organizer-events-recipe.yml']) {
+    const previous = execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
+    const current = fs.readFileSync(path.join(root,file),'utf8')
+    const trigger = "      - 'looga-dashboard/tests/wallet-*.cjs'"
+    const pattern = "|^\\.github/workflows/organizer-wallet-recipe\\.yml$'"
+    assert.equal(current,previous.replace(trigger,()=>trigger+"\n      - 'looga-dashboard/tests/wallet-provider-probe.txt'").replace(pattern,()=>"|^looga-dashboard/tests/wallet-provider-probe\\.txt$"+pattern))
+    const allowed = new RegExp(current.match(/if grep -Ev '([^']+)'/)[1])
+    assert.equal(allowed.test('looga-dashboard/tests/wallet-provider-probe.txt'),true)
+    for (const forbidden of ['looga-dashboard/tests/wallet-provider-probe.txt.bak','looga-dashboard/tests/wallet-other-probe.txt','looga-dashboard/app/api/payouts/route.ts','looga-dashboard/app/(dashboard)/payouts/page.tsx','looga-dashboard/lib/payouts.ts']) {
+      assert.equal(allowed.test(forbidden),false,forbidden)
+    }
+  }
 })
