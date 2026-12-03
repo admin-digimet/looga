@@ -1,0 +1,99 @@
+name: Organizer wallet recipe
+on:
+  push:
+    branches: [feature/pro-event-studio]
+    paths:
+      - 'looga-dashboard/app/(dashboard)/wallet-preview/**'
+      - 'looga-dashboard/components/wallet/**'
+      - 'looga-dashboard/hooks/wallet/**'
+      - 'looga-dashboard/lib/wallet/**'
+      - 'looga-dashboard/tests/wallet-*.cjs'
+      - '.github/workflows/organizer-wallet-recipe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wallet-foundations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+      WALLET_OUTPUT: ${{ runner.temp }}/wallet-recipe-output
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing app dependencies
+        working-directory: looga-dashboard
+        run: npm ci --no-audit --no-fund
+      - name: Verify server gate and exact R23.01 isolation
+        working-directory: looga-dashboard
+        run: node --test tests/wallet-isolation.cjs
+      - name: Install isolated browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/wallet-browser-deps" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
+          "$RUNNER_TEMP/wallet-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Use existing test-only auth adapters in disposable checkout
+        working-directory: looga-dashboard
+        run: |
+          mv proxy.ts "$RUNNER_TEMP/wallet-proxy.ts"
+          cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+          cp lib/supabase/client.ts lib/supabase/client.production-types.ts
+          cp tests/events-browser-server.txt lib/supabase/server.ts
+          cp tests/events-browser-client.txt lib/supabase/client.ts
+      - name: Verify disabled and enabled development routes
+        working-directory: looga-dashboard
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/wallet-browser-deps/node_modules"
+          for flag in 0 1; do
+            phase="dev-$flag"
+            expect=blocked
+            if [ "$flag" = 1 ]; then expect=enabled; fi
+            setsid env LOOGA_WALLET_PREVIEW="$flag" npm run dev -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/wallet-$phase.log" 2>&1 &
+            pid=$!
+            trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
+            ready=0
+            for i in $(seq 1 90); do
+              if curl -sS -o /dev/null --max-time 10 http://127.0.0.1:3100/wallet-preview; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            WALLET_EXPECT="$expect" WALLET_PHASE="$phase" node tests/wallet-browser.cjs
+            kill -- -"$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - EXIT
+          done
+      - name: Production build with opt-in flag and isolated adapters
+        working-directory: looga-dashboard
+        run: |
+          set -o pipefail
+          rm -rf .next
+          LOOGA_WALLET_PREVIEW=1 npm run build 2>&1 | tee "$RUNNER_TEMP/wallet-production-build.log"
+      - name: Verify production rejects even explicit opt-in
+        working-directory: looga-dashboard
+        run: |
+          set -euo pipefail
+          setsid env LOOGA_WALLET_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/wallet-production.log" 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 60); do
+            if curl -sS -o /dev/null --max-time 10 http://127.0.0.1:3100/wallet-preview; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          NODE_PATH="$RUNNER_TEMP/wallet-browser-deps/node_modules" WALLET_EXPECT=blocked WALLET_PHASE=production node tests/wallet-browser.cjs
+      - name: Publish recipe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallet-foundations-recipe
+          path: |
+            ${{ runner.temp }}/wallet-recipe-output
+            ${{ runner.temp }}/wallet-*.log

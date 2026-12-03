@@ -1,0 +1,82 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const { execFileSync } = require('node:child_process')
+const ts = require('typescript')
+
+const root = path.resolve(__dirname, '..', '..')
+const route = path.join(root, 'looga-dashboard/app/(dashboard)/wallet-preview')
+const read = file => fs.readFileSync(path.join(route, file), 'utf8')
+const moduleUnderTest = { exports: {} }
+new Function('module', 'exports', ts.transpileModule(read('preview-access.ts'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS },
+}).outputText)(moduleUnderTest, moduleUnderTest.exports)
+const { canViewWalletPreview } = moduleUnderTest.exports
+
+test('only explicit local development opt-in is accepted', () => {
+  assert.equal(canViewWalletPreview({ nodeEnv: 'development', enabled: '1' }), true)
+  for (const env of [
+    {}, {nodeEnv:'development'}, {nodeEnv:'development',enabled:'0'},
+    {nodeEnv:'development',enabled:'true'}, {nodeEnv:'test',enabled:'1'},
+    {nodeEnv:'production',enabled:'1'}, {nodeEnv:'production'},
+    {nodeEnv:'development',enabled:'1',vercel:'1'},
+    {nodeEnv:'development',enabled:'1',vercel:''},
+    {nodeEnv:'development',enabled:'1',vercelEnv:'preview'},
+    {nodeEnv:'development',enabled:'1',vercelEnv:'production'},
+    {nodeEnv:'development',enabled:'1',vercelEnv:'development'},
+    {nodeEnv:'development',enabled:'1',vercelEnv:''},
+  ]) assert.equal(canViewWalletPreview(env), false, JSON.stringify(env))
+})
+
+test('server page gates content, requests no indexing and imports no financial data', () => {
+  const page = read('page.tsx')
+  assert.match(page, /export const dynamic = 'force-dynamic'/)
+  assert.match(page, /robots: \{ index: false, follow: false \}/)
+  assert.match(page, /if \(!canViewWalletPreview\([\s\S]*?\)\) notFound\(\)/)
+  assert.match(page, /process\.env\.LOOGA_WALLET_PREVIEW/)
+  assert.doesNotMatch(page, /fetch\s*\(|\/api\/payouts|createAdminClient|createClient|supabase|geniuspay|fixture|demo-provider|use client/i)
+  assert.doesNotMatch(page, /<button|<form|<input|\bFCFA\b/)
+})
+
+test('every dedicated CSS selector is scoped to the wallet root', () => {
+  const selectors = read('wallet.css').split('}').map(block => block.split('{')[0].trim()).filter(Boolean)
+  assert.ok(selectors.length > 0)
+  for (const selector of selectors) for (const part of selector.split(',')) {
+    assert.match(part.trim(), /^\.looga-wallet(?:\s|$)/)
+  }
+})
+
+test('existing navigation contains no link to the isolated route', () => {
+  const source = fs.readFileSync(path.join(root,'looga-dashboard/components/layout/HybridNavigation.tsx'),'utf8')
+  assert.doesNotMatch(source, /wallet-preview/)
+  assert.match(source, /href:'\/payouts'/)
+})
+
+test('R23.01 exact changed-file perimeter relative to audited baseline', () => {
+  const base = '07971a0f500b16849dd1101d164d370a71eb8485'
+  const expected = [
+    '.github/workflows/organizer-dashboard-recipe.yml',
+    '.github/workflows/organizer-events-recipe.yml',
+    '.github/workflows/organizer-wallet-recipe.yml',
+    'looga-dashboard/app/(dashboard)/wallet-preview/page.tsx',
+    'looga-dashboard/app/(dashboard)/wallet-preview/preview-access.ts',
+    'looga-dashboard/app/(dashboard)/wallet-preview/wallet.css',
+    'looga-dashboard/lib/wallet/README.md',
+    'looga-dashboard/tests/wallet-browser.cjs',
+    'looga-dashboard/tests/wallet-isolation.cjs',
+  ].sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  const protectedPaths = [
+    'looga-dashboard/app/(dashboard)/payouts',
+    'looga-dashboard/app/api',
+    'looga-dashboard/lib/payouts.ts',
+    'looga-dashboard/lib/supabase',
+    'looga-dashboard/app/(dashboard)/page.tsx',
+    'looga-dashboard/app/(dashboard)/events',
+    'looga-dashboard/components/layout',
+    'looga-webapp','looga-client','looga-scan','back-office','packages',
+  ]
+  assert.equal(execFileSync('git',['diff','--name-only',base,'HEAD','--',...protectedPaths],{cwd:root,encoding:'utf8'}).trim(),'')
+})
