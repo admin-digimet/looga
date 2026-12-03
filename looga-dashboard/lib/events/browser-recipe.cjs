@@ -633,7 +633,8 @@ async function main(){
   const cookie=async(name,value)=>page.context().addCookies([{name,value,url:origin}])
   try{
    await cookie('ci-identity',scenario)
-   await page.route('**/ci-broken-*.png',route=>route.fulfill({status:404,body:''}))
+   let brokenRequests=0
+   await page.route(/\/ci-broken-(avatar|logo)\.png(?:\?.*)?$/,async route=>{brokenRequests++;await route.fulfill({status:404,contentType:'image/png',body:''})})
    await page.goto(origin+'/',{waitUntil:'networkidle'})
    const identity=page.locator('.dash-fintech-identity'),personal=scenario==='long'?'CI Personnel '+'P'.repeat(107):'CI Personnel',org=scenario==='long'?'Organisation CI '+'O'.repeat(104):'Organisation CI'
    const name=identity.locator('h1 a'),avatar=identity.locator('.dash-fintech-avatar')
@@ -642,13 +643,13 @@ async function main(){
    assert.equal(await avatar.getAttribute('href'),'/account')
    assert.equal(await identity.locator('.dash-organization-link').getAttribute('href'),'/settings')
    assert.ok((await identity.locator('.dash-organization-link').innerText()).includes(org))
-   await avatar.getByText('CP',{exact:true}).count()
-   await page.waitForFunction(()=>document.querySelector('.dash-fintech-avatar')?.textContent==='CP')
+   const expectFallback=async(selector,initials)=>{try{await page.waitForFunction(({selector,initials})=>{const node=document.querySelector(selector);return node?.textContent?.trim()===initials&&!node.querySelector('img')},{selector,initials},{timeout:8000})}catch(e){throw Error('Image fallback '+selector+' expected '+initials+'; actual '+JSON.stringify(await page.locator(selector).evaluate(el=>({text:el.textContent,images:[...el.querySelectorAll('img')].map(i=>({src:i.src,complete:i.complete,naturalWidth:i.naturalWidth}))})))+'; '+String(e))}}
+   await expectFallback('.dash-fintech-avatar','CP')
    assert.equal(await page.locator('.pro-dashboard').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
    await name.click();await page.waitForURL('**/account')
    const account=page.locator('.pro-account')
    await account.getByRole('heading',{name:personal,exact:true}).waitFor()
-   await page.waitForFunction(()=>document.querySelector('.account-avatar')?.textContent==='CP')
+   await expectFallback('.account-avatar','CP')
    assert.equal(await account.locator('form,input').count(),0)
    assert.equal(await account.getByText(org,{exact:true}).count(),0)
    const contacts=account.locator('.account-contact-status')
@@ -669,7 +670,7 @@ async function main(){
     await page.locator('.dash-organization-link').click();await page.waitForURL('**/settings')
     const settings=page.locator('.pro-settings')
     await settings.getByRole('heading',{name:org,exact:true}).waitFor()
-    await page.waitForFunction(()=>document.querySelector('.settings-logo')?.textContent==='O')
+    await expectFallback('.settings-logo','O')
     assert.equal(await settings.getByText(personal,{exact:true}).count(),0)
     assert.equal(await settings.locator('form').count(),0)
     assert.equal(await settings.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
@@ -692,6 +693,20 @@ async function main(){
     await page.goto(origin+'/account',{waitUntil:'networkidle'})
     await account.getByRole('heading',{name:personal,exact:true}).waitFor()
     assert.equal(await account.getByText('Organisation corrigée',{exact:true}).count(),0)
+   }
+   if(scenario==='long'){
+    assert.ok(brokenRequests>=3,'Broken images must actually be requested')
+    // Valid images on all three surfaces, then a late failure on an already hydrated page.
+    await cookie('ci-identity','valid')
+    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aP9sAAAAASUVORK5CYII=','base64')
+    await page.route(/\/ci-valid-(avatar|logo)\.png(?:\?.*)?$/,route=>route.fulfill({status:200,contentType:'image/png',body:png}))
+    for(const [route,selector,initials] of [['/','.dash-fintech-avatar','CP'],['/account','.account-avatar','CP'],['/settings','.settings-logo','O']]){
+     await page.goto(origin+route,{waitUntil:'networkidle'})
+     await page.waitForFunction(sel=>{const image=document.querySelector(sel+' img');return image?.complete&&image.naturalWidth>0},selector)
+     // Trigger a real late image load error after the client has hydrated.
+     await page.locator(selector+' img').evaluate(img=>{img.src='/ci-broken-avatar.png?late=1'})
+     await expectFallback(selector,initials)
+    }
    }
    assert.deepEqual(errors,[])
    await page.screenshot({path:path.join(out,width+'-identity-'+scenario+'.png'),fullPage:true})

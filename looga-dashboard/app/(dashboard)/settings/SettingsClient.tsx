@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { validateOrganizationName, validateLogoFile } from '../../../lib/dashboard/organization'
 
@@ -7,9 +7,11 @@ interface Props { initialName: string; initialLogoUrl: string | null; organizerI
 
 function Logo({url,name,preview=false}:{url:string|null;name:string;preview?:boolean}){
   const [failed,setFailed]=useState<string|null>(null)
+  const imageRef=useRef<HTMLImageElement>(null)
+  useEffect(()=>{const image=imageRef.current;if(url&&image?.complete&&image.naturalWidth===0)setFailed(url)},[url])
   return <div className="settings-logo">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    {url&&failed!==url?<img src={url} alt={preview?'Aperçu du logo':'Logo de l’organisation'} onError={()=>setFailed(url)}/>:Array.from(name.trim())[0]?.toUpperCase()||'O.'}
+    {url&&failed!==url?<img ref={imageRef} src={url} alt={preview?'Aperçu du logo':'Logo de l’organisation'} onError={()=>setFailed(url)}/>:Array.from(name.trim())[0]?.toUpperCase()||'O.'}
   </div>
 }
 export default function SettingsClient({initialName,initialLogoUrl,organizerId}:Props){
