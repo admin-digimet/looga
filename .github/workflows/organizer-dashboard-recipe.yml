@@ -19,6 +19,7 @@ on:
       - 'looga-dashboard/components/layout/hybrid-navigation.css'
       - 'looga-dashboard/package*.json'
       - '.github/workflows/organizer-dashboard-recipe.yml'
+      - '.github/workflows/organizer-events-recipe.yml'
   workflow_dispatch:
 permissions:
   contents: read

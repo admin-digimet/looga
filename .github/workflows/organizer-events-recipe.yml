@@ -19,6 +19,7 @@ on:
       - 'looga-dashboard/lib/events/**'
       - 'looga-dashboard/tests/events-*.cjs'
       - '.github/workflows/organizer-events-recipe.yml'
+      - '.github/workflows/organizer-dashboard-recipe.yml'
   workflow_dispatch:
 permissions:
   contents: read
