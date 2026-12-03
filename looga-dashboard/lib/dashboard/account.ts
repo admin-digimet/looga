@@ -9,7 +9,9 @@ export function accountContact(profile: unknown, auth: unknown, confirmed: unkno
   const normalize=(v:string)=>kind==='email'?v.toLowerCase():v.replace(/\D/g,'')
   const actual=normalize(clean(auth))
   const matches=!!actual&&normalize(value)===actual
-  return {value,status:matches?(typeof confirmed==='string'&&confirmed?'Vérifié':'Non vérifié'): 'Non vérifié'}
+  if(!actual)return {value,status:'Vérification indisponible'}
+  if(!matches)return {value,status:'Non vérifié'}
+  return {value,status:typeof confirmed==='string'&&Number.isFinite(Date.parse(confirmed))?'Vérifié':confirmed===null?'Non vérifié':'Vérification indisponible'}
 }
 export function accountProviders(providers: unknown, provider: unknown): string[] {
   const values=Array.isArray(providers)?providers:typeof provider==='string'?[provider]:[]

@@ -2,6 +2,15 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { accountInitials } from '../../../lib/dashboard/account'
+
+export function AccountAvatar({url,name}:{url:string|null;name:string}){
+  const [failed,setFailed]=useState<string|null>(null)
+  return <div className="account-avatar">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {url&&failed!==url?<img src={url} alt="Photo de profil" onError={()=>setFailed(url)}/>:accountInitials(name)}
+  </div>
+}
 
 export default function AccountLogout(){
   const router=useRouter()

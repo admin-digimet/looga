@@ -6,9 +6,10 @@ import { validateOrganizationName, validateLogoFile } from '../../../lib/dashboa
 interface Props { initialName: string; initialLogoUrl: string | null; organizerId: string }
 
 function Logo({url,name,preview=false}:{url:string|null;name:string;preview?:boolean}){
+  const [failed,setFailed]=useState<string|null>(null)
   return <div className="settings-logo">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    {url?<img src={url} alt={preview?'Aperçu du logo':'Logo de l’organisation'}/>:Array.from(name.trim())[0]?.toUpperCase()||'O.'}
+    {url&&failed!==url?<img src={url} alt={preview?'Aperçu du logo':'Logo de l’organisation'} onError={()=>setFailed(url)}/>:Array.from(name.trim())[0]?.toUpperCase()||'O.'}
   </div>
 }
 export default function SettingsClient({initialName,initialLogoUrl,organizerId}:Props){
@@ -39,7 +40,8 @@ export default function SettingsClient({initialName,initialLogoUrl,organizerId}:
         if(uploadError)throw new Error('Impossible d’importer le logo. Réessaie.')
         patch.logo_url=storage.getPublicUrl(path).data.publicUrl+'?t='+Date.now()
       }
-      if(Object.keys(patch).length){
+      if(!Object.keys(patch).length){cancel();return}
+      {
         const response=await fetch('/api/organizer',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)})
         if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(typeof body.error==='string'?body.error:'Enregistrement impossible.')}
       }
@@ -58,7 +60,7 @@ export default function SettingsClient({initialName,initialLogoUrl,organizerId}:
       {editing?<form onSubmit={save}>
         <label htmlFor="org-name">Nom de l’organisation</label>
         <input id="org-name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={120} disabled={saving}/>
-        <div className="settings-logo-row"><Logo url={preview??saved.logo} name={name} preview/><div><label htmlFor="org-logo">Modifier le logo</label><p>JPEG, PNG ou WebP · 2 Mo max · Carré recommandé</p><input id="org-logo" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} onChange={e=>{const next=e.target.files?.[0];if(!next)return;const message=validateLogoFile(next.type,next.size);if(message){setError(message);e.target.value='';return}setError('');setFile(next)}}/></div></div>
+        <div className="settings-logo-row"><Logo url={preview??saved.logo} name={name} preview/><div><label htmlFor="org-logo">Modifier le logo</label><p>JPEG, PNG ou WebP · 2 Mo max · Carré recommandé</p><input id="org-logo" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} onChange={e=>{const next=e.target.files?.[0];if(!next)return;const message=validateLogoFile(next.type,next.size);if(message){setFile(null);setError(message);e.target.value='';return}setError('');setFile(next)}}/></div></div>
         <div className="settings-actions"><button type="button" onClick={cancel} disabled={saving}>Annuler</button><button type="submit" className="settings-primary" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div>
       </form>:<>
         <dl><div><dt>Nom de l’organisation</dt><dd>{saved.name||'Non renseigné'}</dd></div><div><dt>Logo</dt><dd>{saved.logo?'Logo renseigné':'Aucun logo renseigné'}</dd></div></dl>
