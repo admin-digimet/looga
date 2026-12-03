@@ -55,7 +55,7 @@ export default function RevenueChart({ data }: RevenueChartProps) {
         />
         <YAxis
           tickFormatter={formatPrice}
-          tick={({x,y,payload}:{x:number;y:number;payload:{value:number}})=><text x={x} y={y} dy="0.32em" textAnchor="end" fontSize={11} fill="rgba(26,26,26,0.5)" data-revenue-axis-tick={payload.value}>{formatPrice(payload.value)}</text>}
+          tick={(props)=>{const {x,y,payload}=props;const value=Number(payload?.value);if(!Number.isFinite(value))return <g/>;return <text x={x} y={y} dy="0.32em" textAnchor="end" fontSize={11} fill="rgba(26,26,26,0.5)" data-revenue-axis-tick={value}>{formatPrice(value)}</text>}}
           axisLine={false}
           tickLine={false}
           width={Math.max(44,formatPrice(Math.max(...data.map(d=>d.revenue))*1.25).length*7+8)}
