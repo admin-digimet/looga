@@ -714,6 +714,63 @@ async function main(){
   }catch(e){report.push({width,scope:'identity',scenario,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-identity-'+scenario+'-failure.png'),fullPage:true}).catch(()=>{})}
   finally{await page.close()}
  }
+
+ // MOB.07.07 — audit actual routes, reflow and keyboard interaction at every width.
+ const axePath=require.resolve('axe-core/axe.min.js')
+ for(const width of [320,360,390,430,768,1024,1280,1440,1920]){
+  const page=await browser.newPage({viewport:{width,height:width===320?640:900},deviceScaleFactor:1,reducedMotion:'reduce'}),errors=[],audit=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(()=>{
+   window.__lab={cls:0,lcp:null,interactions:[]}
+   for(const type of ['layout-shift','largest-contentful-paint','event']){
+    try{new PerformanceObserver(list=>{for(const e of list.getEntries()){
+     if(type==='layout-shift'&&!e.hadRecentInput)window.__lab.cls+=e.value
+     if(type==='largest-contentful-paint')window.__lab.lcp=e.startTime
+     if(type==='event'&&e.interactionId)window.__lab.interactions.push({name:e.name,duration:e.duration,id:e.interactionId})
+    }}).observe({type,buffered:true,...(type==='event'?{durationThreshold:16}:{})})}catch{}
+   }
+  })
+  try{
+   for(const [route,selector] of [['/','.pro-dashboard'],['/events','.real-events'],['/account','.pro-account'],['/settings','.pro-settings']]){
+    const response=await page.goto(origin+route,{waitUntil:'networkidle'})
+    assert.equal(response.status(),200)
+    await page.locator(selector).waitFor()
+    await page.evaluate(()=>document.fonts.ready)
+    await page.addScriptTag({path:axePath})
+    const result=await page.evaluate(async()=>{const r=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}})
+    const geometry=await page.locator(selector).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}))
+    const targets=await page.locator(selector).evaluate(el=>Array.from(el.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),summary')).filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==='visible').map(n=>({name:n.getAttribute('aria-label')||n.textContent?.trim()||n.getAttribute('placeholder')||n.tagName,width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})))
+    const headings=await page.locator(selector).locator('h1,h2,h3').allTextContents()
+    const item={route,...result,geometry,targets,headings}
+    audit.push(item)
+    // 200% reflow proxy: halve CSS viewport, floor at WCAG reflow reference 320px.
+    await page.setViewportSize({width:Math.max(320,Math.floor(width/2)),height:900})
+    await page.waitForTimeout(100)
+    item.reflow=await page.locator(selector).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}))
+    await page.setViewportSize({width,height:width===320?640:900})
+   }
+   await page.goto(origin+'/',{waitUntil:'networkidle'})
+   const bell=page.getByRole('button',{name:'Ouvrir les notifications',exact:true})
+   await bell.focus();await page.keyboard.press('Enter')
+   const dialog=page.getByRole('dialog',{name:'Notifications',exact:true})
+   await dialog.waitFor({state:'visible'})
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'})
+   await page.waitForFunction(()=>document.activeElement?.id==='dash-notifications-trigger')
+   const lab=await page.evaluate(()=>window.__lab)
+   fs.writeFileSync(path.join(out,width+'-accessibility.json'),JSON.stringify({width,audit,lab,errors},null,2))
+   const failures=audit.flatMap(a=>[...a.violations.map(v=>a.route+' axe '+v.id+' '+JSON.stringify(v.nodes)),...(a.geometry.scroll>a.geometry.width+1?[a.route+' overflow']:[]),...(a.reflow.scroll>a.reflow.width+1?[a.route+' reflow overflow']:[])])
+   // Report all targets; primary control sizing is an explicit gate.
+   for(const [sel,label] of [['.dash-fintech-avatar','avatar'],['.dash-fintech-bell','notifications'],['.dash-refresh-button','refresh']]){
+    const box=await page.locator(sel).boundingBox()
+    if(!box||box.width<44||box.height<44)failures.push(label+' target '+JSON.stringify(box))
+   }
+   assert.deepEqual(errors,[])
+   assert.deepEqual(failures,[])
+   await page.screenshot({path:path.join(out,width+'-accessibility.png'),fullPage:true})
+   report.push({width,scope:'accessibility',status:'passed'})
+  }catch(e){report.push({width,scope:'accessibility',status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-accessibility-failure.png'),fullPage:true}).catch(()=>{})}
+  finally{await page.close()}
+ }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
  assert.ok(report.every(r=>r.status==='passed'),JSON.stringify(report))
 }

@@ -82,7 +82,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install isolated browser dependencies
         run: |
-          npm install --prefix "$RUNNER_TEMP/events-browser-deps" --no-audit --no-fund playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/events-browser-deps" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
           "$RUNNER_TEMP/events-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
       - name: Start actual organizer routes with isolated test adapter
         working-directory: looga-dashboard
@@ -109,3 +109,47 @@ jobs:
           path: |
             ${{ runner.temp }}/events-browser-output
             ${{ runner.temp }}/events-server.log
+
+  organizer-lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install application
+        working-directory: looga-dashboard
+        run: npm ci --no-audit --no-fund
+      - name: Production build with isolated adapters
+        working-directory: looga-dashboard
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+        run: |
+          mv proxy.ts "$RUNNER_TEMP/lighthouse-proxy.ts"
+          cp tests/events-browser-server.txt lib/supabase/server.ts
+          cp tests/events-browser-client.txt lib/supabase/client.ts
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/lighthouse-server.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3100/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/lighthouse-server.log"
+          exit 1
+      - name: Install Lighthouse in temporary directory
+        run: npm install --prefix "$RUNNER_TEMP/lighthouse-deps" --no-audit --no-fund lighthouse@12.8.2 chrome-launcher@1.2.0
+      - name: Lighthouse mobile and desktop
+        working-directory: looga-dashboard
+        run: LIGHTHOUSE_DEPS="$RUNNER_TEMP/lighthouse-deps/node_modules" RECIPE_OUTPUT="$RUNNER_TEMP/lighthouse-output" node lib/events/lighthouse-recipe.cjs
+      - name: Publish Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: organizer-lighthouse
+          path: |
+            ${{ runner.temp }}/lighthouse-output
+            ${{ runner.temp }}/lighthouse-server.log
