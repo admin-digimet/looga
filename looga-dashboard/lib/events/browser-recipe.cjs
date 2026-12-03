@@ -333,6 +333,70 @@ async function main(){
  }catch(e){report.push({width,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-failure.png'),fullPage:true}).catch(()=>{})}
  finally{await page.close()}
  }
+
+ // MOB.07.02 — independent browser contexts, four data scenarios at all nine widths.
+ const cases=[
+  {id:'empty',gross:'0',paid:'0',sold:'0',future:'0',fill:'—',next:null,actions:3},
+  {id:'free',gross:'0',paid:'0',sold:'7',future:'1',fill:'7 %',next:'CI Gratuit',actions:4},
+  {id:'paid',gross:'25000',paid:'5',sold:'5',future:'1',fill:'5 %',next:'CI Payant',actions:4},
+  {id:'multiple',gross:'25000',paid:'5',sold:'12',future:'2',fill:'6 %',next:'CI Payant',actions:4}
+ ]
+ for(const width of [320,360,390,430,768,1024,1280,1440,1920])for(const scenario of cases){
+  const page=await browser.newPage({viewport:{width,height:width===320?640:900},deviceScaleFactor:1}),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  try{
+   await page.context().addCookies([{name:'ci-dashboard-scenario',value:scenario.id,url:origin}])
+   const response=await page.goto(origin+'/',{waitUntil:'networkidle'})
+   assert.equal(response.status(),200)
+   const dashboard=page.locator('.pro-dashboard'),finance=dashboard.locator('.dash-slot-finance'),events=dashboard.locator('.dash-slot-events'),actions=dashboard.locator('.dash-slot-actions')
+   await finance.getByRole('heading',{name:'Performance financière',exact:true}).waitFor()
+   const compact=t=>t.replace(/\s/g,'')
+   assert.equal(compact(await finance.locator('.dash-adaptive-amount').innerText()),scenario.gross)
+   assert.equal(compact(await finance.locator('.dash-cockpit-metrics .dash-kpi-value').first().innerText()),scenario.paid)
+   assert.equal(compact(await finance.locator('.dash-cockpit-metrics .dash-kpi-caption').first().innerText()),scenario.sold+'billetsautotal')
+   assert.equal(compact(await finance.locator('.dash-cockpit-metrics .dash-kpi-value').last().innerText()),compact(scenario.fill))
+   assert.equal(await dashboard.locator('.dash-situation-events .dash-kpi-value').innerText(),scenario.future)
+   assert.equal(await dashboard.locator('.dash-onboarding').count(),scenario.id==='empty'?1:0)
+   assert.equal(await dashboard.getByText('CI Autre organisation',{exact:true}).count(),0)
+   const rows=actions.locator('.dash-context-row')
+   assert.equal(await rows.count(),scenario.actions)
+   const expected=['/events/new',...(scenario.id==='empty'?[]:['/events']),'/team','/payouts']
+   assert.deepEqual(await rows.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),expected)
+   assert.ok((await rows.evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height))).every(h=>h>=44))
+   assert.equal(await dashboard.locator('.dash-situation-action').getAttribute('href'),'/payouts')
+   assert.equal(await dashboard.locator('.dash-situation-events').getAttribute('href'),'/events?status=upcoming')
+   if(scenario.next){
+    await events.getByRole('heading',{name:scenario.next,exact:true}).waitFor()
+    assert.equal(await events.locator('.dash-upcoming-main a').getAttribute('href'),scenario.id==='free'?'/events/ci-event-2':'/events/ci-event-1')
+    const upcoming=events.locator(width<768?'.dash-upcoming-mobile-link':'.dash-upcoming-desktop-link')
+    assert.equal(await upcoming.isVisible(),true)
+    assert.equal(await upcoming.getAttribute('href'),'/events?status=upcoming')
+   }else{
+    await events.getByText('Aucun événement à venir',{exact:true}).waitFor()
+    assert.equal(await events.getByRole('link',{name:'Créer un événement',exact:true}).getAttribute('href'),'/events/new')
+    assert.equal(await dashboard.locator('.dash-onboarding a[href="/events/new"]').count(),2)
+   }
+   if(scenario.gross==='0')await dashboard.locator('.dash-slot-chart').getByText('Aucune vente payante enregistrée.',{exact:true}).first().waitFor()
+   if(width<768){
+    const slots=['period','finance','balance','events','actions','chart','activity']
+    const boxes=await Promise.all(slots.map(slot=>dashboard.locator('.dash-slot-'+slot).boundingBox()))
+    for(let i=1;i<boxes.length;i++)assert.ok(boxes[i].y>=boxes[i-1].y+boxes[i-1].height-1,'Mobile section order: '+slots[i])
+    assert.equal(await rows.first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+   }else{
+    const layout=dashboard.locator('.dash-layout-container')
+    if(await layout.evaluate(el=>el.clientWidth>=1000)){
+     const primary=await dashboard.locator('.dash-layout-primary').boundingBox(),secondary=await dashboard.locator('.dash-layout-secondary').boundingBox()
+     assert.ok(primary&&secondary&&secondary.x>=primary.x+primary.width-1&&primary.width>secondary.width)
+    }
+   }
+   assert.equal(await dashboard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+   assert.equal(await dashboard.getByText(/scénarios de test|données fictives|prévisualisation isolée/i).count(),0)
+   assert.deepEqual(errors,[])
+   await page.screenshot({path:path.join(out,width+'-dashboard-'+scenario.id+'.png'),fullPage:true})
+   report.push({width,scope:'dashboard',scenario:scenario.id,status:'passed'})
+  }catch(e){report.push({width,scope:'dashboard',scenario:scenario.id,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-dashboard-'+scenario.id+'-failure.png'),fullPage:true}).catch(()=>{})}
+  finally{await page.close()}
+ }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
  assert.ok(report.every(r=>r.status==='passed'),JSON.stringify(report))
 }

@@ -1,12 +1,27 @@
 // Test-only server adapter. Copied over the real adapter in disposable CI only.
+import { cookies } from 'next/headers'
+type Scenario='baseline'|'empty'|'free'|'paid'|'multiple'
 const events=[
  {id:'ci-event-1',organizer_id:'ci-org',title:'CI Festival',event_date:'2099-12-19',event_time:'19:00:00',location_name:'Abidjan',category:'concerts',status:'published',min_price:5000,image_url:null,views_count:30,ticket_types:[{stock_total:100,stock_remaining:60}]},
  {id:'ci-event-2',organizer_id:'ci-org',title:'CI Brunch',event_date:'2099-12-20',event_time:'11:00:00',location_name:'Abidjan',category:'gastronomie',status:'published',min_price:0,image_url:null,views_count:20,ticket_types:[{stock_total:100,stock_remaining:10}]}
 ]
 const scans=Array.from({length:8},(_,i)=>{const day=new Date();day.setUTCDate(day.getUTCDate()-Math.floor(i/3));day.setUTCHours(18-i,15,0,0);return {id:'ci-scan-'+i,event_id:'ci-event-'+(i%2+1),status:['valid','already_used','invalid'][i%3],scanned_at:day.toISOString()}})
+// Each browser context selects its own scenario; no shared mutation or real database access.
+const baselineTickets=[{event_id:'ci-event-1',status:'valid',quantity:6,total_price:1200},{event_id:'ci-event-2',status:'used',quantity:3,total_price:200}]
+function scenarioRows(s:Scenario){
+ const free={...events[1],title:'CI Gratuit',ticket_types:[{stock_total:100,stock_remaining:93}]}
+ const paid={...events[0],title:'CI Payant',ticket_types:[{stock_total:100,stock_remaining:95}]}
+ const freeTickets=[{event_id:free.id,status:'valid',quantity:4,total_price:0},{event_id:free.id,status:'used',quantity:3,total_price:0}]
+ const paidTickets=[{event_id:paid.id,status:'valid',quantity:3,total_price:15000},{event_id:paid.id,status:'used',quantity:2,total_price:10000}]
+ const ownEvents=s==='empty'?[]:s==='free'?[free]:s==='paid'?[paid]:s==='multiple'?[paid,free]:events
+ const ownTickets=s==='empty'?[]:s==='free'?freeTickets:s==='paid'?paidTickets:s==='multiple'?[...paidTickets,...freeTickets]:baselineTickets
+ if(s==='baseline')return {events:ownEvents,tickets:ownTickets,scans}
+ // Decoy rows exercise organizer/event/status scoping rather than relying on an already filtered fixture.
+ return {events:[...ownEvents,{...events[0],id:'ci-foreign',organizer_id:'other-org',title:'CI Autre organisation'}],tickets:[...ownTickets,{event_id:'ci-foreign',status:'valid',quantity:90,total_price:900000},{event_id:paid.id,status:'cancelled',quantity:20,total_price:100000}],scans:[]}
+}
 class Query {
  private rows:any[]; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
- constructor(table:string){this.rows=table==='events'?[...events]:table==='ticket_scans'?[...scans]:table==='tickets'?[{event_id:'ci-event-1',status:'valid',quantity:6,total_price:1200},{event_id:'ci-event-2',status:'used',quantity:3,total_price:200}]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI Personnel',email:'ci@example.invalid',phone:null,avatar_url:null}]:[]}
+ constructor(table:string,scenario:Scenario){const data=scenarioRows(scenario);this.rows=table==='events'?[...data.events]:table==='ticket_scans'?[...data.scans]:table==='tickets'?[...data.tickets]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI Personnel',email:'ci@example.invalid',phone:null,avatar_url:null}]:[]}
  select(_columns:string,options?:any){this.head=!!options?.head;return this}
  eq(key:string,value:any){this.rows=this.rows.filter(r=>r[key]===value);return this}
  or(_expr:string){return this}
@@ -20,6 +35,6 @@ class Query {
  single(){this.singleRow=true;return this}
  then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return Promise.resolve({data:this.head?null:this.singleRow?rows[0]??null:rows,error:null,count}).then(resolve,reject)}
 }
-const client={auth:{getUser:async()=>({data:{user:{id:'ci-user',email:'ci@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'email'}}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table)}
-export async function createClient():Promise<any>{return client}
-export function createAdminClient():any{return client}
+const makeClient=(scenario:Scenario)=>({auth:{getUser:async()=>({data:{user:{id:'ci-user',email:'ci@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'email'}}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table,scenario)})
+export async function createClient():Promise<any>{const value=(await cookies()).get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'?value:'baseline';return makeClient(scenario)}
+export function createAdminClient():any{return makeClient('baseline')}
