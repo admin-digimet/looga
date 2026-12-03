@@ -53,7 +53,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01–R23.04 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.05 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -77,6 +77,9 @@ test('R23.01–R23.04 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/hooks/wallet/useWallet.ts',
     'looga-dashboard/tests/wallet-provider.cjs',
     'looga-dashboard/tests/wallet-provider-probe.txt',
+    'looga-dashboard/components/wallet/WalletHeader.tsx',
+    'looga-dashboard/components/wallet/WalletOverview.tsx',
+    'looga-dashboard/components/wallet/WalletShell.tsx',
   ].sort()
   const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
@@ -146,7 +149,7 @@ test('R23.04 exact perimeter and provider has no real transport or persistence',
 test('R23.04.01 CI-only correction and exact probe allowlists', () => {
   const base = 'ed4a2d07e6b5675f42a3da92b1385e1d95d1ba22'
   const expected = [".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/tests/wallet-isolation.cjs"]
-  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'00733e8406e0ebe842ff324594c62c7dfce46ce8'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
   for (const file of ['.github/workflows/organizer-dashboard-recipe.yml','.github/workflows/organizer-events-recipe.yml']) {
     const previous = execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
@@ -160,4 +163,30 @@ test('R23.04.01 CI-only correction and exact probe allowlists', () => {
       assert.equal(allowed.test(forbidden),false,forbidden)
     }
   }
+})
+
+
+test('R23.05 exact incremental perimeter and static server shell', () => {
+  const base = '00733e8406e0ebe842ff324594c62c7dfce46ce8'
+  const expected = ["looga-dashboard/app/(dashboard)/wallet-preview/page.tsx","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletHeader.tsx","looga-dashboard/components/wallet/WalletOverview.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs"]
+  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  const original = execFileSync('git',['show',base+':looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'],{cwd:root,encoding:'utf8'})
+  const gate = /if \(!canViewWalletPreview\([\s\S]*?\)\) notFound\(\)/
+  assert.equal(read('page.tsx').match(gate)[0],original.match(gate)[0])
+  assert.match(read('page.tsx'),/return <WalletShell \/>/)
+  const components = path.join(root,'looga-dashboard/components/wallet')
+  const imports = { 'WalletShell.tsx':['./WalletHeader','./WalletOverview'], 'WalletHeader.tsx':[], 'WalletOverview.tsx':[] }
+  for (const [name,allowed] of Object.entries(imports)) {
+    const source = fs.readFileSync(path.join(components,name),'utf8')
+    assert.doesNotMatch(source, /fetch\s*\(|\/api\/|supabase|geniuspay|use client|useWallet|localStorage|sessionStorage|<button|<input|<form|<a\s|<main|role="button"|onClick|FCFA/i)
+    const ast = ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)
+    assert.deepEqual(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text).sort(),allowed.sort())
+  }
+  const header=fs.readFileSync(path.join(components,'WalletHeader.tsx'),'utf8')
+  assert.match(header,/<h1>Portefeuille<\/h1>/)
+  assert.match(header,/<p>Ton centre financier Looga\.<\/p>/)
+  const overview=fs.readFileSync(path.join(components,'WalletOverview.tsx'),'utf8')
+  assert.match(overview,/<h2 id="wallet-overview-title">Vue d’ensemble<\/h2>/)
+  assert.match(overview,/<h3>Informations financières indisponibles<\/h3>/)
 })

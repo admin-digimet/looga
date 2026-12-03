@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { canViewWalletPreview } from './preview-access'
+import WalletShell from '../../../components/wallet/WalletShell'
 import './wallet.css'
 
 export const dynamic = 'force-dynamic'
@@ -17,16 +18,5 @@ export default function WalletPreviewPage() {
     vercelEnv: process.env.VERCEL_ENV,
   })) notFound()
 
-  return (
-    <div className="looga-wallet">
-      <header className="wallet-foundation-header">
-        <h1>Portefeuille</h1>
-        <p>Ton centre financier Looga.</p>
-      </header>
-      <section className="wallet-foundation-panel" aria-labelledby="wallet-foundation-title">
-        <h2 id="wallet-foundation-title">Informations financières indisponibles</h2>
-        <p>Aucune donnée financière n’est chargée dans cet espace.</p>
-      </section>
-    </div>
-  )
+  return <WalletShell />
 }

@@ -32,6 +32,25 @@ async function run() {
       if (mode === 'enabled') {
         await wallet.getByRole('heading',{name:'Portefeuille',exact:true}).waitFor()
         assert.equal(await wallet.getByRole('heading',{level:1}).count(),1)
+        assert.equal(await wallet.getByRole('heading',{level:2,name:'Vue d’ensemble',exact:true}).count(),1)
+        assert.equal(await wallet.getByRole('heading',{level:3,name:'Informations financières indisponibles',exact:true}).count(),1)
+        assert.equal(await wallet.getByText('Ton centre financier Looga.',{exact:true}).count(),1)
+        assert.equal(await page.locator('main').count(),1)
+        assert.equal(await wallet.locator('.wallet-content > .wallet-header + .wallet-overview').count(),1)
+        assert.equal(await wallet.locator('a,[role="button"],[role="tab"],[tabindex="0"]').count(),0)
+        const geometry = await wallet.evaluate(el=>{
+          const content=el.querySelector('.wallet-content'), header=el.querySelector('.wallet-header')
+          const panel=el.querySelector('.wallet-overview-empty')
+          const bounds=content.getBoundingClientRect()
+          return {width:bounds.width,headerBeforePanel:header.getBoundingClientRect().bottom<=panel.getBoundingClientRect().top,
+            fits:[content,header,panel,...el.querySelectorAll('h1,h2,h3,p')].every(n=>n.scrollWidth<=n.clientWidth+1),
+            bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}
+        })
+        assert.ok(geometry.width>0 && geometry.width<=1440.5)
+        assert.equal(geometry.headerBeforePanel,true)
+        assert.equal(geometry.fits,true)
+        assert.equal(geometry.bg,'rgb(244, 243, 239)')
+        assert.equal(geometry.fg,'rgb(25, 25, 25)')
         assert.equal(await wallet.getByRole('heading',{name:'Informations financières indisponibles'}).count(),1)
         assert.equal(await wallet.locator('button,input,form').count(),0)
         assert.doesNotMatch(await wallet.innerText(),/FCFA|\d{3,}/)
