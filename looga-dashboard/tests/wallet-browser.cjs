@@ -27,7 +27,7 @@ async function run() {
       })
       const page = await context.newPage()
       page.on('pageerror', e => errors.push(e.message))
-      const response = await page.goto(origin+'/wallet-preview',{waitUntil:'networkidle'})
+      const response = await page.goto(origin+'/wallet-preview'+(mode==='blocked'&&width===390?'?tab=documents':''),{waitUntil:'networkidle'})
       const wallet = page.locator('.looga-wallet')
       if (mode === 'enabled') {
         await wallet.getByRole('heading',{name:'Portefeuille',exact:true}).waitFor()
@@ -36,8 +36,19 @@ async function run() {
         assert.equal(await wallet.getByRole('heading',{level:3,name:'Informations financières indisponibles',exact:true}).count(),1)
         assert.equal(await wallet.getByText('Ton centre financier Looga.',{exact:true}).count(),1)
         assert.equal(await page.locator('main').count(),1)
-        assert.equal(await wallet.locator('.wallet-content > .wallet-header + .wallet-overview').count(),1)
-        assert.equal(await wallet.locator('a,[role="button"],[role="tab"],[tabindex="0"]').count(),0)
+        assert.equal(await wallet.locator('.wallet-content > .wallet-header + .wallet-navigation + .wallet-overview').count(),1)
+        const nav=wallet.getByRole('navigation',{name:'Navigation du portefeuille'})
+        const tabs=[['overview','Vue d’ensemble'],['transactions','Transactions'],['payouts','Reversements'],['accounts','Comptes'],['documents','Documents']]
+        assert.equal(await nav.getByRole('link').count(),5)
+        assert.equal(await wallet.locator('a').count(),5)
+        assert.equal(await wallet.locator('[role="button"],[role="tab"],[tabindex="0"]').count(),0)
+        for(const [id,label] of tabs) {
+          const link=nav.getByRole('link',{name:label,exact:true})
+          assert.equal(await link.getAttribute('href'),id==='overview'?'/wallet-preview':'/wallet-preview?tab='+id)
+          assert.ok((await link.boundingBox()).height>=44)
+        }
+        assert.equal(await nav.locator('[aria-current="page"]').count(),1)
+        assert.equal(await nav.locator('[aria-current="page"]').innerText(),'Vue d’ensemble')
         const geometry = await wallet.evaluate(el=>{
           const content=el.querySelector('.wallet-content'), header=el.querySelector('.wallet-header')
           const panel=el.querySelector('.wallet-overview-empty')
@@ -56,12 +67,62 @@ async function run() {
         assert.doesNotMatch(await wallet.innerText(),/FCFA|\d{3,}/)
         assert.equal(await wallet.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true)
-        assert.equal(await page.locator('a[href="/wallet-preview"]').count(),0)
+        assert.equal(await page.locator('a[href^="/wallet-preview"]:not(.wallet-nav-link)').count(),0)
         assert.equal(await page.locator('a[href="/payouts"]').count(),1)
         await page.addScriptTag({path:axe})
         const result = await page.evaluate(async()=>window.axe.run('.looga-wallet',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}))
         assert.deepEqual(result.violations.map(v=>v.id),[])
         await page.screenshot({path:path.join(out,phase+'-'+width+'.png'),fullPage:true})
+        // Exercise a deep tab on every viewport, including automatic rail visibility.
+        const assertTab=async(id,label)=>{
+          await wallet.getByRole('heading',{level:2,name:label,exact:true}).waitFor()
+          await page.waitForFunction(id=> (new URL(location.href).searchParams.get('tab')||'overview')===id,id)
+          assert.equal(await nav.locator('[aria-current="page"]').count(),1)
+          assert.equal(await nav.locator('[aria-current="page"]').innerText(),label)
+          assert.equal(await wallet.getByRole('heading',{level:1,name:'Portefeuille'}).count(),1)
+          assert.equal(await wallet.getByRole('heading',{level:2}).count(),1)
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)
+          assert.equal(await wallet.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+          await page.waitForFunction(()=>{
+            const n=document.querySelector('.wallet-navigation'),a=n?.querySelector('[aria-current="page"]')
+            if(!n||!a)return false
+            const r=n.getBoundingClientRect(),s=a.getBoundingClientRect()
+            return s.left>=r.left-1&&s.right<=r.right+1
+          })
+        }
+        await page.goto(origin+'/wallet-preview?tab=documents',{waitUntil:'networkidle'})
+        await assertTab('documents','Documents')
+        await page.addScriptTag({path:axe})
+        const documentAxe=await page.evaluate(async()=>window.axe.run('.looga-wallet',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}))
+        assert.deepEqual(documentAxe.violations.map(v=>v.id),[])
+        if(width===390||width===1440) {
+          await nav.getByRole('link',{name:'Vue d’ensemble',exact:true}).click()
+          await assertTab('overview','Vue d’ensemble')
+          for(const [id,label] of tabs.slice(1)) {
+            const link=nav.getByRole('link',{name:label,exact:true})
+            await link.focus()
+            await page.keyboard.press('Enter')
+            await assertTab(id,label)
+          }
+          await page.reload({waitUntil:'networkidle'})
+          await assertTab('documents','Documents')
+          await page.goBack()
+          await assertTab('accounts','Comptes')
+          await page.goForward()
+          await assertTab('documents','Documents')
+          for(const query of ['?tab=unknown','?tab=transactions&tab=accounts','?tab=https%3A%2F%2Fexample.com']) {
+            await page.goto(origin+'/wallet-preview'+query,{waitUntil:'networkidle'})
+            await wallet.getByRole('heading',{level:2,name:'Vue d’ensemble',exact:true}).waitFor()
+            assert.equal(await nav.locator('[aria-current="page"]').innerText(),'Vue d’ensemble')
+          }
+          // Explicitly verify Tab reaches the next link and Enter activates it.
+          await nav.getByRole('link',{name:'Vue d’ensemble',exact:true}).focus()
+          await page.keyboard.press('Tab')
+          assert.equal(await nav.getByRole('link',{name:'Transactions',exact:true}).evaluate(el=>el===document.activeElement),true)
+          await page.keyboard.press('Enter')
+          await assertTab('transactions','Transactions')
+        }
+        report.push({phase,width,scenario:'wallet-url-navigation',status:'passed',financialRequests:0,externalRequests:0})
       } else {
         // App Router may stream a notFound boundary with HTTP 200.
         await page.waitForFunction(()=>document.querySelector('.looga-wallet')===null && (document.body.innerText.includes('404')||document.body.innerText.includes('This page could not be found')))

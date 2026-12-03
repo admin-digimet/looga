@@ -88,7 +88,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01–R23.05 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.06 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -115,6 +115,12 @@ test('R23.01–R23.05 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/components/wallet/WalletHeader.tsx',
     'looga-dashboard/components/wallet/WalletOverview.tsx',
     'looga-dashboard/components/wallet/WalletShell.tsx',
+    'looga-dashboard/lib/wallet/navigation.ts',
+    'looga-dashboard/components/wallet/WalletNavigation.tsx',
+    'looga-dashboard/components/wallet/WalletTransactions.tsx',
+    'looga-dashboard/components/wallet/WalletPayouts.tsx',
+    'looga-dashboard/components/wallet/WalletAccounts.tsx',
+    'looga-dashboard/components/wallet/WalletDocuments.tsx',
   ].sort()
   const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
@@ -209,11 +215,12 @@ test('R23.05 exact incremental perimeter and static server shell', () => {
   const original = execFileSync('git',['show',base+':looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'],{cwd:root,encoding:'utf8'})
   const gate = /if \(!canViewWalletPreview\([\s\S]*?\)\) notFound\(\)/
   assert.equal(read('page.tsx').match(gate)[0],original.match(gate)[0])
-  assert.match(read('page.tsx'),/return <WalletShell \/>/)
+  const historicalPage = execFileSync('git',['show','0e618e4b4d343b7ce42cf256e2e0eb095d4977a3:looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'],{cwd:root,encoding:'utf8'})
+  assert.match(historicalPage,/return <WalletShell \/>/)
   const components = path.join(root,'looga-dashboard/components/wallet')
   const imports = { 'WalletShell.tsx':['./WalletHeader','./WalletOverview'], 'WalletHeader.tsx':[], 'WalletOverview.tsx':[] }
   for (const [name,allowed] of Object.entries(imports)) {
-    const source = fs.readFileSync(path.join(components,name),'utf8')
+    const source = execFileSync('git',['show','0e618e4b4d343b7ce42cf256e2e0eb095d4977a3:looga-dashboard/components/wallet/'+name],{cwd:root,encoding:'utf8'})
     assert.doesNotMatch(source, /fetch\s*\(|\/api\/|supabase|geniuspay|use client|useWallet|localStorage|sessionStorage|<button|<input|<form|<a\s|<main|role="button"|onClick|FCFA/i)
     const ast = ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)
     assert.deepEqual(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text).sort(),allowed.sort())
@@ -229,6 +236,51 @@ test('R23.05 exact incremental perimeter and static server shell', () => {
 
 test('R23.05.01 changes the CSS checker only', () => {
   const base = '0e618e4b4d343b7ce42cf256e2e0eb095d4977a3'
-  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean)
+  const changed = execFileSync('git',['diff','--name-only',base,'2cce9fc95adbd0fce76c32abae07d1d1671e4568'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean)
   assert.deepEqual(changed,['looga-dashboard/tests/wallet-isolation.cjs'])
+})
+
+
+test('R23.06 resolves only the five recognized tabs and internal destinations', () => {
+  const source=fs.readFileSync(path.join(root,'looga-dashboard/lib/wallet/navigation.ts'),'utf8')
+  const mod={exports:{}}
+  new Function('module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(mod,mod.exports)
+  const {WALLET_TABS,resolveWalletTab,walletTabHref}=mod.exports
+  assert.deepEqual(WALLET_TABS.map(t=>t.id),['overview','transactions','payouts','accounts','documents'])
+  for(const {id} of WALLET_TABS) {
+    assert.equal(resolveWalletTab(id),id)
+    assert.equal(walletTabHref(id),id==='overview'?'/wallet-preview':'/wallet-preview?tab='+id)
+  }
+  for(const value of [undefined,null,'','invalid','Transactions',' transactions','https://example.com','/payouts','__proto__',['transactions'],['transactions','accounts'],{},42]) {
+    assert.equal(resolveWalletTab(value),'overview')
+    assert.equal(walletTabHref(value),'/wallet-preview')
+  }
+})
+
+test('R23.06 exact perimeter and safe internal navigation', () => {
+  const base = '2cce9fc95adbd0fce76c32abae07d1d1671e4568'
+  const expected = ["looga-dashboard/app/(dashboard)/wallet-preview/page.tsx","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletAccounts.tsx","looga-dashboard/components/wallet/WalletDocuments.tsx","looga-dashboard/components/wallet/WalletNavigation.tsx","looga-dashboard/components/wallet/WalletPayouts.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/components/wallet/WalletTransactions.tsx","looga-dashboard/lib/wallet/navigation.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs"]
+  const changed=execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  const page=read('page.tsx')
+  const old=execFileSync('git',['show',base+':looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'],{cwd:root,encoding:'utf8'})
+  const gate=/if \(!canViewWalletPreview\([\s\S]*?\)\) notFound\(\)/
+  assert.equal(page.match(gate)[0],old.match(gate)[0])
+  assert.ok(page.indexOf('notFound()')<page.indexOf('await searchParams'))
+  assert.match(page,/return <WalletShell active=\{resolveWalletTab\(tab\)\} \/>/)
+  const allowed={
+    'WalletShell.tsx':['./WalletHeader','./WalletOverview','./WalletNavigation','./WalletTransactions','./WalletPayouts','./WalletAccounts','./WalletDocuments','../../lib/wallet/types'],
+    'WalletNavigation.tsx':['next/link','react','../../lib/wallet/navigation','../../lib/wallet/types'],
+    'WalletTransactions.tsx':[], 'WalletPayouts.tsx':[], 'WalletAccounts.tsx':[], 'WalletDocuments.tsx':[]
+  }
+  for(const [name,imports] of Object.entries(allowed)) {
+    const source=fs.readFileSync(path.join(root,'looga-dashboard/components/wallet',name),'utf8')
+    assert.doesNotMatch(source, /\bfetch\s*\(|\/api\/|supabase|geniuspay|useWallet|localStorage|sessionStorage|<button|<input|<form|<main|onClick|FCFA|href=['"]\/payouts/i)
+    const ast=ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)
+    assert.deepEqual(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text).sort(),imports.sort())
+  }
+  const nav=fs.readFileSync(path.join(root,'looga-dashboard/components/wallet/WalletNavigation.tsx'),'utf8')
+  assert.match(nav,/href=\{walletTabHref\(tab.id\)\}/)
+  assert.match(nav,/prefetch=\{false\}/)
+  assert.match(nav,/aria-current=\{active === tab.id \? 'page' : undefined\}/)
 })

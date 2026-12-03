@@ -108,3 +108,49 @@
   color: var(--wallet-muted);
   margin: 0;
 }
+
+/* R23.06 — URL navigation; horizontal overflow stays inside this rail. */
+.looga-wallet .wallet-navigation {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: .25rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--wallet-border);
+}
+.looga-wallet .wallet-nav-link {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .625rem .875rem;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  color: var(--wallet-muted);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: .375rem .375rem 0 0;
+}
+.looga-wallet .wallet-nav-link[aria-current="page"] {
+  color: var(--wallet-accent-text);
+  border-bottom-color: var(--wallet-accent);
+  background: #fff0e8;
+  font-weight: 700;
+}
+.looga-wallet .wallet-nav-link:hover {
+  background: #fff0e8;
+}
+.looga-wallet .wallet-nav-link:focus-visible {
+  outline: 2px solid var(--wallet-accent-text);
+  outline-offset: -3px;
+}
+.looga-wallet .wallet-nav-link svg {
+  flex: 0 0 auto;
+}

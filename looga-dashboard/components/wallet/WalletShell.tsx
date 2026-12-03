@@ -1,13 +1,28 @@
 import WalletHeader from './WalletHeader'
 import WalletOverview from './WalletOverview'
+import WalletNavigation from './WalletNavigation'
+import WalletTransactions from './WalletTransactions'
+import WalletPayouts from './WalletPayouts'
+import WalletAccounts from './WalletAccounts'
+import WalletDocuments from './WalletDocuments'
+import type { WalletTab } from '../../lib/wallet/types'
 
-/** Isolated server-rendered shell. No provider, actions or additional main landmark. */
-export default function WalletShell() {
+const panels = {
+  overview: WalletOverview,
+  transactions: WalletTransactions,
+  payouts: WalletPayouts,
+  accounts: WalletAccounts,
+  documents: WalletDocuments,
+} satisfies Record<WalletTab, () => React.JSX.Element>
+
+export default function WalletShell({ active }: { active: WalletTab }) {
+  const Panel = panels[active]
   return (
     <div className="looga-wallet">
       <div className="wallet-content">
         <WalletHeader />
-        <WalletOverview />
+        <WalletNavigation active={active} />
+        <Panel />
       </div>
     </div>
   )
