@@ -28,6 +28,8 @@ async function run() {
       const page = await context.newPage()
       page.on('pageerror', e => errors.push(e.message))
       const response = await page.goto(origin+'/wallet-preview'+(mode==='blocked'&&width===390?'?tab=documents':''),{waitUntil:'networkidle'})
+      assert.ok(response, 'Missing wallet navigation response')
+      assert.ok(response.status() < 500, 'Wallet server error: HTTP '+response.status()+' at '+page.url())
       const wallet = page.locator('.looga-wallet')
       if (mode === 'enabled') {
         await wallet.getByRole('heading',{name:'Portefeuille',exact:true}).waitFor()
@@ -90,7 +92,8 @@ async function run() {
             return s.left>=r.left-1&&s.right<=r.right+1
           })
         }
-        await page.goto(origin+'/wallet-preview?tab=documents',{waitUntil:'networkidle'})
+        const deepResponse=await page.goto(origin+'/wallet-preview?tab=documents',{waitUntil:'networkidle'})
+        assert.equal(deepResponse.status(),200,'Deep link must render successfully')
         await assertTab('documents','Documents')
         await page.addScriptTag({path:axe})
         const documentAxe=await page.evaluate(async()=>window.axe.run('.looga-wallet',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}))

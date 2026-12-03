@@ -260,7 +260,7 @@ test('R23.06 resolves only the five recognized tabs and internal destinations', 
 test('R23.06 exact perimeter and safe internal navigation', () => {
   const base = '2cce9fc95adbd0fce76c32abae07d1d1671e4568'
   const expected = ["looga-dashboard/app/(dashboard)/wallet-preview/page.tsx","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletAccounts.tsx","looga-dashboard/components/wallet/WalletDocuments.tsx","looga-dashboard/components/wallet/WalletNavigation.tsx","looga-dashboard/components/wallet/WalletPayouts.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/components/wallet/WalletTransactions.tsx","looga-dashboard/lib/wallet/navigation.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs"]
-  const changed=execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  const changed=execFileSync('git',['diff','--name-only',base,'4b9d8c533330a4eb1aead38f656d6dbadd37a9dc'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
   const page=read('page.tsx')
   const old=execFileSync('git',['show',base+':looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'],{cwd:root,encoding:'utf8'})
@@ -283,4 +283,23 @@ test('R23.06 exact perimeter and safe internal navigation', () => {
   assert.match(nav,/href=\{walletTabHref\(tab.id\)\}/)
   assert.match(nav,/prefetch=\{false\}/)
   assert.match(nav,/aria-current=\{active === tab.id \? 'page' : undefined\}/)
+})
+
+
+test('R23.06.01 only stabilizes the browser recipe and rejects server errors', () => {
+  const base='4b9d8c533330a4eb1aead38f656d6dbadd37a9dc'
+  const expected=['.github/workflows/organizer-wallet-recipe.yml','looga-dashboard/tests/wallet-browser.cjs','looga-dashboard/tests/wallet-isolation.cjs']
+  const changed=execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  const workflow=fs.readFileSync(path.join(root,expected[0]),'utf8')
+  assert.match(workflow,/npm run dev -- --webpack --hostname/)
+  assert.match(workflow,/5\?\?\) echo "Wallet server failed with HTTP \$status"; exit 1/)
+  assert.match(workflow,/LOOGA_WALLET_PREVIEW=1 npm run build/)
+  assert.match(workflow,/WALLET_EXPECT=blocked WALLET_PHASE=production/)
+  const browser=fs.readFileSync(path.join(root,expected[1]),'utf8')
+  assert.match(browser,/assert\.ok\(response\.status\(\) < 500/)
+  assert.match(browser,/document\.querySelector\('\.looga-wallet'\)===null/)
+  assert.match(browser,/document\.body\.innerText\.includes\('404'\)/)
+  assert.match(browser,/assert\.ok\(response\.status\(\)===404\|\|response\.status\(\)===200\)/)
+  assert.match(browser,/mode==='blocked'&&width===390\?'\?tab=documents'/)
 })
