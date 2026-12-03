@@ -8,6 +8,7 @@ async function main(){
  const {default:desktop}=await import(pathToFileURL(path.join(deps,'lighthouse/core/config/desktop-config.js')).href)
  const chrome=await launch({chromeFlags:['--headless','--no-sandbox','--disable-dev-shm-usage']})
  const rows=[]
+ console.log('LIGHTHOUSE_ENV '+JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpus:require('node:os').cpus().length,model:require('node:os').cpus()[0]?.model,totalMemory:require('node:os').totalmem()}))
  try{
   for(const mode of ['mobile','desktop'])for(const route of ['/','/events','/account','/settings'])for(let attempt=1;attempt<=(mode==='mobile'?3:1);attempt++){
    try{
@@ -18,6 +19,7 @@ async function main(){
    const name=mode+'-'+(route==='/'?'dashboard':route.slice(1))+'-'+attempt
    fs.writeFileSync(path.join(out,name+'.json'),run.report[0]);fs.writeFileSync(path.join(out,name+'.html'),run.report[1])
    console.log('LIGHTHOUSE_RESULT '+JSON.stringify(row))
+   console.log('LIGHTHOUSE_CONFIG '+JSON.stringify({mode,route,attempt,throttling:l.configSettings.throttling,throttlingMethod:l.configSettings.throttlingMethod,screenEmulation:l.configSettings.screenEmulation,benchmarkIndex:l.environment?.benchmarkIndex,hostUserAgent:l.environment?.hostUserAgent}))
    const ids=Object.keys(a).filter(id=>/lcp|largest-contentful-paint|render-blocking|unused-javascript|unused-css|mainthread|bootup-time|long-tasks|font-display|network-requests|critical-request|server-response|resource-summary|document-latency|third-part|total-byte-weight/.test(id))
    console.log('LIGHTHOUSE_DIAGNOSTICS '+JSON.stringify({mode,route,attempt,audits:ids.map(id=>({id,score:a[id].score,numericValue:a[id].numericValue,displayValue:a[id].displayValue,details:a[id].details}))}))
    console.log('LIGHTHOUSE_ACCESSIBILITY '+JSON.stringify({mode,route,attempt,failed:l.categories.accessibility.auditRefs.map(ref=>a[ref.id]).filter(x=>x&&x.score!==null&&x.score<1).map(x=>({id:x.id,score:x.score,title:x.title,details:x.details})),manual:l.categories.accessibility.auditRefs.map(ref=>a[ref.id]).filter(x=>x?.scoreDisplayMode==='manual').map(x=>x.id)}))

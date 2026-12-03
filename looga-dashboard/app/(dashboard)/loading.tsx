@@ -1,5 +1,4 @@
 import {DashboardLayout} from '@/components/dashboard/DashboardLiveLayout'
-import './route-state.css'
 function Placeholder({kind}:{kind:string}){
  return <div className="dash-panel dash-skeleton-panel" data-kind={kind} aria-hidden="true"><span className="dash-skeleton-line"/><span className="dash-skeleton-line"/><span className="dash-skeleton-line"/></div>
 }

@@ -1,3 +1,6 @@
+/* MOB.07.07.06: bundle shared route-state and navigation in one stylesheet. */
+@import '../../app/(dashboard)/route-state.css';
+
 /* D19.02 — shared premium Organizer navigation */
 .looga-pro-shell{display:flex;min-width:0;height:100dvh;overflow:hidden;background:#F4F3EF;color:#191919}
 .looga-pro-content{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-padding-block:16px}
