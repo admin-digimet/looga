@@ -467,6 +467,72 @@ async function main(){
   }catch(e){report.push({width,scope:'chart',scenario,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-chart-'+scenario+'-failure.png'),fullPage:true}).catch(()=>{})}
   finally{await page.close()}
  }
+
+ // MOB.07.04 — alert counts and chronological scan activity.
+ for(const width of [320,360,390,430,768,1024,1280,1440,1920])for(const scenario of [{id:'alerts-zero',alerts:0,scans:0},{id:'alerts-one',alerts:1,scans:1},{id:'alerts-two',alerts:2,scans:5},{id:'alerts-many',alerts:4,scans:8}]){
+  const page=await browser.newPage({viewport:{width,height:width===320?640:900},deviceScaleFactor:1,timezoneId:'America/New_York'}),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  try{
+   await page.context().addCookies([{name:'ci-dashboard-scenario',value:scenario.id,url:origin}])
+   const response=await page.goto(origin+'/',{waitUntil:'networkidle'})
+   assert.equal(response.status(),200)
+   const dashboard=page.locator('.pro-dashboard'),panel=dashboard.locator('.dash-slot-alerts'),bell=dashboard.getByRole('button',{name:'Ouvrir les notifications',exact:true}),activity=dashboard.locator('.dash-slot-activity')
+   await activity.getByRole('heading',{name:'Activité récente',exact:true}).waitFor()
+   assert.equal(await bell.locator('.dash-bell-count').count(),scenario.alerts?1:0)
+   if(scenario.alerts)assert.equal(await bell.locator('.dash-bell-count').innerText(),String(scenario.alerts))
+   assert.equal(await panel.count(),scenario.alerts?1:0)
+   if(scenario.alerts){
+    const cards=panel.locator('.dash-alert-item')
+    assert.equal(await cards.count(),scenario.alerts)
+    assert.equal(await panel.locator('.dash-alert-item:visible').count(),width<768?Math.min(2,scenario.alerts):scenario.alerts)
+    assert.deepEqual(await cards.evaluateAll(els=>els.map(e=>e.getAttribute('data-priority'))),Array(scenario.alerts).fill('warning'))
+    assert.deepEqual(await cards.locator('a').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),Array.from({length:scenario.alerts},(_,i)=>'/events/alert-'+i))
+   }
+   await bell.click()
+   const dialog=dashboard.getByRole('dialog',{name:'Notifications',exact:true})
+   await dialog.waitFor({state:'visible'})
+   assert.equal(await dialog.locator('.dash-alert-item').count(),scenario.alerts)
+   if(!scenario.alerts)await dialog.getByText('Aucune alerte détectée.',{exact:true}).waitFor()
+   else assert.deepEqual(await dialog.locator('.dash-alert-item a').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),Array.from({length:scenario.alerts},(_,i)=>'/events/alert-'+i))
+   await dialog.getByRole('button',{name:'Fermer',exact:true}).click()
+   await dialog.waitFor({state:'hidden'})
+   await page.waitForFunction(()=>document.activeElement?.id==='dash-notifications-trigger')
+   if(width<768&&scenario.alerts){
+    await panel.getByRole('button',{name:'Voir toutes les alertes ('+scenario.alerts+')',exact:true}).click()
+    await dialog.waitFor({state:'visible'})
+    assert.equal(await dialog.locator('.dash-alert-item').count(),scenario.alerts)
+    await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'})
+   }
+   const rows=activity.locator('.dash-activity-row'),filters=activity.getByRole('group',{name:'Catégorie d’activité'})
+   assert.equal(await rows.count(),Math.min(5,scenario.scans))
+   if(!scenario.scans)await activity.getByText('Aucun scan enregistré.',{exact:true}).waitFor()
+   const more=activity.getByRole('button',{name:'Voir tout',exact:true})
+   assert.equal(await more.count(),scenario.scans>5?1:0)
+   if(scenario.scans>5){await more.click();assert.equal(await rows.count(),8);await activity.getByText('Les 8 derniers contrôles disponibles sont affichés.',{exact:true}).waitFor()}
+   const times=await rows.locator('time').evaluateAll(els=>els.map(el=>({date:el.getAttribute('datetime'),text:el.textContent})))
+   const asOf=new Date(await dashboard.locator('.dash-fintech-date').getAttribute('datetime'))
+   const key=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Abidjan',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)
+   const groups=[]
+   for(let i=0;i<times.length;i++){
+    const d=new Date(times[i].date)
+    assert.equal(times[i].text,new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Abidjan',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d))
+    if(i)assert.ok(Date.parse(times[i-1].date)>=d.getTime(),'Scans not ordered')
+    const label=key(d)===key(asOf)?'Aujourd’hui':key(d)===key(new Date(asOf.getTime()-86400000))?'Hier':new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Abidjan',day:'numeric',month:'long',year:'numeric'}).format(d)
+    if(groups[groups.length-1]!==label)groups.push(label)
+   }
+   assert.deepEqual(await activity.locator('.dash-activity-day-label').allTextContents(),groups)
+   assert.deepEqual(await rows.locator('.dash-activity-icon').evaluateAll(els=>els.map(el=>el.getAttribute('data-scan-status'))),Array.from({length:scenario.scans},(_,i)=>['valid','already_used','invalid'][i%3]))
+   await filters.getByRole('button',{name:'Événements',exact:true}).click()
+   assert.equal(await filters.getByRole('button',{name:'Événements',exact:true}).getAttribute('aria-pressed'),'true')
+   for(const label of ['Ventes','Finances','Équipe'])assert.equal(await filters.getByRole('button',{name:label,exact:true}).isDisabled(),true)
+   if(scenario.scans>5){await activity.getByRole('button',{name:'Voir moins',exact:true}).click();assert.equal(await rows.count(),5)}
+   assert.equal(await dashboard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+   assert.deepEqual(errors,[])
+   await page.screenshot({path:path.join(out,width+'-'+scenario.id+'.png'),fullPage:true})
+   report.push({width,scope:'alerts-activity',scenario:scenario.id,status:'passed'})
+  }catch(e){report.push({width,scope:'alerts-activity',scenario:scenario.id,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-'+scenario.id+'-failure.png'),fullPage:true}).catch(()=>{})}
+  finally{await page.close()}
+ }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
  assert.ok(report.every(r=>r.status==='passed'),JSON.stringify(report))
 }

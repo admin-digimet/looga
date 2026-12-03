@@ -1,6 +1,6 @@
 // Test-only server adapter. Copied over the real adapter in disposable CI only.
 import { cookies } from 'next/headers'
-type Scenario='baseline'|'empty'|'free'|'paid'|'multiple'|'chart-six'|'chart-unavailable'
+type Scenario='baseline'|'empty'|'free'|'paid'|'multiple'|'chart-six'|'chart-unavailable'|'alerts-zero'|'alerts-one'|'alerts-two'|'alerts-many'
 const events=[
  {id:'ci-event-1',organizer_id:'ci-org',title:'CI Festival',event_date:'2099-12-19',event_time:'19:00:00',location_name:'Abidjan',category:'concerts',status:'published',min_price:5000,image_url:null,views_count:30,ticket_types:[{stock_total:100,stock_remaining:60}]},
  {id:'ci-event-2',organizer_id:'ci-org',title:'CI Brunch',event_date:'2099-12-20',event_time:'11:00:00',location_name:'Abidjan',category:'gastronomie',status:'published',min_price:0,image_url:null,views_count:20,ticket_types:[{stock_total:100,stock_remaining:10}]}
@@ -9,6 +9,15 @@ const scans=Array.from({length:8},(_,i)=>{const day=new Date();day.setUTCDate(da
 // Each browser context selects its own scenario; no shared mutation or real database access.
 const baselineTickets=[{event_id:'ci-event-1',status:'valid',quantity:6,total_price:1200},{event_id:'ci-event-2',status:'used',quantity:3,total_price:200}]
 function scenarioRows(s:Scenario){
+ if(s==='alerts-zero'||s==='alerts-one'||s==='alerts-two'||s==='alerts-many'){
+  const count=s==='alerts-zero'?0:s==='alerts-one'?1:s==='alerts-two'?2:4
+  const rows=Array.from({length:Math.max(1,count)},(_,i)=>({...events[0],id:'alert-'+i,title:'CI Alerte '+(i+1),event_date:'2099-12-'+(19+i),ticket_types:[{stock_total:100,stock_remaining:count?10-i:70}]}))
+  // Deliberately unordered input: exercise the adapter's actual order and limit behavior.
+  const now=new Date(),yesterday=new Date(now),older=new Date(now);yesterday.setUTCDate(yesterday.getUTCDate()-1);older.setUTCDate(older.getUTCDate()-2)
+  const dates=[new Date(now.getTime()-1000),...[[yesterday,23,59],[yesterday,18,15],[yesterday,12,30],[yesterday,0,1],[older,23,59],[older,18,15],[older,12,30],[older,6,15],[older,0,1]].map(([d,h,m])=>{const day=new Date(d as Date);day.setUTCHours(h as number,m as number,0,0);return day})]
+  const activity=s==='alerts-zero'?[]:dates.slice(0,s==='alerts-one'?1:s==='alerts-two'?5:10).map((d,i)=>({id:'alert-scan-'+i,event_id:rows[i%rows.length].id,status:['valid','already_used','invalid'][i%3],scanned_at:d.toISOString()})).reverse()
+  return {events:rows,tickets:[],scans:[...activity,{id:'foreign-scan',event_id:'other-event',status:'valid',scanned_at:now.toISOString()}]}
+ }
  if(s==='chart-six'){
   const rows=Array.from({length:6},(_,i)=>({...events[0],id:'chart-'+i,title:'Festival international de musique et des arts contemporains — édition spéciale '+(i+1),event_date:'2099-12-'+(19+i),ticket_types:[{stock_total:100,stock_remaining:90-i}]}))
   return {events:rows,tickets:rows.map((e,i)=>({event_id:e.id,status:'valid',quantity:10+i,total_price:(6-i)*1000000000})),scans:[]}
@@ -33,12 +42,12 @@ class Query {
  gt(key:string,value:any){this.rows=this.rows.filter(r=>r[key]>value);return this}
  gte(key:string,value:any){this.rows=this.rows.filter(r=>r[key]>=value);return this}
  ilike(key:string,value:string){const q=value.replace(/^%|%$/g,'').toLowerCase();this.rows=this.rows.filter(r=>String(r[key]).toLowerCase().includes(q));return this}
- order(_key:string,_options?:any){return this}
+ order(key:string,options?:any){if(key==='scanned_at')this.rows.sort((a,b)=>String(a[key]).localeCompare(String(b[key]))*(options?.ascending===false?-1:1));return this}
  range(a:number,b:number){this.bounds=[a,b];return this}
  limit(n:number){this.rows=this.rows.slice(0,n);return this}
  single(){this.singleRow=true;return this}
  then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return Promise.resolve({data:this.failed?null:this.head?null:this.singleRow?rows[0]??null:rows,error:this.failed?{message:'CI unavailable'}:null,count}).then(resolve,reject)}
 }
 const makeClient=(scenario:Scenario)=>({auth:{getUser:async()=>({data:{user:{id:'ci-user',email:'ci@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'email'}}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table,scenario)})
-export async function createClient():Promise<any>{const value=(await cookies()).get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'||value==='chart-six'||value==='chart-unavailable'?value:'baseline';return makeClient(scenario)}
+export async function createClient():Promise<any>{const value=(await cookies()).get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'||value==='chart-six'||value==='chart-unavailable'||value==='alerts-zero'||value==='alerts-one'||value==='alerts-two'||value==='alerts-many'?value:'baseline';return makeClient(scenario)}
 export function createAdminClient():any{return makeClient('baseline')}
