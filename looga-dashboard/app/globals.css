@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "../../packages/event-ui/styles/index.css";
 @source "../../packages/event-ui";
 @plugin "daisyui";
 

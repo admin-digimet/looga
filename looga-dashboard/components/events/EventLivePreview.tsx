@@ -1,5 +1,7 @@
 'use client'
 
+import '../../../packages/event-ui/styles/index.css'
+
 import * as React from 'react'
 import { useRef, useState, useEffect } from 'react'
 import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, createEventCheckout, galleryPhotos, type TicketPresentation, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'

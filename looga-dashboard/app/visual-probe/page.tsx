@@ -1,3 +1,4 @@
+import '../../../packages/event-ui/styles/index.css'
 import DesignProbe from "./DesignProbe";
 
 export const metadata = {

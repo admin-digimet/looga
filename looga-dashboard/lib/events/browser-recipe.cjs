@@ -225,7 +225,7 @@ async function main(){
  await page.getByText('Revenus nets indisponibles',{exact:true}).waitFor()
  await metrics.getByRole('button',{name:'Chiffre d’affaires',exact:true}).click()
 
- const bell=page.getByRole('button',{name:/^\d+ alertes détectées — Ouvrir les notifications$/})
+ const bell=page.getByRole('button',{name:/^\d+ alerte(?:s)? détectée(?:s)? — Ouvrir les notifications$/})
  await bell.click()
  const notices=page.getByRole('dialog',{name:'Notifications',exact:true})
  await notices.waitFor({state:'visible'})
@@ -476,7 +476,7 @@ async function main(){
    await page.context().addCookies([{name:'ci-dashboard-scenario',value:scenario.id,url:origin}])
    const response=await page.goto(origin+'/',{waitUntil:'networkidle'})
    assert.equal(response.status(),200)
-   const dashboard=page.locator('.pro-dashboard'),panel=dashboard.locator('.dash-slot-alerts'),bell=dashboard.getByRole('button',{name:/^\d+ alertes détectées — Ouvrir les notifications$/}),activity=dashboard.locator('.dash-slot-activity')
+   const dashboard=page.locator('.pro-dashboard'),panel=dashboard.locator('.dash-slot-alerts'),bell=dashboard.getByRole('button',{name:/^\d+ alerte(?:s)? détectée(?:s)? — Ouvrir les notifications$/}),activity=dashboard.locator('.dash-slot-activity')
    await activity.getByRole('heading',{name:'Activité récente',exact:true}).waitFor()
    assert.equal(await bell.locator('.dash-bell-count').count(),scenario.alerts?1:0)
    if(scenario.alerts)assert.equal(await bell.locator('.dash-bell-count').innerText(),String(scenario.alerts))
@@ -789,7 +789,7 @@ async function main(){
     if(route==='/'){
      const labels=await page.locator('.dash-fintech-avatar,.dash-organization-link,#dash-notifications-trigger').evaluateAll(nodes=>nodes.map(n=>({selector:n.className,text:n.textContent.trim(),label:n.getAttribute('aria-label')})))
      checks.push({kind:'accessible-labels',labels})
-     assert.ok(labels[0].label.includes('CP')&&labels[1].label.includes('Organisation CI')&&labels[2].label.includes('1 alertes détectées'))
+     assert.ok(labels[0].label.includes('CP')&&labels[1].label.includes('Organisation CI')&&labels[2].label.includes('1 alerte détectée'))
      if(width>=768){const rect=await page.locator('.dash-upcoming-desktop-link').boundingBox();checks.push({kind:'upcoming-link',rect});assert.ok(rect&&rect.width>=44&&rect.height>=44)}
     }
     console.log('A11Y_TARGETED '+JSON.stringify({width,route,checks}))
@@ -803,8 +803,19 @@ async function main(){
     console.log('A11Y_PAGE '+JSON.stringify({width,route,violations:item.violations,incomplete:item.incomplete,geometry:item.geometry,reflow:item.reflow,targets:targets.length,undersized:targets.filter(t=>t.width<44||t.height<44),headings,lab:item.lab}))
     await page.setViewportSize({width,height:width===320?640:900})
    }
+   // The shared event UI stylesheet must still be present on both probe routes after scoping.
+   for(const route of ['/visual-probe','/responsive-probe']){
+    const response=await page.goto(origin+route,{waitUntil:'networkidle'})
+    assert.equal(response.status(),200)
+    const surface=page.locator('.looga-event-theme').first()
+    await surface.waitFor()
+    const theme=await surface.evaluate(el=>({accent:getComputedStyle(el).getPropertyValue('--looga-accent').trim(),bg:getComputedStyle(el).backgroundColor}))
+    assert.equal(theme.accent.toUpperCase(),'#FF5C1A')
+    assert.equal(theme.bg,'rgb(19, 13, 28)')
+    console.log('EVENT_UI_SCOPE '+JSON.stringify({width,route,theme}))
+   }
    await page.goto(origin+'/',{waitUntil:'networkidle'})
-   const bell=page.getByRole('button',{name:/^\d+ alertes détectées — Ouvrir les notifications$/})
+   const bell=page.getByRole('button',{name:/^\d+ alerte(?:s)? détectée(?:s)? — Ouvrir les notifications$/})
    await bell.focus();await page.keyboard.press('Enter')
    const dialog=page.getByRole('dialog',{name:'Notifications',exact:true})
    await dialog.waitFor({state:'visible'})
