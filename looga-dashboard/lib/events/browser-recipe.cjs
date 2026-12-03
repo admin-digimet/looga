@@ -427,14 +427,26 @@ async function main(){
      assert.ok(Number.isFinite(tick.value))
      assert.equal(tick.text,fmt(tick.value))
     }
-    // Hover each real bar after the Recharts animation settles.
+    const categories=chart.locator('[data-revenue-category]')
+    assert.equal(await categories.count(),rows.length)
+    const geometry=await categories.evaluateAll(els=>els.map(el=>({id:el.getAttribute('data-revenue-category'),left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})))
+    assert.equal(new Set(geometry.map(g=>g.id)).size,rows.length,'Duplicate categories')
+    for(let i=1;i<geometry.length;i++)assert.ok(geometry[i].left>=geometry[i-1].right-1,'Overlapping category labels: '+JSON.stringify(geometry))
+    // Hover each real bar, scrolling only its own chart container if required.
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('.dash-slot-chart .recharts-bar-rectangle path')).every(el=>el.getBoundingClientRect().height>0))
     for(let i=0;i<rows.length;i++){
      const row=rows[i]
-     await bars.nth(i).hover()
+     const bar=bars.nth(i)
+     await bar.scrollIntoViewIfNeeded()
+     const box=await bar.boundingBox()
+     assert.ok(box&&box.width>0&&box.height>0,'Invalid bar geometry')
+     await bar.hover()
      const tooltip=chart.locator('.recharts-tooltip-wrapper')
-     await tooltip.getByText(row.title+' · '+new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Abidjan'}).format(new Date(row.date+'T00:00:00Z')),{exact:true}).waitFor()
-     await tooltip.getByText(fmt(row.revenue)+' FCFA',{exact:true}).waitFor()
+     try{
+      await tooltip.getByText(row.title+' · '+new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Abidjan'}).format(new Date(row.date+'T00:00:00Z')),{exact:true}).waitFor({timeout:8000})
+      await tooltip.getByText(fmt(row.revenue)+' FCFA',{exact:true}).waitFor({timeout:8000})
+     }catch(e){throw Error('Tooltip index '+i+' expected '+row.title+' / '+fmt(row.revenue)+'; actual '+JSON.stringify(await tooltip.allTextContents())+'; bar '+JSON.stringify(box)+'; '+String(e))}
+
     }
    }
    const details=chart.locator('.dash-chart-details')
