@@ -741,12 +741,13 @@ async function main(){
     const geometry=await page.locator(selector).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}))
     const targets=await page.locator(selector).evaluate(el=>Array.from(el.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),summary')).filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==='visible').map(n=>({name:n.getAttribute('aria-label')||n.textContent?.trim()||n.getAttribute('placeholder')||n.tagName,width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})))
     const headings=await page.locator(selector).locator('h1,h2,h3').allTextContents()
-    const item={route,...result,geometry,targets,headings}
+    const item={route,...result,geometry,targets,headings,lab:await page.evaluate(()=>window.__lab)}
     audit.push(item)
     // 200% reflow proxy: halve CSS viewport, floor at WCAG reflow reference 320px.
     await page.setViewportSize({width:Math.max(320,Math.floor(width/2)),height:900})
     await page.waitForTimeout(100)
     item.reflow=await page.locator(selector).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}))
+    console.log('A11Y_PAGE '+JSON.stringify({width,route,violations:item.violations,incomplete:item.incomplete,geometry:item.geometry,reflow:item.reflow,targets:targets.length,undersized:targets.filter(t=>t.width<44||t.height<44),headings,lab:item.lab}))
     await page.setViewportSize({width,height:width===320?640:900})
    }
    await page.goto(origin+'/',{waitUntil:'networkidle'})
@@ -757,6 +758,7 @@ async function main(){
    await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'})
    await page.waitForFunction(()=>document.activeElement?.id==='dash-notifications-trigger')
    const lab=await page.evaluate(()=>window.__lab)
+   console.log('A11Y_INTERACTION '+JSON.stringify({width,lab,errors}))
    fs.writeFileSync(path.join(out,width+'-accessibility.json'),JSON.stringify({width,audit,lab,errors},null,2))
    const failures=audit.flatMap(a=>[...a.violations.map(v=>a.route+' axe '+v.id+' '+JSON.stringify(v.nodes)),...(a.geometry.scroll>a.geometry.width+1?[a.route+' overflow']:[]),...(a.reflow.scroll>a.reflow.width+1?[a.route+' reflow overflow']:[])])
    // Report all targets; primary control sizing is an explicit gate.
@@ -772,6 +774,9 @@ async function main(){
   finally{await page.close()}
  }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
+ const counts={};for(const x of report){const key=x.scope||'navigation';counts[key]??={passed:0,failed:0};counts[key][x.status]++}
+ console.log('CHROMIUM_SUMMARY '+JSON.stringify({total:report.length,counts}))
+ assert.equal(report.length,198,'Expected all 198 scenarios')
  assert.ok(report.every(r=>r.status==='passed'),JSON.stringify(report))
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

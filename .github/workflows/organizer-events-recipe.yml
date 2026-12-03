@@ -89,6 +89,8 @@ jobs:
         run: |
           # Replace auth/data adapter only in disposable CI checkout. No real credentials.
           mv proxy.ts "$RUNNER_TEMP/events-proxy.ts"
+          cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+          cp lib/supabase/client.ts lib/supabase/client.production-types.ts
           cp tests/events-browser-server.txt lib/supabase/server.ts
           cp tests/events-browser-client.txt lib/supabase/client.ts
           npm run dev -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/events-server.log" 2>&1 &
@@ -130,9 +132,12 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
         run: |
           mv proxy.ts "$RUNNER_TEMP/lighthouse-proxy.ts"
+          cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+          cp lib/supabase/client.ts lib/supabase/client.production-types.ts
           cp tests/events-browser-server.txt lib/supabase/server.ts
           cp tests/events-browser-client.txt lib/supabase/client.ts
-          npm run build
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/lighthouse-build.log"
           npm run start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/lighthouse-server.log" 2>&1 &
           for i in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:3100/ > /dev/null; then exit 0; fi
@@ -153,3 +158,4 @@ jobs:
           path: |
             ${{ runner.temp }}/lighthouse-output
             ${{ runner.temp }}/lighthouse-server.log
+            ${{ runner.temp }}/lighthouse-build.log

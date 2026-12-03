@@ -1,5 +1,8 @@
 // Test-only server adapter. Copied over the real adapter in disposable CI only.
 import { cookies } from 'next/headers'
+import type { createClient as ProductionServer, createAdminClient as ProductionAdmin } from './server.production-types'
+type ServerClient=Awaited<ReturnType<typeof ProductionServer>>
+type AdminClient=ReturnType<typeof ProductionAdmin>
 type Scenario='baseline'|'empty'|'free'|'paid'|'multiple'|'chart-six'|'chart-unavailable'|'alerts-zero'|'alerts-one'|'alerts-two'|'alerts-many'
 const events=[
  {id:'ci-event-1',organizer_id:'ci-org',title:'CI Festival',event_date:'2099-12-19',event_time:'19:00:00',location_name:'Abidjan',category:'concerts',status:'published',min_price:5000,image_url:null,views_count:30,ticket_types:[{stock_total:100,stock_remaining:60}]},
@@ -49,5 +52,5 @@ class Query {
  then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return new Promise<void>(done=>this.delay?setTimeout(done,this.delay):done()).then(()=>({data:this.failed?null:this.head?null:this.singleRow?rows[0]??null:rows,error:this.failed?{message:'CI unavailable'}:null,count})).then(resolve,reject)}
 }
 const makeClient=(scenario:Scenario,fault='',slow=false,identity='',signedOut=false)=>({auth:{getUser:async()=>({data:{user:signedOut?null:{id:'ci-user',email:'ci@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',...(identity==='long'?{phone:'+2250700000000',phone_confirmed_at:null}:{}),app_metadata:{provider:'email'}}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table,scenario,fault,slow,identity)})
-export async function createClient():Promise<any>{const jar=await cookies();const value=jar.get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'||value==='chart-six'||value==='chart-unavailable'||value==='alerts-zero'||value==='alerts-one'||value==='alerts-two'||value==='alerts-many'?value:'baseline';const fault=jar.get('ci-dashboard-fault')?.value??'';return makeClient(scenario,['events','tickets','ticket_scans'].includes(fault)?fault:'',jar.get('ci-dashboard-slow')?.value==='1',jar.get('ci-identity')?.value??'',jar.get('ci-signed-out')?.value==='1')}
-export function createAdminClient():any{return makeClient('baseline')}
+export async function createClient():Promise<ServerClient>{const jar=await cookies();const value=jar.get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'||value==='chart-six'||value==='chart-unavailable'||value==='alerts-zero'||value==='alerts-one'||value==='alerts-two'||value==='alerts-many'?value:'baseline';const fault=jar.get('ci-dashboard-fault')?.value??'';return makeClient(scenario,['events','tickets','ticket_scans'].includes(fault)?fault:'',jar.get('ci-dashboard-slow')?.value==='1',jar.get('ci-identity')?.value??'',jar.get('ci-signed-out')?.value==='1') as unknown as ServerClient}
+export function createAdminClient():AdminClient{return makeClient('baseline') as unknown as AdminClient}
