@@ -3,9 +3,10 @@ const events=[
  {id:'ci-event-1',organizer_id:'ci-org',title:'CI Festival',event_date:'2099-12-19',event_time:'19:00:00',location_name:'Abidjan',category:'concerts',status:'published',min_price:5000,image_url:null,views_count:30,ticket_types:[{stock_total:100,stock_remaining:60}]},
  {id:'ci-event-2',organizer_id:'ci-org',title:'CI Brunch',event_date:'2099-12-20',event_time:'11:00:00',location_name:'Abidjan',category:'gastronomie',status:'published',min_price:0,image_url:null,views_count:20,ticket_types:[{stock_total:100,stock_remaining:10}]}
 ]
+const scans=Array.from({length:8},(_,i)=>{const day=new Date();day.setUTCDate(day.getUTCDate()-Math.floor(i/3));day.setUTCHours(18-i,15,0,0);return {id:'ci-scan-'+i,event_id:'ci-event-'+(i%2+1),status:['valid','already_used','invalid'][i%3],scanned_at:day.toISOString()}})
 class Query {
  private rows:any[]; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
- constructor(table:string){this.rows=table==='events'?[...events]:table==='tickets'?[{event_id:'ci-event-1',status:'valid',quantity:6,total_price:1200},{event_id:'ci-event-2',status:'used',quantity:3,total_price:200}]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI'}]:[]}
+ constructor(table:string){this.rows=table==='events'?[...events]:table==='ticket_scans'?[...scans]:table==='tickets'?[{event_id:'ci-event-1',status:'valid',quantity:6,total_price:1200},{event_id:'ci-event-2',status:'used',quantity:3,total_price:200}]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI'}]:[]}
  select(_columns:string,options?:any){this.head=!!options?.head;return this}
  eq(key:string,value:any){this.rows=this.rows.filter(r=>r[key]===value);return this}
  or(_expr:string){return this}

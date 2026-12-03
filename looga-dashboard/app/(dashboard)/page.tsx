@@ -70,6 +70,6 @@ export default async function DashboardPage(){
  chart:<LiveChart rows={chart} unavailable={tickets===null}/>,
  alerts:alerts.length||!coverageComplete?<LiveAlerts alerts={alerts} coverageComplete={coverageComplete}/>:null,
  actions:<LiveActions hasEvents={events.length>0}/>,
- activity:<LiveActivity unavailable={!!scans.error} rows={(scans.data??[]).map(s=>({id:s.id,status:s.status,title:events.find(e=>e.id===s.event_id)?.title??'Événement',scannedAt:s.scanned_at}))}/>
+ activity:<LiveActivity asOf={new Date(now).toISOString()} unavailable={!!scans.error} rows={(scans.data??[]).map(s=>({id:s.id,status:s.status,title:events.find(e=>e.id===s.event_id)?.title??'Événement',scannedAt:s.scanned_at}))}/>
  }}/></div></div>
 }
