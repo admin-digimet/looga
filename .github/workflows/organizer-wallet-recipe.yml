@@ -34,9 +34,14 @@ jobs:
       - name: Install existing app dependencies
         working-directory: looga-dashboard
         run: npm ci --no-audit --no-fund
-      - name: Verify server gate and exact R23.01 isolation
+      - name: Verify server gate and exact wallet isolation
         working-directory: looga-dashboard
         run: node --test tests/wallet-isolation.cjs
+      - name: Validate R23.02 contracts and strict TypeScript
+        working-directory: looga-dashboard
+        run: |
+          node --test tests/wallet-validation.cjs
+          ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/wallet/types.ts lib/wallet/validation.ts
       - name: Install isolated browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/wallet-browser-deps" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3

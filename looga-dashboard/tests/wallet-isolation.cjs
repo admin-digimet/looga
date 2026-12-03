@@ -53,7 +53,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.02 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -65,6 +65,9 @@ test('R23.01 exact changed-file perimeter relative to audited baseline', () => {
     'looga-dashboard/lib/wallet/README.md',
     'looga-dashboard/tests/wallet-browser.cjs',
     'looga-dashboard/tests/wallet-isolation.cjs',
+    'looga-dashboard/lib/wallet/types.ts',
+    'looga-dashboard/lib/wallet/validation.ts',
+    'looga-dashboard/tests/wallet-validation.cjs',
   ].sort()
   const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
@@ -79,4 +82,18 @@ test('R23.01 exact changed-file perimeter relative to audited baseline', () => {
     'looga-webapp','looga-client','looga-scan','back-office','packages',
   ]
   assert.equal(execFileSync('git',['diff','--name-only',base,'HEAD','--',...protectedPaths],{cwd:root,encoding:'utf8'}).trim(),'')
+})
+
+
+test('R23.02 exact incremental perimeter and pure contracts', () => {
+  const base = '776423518da831d6a9c112a5f0e932bb77a66955'
+  const expected = [".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/lib/wallet/types.ts","looga-dashboard/lib/wallet/validation.ts","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-validation.cjs"].sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  for (const name of ['types.ts','validation.ts']) {
+    const source = fs.readFileSync(path.join(root,'looga-dashboard/lib/wallet',name),'utf8')
+    assert.doesNotMatch(source, /fetch\s*\(|\/api\/|supabase|geniuspay|use client|process\.env/i)
+    const ast = ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true)
+    for (const node of ast.statements) if (ts.isImportDeclaration(node)) assert.equal(node.moduleSpecifier.text,'./types')
+  }
 })
