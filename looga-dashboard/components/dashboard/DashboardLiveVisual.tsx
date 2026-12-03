@@ -19,7 +19,7 @@ export function LiveIcon({name}:{name:string}){
 }
 export function LiveActions({hasEvents}:{hasEvents:boolean}){
  const items=[{href:'/events/new',icon:'create',title:'Créer un événement',detail:'Prépare ton prochain événement'},...(hasEvents?[{href:'/events',icon:'edit',title:'Gérer mes événements',detail:'Consulte tes événements et ta billetterie'}]:[]),{href:'/team',icon:'team',title:'Mon équipe',detail:'Gère tes collaborateurs'},{href:'/payouts',icon:'wallet',title:'Reversements',detail:'Consulte tes demandes'}]
- return <section className="dash-panel dash-stack"><h2>Actions rapides</h2><div className="dash-context-list">{items.map(a=><Link className="dash-context-row" key={a.href} href={a.href}><span className="dash-context-icon"><LiveIcon name={a.icon}/></span><span className="dash-context-copy"><strong>{a.title}</strong><span className="dash-muted">{a.detail}</span></span><span aria-hidden="true">›</span></Link>)}</div></section>
+ return <section className="dash-panel dash-stack"><h2>Actions rapides</h2><div className="dash-context-list">{items.map(a=><Link className="dash-context-row" data-primary={a.href==='/events/new'} key={a.href} href={a.href}><span className="dash-context-icon"><LiveIcon name={a.icon}/></span><span className="dash-context-copy"><strong>{a.title}</strong><span className="dash-muted">{a.detail}</span></span><span className="dash-context-chevron" aria-hidden="true">›</span></Link>)}</div></section>
 }
 
 export function LiveAlerts({alerts,coverageComplete}:{alerts:LiveAlert[];coverageComplete:boolean}){

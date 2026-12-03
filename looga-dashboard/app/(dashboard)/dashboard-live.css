@@ -359,3 +359,29 @@
 .pro-dashboard .dash-period-button:disabled{opacity:.45;cursor:not-allowed}.pro-dashboard .dash-period-segmented .dash-period-button:disabled:hover{background:transparent}.pro-dashboard .dash-activity-icon[data-scan-status=valid]{background:#ECFDF5;color:#16836D}.pro-dashboard .dash-activity-icon[data-scan-status=already_used]{background:#FFF7ED;color:#B45309}.pro-dashboard .dash-activity-icon:not([data-scan-status=valid]):not([data-scan-status=already_used]){background:#FEF2F2;color:#B91C1C}.pro-dashboard .dash-activity-icon .dash-kpi-icon{color:currentColor}.pro-dashboard .dash-situation-action{text-decoration:none}.pro-dashboard .dash-context-row{text-decoration:none}.pro-dashboard .dash-chart-segmented button:disabled{opacity:.45}
 
 .pro-dashboard .dash-alert-item a.dash-button{display:inline-flex;align-items:center;justify-self:start;text-decoration:none}.pro-dashboard .dash-chart-table td{overflow-wrap:anywhere}.pro-dashboard .dash-chart-table th{font-weight:600}.pro-dashboard .dash-chart-toggle input:disabled{opacity:.5}
+
+/* MOB.02 — Mobile-only structure and balanced density. */
+.pro-dashboard .dash-upcoming-mobile-link{display:none}
+@media(max-width:767px){
+ .pro-dashboard{--dash-page-pad:12px;--dash-card-pad:14px;--dash-gap:10px}
+ .pro-dashboard .dash-layout{grid-template-columns:minmax(0,1fr);row-gap:10px}
+ .pro-dashboard .dash-layout-primary,.pro-dashboard .dash-layout-secondary{display:contents}
+ .pro-dashboard .dash-slot-alerts{order:6}
+ .pro-dashboard .dash-slot-actions{order:7}
+ .pro-dashboard .dash-slot-chart{order:8}
+ .pro-dashboard .dash-slot-activity{order:9}
+ .pro-dashboard .dash-panel{gap:10px}
+ .pro-dashboard .dash-panel:has(.dash-cockpit){gap:12px}
+ .pro-dashboard .dash-fintech-header{gap:10px}
+ .pro-dashboard .dash-upcoming-main{padding:14px;gap:8px}
+ .pro-dashboard .dash-upcoming-row,.pro-dashboard .dash-upcoming-desktop-link{display:none}
+ .pro-dashboard .dash-upcoming-mobile-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+ .pro-dashboard .dash-context-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .pro-dashboard .dash-context-row{flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px 6px;min-height:88px;text-align:center;background:#F5F4F2}
+ .pro-dashboard .dash-context-copy{flex:none;width:100%;font-size:13px}
+ .pro-dashboard .dash-context-copy .dash-muted,.pro-dashboard .dash-context-chevron{display:none}
+ .pro-dashboard .dash-context-icon{background:transparent;color:#B93808;width:32px;height:32px}
+ .pro-dashboard .dash-context-icon svg{width:24px;height:24px;color:inherit}
+ .pro-dashboard .dash-context-row[data-primary=true]{background:#FF5C1A;border-color:#FF5C1A;color:#191919}
+ .pro-dashboard .dash-context-row[data-primary=true] .dash-context-icon{color:#191919}
+}

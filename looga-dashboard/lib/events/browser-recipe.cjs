@@ -85,6 +85,28 @@ async function main(){
  assert.equal(await page.getByText(/selon le modèle existant|données à rapprocher avant affichage/i).count(),0)
 
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
+ const actions=page.locator('.dash-slot-actions'),upcoming=page.locator('.dash-slot-events')
+ const actionLinks=actions.locator('.dash-context-row')
+ assert.equal(await actionLinks.count(),4)
+ for(const href of ['/events/new','/events','/team','/payouts'])assert.equal(await actions.locator('a[href="'+href+'"]').count(),1)
+ if(width<768){
+  const boxes=await Promise.all(['period','finance','balance','events','alerts','actions','chart','activity'].map(s=>page.locator('.dash-slot-'+s).boundingBox()))
+  for(let i=1;i<boxes.length;i++)assert.ok(boxes[i].y>=boxes[i-1].y+boxes[i-1].height-1,'Mobile section order: '+i)
+  assert.equal(await upcoming.locator('.dash-upcoming-row:visible').count(),0)
+  const allUpcoming=upcoming.locator('.dash-upcoming-mobile-link')
+  assert.equal(await allUpcoming.isVisible(),true)
+  assert.equal(await allUpcoming.getAttribute('href'),'/events?status=upcoming')
+  const rects=await Promise.all([0,1,2,3].map(i=>actionLinks.nth(i).boundingBox()))
+  assert.ok(Math.abs(rects[0].y-rects[1].y)<1&&Math.abs(rects[2].y-rects[3].y)<1&&rects[2].y>rects[0].y)
+  assert.ok(rects.every(r=>r.height>=44))
+  assert.equal(await actionLinks.first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+  assert.equal(await page.locator('.pro-dashboard').evaluate(el=>getComputedStyle(el).getPropertyValue('--dash-card-pad').trim()),'14px')
+ }else{
+  assert.equal(await upcoming.locator('.dash-upcoming-mobile-link').isVisible(),false)
+  assert.equal(await upcoming.locator('.dash-upcoming-desktop-link').isVisible(),true)
+  assert.equal(await actionLinks.first().evaluate(el=>getComputedStyle(el).flexDirection),'row')
+ }
+
  const alertPanel=page.getByRole('region',{name:'Alertes contextuelles'})
  await alertPanel.getByText('Stock de billets bientôt épuisé',{exact:true}).waitFor()
  const activity=page.getByRole('group',{name:'Catégorie d’activité'})
