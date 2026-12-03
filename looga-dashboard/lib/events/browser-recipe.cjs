@@ -224,13 +224,34 @@ async function main(){
  const settingsLink=nav.getByRole('link',{name:'Paramètres',exact:true})
  assert.equal(await accountLink.getAttribute('aria-current'),'page')
  assert.equal(await settingsLink.getAttribute('aria-current'),null)
- assert.equal(await accountLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+ // Check real hover and pointer exit, not just aria-current.
+ const orange='rgb(255, 92, 26)',dark='rgb(25, 25, 25)',hoverGray='rgb(48, 48, 48)'
+ const assertNavColor=async(link,background,foreground)=>{
+  const actual=await link.evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color}))
+  assert.equal(actual.background,background)
+  if(foreground)assert.equal(actual.color,foreground)
+ }
+ const assertActive=async(activeLink,inactiveLink)=>{
+  assert.equal(await rail.locator('a[aria-current="page"]').count(),1)
+  assert.equal(await activeLink.getAttribute('aria-current'),'page')
+  assert.equal(await inactiveLink.getAttribute('aria-current'),null)
+  await page.mouse.move(width-1,200)
+  await assertNavColor(activeLink,orange,dark)
+  await activeLink.hover()
+  assert.equal(await activeLink.evaluate(el=>el.matches(':hover')),true)
+  await assertNavColor(activeLink,orange,dark)
+  await inactiveLink.hover()
+  assert.equal(await inactiveLink.evaluate(el=>el.matches(':hover')),true)
+  await assertNavColor(inactiveLink,hoverGray)
+  await assertNavColor(activeLink,orange,dark)
+ }
+ await assertActive(accountLink,settingsLink)
  await settingsLink.click()
  await page.waitForURL('**/settings')
  if(width<768){await nav.waitFor({state:'hidden'});await mobile.click()}
  assert.equal(await accountLink.getAttribute('aria-current'),null)
  assert.equal(await settingsLink.getAttribute('aria-current'),'page')
- assert.equal(await settingsLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+ await assertActive(settingsLink,accountLink)
  assert.equal(await personal.getByRole('button',{name:'Déconnexion',exact:true}).evaluate(el=>getComputedStyle(el).color),'rgb(248, 113, 113)')
  if(width<768){await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'})}
 

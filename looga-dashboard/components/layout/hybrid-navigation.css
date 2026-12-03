@@ -12,7 +12,8 @@
 .looga-pro-sidebar nav{display:grid;gap:6px}
 .looga-pro-sidebar :is(nav a,.looga-pro-sidebar-footer a,.looga-pro-sidebar-footer button){display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border-radius:8px;color:#F4F3EF;font-size:14px;font-weight:600;text-decoration:none;text-align:left;cursor:pointer}
 .looga-pro-sidebar svg{flex:none}
-.looga-pro-sidebar :is(nav a,.looga-pro-sidebar-footer a,.looga-pro-sidebar-footer button):hover{background:#303030}
+/* MOB.06.14.01 — hover applies only to inactive destinations and actions. */
+.looga-pro-sidebar :is(nav a,.looga-pro-sidebar-footer a,.looga-pro-sidebar-footer button):not([aria-current=page]):hover{background:#303030}
 .looga-pro-sidebar nav a[aria-current=page]{background:#FF5C1A;color:#191919}
 .looga-pro-sidebar-footer{margin-top:auto;border-top:1px solid #444;padding-top:12px}
 .looga-pro-sidebar-footer button{width:100%}
