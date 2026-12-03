@@ -91,7 +91,9 @@ async function main(){
  await stamp.waitFor({state:'visible'})
  const oldStamp=await stamp.getAttribute('datetime')
  await refresh.click()
- await page.waitForFunction(old=>document.querySelector('.dash-refresh-bar time')?.getAttribute('datetime')!==old,oldStamp)
+ await page.waitForFunction(old=>{const stamp=document.querySelector('.dash-refresh-bar time')?.getAttribute('datetime');return !!stamp&&stamp!==old&&Date.parse(stamp)>Date.parse(old)},oldStamp)
+ await refresh.waitFor({state:'visible'})
+ await page.waitForFunction(()=>document.querySelector('.dash-refresh-button')?.disabled===false)
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
  assert.equal(await page.locator('.dash-adaptive-amount').innerText().then(x=>x.replace(/\s/g,'')),'1400')
 
@@ -148,8 +150,13 @@ async function main(){
  await page.getByText('Voir les valeurs détaillées',{exact:true}).click()
  await page.getByText('Les données par date ne sont pas encore disponibles.',{exact:true}).waitFor()
  await presentation.getByRole('button',{name:'Par événement',exact:true}).click()
- await page.getByText('Voir les valeurs détaillées',{exact:true}).click()
  const detail=page.locator('.dash-chart-details')
+ // React may preserve the native details open state across the two chart views.
+ // Ensure the detailed values are open, rather than blindly toggling them.
+ await detail.locator('.dash-chart-table').waitFor({state:'attached'})
+ if(!await detail.evaluate(el=>el.open))await detail.locator('summary').click()
+ await page.waitForFunction(()=>document.querySelector('.dash-chart-details')?.open===true)
+ await detail.locator(width<768?'.dash-chart-mobile-list':'table').waitFor({state:'visible'})
  assert.equal(await detail.locator('table').isVisible(),width>=768)
  assert.equal(await detail.locator('.dash-chart-mobile-list').isVisible(),width<768)
  assert.equal(await detail.locator(width<768?'.dash-chart-mobile-list li':'tbody tr').count(),2)
@@ -199,7 +206,7 @@ async function main(){
  }
  assert.deepEqual(errors,[])
  report.push({width,status:'passed'})
- }catch(e){report.push({width,status:'failed',error:String(e)});await page.screenshot({path:path.join(out,width+'-failure.png'),fullPage:true}).catch(()=>{})}
+ }catch(e){report.push({width,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-failure.png'),fullPage:true}).catch(()=>{})}
  finally{await page.close()}
  }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
