@@ -533,6 +533,98 @@ async function main(){
   }catch(e){report.push({width,scope:'alerts-activity',scenario:scenario.id,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-'+scenario.id+'-failure.png'),fullPage:true}).catch(()=>{})}
   finally{await page.close()}
  }
+
+ // MOB.07.05 — deterministic server latency and recoverable query failures, disposable CI only.
+ for(const width of [320,360,390,430,768,1024,1280,1440,1920])for(const scenario of ['slow','events','tickets','ticket_scans']){
+  const page=await browser.newPage({viewport:{width,height:width===320?640:900},deviceScaleFactor:1,reducedMotion:'reduce'}),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  const cookie=async(name,value)=>page.context().addCookies([{name,value,url:origin}])
+  try{
+   const dashboard=page.locator('.pro-dashboard'),bar=dashboard.locator('.dash-refresh-bar'),stamp=bar.locator('time'),refresh=bar.locator('button')
+   const finance=dashboard.locator('.dash-slot-finance'),activity=dashboard.locator('.dash-slot-activity'),events=dashboard.locator('.dash-slot-events')
+   const complete=async()=>{await bar.getByText('Données actualisées',{exact:true}).waitFor();await stamp.waitFor();await page.waitForFunction(()=>document.querySelector('.dash-refresh-button')?.disabled===false)}
+   const amount=()=>finance.locator('.dash-adaptive-amount').innerText().then(s=>s.replace(/\s/g,''))
+   if(scenario==='slow'){
+    // Observe a genuine route loading boundary during client-side navigation.
+    await page.goto(origin+'/account',{waitUntil:'networkidle'})
+    await cookie('ci-dashboard-slow','1')
+    const rail=page.locator('.looga-pro-sidebar')
+    if(width<768){await rail.locator('.lp-mobile-toggle').click()}
+    await rail.getByRole('link',{name:'Vue d’ensemble',exact:true}).click()
+    const skeleton=page.locator('.pro-dashboard[aria-busy=true]')
+    await skeleton.waitFor({state:'visible'})
+    assert.equal(await skeleton.locator('.dash-skeleton-panel').count(),9)
+    assert.equal(await skeleton.locator('.dash-skeleton-line').first().evaluate(el=>getComputedStyle(el).animationName),'none')
+    assert.equal(await skeleton.getByRole('status').textContent(),'Chargement de la vue d’ensemble')
+    await page.screenshot({path:path.join(out,width+'-loading-skeleton.png'),fullPage:true})
+    await skeleton.waitFor({state:'hidden'})
+    await complete()
+    assert.equal(await amount(),'1400')
+    const old=await stamp.getAttribute('datetime')
+    let requests=0
+    const track=req=>{if(req.headers()['rsc']==='1'&&new URL(req.url()).pathname==='/')requests++}
+    page.on('request',track)
+    await refresh.click()
+    await bar.getByText('Actualisation en cours…',{exact:true}).waitFor()
+    assert.equal(await refresh.isDisabled(),true)
+    assert.equal(await amount(),'1400')
+    assert.equal(await stamp.getAttribute('datetime'),old)
+    assert.equal(await dashboard.locator('.dash-fintech-header').count(),1)
+    // Native user clicks on the disabled button must not trigger another refresh.
+    const rect=await refresh.boundingBox()
+    assert.ok(rect)
+    await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2,{clickCount:3})
+    await page.waitForFunction(previous=>{const t=document.querySelector('.dash-refresh-bar time')?.getAttribute('datetime');return !!t&&Date.parse(t)>Date.parse(previous)&&document.querySelector('.dash-refresh-button')?.disabled===false},old)
+    await complete()
+    assert.equal(requests,1,'Duplicate refresh requests')
+    page.off('request',track)
+    await cookie('ci-dashboard-slow','0')
+   }else{
+    await page.goto(origin+'/',{waitUntil:'networkidle'})
+    await complete()
+    assert.equal(await amount(),'1400')
+    const old=await stamp.getAttribute('datetime')
+    await cookie('ci-dashboard-fault',scenario)
+    await refresh.click()
+    await bar.getByText('Actualisation partielle',{exact:true}).waitFor()
+    assert.equal(await stamp.getAttribute('datetime'),old,'Last complete refresh changed after failure')
+    assert.equal(await refresh.isDisabled(),false)
+    let retry
+    if(scenario==='events'){
+     await finance.getByText('Données financières indisponibles : les événements n’ont pas pu être chargés.',{exact:true}).waitFor()
+     assert.equal(await finance.locator('.dash-kpi-value').innerText(),'—')
+     await events.getByText('Impossible de charger tous tes événements.',{exact:true}).waitFor()
+     assert.equal(await dashboard.locator('.dash-onboarding').count(),0)
+     retry=events.getByRole('button',{name:'Réessayer',exact:true})
+    }else if(scenario==='tickets'){
+     await finance.getByText('Les données de billetterie sont indisponibles.',{exact:true}).waitFor()
+     assert.equal(await amount(),'—')
+     await events.getByRole('heading',{name:'CI Festival',exact:true}).waitFor()
+     await dashboard.locator('.dash-slot-chart').getByText('Données de ventes indisponibles.',{exact:true}).first().waitFor()
+     retry=finance.getByRole('button',{name:'Réessayer',exact:true})
+    }else{
+     await activity.getByText('Activité indisponible.',{exact:true}).waitFor()
+     assert.equal(await amount(),'1400')
+     assert.equal(await activity.getByText('Aucun scan enregistré.',{exact:true}).count(),0)
+     retry=activity.getByRole('button',{name:'Réessayer',exact:true})
+    }
+    await page.screenshot({path:path.join(out,width+'-refresh-'+scenario+'-partial.png'),fullPage:true})
+    await cookie('ci-dashboard-fault','')
+    await retry.click()
+    await complete()
+    await page.waitForFunction(previous=>{const t=document.querySelector('.dash-refresh-bar time')?.getAttribute('datetime');return !!t&&Date.parse(t)>Date.parse(previous)},old)
+    assert.equal(await amount(),'1400')
+    await events.getByRole('heading',{name:'CI Festival',exact:true}).waitFor()
+    assert.equal(await activity.locator('.dash-activity-row').count(),5)
+    assert.equal(await dashboard.locator('.dash-local-error').count(),0)
+   }
+   assert.equal(await dashboard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+   assert.deepEqual(errors,[])
+   await page.screenshot({path:path.join(out,width+'-refresh-'+scenario+'.png'),fullPage:true})
+   report.push({width,scope:'refresh',scenario,status:'passed'})
+  }catch(e){report.push({width,scope:'refresh',scenario,status:'failed',error:String(e),stack:e instanceof Error?e.stack:undefined});await page.screenshot({path:path.join(out,width+'-refresh-'+scenario+'-failure.png'),fullPage:true}).catch(()=>{})}
+  finally{await page.close()}
+ }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
  assert.ok(report.every(r=>r.status==='passed'),JSON.stringify(report))
 }

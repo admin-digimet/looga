@@ -33,8 +33,8 @@ function scenarioRows(s:Scenario){
  return {events:[...ownEvents,{...events[0],id:'ci-foreign',organizer_id:'other-org',title:'CI Autre organisation'}],tickets:[...ownTickets,{event_id:'ci-foreign',status:'valid',quantity:90,total_price:900000},{event_id:paid.id,status:'cancelled',quantity:20,total_price:100000}],scans:[]}
 }
 class Query {
- private rows:any[]; private failed=false; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
- constructor(table:string,scenario:Scenario){this.failed=scenario==='chart-unavailable'&&table==='tickets';const data=scenarioRows(scenario);this.rows=table==='events'?[...data.events]:table==='ticket_scans'?[...data.scans]:table==='tickets'?[...data.tickets]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI Personnel',email:'ci@example.invalid',phone:null,avatar_url:null}]:[]}
+ private rows:any[]; private delay=0; private failed=false; private head=false; private singleRow=false; private bounds:[number,number]|null=null;
+ constructor(table:string,scenario:Scenario,fault:string='',slow=false){this.delay=slow&&table==='events'?2200:0;this.failed=(scenario==='chart-unavailable'&&table==='tickets')||fault===table;const data=scenarioRows(scenario);this.rows=table==='events'?[...data.events]:table==='ticket_scans'?[...data.scans]:table==='tickets'?[...data.tickets]:table==='organizers'?[{id:'ci-org',name:'Organisation CI',user_id:'ci-user'}]:table==='profiles'?[{id:'ci-user',role:'organizer',name:'CI Personnel',email:'ci@example.invalid',phone:null,avatar_url:null}]:[]}
  select(_columns:string,options?:any){this.head=!!options?.head;return this}
  eq(key:string,value:any){this.rows=this.rows.filter(r=>r[key]===value);return this}
  or(_expr:string){return this}
@@ -46,8 +46,8 @@ class Query {
  range(a:number,b:number){this.bounds=[a,b];return this}
  limit(n:number){this.rows=this.rows.slice(0,n);return this}
  single(){this.singleRow=true;return this}
- then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return Promise.resolve({data:this.failed?null:this.head?null:this.singleRow?rows[0]??null:rows,error:this.failed?{message:'CI unavailable'}:null,count}).then(resolve,reject)}
+ then(resolve:any,reject:any){const count=this.rows.length;const rows=this.bounds?this.rows.slice(this.bounds[0],this.bounds[1]+1):this.rows;return new Promise<void>(done=>this.delay?setTimeout(done,this.delay):done()).then(()=>({data:this.failed?null:this.head?null:this.singleRow?rows[0]??null:rows,error:this.failed?{message:'CI unavailable'}:null,count})).then(resolve,reject)}
 }
-const makeClient=(scenario:Scenario)=>({auth:{getUser:async()=>({data:{user:{id:'ci-user',email:'ci@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'email'}}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table,scenario)})
-export async function createClient():Promise<any>{const value=(await cookies()).get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'||value==='chart-six'||value==='chart-unavailable'||value==='alerts-zero'||value==='alerts-one'||value==='alerts-two'||value==='alerts-many'?value:'baseline';return makeClient(scenario)}
+const makeClient=(scenario:Scenario,fault='',slow=false)=>({auth:{getUser:async()=>({data:{user:{id:'ci-user',email:'ci@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'email'}}}}),signOut:async()=>({error:null})},from:(table:string)=>new Query(table,scenario,fault,slow)})
+export async function createClient():Promise<any>{const jar=await cookies();const value=jar.get('ci-dashboard-scenario')?.value;const scenario:Scenario=value==='empty'||value==='free'||value==='paid'||value==='multiple'||value==='chart-six'||value==='chart-unavailable'||value==='alerts-zero'||value==='alerts-one'||value==='alerts-two'||value==='alerts-many'?value:'baseline';const fault=jar.get('ci-dashboard-fault')?.value??'';return makeClient(scenario,['events','tickets','ticket_scans'].includes(fault)?fault:'',jar.get('ci-dashboard-slow')?.value==='1')}
 export function createAdminClient():any{return makeClient('baseline')}
