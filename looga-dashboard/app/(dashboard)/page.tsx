@@ -15,12 +15,14 @@ export default async function DashboardPage(){
  const supabase=await createClient()
  const {data:{user}}=await supabase.auth.getUser()
  if(!user)redirect('/login')
- const {data:org,error:orgError}=await supabase.from('organizers').select('id,name').eq('user_id',user.id).single()
- if(orgError||!org)return <div className="pro-dashboard"><DashboardRetry message="Impossible de charger ton compte organisateur."/><Link href="/settings">Paramètres du compte</Link></div>
+ const [{data:org,error:orgError},{data:profile,error:profileError}]=await Promise.all([supabase.from('organizers').select('id,name').eq('user_id',user.id).single(),supabase.from('profiles').select('name,avatar_url').eq('id',user.id).single()])
+ const personalName=profileError?'':profile?.name?.trim()||''
+ const avatarUrl=profileError?null:profile?.avatar_url??null
+ if(orgError||!org)return <div className="pro-dashboard"><DashboardRetry message="Impossible de charger ton compte organisateur."/><Link href="/settings">Paramètres de l’organisation</Link></div>
  const {data:eventsRaw,error:eventError}=await supabase.from('events').select('id,title,event_date,event_time,status,ticket_types(stock_total,stock_remaining)').eq('organizer_id',org.id).order('event_date',{ascending:true}).limit(1000)
  const events=(eventsRaw??[]) as Row[]
  const eventsUnavailable=!!eventError||!eventsRaw||events.length===1000
- if(eventsUnavailable)return <div className="pro-dashboard"><div className="dash-probe dash-stack"><DashboardLiveHeader name={org.name||'Mon organisation'} asOf={new Date().toISOString()} alerts={[]} coverageComplete={false}/><DashboardRefresh asOf={new Date().toISOString()} complete={false}/><DashboardLayout slots={{alertSummary:null,period:<LivePeriod/>,finance:<section className="dash-panel dash-stack" data-tone="dark"><h2>Performance financière</h2><strong className="dash-kpi-value">—</strong><DashboardRetry message="Données financières indisponibles : les événements n’ont pas pu être chargés."/></section>,balance:<section className="dash-panel dash-stack"><h2>Solde disponible</h2><strong>—</strong><p>Événements à venir : —</p></section>,events:<section className="dash-panel dash-stack"><h2>Prochains événements</h2><DashboardRetry message="Impossible de charger tous tes événements."/><Link href="/events">Mes événements</Link></section>,chart:<LiveChart rows={[]} unavailable/>,alerts:<LiveAlerts alerts={[]} coverageComplete={false}/>,actions:<LiveActions hasEvents={false}/>,activity:<LiveActivity rows={[]} unavailable asOf={new Date().toISOString()}/>}}/></div></div>
+ if(eventsUnavailable)return <div className="pro-dashboard"><div className="dash-probe dash-stack"><DashboardLiveHeader name={personalName} avatarUrl={avatarUrl} organizationName={org.name||''} asOf={new Date().toISOString()} alerts={[]} coverageComplete={false}/><DashboardRefresh asOf={new Date().toISOString()} complete={false}/><DashboardLayout slots={{alertSummary:null,period:<LivePeriod/>,finance:<section className="dash-panel dash-stack" data-tone="dark"><h2>Performance financière</h2><strong className="dash-kpi-value">—</strong><DashboardRetry message="Données financières indisponibles : les événements n’ont pas pu être chargés."/></section>,balance:<section className="dash-panel dash-stack"><h2>Solde disponible</h2><strong>—</strong><p>Événements à venir : —</p></section>,events:<section className="dash-panel dash-stack"><h2>Prochains événements</h2><DashboardRetry message="Impossible de charger tous tes événements."/><Link href="/events">Mes événements</Link></section>,chart:<LiveChart rows={[]} unavailable/>,alerts:<LiveAlerts alerts={[]} coverageComplete={false}/>,actions:<LiveActions hasEvents={false}/>,activity:<LiveActivity rows={[]} unavailable asOf={new Date().toISOString()}/>}}/></div></div>
  const ids=events.map(e=>e.id)
  let tickets:Ticket[]|null=[]
  if(ids.length){
@@ -42,7 +44,6 @@ export default async function DashboardPage(){
  const fill=tickets&&cap>0?reserved/cap*100:null
  const chart=tickets?events.map(e=>({event_id:e.id,title:e.title,event_date:e.event_date,revenue:byEvent.get(e.id)?.revenue??0,tickets_sold:byEvent.get(e.id)?.sold??0})).filter(e=>e.revenue>0).sort((a,b)=>b.revenue-a.revenue).slice(0,6):[]
  const scans=ids.length?await supabase.from('ticket_scans').select('id,status,scanned_at,event_id').in('event_id',ids).order('scanned_at',{ascending:false}).limit(8):{data:[],error:null}
- const name=org.name||'Mon organisation'
  const alerts:LiveAlert[]=[]
  let coverageComplete=tickets!==null
  for(const e of future){
@@ -60,7 +61,7 @@ export default async function DashboardPage(){
   }
  }
  return <div className="pro-dashboard"><div className="dash-probe dash-stack">
- <DashboardLiveHeader name={name} asOf={new Date(now).toISOString()} alerts={alerts} coverageComplete={coverageComplete}/>
+ <DashboardLiveHeader name={personalName} avatarUrl={avatarUrl} organizationName={org.name||''} asOf={new Date(now).toISOString()} alerts={alerts} coverageComplete={coverageComplete}/>
  <DashboardRefresh asOf={new Date(now).toISOString()} complete={coverageComplete&&!scans.error&&scans.data!==null}/>
  {events.length===0&&<div className="dash-onboarding"><section className="dash-panel dash-stack" data-tone="dark"><p className="dash-muted">LOOGA PRO · PREMIER ÉVÉNEMENT</p><h2 className="dash-onboarding-title">Ton prochain événement commence ici.</h2><p>Crée ton événement, configure ta billetterie et commence à vendre.</p><Link className="dash-live-link" href="/events/new">Créer mon premier événement →</Link></section><section className="dash-panel dash-stack"><h2>Bien démarrer</h2><p>Crée ton événement, ajoute tes informations et ta billetterie, puis publie-le.</p><Link href="/events/new">Commencer →</Link></section></div>}
  <DashboardLayout slots={{

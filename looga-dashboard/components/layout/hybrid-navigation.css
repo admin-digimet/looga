@@ -55,3 +55,10 @@
 }
 @keyframes lp-drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.looga-pro-sidebar .lp-rail-content{animation:none!important}}
+
+/* MOB.06.14 — one active destination, personal group distinct from business. */
+.looga-pro-sidebar .looga-pro-sidebar-footer a[aria-current=page]{background:#FF5C1A;color:#191919}
+.looga-pro-sidebar .looga-pro-sidebar-footer button{color:#f87171}
+.looga-pro-sidebar .looga-pro-sidebar-footer .lp-personal-caption{color:#a3a3a3;font-size:10px;letter-spacing:.08em;margin:0 0 4px 10px}
+@media(min-width:1101px){.looga-pro-sidebar[data-collapsed=true] .lp-personal-caption{display:none}}
+@media(min-width:768px) and (max-width:1100px){.looga-pro-sidebar .lp-personal-caption{display:none}}

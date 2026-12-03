@@ -19,7 +19,7 @@ async function main(){
    assert.equal(await link.getAttribute('href'),href)
    assert.equal(await link.getAttribute('aria-current'),href==='/events'?'page':null)
   }
-  assert.equal(await rail.getByRole('link',{name:'Mon compte',exact:true}).getAttribute('href'),'/settings')
+  assert.equal(await rail.getByRole('link',{name:'Mon compte',exact:true}).getAttribute('href'),'/account')
   assert.equal(await rail.getByRole('button',{name:'Déconnexion',exact:true}).isVisible(),true)
  }
  if(width<768){
@@ -85,6 +85,12 @@ async function main(){
  assert.equal(await page.getByText(/selon le modèle existant|données à rapprocher avant affichage/i).count(),0)
 
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
+ const identity=page.locator('.dash-fintech-identity')
+ assert.equal(await identity.getByRole('heading',{name:'CI Personnel',exact:true}).count(),1)
+ assert.equal(await identity.getByRole('link',{name:'Mon compte',exact:true}).getAttribute('href'),'/account')
+ assert.equal(await identity.getByRole('link',{name:'Paramètres de l’organisation',exact:true}).getAttribute('href'),'/settings')
+ assert.equal(await identity.getByRole('link',{name:'Mon compte',exact:true}).innerText(),'CP')
+ assert.ok((await identity.getByRole('link',{name:'Paramètres de l’organisation',exact:true}).innerText()).includes('Organisation CI'))
  const refresh=page.getByRole('button',{name:'Actualiser',exact:true})
  await refresh.waitFor({state:'visible'})
  const stamp=page.locator('.dash-refresh-bar time')
@@ -200,7 +206,8 @@ async function main(){
  assert.equal(await page.locator('.pro-dashboard').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
  await page.screenshot({path:path.join(out,width+'-dashboard.png'),fullPage:true})
  assert.equal(await page.getByText(/scénarios de test|données fictives|prévisualisation isolée/i).count(),0)
- await page.goto(origin+'/account',{waitUntil:'networkidle'})
+ await page.locator('.dash-fintech-identity').getByRole('link',{name:'Mon compte',exact:true}).click()
+ await page.waitForURL('**/account')
  await page.getByRole('heading',{name:'Mon compte',exact:true}).waitFor()
  await page.getByRole('heading',{name:'CI Personnel',exact:true}).waitFor()
  assert.equal(await page.locator('.account-avatar').innerText(),'CP')
@@ -211,7 +218,22 @@ async function main(){
  assert.equal(await page.locator('.pro-account').getByRole('button',{name:'Se déconnecter',exact:true}).isVisible(),true)
  assert.equal(await page.locator('.pro-account').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
  await page.screenshot({path:path.join(out,width+'-account.png'),fullPage:true})
- await page.goto(origin+'/settings',{waitUntil:'networkidle'})
+ if(width<768)await mobile.click()
+ const personal=rail.getByRole('group',{name:'Compte personnel'})
+ const accountLink=personal.getByRole('link',{name:'Mon compte',exact:true})
+ const settingsLink=nav.getByRole('link',{name:'Paramètres',exact:true})
+ assert.equal(await accountLink.getAttribute('aria-current'),'page')
+ assert.equal(await settingsLink.getAttribute('aria-current'),null)
+ assert.equal(await accountLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+ await settingsLink.click()
+ await page.waitForURL('**/settings')
+ if(width<768){await nav.waitFor({state:'hidden'});await mobile.click()}
+ assert.equal(await accountLink.getAttribute('aria-current'),null)
+ assert.equal(await settingsLink.getAttribute('aria-current'),'page')
+ assert.equal(await settingsLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+ assert.equal(await personal.getByRole('button',{name:'Déconnexion',exact:true}).evaluate(el=>getComputedStyle(el).color),'rgb(248, 113, 113)')
+ if(width<768){await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'})}
+
  const settings=page.locator('.pro-settings')
  await settings.getByRole('heading',{name:'Organisation CI',exact:true}).waitFor()
  assert.equal(await settings.locator('form').count(),0)

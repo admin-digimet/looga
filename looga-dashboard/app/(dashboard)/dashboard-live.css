@@ -440,3 +440,11 @@
 .pro-dashboard .dash-skeleton-panel:is([data-kind=header],[data-kind=finance]) .dash-skeleton-line{background:#444}
 @keyframes dash-skeleton-pulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.pro-dashboard .dash-skeleton-line{animation:none}}
+
+/* MOB.06.14 — distinct personal and professional identities. */
+.pro-dashboard .dash-fintech-avatar{overflow:hidden;text-decoration:none;flex:none;min-width:44px;min-height:44px}
+.pro-dashboard .dash-fintech-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.pro-dashboard .dash-fintech-copy{min-width:0;flex:1;overflow-wrap:anywhere}
+.pro-dashboard .dash-fintech-copy h1{white-space:normal;overflow-wrap:anywhere}
+.pro-dashboard .dash-organization-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:#ff9a6b;font-size:13px;font-weight:600;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
+.pro-dashboard .dash-organization-link:hover{text-decoration:underline}
