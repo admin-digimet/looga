@@ -4,8 +4,9 @@ const out=process.env.RECIPE_OUTPUT||'recipe-output',origin=process.env.RECIPE_O
 async function main(){
  fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true}),report=[]
  try{
- for(const width of [360,390,768,1024,1440]){
- const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1}),errors=[]
+ for(const width of [320,360,390,430,768,1024,1280,1440,1920]){
+ const navigationOnly=[320,430,1280,1920].includes(width)
+ const page=await browser.newPage({viewport:{width,height:width===320?640:900},deviceScaleFactor:1}),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  try{
  await page.goto(origin+'/events',{waitUntil:'networkidle'})
@@ -14,6 +15,13 @@ async function main(){
  const mobile=rail.locator('.lp-mobile-toggle'),toggle=rail.locator('.lp-rail-toggle')
  const railWidth=async()=>Math.round((await rail.boundingBox()).width)
  const verify=async()=>{
+  assert.equal(await rail.locator('a[aria-current="page"]').count(),1)
+  assert.equal(await rail.getByRole('link',{name:'Looga Pro — Accueil',exact:true}).getAttribute('href'),'/')
+  const eventLink=nav.getByRole('link',{name:'Événements',exact:true})
+  assert.equal(await eventLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+  await eventLink.hover()
+  assert.equal(await eventLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
+  assert.ok(await eventLink.evaluate(el=>el.getBoundingClientRect().height>=44))
   for(const [label,href] of [['Vue d’ensemble','/'],['Événements','/events'],['Mon équipe','/team'],['Reversements','/payouts'],['Paramètres','/settings']]){
    const link=nav.getByRole('link',{name:label,exact:true})
    assert.equal(await link.getAttribute('href'),href)
@@ -35,6 +43,7 @@ async function main(){
   await mobile.click()
   const drawer=rail.getByRole('dialog',{name:'Menu organisateur'})
   await drawer.waitFor({state:'visible'})
+  await page.waitForFunction(()=>document.querySelector('.looga-pro-content')?.inert===true)
   assert.equal(await main.evaluate(el=>el.inert),true)
   assert.equal(await main.evaluate(el=>getComputedStyle(el).overflowY),'hidden')
   // Visibility alone does not guarantee the CSS entrance animation has finished.
@@ -43,6 +52,14 @@ async function main(){
   assert.ok(drawerBox&&drawerBox.width<width&&Math.abs(drawerBox.x)<0.5, 'Drawer geometry after animation: '+JSON.stringify(drawerBox))
 
   assert.equal((await rail.boundingBox()).height,topBefore.height)
+  const first=drawer.getByRole('button',{name:'Fermer le menu latéral'}),last=drawer.getByRole('button',{name:'Déconnexion',exact:true})
+  await first.focus();await page.keyboard.press('Shift+Tab')
+  assert.equal(await last.evaluate(el=>document.activeElement===el),true)
+  await page.keyboard.press('Tab')
+  assert.equal(await first.evaluate(el=>document.activeElement===el),true)
+  // A vertical gesture must not accidentally dismiss the menu.
+  await drawer.evaluate(el=>{const start=new Touch({identifier:2,target:el,clientX:150,clientY:200}),end=new Touch({identifier:2,target:el,clientX:60,clientY:340});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[start]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,changedTouches:[end]}))})
+  assert.equal(await drawer.isVisible(),true)
   await drawer.getByRole('button',{name:'Fermer le menu latéral'}).click()
   await drawer.waitFor({state:'hidden'})
   await page.waitForFunction(()=>document.querySelector('.looga-pro-content')?.inert===false)
@@ -67,6 +84,21 @@ async function main(){
   }
  }
 
+ // Real navigation and browser history, including an open drawer during Back.
+ if(width<768){await mobile.click();await nav.waitFor({state:'visible'})}
+ await rail.getByRole('link',{name:'Mon compte',exact:true}).click()
+ await page.waitForURL('**/account')
+ await page.getByRole('heading',{name:'Mon compte',exact:true}).waitFor()
+ if(width<768){await nav.waitFor({state:'hidden'});await mobile.click();await nav.waitFor({state:'visible'})}
+ assert.equal(await rail.locator('a[aria-current="page"]').count(),1)
+ assert.equal(await rail.getByRole('link',{name:'Mon compte',exact:true}).getAttribute('aria-current'),'page')
+ await page.goBack();await page.waitForURL('**/events')
+ await page.getByRole('heading',{name:'Mes événements',exact:true}).waitFor()
+ if(width<768){await nav.waitFor({state:'hidden'});await page.waitForFunction(()=>document.querySelector('.looga-pro-content')?.inert===false);await mobile.click();await nav.waitFor({state:'visible'})}
+ await verify()
+ if(width<768){await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});await page.waitForFunction(()=>document.querySelector('.looga-pro-content')?.inert===false)}
+ assert.equal(await page.locator('.looga-pro-shell').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+ if(navigationOnly){assert.deepEqual(errors,[]);await page.screenshot({path:path.join(out,width+'-navigation.png'),fullPage:true});report.push({width,scope:'navigation',status:'passed'});continue}
  await page.getByRole('heading',{name:'CI Festival',exact:true}).waitFor()
  assert.equal(await page.locator('.real-event-card').count(),2)
  assert.equal(await page.locator('.real-create').getAttribute('href'),'/events/new')
