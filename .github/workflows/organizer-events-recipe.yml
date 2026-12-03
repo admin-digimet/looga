@@ -140,11 +140,11 @@ jobs:
           set -o pipefail
           node lib/events/bundle-map.cjs
           # Rebuild the exact previous production sources with the same CI adapters.
-          for f in 'app/(dashboard)/loading.tsx' 'app/(dashboard)/error.tsx' components/layout/hybrid-navigation.css; do
-            git show "5549c51f380fedbad16c4198f66f95bd49c22feb:looga-dashboard/$f" > "$f"
+          for f in 'app/(dashboard)/page.tsx' components/dashboard/DashboardLiveVisual.tsx components/dashboard/DashboardLiveHeader.tsx; do
+            git show "866303f0c3c490314bd96c9557320d98e29a0bfe:looga-dashboard/$f" > "$f"
           done
           LOOGA_BUNDLE_PHASE=baseline LOOGA_BUNDLE_MAP_DIR="$RUNNER_TEMP/lighthouse-output/bundles/baseline" npm run build 2>&1 | tee "$RUNNER_TEMP/lighthouse-baseline-build.log"
-          for f in 'app/(dashboard)/loading.tsx' 'app/(dashboard)/error.tsx' components/layout/hybrid-navigation.css; do
+          for f in 'app/(dashboard)/page.tsx' components/dashboard/DashboardLiveVisual.tsx components/dashboard/DashboardLiveHeader.tsx; do
             git show "HEAD:looga-dashboard/$f" > "$f"
           done
           rm -rf .next
