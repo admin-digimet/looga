@@ -8,6 +8,7 @@ on:
       - 'looga-dashboard/hooks/wallet/**'
       - 'looga-dashboard/lib/wallet/**'
       - 'looga-dashboard/tests/wallet-*.cjs'
+      - 'looga-dashboard/tests/wallet-provider-probe.txt'
       - '.github/workflows/organizer-wallet-recipe.yml'
       - '.github/workflows/organizer-dashboard-recipe.yml'
       - '.github/workflows/organizer-events-recipe.yml'
@@ -47,6 +48,11 @@ jobs:
         run: |
           node --test tests/wallet-adapter.cjs tests/wallet-selectors.cjs
           ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/wallet/adapter.ts lib/wallet/selectors.ts lib/wallet/formatters.ts
+      - name: Verify R23.04 provider and hook
+        working-directory: looga-dashboard
+        run: |
+          node --test tests/wallet-provider.cjs
+          ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/wallet/provider.ts hooks/wallet/useWallet.ts
       - name: Install isolated browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/wallet-browser-deps" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
@@ -64,6 +70,9 @@ jobs:
         run: |
           set -euo pipefail
           export NODE_PATH="$RUNNER_TEMP/wallet-browser-deps/node_modules"
+          probe='app/(dashboard)/wallet-preview/provider-probe'
+          mkdir -p "$probe"
+          cp tests/wallet-provider-probe.txt "$probe/page.tsx"
           for flag in 0 1; do
             phase="dev-$flag"
             expect=blocked
@@ -82,6 +91,7 @@ jobs:
             wait "$pid" 2>/dev/null || true
             trap - EXIT
           done
+          rm -rf "$probe"
       - name: Production build with opt-in flag and isolated adapters
         working-directory: looga-dashboard
         run: |

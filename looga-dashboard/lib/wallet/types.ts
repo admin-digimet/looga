@@ -91,6 +91,7 @@ export interface WalletTransaction {
   source: string
 }
 export interface WalletSnapshot {
+  source: 'preview'
   balance: WalletBalance
   payouts: readonly WalletPayoutView[]
   transactions: readonly WalletTransaction[]

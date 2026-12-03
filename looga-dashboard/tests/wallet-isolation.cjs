@@ -53,7 +53,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01–R23.03 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.04 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -73,6 +73,10 @@ test('R23.01–R23.03 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/lib/wallet/formatters.ts',
     'looga-dashboard/tests/wallet-adapter.cjs',
     'looga-dashboard/tests/wallet-selectors.cjs',
+    'looga-dashboard/lib/wallet/provider.ts',
+    'looga-dashboard/hooks/wallet/useWallet.ts',
+    'looga-dashboard/tests/wallet-provider.cjs',
+    'looga-dashboard/tests/wallet-provider-probe.txt',
   ].sort()
   const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
@@ -107,7 +111,7 @@ test('R23.02 exact incremental perimeter and pure contracts', () => {
 test('R23.03 exact incremental perimeter and isolated financial selectors', () => {
   const base = 'd8d61c639bb2e52d3ccfa157103dcd1ecc6f5978'
   const expected = [".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/lib/wallet/adapter.ts","looga-dashboard/lib/wallet/formatters.ts","looga-dashboard/lib/wallet/selectors.ts","looga-dashboard/tests/wallet-adapter.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-selectors.cjs"].sort()
-  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'2ca5bf9594f36a51c6dd00adc91940172cf17048'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
   for (const name of ['adapter.ts','selectors.ts','formatters.ts']) {
     const source = fs.readFileSync(path.join(root,'looga-dashboard/lib/wallet',name),'utf8')
@@ -121,4 +125,19 @@ test('R23.03 exact incremental perimeter and isolated financial selectors', () =
       }
     }
   }
+})
+
+
+test('R23.04 exact perimeter and provider has no real transport or persistence', () => {
+  const base = '2ca5bf9594f36a51c6dd00adc91940172cf17048'
+  const expected = [".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/hooks/wallet/useWallet.ts","looga-dashboard/lib/wallet/provider.ts","looga-dashboard/lib/wallet/types.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-provider.cjs"].sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  for (const name of ['lib/wallet/provider.ts','hooks/wallet/useWallet.ts']) {
+    const source = fs.readFileSync(path.join(root,'looga-dashboard',name),'utf8')
+    assert.doesNotMatch(source, /\bfetch\s*\(|\/api\/|supabase|geniuspay|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|axios|computeOrganizerBalance/i)
+    const ast = ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true)
+    for (const node of ast.statements) if (ts.isImportDeclaration(node)) assert.ok(['react','./adapter','./types','./validation','../../lib/wallet/provider','../../lib/wallet/types'].includes(node.moduleSpecifier.text))
+  }
+  assert.equal(fs.existsSync(path.join(route,'provider-probe')),false)
 })

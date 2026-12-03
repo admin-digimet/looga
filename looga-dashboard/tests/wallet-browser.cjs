@@ -56,6 +56,48 @@ async function run() {
       await context.close()
     }
     if(mode==='enabled') {
+      // CI-only probe: real React hook with deferred, in-memory transport.
+      const context = await browser.newContext()
+      const forbidden = [], errors = []
+      await context.route('**/*', async route => {
+        const url = new URL(route.request().url())
+        if (url.origin !== origin || /^\/api\//.test(url.pathname)) {
+          forbidden.push(url.pathname)
+          return route.abort()
+        }
+        return route.continue()
+      })
+      const page = await context.newPage()
+      page.on('pageerror', e=>errors.push(e.message))
+      await page.goto(origin+'/wallet-preview/provider-probe',{waitUntil:'networkidle'})
+      const value = name => page.getByTestId(name)
+      const wait = async (name,expected) => page.waitForFunction(([name,expected])=>document.querySelector('[data-testid="'+name+'"]')?.textContent===expected,[name,String(expected)])
+      const click = name => page.getByRole('button',{name,exact:true}).click()
+      const count = async () => Number(await value('count').innerText())
+      const next = async action => { const n=await count(); await click(action); await page.waitForFunction(n=>Number(document.querySelector('[data-testid="count"]')?.textContent)>n,n) }
+      const storage = () => page.evaluate(()=>JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()]))
+      await page.waitForFunction(()=>Number(document.querySelector('[data-testid="count"]')?.textContent)>0)
+      const before=await storage()
+      await wait('state','loading');await wait('amount','none')
+      await click('Resolve 1000');await wait('state','ready');await wait('amount',1000);await wait('source','preview')
+      await next('Refresh');await wait('state','refreshing');await wait('amount',1000)
+      await next('Refresh');await click('Resolve 2000');await wait('state','ready');await wait('amount',2000)
+      await click('Resolve aborted');await wait('amount',2000)
+      await next('Refresh');await click('Network error');await wait('state','unavailable');await wait('amount',2000)
+      await next('Refresh');await click('Malformed');await wait('state','unavailable');await wait('amount',2000)
+      await next('Switch identity');await wait('state','loading');await wait('amount','none');await wait('source','none')
+      await click('Resolve 1000');await wait('state','ready');await wait('amount',1000)
+      await next('Refresh');await click('Deny response');await wait('state','restricted');await wait('amount','none')
+      await next('Refresh');await click('Revoke');await wait('state','restricted');await wait('amount','none')
+      await click('Resolve aborted');await wait('amount','none')
+      await next('Regrant');await wait('state','loading');await wait('amount','none')
+      await click('Malformed');await wait('state','unavailable');await wait('amount','none')
+      assert.equal(await storage(),before)
+      assert.deepEqual(forbidden,[]);assert.deepEqual(errors,[])
+      report.push({phase,scenario:'provider-hook-isolation',status:'passed',financialRequests:0,externalRequests:0})
+      await context.close()
+    }
+    if(mode==='enabled') {
       const context=await browser.newContext()
       await context.addCookies([{name:'ci-signed-out',value:'1',url:origin}])
       const page=await context.newPage()

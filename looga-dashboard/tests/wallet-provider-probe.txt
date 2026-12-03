@@ -1,0 +1,42 @@
+'use client'
+// CI ONLY: copied to a disposable development route, never included in production.
+import { useMemo, useRef, useState } from 'react'
+import { createPreviewWalletProvider } from '@/lib/wallet/provider'
+import type { WalletTransportResult } from '@/lib/wallet/provider'
+import { useWallet } from '@/hooks/wallet/useWallet'
+
+type Pending = { identity: string; signal: AbortSignal; resolve: (result: WalletTransportResult) => void; reject: (reason: Error) => void }
+const payload = (amount: number) => ({ balance: { revenue_total: amount, paid_out: 0, locked: 0, available: amount }, requests: [] })
+export default function WalletProviderProbe() {
+  const requests = useRef<Pending[]>([])
+  const [count, setCount] = useState(0)
+  const [identity, setIdentity] = useState('scope-a')
+  const [authorized, setAuthorized] = useState(true)
+  const provider = useMemo(() => createPreviewWalletProvider((identity, signal) => new Promise((resolve, reject) => {
+    requests.current.push({ identity, signal, resolve, reject })
+    setCount(requests.current.length)
+  }), () => '2026-12-03T12:00:00Z'), [])
+  const { state, refresh } = useWallet(identity, authorized, provider)
+  const data = state.state === 'ready' ? state.data : state.state === 'refreshing' || state.state === 'unavailable' ? state.previous : undefined
+  const amount = data?.balance.state === 'available' ? data.balance.value.grossAvailable : null
+  const latest = () => requests.current[requests.current.length - 1]
+  const complete = (amount: number) => latest()?.resolve({ kind: 'ok', payload: payload(amount) })
+  return <main>
+    <h1>Test CI fournisseur simulé</h1>
+    <output data-testid="state">{state.state}</output>
+    <output data-testid="amount">{amount === null ? 'none' : amount}</output>
+    <output data-testid="source">{data?.source ?? 'none'}</output>
+    <output data-testid="count">{count}</output>
+    <output data-testid="identity">{identity}</output>
+    <button onClick={() => complete(1000)}>Resolve 1000</button>
+    <button onClick={() => complete(2000)}>Resolve 2000</button>
+    <button onClick={() => latest()?.resolve({kind:'ok',payload:{bad:true}})}>Malformed</button>
+    <button onClick={() => latest()?.reject(Error('test network'))}>Network error</button>
+    <button onClick={() => latest()?.resolve({kind:'restricted'})}>Deny response</button>
+    <button onClick={() => requests.current.filter(r=>r.signal.aborted).forEach(r=>r.resolve({kind:'ok',payload:payload(9999)}))}>Resolve aborted</button>
+    <button onClick={refresh}>Refresh</button>
+    <button onClick={() => setIdentity(s=>s==='scope-a'?'scope-b':'scope-a')}>Switch identity</button>
+    <button onClick={() => setAuthorized(false)}>Revoke</button>
+    <button onClick={() => setAuthorized(true)}>Regrant</button>
+  </main>
+}
