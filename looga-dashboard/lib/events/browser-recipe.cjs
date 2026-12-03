@@ -119,10 +119,10 @@ async function main(){
  assert.equal(await page.locator('.dash-fintech-header').count(),1)
  const identity=page.locator('.dash-fintech-identity')
  assert.equal(await identity.getByRole('heading',{name:'CI Personnel',exact:true}).count(),1)
- assert.equal(await identity.getByRole('link',{name:'Mon compte',exact:true}).getAttribute('href'),'/account')
- assert.equal(await identity.getByRole('link',{name:'Paramètres de l’organisation',exact:true}).getAttribute('href'),'/settings')
- assert.equal(await identity.getByRole('link',{name:'Mon compte',exact:true}).innerText(),'CP')
- assert.ok((await identity.getByRole('link',{name:'Paramètres de l’organisation',exact:true}).innerText()).includes('Organisation CI'))
+ assert.equal(await identity.getByRole('link',{name:'CP — Mon compte',exact:true}).getAttribute('href'),'/account')
+ assert.equal(await identity.getByRole('link',{name:'Organisation CI — Paramètres de l’organisation',exact:true}).getAttribute('href'),'/settings')
+ assert.equal(await identity.getByRole('link',{name:'CP — Mon compte',exact:true}).innerText(),'CP')
+ assert.ok((await identity.getByRole('link',{name:'Organisation CI — Paramètres de l’organisation',exact:true}).innerText()).includes('Organisation CI'))
  const refresh=page.getByRole('button',{name:'Actualiser',exact:true})
  await refresh.waitFor({state:'visible'})
  const stamp=page.locator('.dash-refresh-bar time')
@@ -225,7 +225,7 @@ async function main(){
  await page.getByText('Revenus nets indisponibles',{exact:true}).waitFor()
  await metrics.getByRole('button',{name:'Chiffre d’affaires',exact:true}).click()
 
- const bell=page.getByRole('button',{name:'Ouvrir les notifications',exact:true})
+ const bell=page.getByRole('button',{name:/^\d+ alertes détectées — Ouvrir les notifications$/})
  await bell.click()
  const notices=page.getByRole('dialog',{name:'Notifications',exact:true})
  await notices.waitFor({state:'visible'})
@@ -238,7 +238,7 @@ async function main(){
  assert.equal(await page.locator('.pro-dashboard').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
  await page.screenshot({path:path.join(out,width+'-dashboard.png'),fullPage:true})
  assert.equal(await page.getByText(/scénarios de test|données fictives|prévisualisation isolée/i).count(),0)
- await page.locator('.dash-fintech-identity').getByRole('link',{name:'Mon compte',exact:true}).click()
+ await page.locator('.dash-fintech-identity').getByRole('link',{name:'CP — Mon compte',exact:true}).click()
  await page.waitForURL('**/account')
  await page.getByRole('heading',{name:'Mon compte',exact:true}).waitFor()
  await page.getByRole('heading',{name:'CI Personnel',exact:true}).waitFor()
@@ -476,7 +476,7 @@ async function main(){
    await page.context().addCookies([{name:'ci-dashboard-scenario',value:scenario.id,url:origin}])
    const response=await page.goto(origin+'/',{waitUntil:'networkidle'})
    assert.equal(response.status(),200)
-   const dashboard=page.locator('.pro-dashboard'),panel=dashboard.locator('.dash-slot-alerts'),bell=dashboard.getByRole('button',{name:'Ouvrir les notifications',exact:true}),activity=dashboard.locator('.dash-slot-activity')
+   const dashboard=page.locator('.pro-dashboard'),panel=dashboard.locator('.dash-slot-alerts'),bell=dashboard.getByRole('button',{name:/^\d+ alertes détectées — Ouvrir les notifications$/}),activity=dashboard.locator('.dash-slot-activity')
    await activity.getByRole('heading',{name:'Activité récente',exact:true}).waitFor()
    assert.equal(await bell.locator('.dash-bell-count').count(),scenario.alerts?1:0)
    if(scenario.alerts)assert.equal(await bell.locator('.dash-bell-count').innerText(),String(scenario.alerts))
@@ -739,7 +739,60 @@ async function main(){
     await page.addScriptTag({path:axePath})
     const result=await page.evaluate(async()=>{const r=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}})
     const geometry=await page.locator(selector).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}))
-    const targets=await page.locator(selector).evaluate(el=>Array.from(el.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),summary')).filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==='visible').map(n=>({name:n.getAttribute('aria-label')||n.textContent?.trim()||n.getAttribute('placeholder')||n.tagName,width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})))
+    const targets=await page.locator(selector).evaluate(el=>Array.from(el.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),summary')).filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==='visible'&&!n.closest('details:not([open]) .real-menu')&&n.getAttribute('type')!=='hidden').map(n=>({name:n.getAttribute('aria-label')||n.textContent?.trim()||n.getAttribute('placeholder')||n.getAttribute('title')||n.tagName,width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})))
+    const checks=[]
+    if(width<768){
+     const trigger=page.locator('.lp-mobile-toggle'),panel=page.locator('#lp-navigation-content')
+     assert.equal(await trigger.getAttribute('aria-controls'),'lp-navigation-content')
+     assert.equal(await trigger.getAttribute('aria-expanded'),'false')
+     assert.equal(await panel.count(),1)
+     await trigger.click();await panel.waitFor({state:'visible'})
+     assert.equal(await panel.getAttribute('role'),'dialog')
+     assert.equal(await panel.getAttribute('aria-modal'),'true')
+     assert.equal(await trigger.getAttribute('aria-expanded'),'true')
+     const openAudit=await page.evaluate(async()=>{const x=await window.axe.run(document,{runOnly:{type:'rule',values:['aria-valid-attr-value']}});return {violations:x.violations.map(v=>v.id),incomplete:x.incomplete.map(v=>v.id)}})
+     checks.push({kind:'mobile-menu-aria',...openAudit})
+     assert.deepEqual(openAudit.violations,[])
+     await page.keyboard.press('Escape');await panel.waitFor({state:'hidden'})
+     assert.equal(await trigger.getAttribute('aria-expanded'),'false')
+    }
+    if(route==='/events'){
+     const menus=page.locator('.real-actions details')
+     for(let i=0;i<await menus.count();i++){
+      const menu=menus.nth(i),summary=menu.locator('summary')
+      await summary.click()
+      assert.equal(await menu.getAttribute('open'),'')
+      const actions=menu.locator('.real-menu :is(a,button)')
+      assert.equal(await actions.count(),2)
+      for(let j=0;j<await actions.count();j++){
+       const action=actions.nth(j);assert.ok(await action.isVisible())
+       const rect=await action.boundingBox(),name=await action.getAttribute('title')||await action.innerText()
+       checks.push({kind:'open-event-menu',name,rect})
+       assert.ok(rect&&rect.width>=44&&rect.height>=44,JSON.stringify({name,rect}))
+      }
+      await menu.getByRole('button',{name:'Supprimer',exact:true}).click()
+      for(const label of ['Confirmer','Annuler']){
+       const rect=await menu.getByRole('button',{name:label,exact:true}).boundingBox()
+       checks.push({kind:'delete-confirmation',name:label,rect})
+       assert.ok(rect&&rect.width>=44&&rect.height>=44,JSON.stringify({label,rect}))
+      }
+      await menu.getByRole('button',{name:'Annuler',exact:true}).click()
+      await summary.click()
+     }
+     const contrast=await page.locator('.real-counts i,.real-placeholder').evaluateAll(nodes=>{
+      const lum=color=>{const c=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+      return nodes.map(n=>{const css=getComputedStyle(n),a=lum(css.color),b=lum(css.backgroundColor);return {text:n.textContent,foreground:css.color,background:css.backgroundColor,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),decorative:n.getAttribute('aria-hidden')==='true'}})
+     })
+     checks.push({kind:'decorative-contrast',contrast})
+     assert.ok(contrast.every(x=>x.decorative&&x.ratio>=4.5),JSON.stringify(contrast))
+    }
+    if(route==='/'){
+     const labels=await page.locator('.dash-fintech-avatar,.dash-organization-link,#dash-notifications-trigger').evaluateAll(nodes=>nodes.map(n=>({selector:n.className,text:n.textContent.trim(),label:n.getAttribute('aria-label')})))
+     checks.push({kind:'accessible-labels',labels})
+     assert.ok(labels[0].label.includes('CP')&&labels[1].label.includes('Organisation CI')&&labels[2].label.includes('1 alertes détectées'))
+     if(width>=768){const rect=await page.locator('.dash-upcoming-desktop-link').boundingBox();checks.push({kind:'upcoming-link',rect});assert.ok(rect&&rect.width>=44&&rect.height>=44)}
+    }
+    console.log('A11Y_TARGETED '+JSON.stringify({width,route,checks}))
     const headings=await page.locator(selector).locator('h1,h2,h3').allTextContents()
     const item={route,...result,geometry,targets,headings,lab:await page.evaluate(()=>window.__lab)}
     audit.push(item)
@@ -751,7 +804,7 @@ async function main(){
     await page.setViewportSize({width,height:width===320?640:900})
    }
    await page.goto(origin+'/',{waitUntil:'networkidle'})
-   const bell=page.getByRole('button',{name:'Ouvrir les notifications',exact:true})
+   const bell=page.getByRole('button',{name:/^\d+ alertes détectées — Ouvrir les notifications$/})
    await bell.focus();await page.keyboard.press('Enter')
    const dialog=page.getByRole('dialog',{name:'Notifications',exact:true})
    await dialog.waitFor({state:'visible'})

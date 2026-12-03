@@ -450,3 +450,6 @@
 .pro-dashboard .dash-organization-link:hover{text-decoration:underline}
 
 .pro-dashboard .dash-personal-name{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:inherit;text-decoration:none;overflow-wrap:anywhere}.pro-dashboard .dash-personal-name:hover{text-decoration:underline}.pro-dashboard .dash-personal-name:focus-visible{outline:2px solid #FFB38F;outline-offset:2px}
+
+/* MOB.07.07.02: keep mobile hiding rule; increase desktop link hit area. */
+@media(min-width:768px){.pro-dashboard .dash-upcoming-desktop-link{display:inline-flex;align-items:center;min-height:44px;min-width:44px}}
