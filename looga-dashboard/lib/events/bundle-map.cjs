@@ -12,7 +12,7 @@ const plugin=`webpack(config, {isServer}) {
           const path = require('node:path')
           const out=process.env.LOOGA_BUNDLE_MAP_DIR!
           fs.mkdirSync(out,{recursive:true})
-          const json=stats.toJson({all:false,assets:true,chunks:true,chunkModules:true,modules:true,nestedModules:true,ids:true,entrypoints:true,modulesSpace:Infinity,chunkModulesSpace:Infinity,nestedModulesSpace:Infinity})
+          const json=stats.toJson({all:false,assets:true,chunks:true,chunkModules:true,modules:true,nestedModules:true,ids:true,entrypoints:true,modulesSpace:Infinity,chunkModulesSpace:Infinity,nestedModulesSpace:Infinity,groupModulesByAttributes:false,groupModulesByCacheStatus:false,groupModulesByExtension:false,groupModulesByLayer:false,groupModulesByPath:false,groupModulesByType:false,groupModulesByOrigin:false})
           fs.writeFileSync(path.join(out,'webpack-client.json'),JSON.stringify(json))
           const flatten=(modules:any[]):any[]=>modules.flatMap(m=>[...(m.name?[{name:m.name,size:m.size??0}]:[]),...flatten(m.modules??[]),...flatten(m.children??[])])
           const chunks=(json.chunks??[]).map((c:any)=>({id:c.id,files:c.files,initial:c.initial,modules:flatten(c.modules??[])}))

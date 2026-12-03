@@ -837,11 +837,18 @@ async function main(){
    assert.equal(await studio.getByRole('button',{name:'Publier maintenant',exact:true}).isDisabled(),true)
    if(width<768)await studio.getByRole('button',{name:'Ouvrir l’aperçu',exact:true}).click()
    else await studio.getByRole('button',{name:'Aperçu',exact:true}).click()
-   const preview=page.locator('.studio-device-frame .looga-event-theme:visible').first()
+   const preview=width<768?page.getByRole('dialog',{name:'Prévisualisation de l’événement'}).locator('.studio-device-frame .looga-event-theme').first():page.locator('.studio-device-frame .looga-event-theme:visible').first()
    await preview.waitFor()
    const theme=await preview.evaluate(el=>({accent:getComputedStyle(el).getPropertyValue('--looga-accent').trim(),bg:getComputedStyle(el).backgroundColor}))
    assert.equal(theme.accent.toUpperCase(),'#FF5C1A')
-   if(width<768)await page.getByRole('dialog',{name:'Prévisualisation de l’événement'}).getByRole('button',{name:'Fermer ×',exact:true}).click()
+   if(width<768){
+    const dialog=page.getByRole('dialog',{name:'Prévisualisation de l’événement'})
+    assert.equal(await dialog.evaluate(el=>el.open&&el.parentElement===document.body),true)
+    assert.equal(theme.bg,'rgb(19, 13, 28)')
+    await dialog.getByRole('button',{name:'Fermer ×',exact:true}).click()
+    await dialog.waitFor({state:'hidden'})
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Ouvrir l’aperçu')
+   }
    let post=0
    await page.route('**/api/events',async request=>{assert.equal(request.request().method(),'POST');const body=request.request().postDataJSON();assert.equal(body.title,'CI Création vérifiée');assert.equal(body.status,'draft');assert.equal(body.ticket_types[0].name,'Standard CI');post++;await request.fulfill({status:400,contentType:'application/json',body:'{"error":"CI sauvegarde interceptée"}'})})
    await studio.getByRole('button',{name:'Enregistrer en brouillon',exact:true}).click()

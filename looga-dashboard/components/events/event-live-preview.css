@@ -1,0 +1,10 @@
+/* V13: fixed logical device widths; scroll rather than squeeze breakpoints. */
+.studio-device-controls{display:flex;flex-wrap:wrap;gap:6px}
+.studio-device-controls button{min-height:48px}
+.studio-device-scroll{width:100%;min-width:0;max-height:72dvh;overflow:auto;overscroll-behavior:contain;background:#130D1C;border-radius:12px}
+.studio-device-frame{max-width:none;flex:none;margin-inline:auto;color:white}
+.studio-device-dialog{position:fixed;inset:0;margin:auto;width:min(98vw,1520px);max-width:none;max-height:96dvh;overflow:auto;border-radius:12px;background:#202020;color:white;padding:16px}
+.studio-device-dialog::backdrop{background:#000b}
+.studio-device-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.studio-device-dialog .studio-device-scroll{max-height:78dvh}
+@media(max-width:767px){.studio-device-dialog{width:100%;height:100dvh;max-height:none;border-radius:0;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}.studio-device-dialog .studio-device-scroll{max-height:76dvh}}

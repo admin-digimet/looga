@@ -1,6 +1,8 @@
 'use client'
 
 import '../../../packages/event-ui/styles/index.css'
+import './event-live-preview.css'
+import {createPortal} from 'react-dom'
 
 import * as React from 'react'
 import { useRef, useState, useEffect } from 'react'
@@ -63,10 +65,13 @@ function PreviewContent({ data, mode }: { data: LivePreviewProps; mode: Mode }) 
 export default function EventLivePreview(data: LivePreviewProps) {
  const [mode,setMode]=useState<Mode>('card')
  const [expanded,setExpanded]=useState(false)
+ const [mounted,setMounted]=useState(false)
+ useEffect(()=>{setMounted(true)},[])
  const dialog=useRef<HTMLDialogElement>(null)
  const trigger=useRef<HTMLElement|null>(null)
  const current=modes.find(m=>m.id===mode)!
- function openPreview(next:Mode=mode){trigger.current=document.activeElement as HTMLElement;setMode(next);setExpanded(true);if(dialog.current&&!dialog.current.open)dialog.current.showModal()}
+ function openPreview(next:Mode=mode){trigger.current=document.activeElement as HTMLElement;setMode(next);setExpanded(true)}
+ useEffect(()=>{if(expanded&&dialog.current&&!dialog.current.open)dialog.current.showModal()},[expanded,mounted])
  function closePreview(){setExpanded(false);trigger.current?.focus({preventScroll:true})}
  function choose(next:Mode){if(!expanded&&(next==='desktop'||next==='tablet'))openPreview(next);else setMode(next)}
  function controls(){return <div className="studio-device-controls" role="group" aria-label="Format de prévisualisation">{modes.map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} className={'btn btn-sm '+(mode===m.id?'btn-primary':'btn-outline !text-white !border-white/30')} onClick={()=>choose(m.id)}>{m.label}</button>)}</div>}
@@ -78,8 +83,8 @@ export default function EventLivePreview(data: LivePreviewProps) {
  {!expanded&&frame()}
  {!expanded&&<p className="my-2 text-xs text-[#D6D3D1]">{current.label} · {current.width} px · Fais défiler horizontalement si nécessaire.</p>}
  <button type="button" className="btn btn-outline !text-white !border-white/30 w-full mt-3" onClick={()=>openPreview()}>Agrandir l’aperçu</button>
- <dialog ref={dialog} onClose={closePreview} aria-label="Prévisualisation de l’événement" className="studio-live-dialog studio-device-dialog">
+ {mounted&&createPortal(<dialog ref={dialog} onClose={closePreview} aria-label="Prévisualisation de l’événement" className="studio-live-dialog studio-device-dialog">
  {expanded&&<><div className="studio-device-toolbar"><h2 className="text-lg font-bold">Live Studio</h2>{controls()}<button type="button" className="btn btn-outline !text-white !border-white/30" onClick={()=>dialog.current?.close()}>Fermer ×</button><p className="text-xs text-[#D6D3D1] w-full">{current.label} · {current.width} px · aperçu local, sans achat réel.</p></div>{frame()}</>}
- </dialog>
+ </dialog>,document.body)}
  </>
 }
