@@ -37,11 +37,15 @@ async function main(){
   await drawer.waitFor({state:'visible'})
   assert.equal(await main.evaluate(el=>el.inert),true)
   assert.equal(await main.evaluate(el=>getComputedStyle(el).overflowY),'hidden')
+  // Visibility alone does not guarantee the CSS entrance animation has finished.
+  await drawer.evaluate(async el=>{await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{})))})
   const drawerBox=await drawer.boundingBox()
-  assert.ok(drawerBox.width<width&&drawerBox.x===0)
+  assert.ok(drawerBox&&drawerBox.width<width&&Math.abs(drawerBox.x)<0.5, 'Drawer geometry after animation: '+JSON.stringify(drawerBox))
+
   assert.equal((await rail.boundingBox()).height,topBefore.height)
   await drawer.getByRole('button',{name:'Fermer le menu latéral'}).click()
   await drawer.waitFor({state:'hidden'})
+  await page.waitForFunction(()=>document.querySelector('.looga-pro-content')?.inert===false)
   assert.equal(await main.evaluate(el=>el.inert),false)
   await mobile.click();await drawer.waitFor({state:'visible'})
   await page.mouse.click(width-5,400);await drawer.waitFor({state:'hidden'})
