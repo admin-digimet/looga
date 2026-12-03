@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:dashboard": "node --test tests/dashboard-kpis.cjs tests/dashboard-periods.cjs tests/dashboard-series.cjs tests/dashboard-upcoming.cjs tests/dashboard-activity.cjs tests/dashboard-alerts.cjs tests/dashboard-actions.cjs tests/dashboard-onboarding.cjs"
