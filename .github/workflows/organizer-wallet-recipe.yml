@@ -19,7 +19,6 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
-      WALLET_OUTPUT: ${{ runner.temp }}/wallet-recipe-output
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Prepare report path
+        run: echo "WALLET_OUTPUT=$RUNNER_TEMP/wallet-recipe-output" >> "$GITHUB_ENV"
       - name: Install existing app dependencies
         working-directory: looga-dashboard
         run: npm ci --no-audit --no-fund
