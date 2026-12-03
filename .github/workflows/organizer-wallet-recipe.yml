@@ -9,6 +9,8 @@ on:
       - 'looga-dashboard/lib/wallet/**'
       - 'looga-dashboard/tests/wallet-*.cjs'
       - '.github/workflows/organizer-wallet-recipe.yml'
+      - '.github/workflows/organizer-dashboard-recipe.yml'
+      - '.github/workflows/organizer-events-recipe.yml'
   workflow_dispatch:
 permissions:
   contents: read
