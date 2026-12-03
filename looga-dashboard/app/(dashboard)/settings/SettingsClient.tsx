@@ -1,185 +1,69 @@
 'use client'
-
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { validateOrganizationName, validateLogoFile } from '../../../lib/dashboard/organization'
 
-interface Props {
-  initialName: string
-  initialLogoUrl: string | null
-  organizerId: string | undefined
+interface Props { initialName: string; initialLogoUrl: string | null; organizerId: string }
+
+function Logo({url,name,preview=false}:{url:string|null;name:string;preview?:boolean}){
+  return <div className="settings-logo">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {url?<img src={url} alt={preview?'Aperçu du logo':'Logo de l’organisation'}/>:Array.from(name.trim())[0]?.toUpperCase()||'O.'}
+  </div>
 }
-
-export default function SettingsClient({ initialName, initialLogoUrl, organizerId }: Props) {
-  const router = useRouter()
-  const [name, setName] = useState(initialName)
-  const [logoFile, setLogoFile] = useState<File | null>(null)
-  const [logoPreview, setLogoPreview] = useState<string | null>(initialLogoUrl)
-  const [saving, setSaving] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
-
-  function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setLogoFile(file)
-    setLogoPreview(URL.createObjectURL(file))
-  }
-
-  async function handleSave(e: React.FormEvent) {
+export default function SettingsClient({initialName,initialLogoUrl,organizerId}:Props){
+  const router=useRouter()
+  const [saved,setSaved]=useState({name:initialName,logo:initialLogoUrl})
+  const [editing,setEditing]=useState(false),[name,setName]=useState(initialName)
+  const [file,setFile]=useState<File|null>(null),[preview,setPreview]=useState<string|null>(null)
+  const [saving,setSaving]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false)
+  useEffect(()=>{if(!file){setPreview(null);return}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file])
+  function begin(){setName(saved.name);setFile(null);setError('');setSuccess(false);setEditing(true)}
+  function cancel(){setName(saved.name);setFile(null);setError('');setEditing(false)}
+  async function save(e:React.FormEvent){
     e.preventDefault()
-    if (name.trim().length < 2) {
-      setError('Le nom doit contenir au moins 2 caractères.')
-      return
-    }
-    if (!organizerId) {
-      setError('Organisation introuvable. Reconnecte-toi.')
-      return
-    }
-    setError(null)
-    setSaving(true)
-
-    try {
-      let logoUrl = initialLogoUrl
-
-      if (logoFile) {
-        const imageCompression = (await import('browser-image-compression')).default
-        const compressed = await imageCompression(logoFile, {
-          maxSizeMB: 0.5,
-          maxWidthOrHeight: 400,
-          useWebWorker: true,
-          fileType: 'image/webp',
-        })
-
-        const { createClient } = await import('@/lib/supabase/client')
-        const supabase = createClient()
-        const path = `org/${organizerId}/logo.webp`
-        const { error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(path, compressed, { upsert: true, contentType: 'image/webp' })
-
-        if (uploadError) {
-          setError("Erreur lors de l'upload du logo. Réessaie.")
-          setSaving(false)
-          return
-        }
-
-        const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path)
-        logoUrl = `${publicUrl}?t=${Date.now()}`
-        setLogoPreview(logoUrl)
+    if(saving)return
+    const clean=validateOrganizationName(name)
+    if(!clean){setError('Le nom doit contenir entre 2 et 120 caractères.');return}
+    setSaving(true);setError('');setSuccess(false)
+    try{
+      const patch:{name?:string;logo_url?:string}={}
+      if(clean!==saved.name)patch.name=clean
+      if(file){
+        const compress=(await import('browser-image-compression')).default
+        const image=await compress(file,{maxSizeMB:0.5,maxWidthOrHeight:400,useWebWorker:true,fileType:'image/webp'})
+        const {createClient}=await import('@/lib/supabase/client')
+        const storage=createClient().storage.from('avatars')
+        const path='org/'+organizerId+'/logo.webp'
+        const {error:uploadError}=await storage.upload(path,image,{upsert:true,contentType:'image/webp'})
+        if(uploadError)throw new Error('Impossible d’importer le logo. Réessaie.')
+        patch.logo_url=storage.getPublicUrl(path).data.publicUrl+'?t='+Date.now()
       }
-
-      const res = await fetch('/api/organizer', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), logo_url: logoUrl }),
-      })
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setError(data.error ?? 'Une erreur est survenue.')
-        return
+      if(Object.keys(patch).length){
+        const response=await fetch('/api/organizer',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)})
+        if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(typeof body.error==='string'?body.error:'Enregistrement impossible.')}
       }
-
-      setLogoFile(null)
-      setSuccess(true)
-      setTimeout(() => setSuccess(false), 3000)
-      router.refresh()
-    } catch {
-      setError('Une erreur est survenue. Réessaie.')
-    } finally {
-      setSaving(false)
-    }
+      setSaved({name:clean,logo:patch.logo_url??saved.logo});setFile(null);setEditing(false);setSuccess(true);router.refresh()
+    }catch(e){setError(e instanceof Error?e.message:'Une erreur est survenue. Réessaie.')}
+    finally{setSaving(false)}
   }
-
-  return (
-    <form onSubmit={handleSave} className="flex flex-col gap-6">
-      {error && (
-        <div className="alert alert-error text-sm py-2">
-          <span>{error}</span>
-          <button type="button" className="btn btn-ghost btn-xs ml-auto" onClick={() => setError(null)}>✕</button>
-        </div>
-      )}
-      {success && (
-        <div className="alert alert-success text-sm py-2">
-          <span>Paramètres enregistrés avec succès.</span>
-        </div>
-      )}
-
-      {/* Logo */}
-      <div className="card bg-base-200 border border-base-300">
-        <div className="card-body gap-4">
-          <h2 className="font-heading font-bold text-lg">Logo / Photo</h2>
-          <div className="flex items-center gap-6">
-            <div className="relative shrink-0">
-              <div className="w-24 h-24 rounded-2xl overflow-hidden bg-base-300 border border-base-300 flex items-center justify-center">
-                {logoPreview ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-3xl font-heading font-bold text-base-content/30">
-                    {(initialName[0] ?? 'O').toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="absolute -bottom-2 -right-2 btn btn-circle btn-xs btn-primary"
-                title="Changer le logo"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                  <circle cx="12" cy="13" r="4" />
-                </svg>
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={handleLogoChange}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium">Logo de ton organisation</p>
-              <p className="text-xs text-base-content/50">JPEG, PNG ou WebP · 2 Mo max · Carré recommandé</p>
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="btn btn-outline btn-sm w-fit mt-1"
-              >
-                Choisir une image
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Nom */}
-      <div className="card bg-base-200 border border-base-300">
-        <div className="card-body gap-4">
-          <h2 className="font-heading font-bold text-lg">Informations</h2>
-          <div className="form-control">
-            <div className="label"><span className="label-text font-medium">Nom de l&apos;organisation *</span></div>
-            <input
-              type="text"
-              className="input input-bordered w-full"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Mon Organisation"
-              required
-              minLength={2}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex justify-end">
-        <button type="submit" className="btn btn-primary min-w-36" disabled={saving}>
-          {saving ? <span className="loading loading-spinner loading-sm" /> : 'Enregistrer'}
-        </button>
-      </div>
-    </form>
-  )
+  return <>
+    <section className="settings-identity" aria-label="Identité professionnelle">
+      <Logo url={saved.logo} name={saved.name}/><h2>{saved.name||'Organisation'}</h2><p>Espace organisateur</p>
+    </section>
+    {success&&<p role="status" className="settings-success">Paramètres enregistrés avec succès.</p>}
+    <section className="settings-panel" aria-labelledby="settings-info">
+      <h2 id="settings-info">Identité de l’organisation</h2>
+      {error&&<p role="alert" className="settings-error">{error}</p>}
+      {editing?<form onSubmit={save}>
+        <label htmlFor="org-name">Nom de l’organisation</label>
+        <input id="org-name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={120} disabled={saving}/>
+        <div className="settings-logo-row"><Logo url={preview??saved.logo} name={name} preview/><div><label htmlFor="org-logo">Modifier le logo</label><p>JPEG, PNG ou WebP · 2 Mo max · Carré recommandé</p><input id="org-logo" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} onChange={e=>{const next=e.target.files?.[0];if(!next)return;const message=validateLogoFile(next.type,next.size);if(message){setError(message);e.target.value='';return}setError('');setFile(next)}}/></div></div>
+        <div className="settings-actions"><button type="button" onClick={cancel} disabled={saving}>Annuler</button><button type="submit" className="settings-primary" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div>
+      </form>:<>
+        <dl><div><dt>Nom de l’organisation</dt><dd>{saved.name||'Non renseigné'}</dd></div><div><dt>Logo</dt><dd>{saved.logo?'Logo renseigné':'Aucun logo renseigné'}</dd></div></dl>
+        <button type="button" onClick={begin}>Modifier</button>
+      </>}
+    </section>
+  </>
 }
