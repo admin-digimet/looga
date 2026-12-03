@@ -128,8 +128,19 @@ async function main(){
  assert.equal(await page.locator('.dash-situation-action svg').count(),1)
  assert.equal(await page.locator('.dash-situation-action').innerText(),'')
  assert.ok((await page.locator('.dash-adaptive-amount').innerText()).replace(/\s/g,'')==='1400')
- const chartTicks=await page.locator('.recharts-yAxis .recharts-cartesian-axis-tick-value').allTextContents()
- assert.ok(chartTicks.length>0&&chartTicks.every(x=>!/[KM]/.test(x)))
+ // Wait for the actual SVG labels after ResponsiveContainer mounts.
+ const ticks=page.locator('.dash-slot-chart svg text[data-revenue-axis-tick]')
+ await ticks.first().waitFor({state:'visible'})
+ const chartTicks=await ticks.evaluateAll(els=>els.map(el=>({value:Number(el.getAttribute('data-revenue-axis-tick')),label:el.textContent})))
+ assert.ok(chartTicks.length>=2,'Expected multiple rendered axis ticks: '+JSON.stringify(chartTicks))
+ const tickFormat=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:20})
+ for(const tick of chartTicks){
+  assert.ok(Number.isFinite(tick.value),'Invalid axis value: '+JSON.stringify(tick))
+  assert.equal(tick.label,tickFormat.format(tick.value),'Incorrect displayed axis value')
+  assert.ok(!/[KM]/.test(tick.label),'Unexpected abbreviated axis label')
+ }
+ assert.ok(chartTicks.some(t=>t.value>=1000),'Expected a thousands-scale axis tick')
+
 
 
  const periods=page.getByRole('group',{name:'Choisir la période'})
