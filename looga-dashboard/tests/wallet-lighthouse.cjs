@@ -31,7 +31,7 @@ const allowed=url=>{
   if(['data:','blob:','about:'].includes(u.protocol))return true
   return u.origin===origin&&!/^\/api(?:\/|$)/.test(u.pathname)&&!/\/payment(?:\/|$)/i.test(u.pathname)
 }
-async function preflight(){
+async function preflight(phase){
   const {chromium}=require('playwright')
   const browser=await chromium.launch({headless:true})
   const context=await browser.newContext()
@@ -50,6 +50,16 @@ async function preflight(){
       assert.equal(await wallet.getByTestId('wallet-privacy-toggle').getAttribute('aria-pressed'),'true')
       assert.equal(await wallet.getByTestId('wallet-gross').innerText(),'—')
       assert.equal(await wallet.getByRole('button',{name:'Retirer mes fonds',exact:true}).isDisabled(),true)
+      if(phase==='candidate'){
+        const scripts=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name).filter(u=>u.includes('/_next/static/')&&u.endsWith('.js')))
+        for(const url of new Set(scripts)){
+          assert.equal(allowed(url),true)
+          const response=await context.request.get(url)
+          assert.ok(response.ok())
+          assert.doesNotMatch(await response.text(),/wallet-withdrawal-title|wallet-journal-results|wallet-payout-card|wallet-analysis-ring/,'Rich financial renderer loaded before any data: '+url)
+        }
+        console.log('WALLET_INITIAL_CHUNKS '+JSON.stringify({tab:tabs[i],scripts}))
+      }
     }
     assert.deepEqual(forbidden,[])
     assert.deepEqual(errors,[])
@@ -59,7 +69,7 @@ async function measure(phase){
   assert.ok(['baseline','candidate'].includes(phase))
   assert.ok(out)
   fs.mkdirSync(out,{recursive:true})
-  await preflight()
+  await preflight(phase)
   const deps=process.env.LIGHTHOUSE_DEPS
   const {default:lighthouse}=await import(pathToFileURL(path.join(deps,'lighthouse/core/index.js')).href)
   const {launch}=await import(pathToFileURL(path.join(deps,'chrome-launcher/dist/index.js')).href)

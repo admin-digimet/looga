@@ -119,6 +119,7 @@ test('R23.01–R23.19 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/components/wallet/WalletPrivacyProvider.tsx',
     'looga-dashboard/components/wallet/WalletPrivacyToggle.tsx',
     'looga-dashboard/components/wallet/WalletPrivacyPanels.tsx',
+    'looga-dashboard/components/wallet/WalletDeferredPanels.tsx',
     'looga-dashboard/app/(dashboard)/wallet-preview/loading.tsx',
     'looga-dashboard/app/(dashboard)/wallet-preview/error.tsx',
     'looga-dashboard/components/wallet/WalletStates.tsx',
@@ -680,7 +681,7 @@ test('R23.18 exact perimeter and unchanged financial and privacy protections',()
 
 test('R23.19 exact perimeter, historical protections and isolated production laboratory',()=>{
   const base='15e045fd726a531190c3a472eaa18cc2924b3712'
-  const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletBalanceCard.tsx","looga-dashboard/components/wallet/WalletPrivacyPanels.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-lighthouse.cjs"]
+  const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletBalanceCard.tsx","looga-dashboard/components/wallet/WalletDeferredPanels.tsx","looga-dashboard/components/wallet/WalletPrivacyPanels.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-lighthouse.cjs","looga-dashboard/tests/wallet-provider-probe.txt"]
   assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,file),'utf8')
@@ -693,6 +694,16 @@ test('R23.19 exact perimeter, historical protections and isolated production lab
   assert.match(current(card),/balance!==null&&opened\?<Suspense/)
   assert.equal(current('looga-dashboard/components/wallet/WithdrawalFlow.tsx'),old('looga-dashboard/components/wallet/WithdrawalFlow.tsx'))
   const shell=current('looga-dashboard/components/wallet/WalletShell.tsx')
+  const previous=file=>execFileSync('git',['show','27187bae98d207173cf30b620bb1cb790e05040d:'+file],{cwd:root,encoding:'utf8'})
+  assert.equal(shell,previous('looga-dashboard/components/wallet/WalletShell.tsx').replace("from './WalletPrivacyPanels'","from './WalletDeferredPanels'"))
+  assert.equal(current('looga-dashboard/tests/wallet-provider-probe.txt'),previous('looga-dashboard/tests/wallet-provider-probe.txt').replace("from '@/components/wallet/WalletPrivacyPanels'","from '@/components/wallet/WalletDeferredPanels'"))
+  const deferred=current('looga-dashboard/components/wallet/WalletDeferredPanels.tsx')
+  assert.equal((deferred.match(/lazy\(\(\)=>import\('\.\/WalletPrivacyPanels'\)/g)||[]).length,4)
+  assert.equal((deferred.match(/if\(safe\.state!=='ready'&&safe\.state!=='refreshing'\)return <NoData/g)||[]).length,4)
+  assert.match(deferred,/return authorized\?state:restricted/)
+  assert.equal((deferred.match(/<Suspense key=\{scopeKey\} fallback=\{<NoData/g)||[]).length,4)
+  assert.doesNotMatch(deferred,/\bfetch\s*\(|\/api\/|supabase|geniuspay|localStorage|sessionStorage|<input|<form|\.previous|\.data\b/i)
+  for(const file of ['WalletOverview.tsx','WalletTransactions.tsx','WalletPayouts.tsx','WalletAlerts.tsx','WalletPrivacyPanels.tsx','WalletPrivacyProvider.tsx'])assert.equal(current('looga-dashboard/components/wallet/'+file),previous('looga-dashboard/components/wallet/'+file))
   assert.match(shell,/initialUnavailable:WalletDataState=\{state:'unavailable'/)
   assert.match(shell,/state\.state==='loading'&&!requested\?initialUnavailable:state/)
   assert.match(shell,/useWalletResilience\(visibleState,true,\(\)=>\{setRequested\(true\);refresh\(\)\}\)/)
@@ -718,4 +729,29 @@ test('R23.19 exact perimeter, historical protections and isolated production lab
   assert.match(lab,/c\.performance>=90&&c\.accessibility>=95&&c\.lcp<=2500&&c\.cls<=\.1&&c\.tbt<=200/)
   assert.match(lab,/assert\.deepEqual\(row\.forbiddenRequests,\[\]\)/)
   assert.equal(fs.existsSync(path.join(route,'lab')),false)
+})
+
+
+test('R23.19.04 immediate no-data panels exactly match original server markup',()=>{
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
+  const savedTS=require.extensions['.ts'],savedTSX=require.extensions['.tsx']
+  const compile=(m,filename)=>m._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2020,esModuleInterop:true},fileName:filename}).outputText,filename)
+  require.extensions['.ts']=compile
+  require.extensions['.tsx']=compile
+  try{
+    const dir=path.join(root,'looga-dashboard/components/wallet')
+    const immediate=require(path.join(dir,'WalletDeferredPanels.tsx'))
+    for(const [oldName,newName] of [['WalletBalanceCard','NoDataBalance'],['WalletOverview','NoDataOverview'],['WalletTransactions','NoDataTransactions'],['WalletPayouts','NoDataPayouts']]){
+      const original=require(path.join(dir,oldName+'.tsx')).default
+      for(const status of ['loading','restricted','unavailable']){
+        const state=status==='loading'?{state:status}:{state:status,message:'Never display raw provider copy'}
+        const oldHtml=renderToStaticMarkup(React.createElement(original,{state}))
+        const newHtml=renderToStaticMarkup(React.createElement(immediate[newName],{status}))
+        assert.equal(newHtml,oldHtml,oldName+' '+status)
+      }
+    }
+  }finally{
+    if(savedTS)require.extensions['.ts']=savedTS;else delete require.extensions['.ts']
+    if(savedTSX)require.extensions['.tsx']=savedTSX;else delete require.extensions['.tsx']
+  }
 })

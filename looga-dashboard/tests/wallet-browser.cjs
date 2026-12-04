@@ -701,9 +701,11 @@ async function run() {
         assert.equal(await privateWallet.getByTestId('wallet-journal').getAttribute('data-state'),'masked')
         assert.equal(await privateWallet.getByTestId('wallet-payout-history').getAttribute('data-state'),'masked')
       }
+      await page.waitForFunction(()=>document.querySelector('.looga-wallet [data-testid="wallet-gross"]')?.textContent==='••••••'&&document.querySelector('.looga-wallet [data-testid="wallet-journal"]')?.getAttribute('data-state')==='masked'&&document.querySelector('.looga-wallet [data-testid="wallet-payout-history"]')?.getAttribute('data-state')==='masked')
       await checkMasked()
       await privacy.click();assert.equal(await privacy.getAttribute('aria-pressed'),'false')
       assert.equal(await privateWallet.getByTestId('wallet-gross').innerText(),format(1250000))
+      await privateWallet.locator('.wallet-journal-row,.wallet-payout-card').first().waitFor()
       assert.ok(await privateWallet.locator('.wallet-journal-row,.wallet-payout-card').count()>0)
       const withdrawalTrigger=privateWallet.getByRole('button',{name:'Retirer mes fonds',exact:true})
       if(await withdrawalTrigger.isDisabled())await click('Toggle withdrawal capability')
