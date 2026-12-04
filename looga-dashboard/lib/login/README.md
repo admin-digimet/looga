@@ -13,3 +13,6 @@ CI: exact diff allowlist relative to baseline, login source contract, existing d
 
 ## L01.09.01 — Chromium selector correction
 Initial run 47339447390: three Vercel statuses and three CI production builds successful; login and existing model tests passed. Browser test failed on an empty generic role=alert (Next.js route announcer), before the application alert assertion and axe checks. Scope assertion to the actual login alert and wait for the required message; retain all existing assertions, report each successful width. No runtime change or reduced acceptance criteria. Repeat full recipe.
+
+## L01.09.02 — Support panel contrast
+Run 47339744678: three Vercel statuses successful; the corrected application-alert assertion was reached and passed, then axe-core reported color-contrast on `.ol-support > div > p`. Darken only support paragraph text to #514b44 on #ebe6de (calculated contrast 6.93:1). No auth, registration, wallet, global style or acceptance threshold changes. Repeat all six widths and builds; report axe failure details without suppressing any rules.

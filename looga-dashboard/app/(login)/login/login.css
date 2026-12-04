@@ -44,6 +44,7 @@
 .ol-support svg{color:#6e685f}
 .ol-support strong,.ol-alert strong{font-size:14px;font-weight:700}
 .ol-support p,.ol-alert p{font-size:13px;line-height:1.45;margin-top:3px;color:var(--ol-muted)}
+.ol-support p{color:#514b44}
 .ol-alert{background:#fff5f0;border-color:#e7c5b5;border-left:3px solid #b32626}
 .ol-alert svg{color:#b32626}
 .ol-alert p{color:#785449}
