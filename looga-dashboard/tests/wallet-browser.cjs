@@ -716,6 +716,9 @@ async function run() {
       await privateWallet.getByRole('button',{name:'Réessayer',exact:true}).click()
       await privateWallet.getByTestId('wallet-state-skeleton').waitFor()
       assert.equal(await privateWallet.getByTestId('wallet-gross').innerText(),'—')
+      // The recovery skeleton appears before the provider effect commits its new request.
+      await page.waitForFunction(expected=>Number(document.querySelector('[data-testid="count"]')?.textContent)===expected,beforeOffline+1)
+      await wait('state','refreshing')
       assert.equal(await count(),beforeOffline+1)
       await click('Resolve large amount');await wait('state','ready')
       await page.waitForFunction(()=>document.querySelector('.looga-wallet [data-testid="wallet-gross"]')?.textContent?.includes('999'))
