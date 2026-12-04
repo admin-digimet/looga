@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import WalletAlerts from './WalletAlerts'
 import type { WalletDataState } from '../../lib/wallet/types'
 import { presentOverview, distributionShares } from '../../lib/wallet/overview'
 import type { Overview, Period } from '../../lib/wallet/overview'
@@ -80,6 +81,7 @@ export default function WalletOverview({ state = defaultState }: {state?: Wallet
       {view.state === 'unavailable' && <h3>Informations financières indisponibles</h3>}
       <p>{message}</p>
     </div></div>}
+    <WalletAlerts state={state} balance={view.balance}/>
     <WalletKpis balance={view.balance}/>
     <div className="wallet-analysis-grid">
       <WalletDistribution balance={view.balance}/>

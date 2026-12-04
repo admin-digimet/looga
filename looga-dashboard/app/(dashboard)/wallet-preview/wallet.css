@@ -723,3 +723,14 @@
 .looga-wallet .wallet-documents-privacy div { min-width:0; display:grid; gap:.375rem; }
 .looga-wallet .wallet-documents .wallet-documents-privacy h3 { color:#fff; }
 .looga-wallet .wallet-documents .wallet-documents-privacy p { color:#d6d6d6; }
+
+/* R23.16 — Read-only vigilance center. */
+.looga-wallet .wallet-vigilance { display:grid; gap:.625rem; min-width:0; overflow-wrap:anywhere; }
+.looga-wallet .wallet-vigilance-list { display:grid; gap:.625rem; margin:0; padding:0; list-style:none; min-width:0; }
+.looga-wallet .wallet-vigilance-item { display:grid; gap:.375rem; padding:.75rem; border:1px solid var(--wallet-border); border-left:4px solid #57534e; border-radius:.625rem; min-width:0; background:var(--wallet-surface); }
+.looga-wallet .wallet-vigilance-item p { margin:0; }
+.looga-wallet .wallet-vigilance-alert { border-left-color:#a61b1b; }
+.looga-wallet .wallet-vigilance-attention { border-left-color:#96520a; }
+.looga-wallet .wallet-vigilance-level { font-size:.75rem; font-weight:700; color:#57534e; }
+.looga-wallet .wallet-vigilance-alert .wallet-vigilance-level { color:#a61b1b; }
+.looga-wallet .wallet-vigilance-attention .wallet-vigilance-level { color:#874509; }

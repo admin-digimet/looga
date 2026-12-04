@@ -76,3 +76,34 @@ test('invalid timestamps, future requests, duplicate IDs and unsafe sums fail cl
   }
   assert.equal(ready(snapshot({payouts:[{...payouts[0],grossAmount:Number.MAX_SAFE_INTEGER},{...payouts[1],grossAmount:1}]})).chart.state,'unavailable')
 })
+
+const {presentVigilance}=load('wallet/vigilance.ts')
+const vigilance=(state)=>presentVigilance(state,presentOverview(state).balance)
+const signalIds=v=>v.signals.map(s=>s.id)
+test('vigilance derives ordered distinct authorized signals without leaking row details',()=>{
+  const v=vigilance({state:'ready',data:snapshot()})
+  assert.equal(v.state,'ready')
+  assert.deepEqual(signalIds(v),['V04','V01','V02'])
+  assert.deepEqual(v.signals.find(s=>s.id==='V02'),{id:'V02',level:'information',amount:250000})
+  assert.doesNotMatch(JSON.stringify(v),/private|destination|note/)
+})
+test('vigilance treats zero as information, historical paid as no signal and missing as partial',()=>{
+  const zero=adaptBalance({revenue_total:0,paid_out:0,locked:0,available:0})
+  assert.deepEqual(signalIds(vigilance({state:'ready',data:snapshot({balance:zero,payouts:[]})})),['V03'])
+  const clean=vigilance({state:'ready',data:snapshot({balance:adaptBalance({revenue_total:100,paid_out:0,locked:0,available:100}),payouts:[payouts[0]]})})
+  assert.equal(clean.state,'ready');assert.deepEqual(clean.signals,[])
+  const missing=vigilance({state:'ready',data:snapshot({capabilities:{...caps,balance:'unavailable',payoutHistory:'unavailable'}})})
+  assert.equal(missing.state,'partial');assert.deepEqual(missing.signals,[])
+})
+test('vigilance prioritizes inconsistent balances and invalid histories without amounts',()=>{
+  const data=snapshot({balance:adaptBalance({revenue_total:100,paid_out:20,locked:20,available:61}),payouts:[payouts[0],payouts[0]]})
+  assert.deepEqual(vigilance({state:'ready',data}),{state:'partial',signals:[{id:'V07',level:'alert'},{id:'V06',level:'alert'}]})
+})
+test('vigilance permission and refresh lifecycle fail closed',()=>{
+  assert.deepEqual(vigilance({state:'restricted',message:'private'}),{state:'restricted',signals:[{id:'V05',level:'attention'}]})
+  assert.deepEqual(vigilance({state:'loading'}),{state:'loading',signals:[]})
+  assert.deepEqual(vigilance({state:'unavailable',message:'private',previous:snapshot()}),{state:'unavailable',signals:[]})
+  assert.equal(vigilance({state:'refreshing',previous:snapshot()}).state,'refreshing')
+  const restricted=vigilance({state:'ready',data:snapshot({capabilities:{...caps,balance:'restricted',payoutHistory:'restricted'}})})
+  assert.deepEqual(restricted,{state:'partial',signals:[{id:'V05',level:'attention'}]})
+})
