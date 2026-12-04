@@ -1,10 +1,24 @@
+'use client'
+import { useRef,useState } from 'react'
+import { withdrawalEligibility } from '../../lib/wallet/withdrawal'
+import WithdrawalFlow from './WithdrawalFlow'
 import type { WalletDataState } from '../../lib/wallet/types'
 import { presentBalanceCard } from '../../lib/wallet/balance-card'
 
-/** R23.07 — Common read-only presentation. No transport or withdrawal action. */
-export default function WalletBalanceCard({ state }: { state: WalletDataState }) {
-  const view = presentBalanceCard(state)
+/** R23.12 — Local preparation only, no financial transport. */
+export default function WalletBalanceCard({state,scopeKey=''}:{state:WalletDataState;scopeKey?:string}){
+  const eligibility=withdrawalEligibility(state)
+  // A positive authorized balance and an explicit identity are both required.
+  const balance=eligibility.allowed&&scopeKey.trim()?eligibility.balance:null
+  return <BalanceCard key={JSON.stringify([scopeKey,balance!==null])} state={state} balance={balance}/>
+}
+function BalanceCard({state,balance}:{state:WalletDataState;balance:number|null}){
+  const view=presentBalanceCard(state)
+  const [opened,setOpened]=useState(false)
+  const trigger=useRef<HTMLButtonElement>(null)
+  const close=()=>{setOpened(false);trigger.current?.focus()}
   return (
+    <>
     <section className="wallet-balance-card" aria-label="Solde du portefeuille" data-state={view.state}>
       <div className="wallet-balance-brand">
         <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -27,14 +41,16 @@ export default function WalletBalanceCard({ state }: { state: WalletDataState })
           <dd data-testid="wallet-net">{view.net}</dd>
         </div>
       </dl>
-      <button type="button" disabled className="wallet-balance-withdraw" aria-describedby="wallet-withdraw-disabled">
+      <button ref={trigger} type="button" disabled={balance===null} onClick={()=>{if(balance!==null)setOpened(true)}} className="wallet-balance-withdraw" aria-describedby="wallet-withdraw-disabled" aria-expanded={balance!==null&&opened}>
         <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
         </svg>
         Retirer mes fonds
       </button>
-      <p id="wallet-withdraw-disabled" className="wallet-balance-note">Retrait désactivé dans cet aperçu.</p>
+      <p id="wallet-withdraw-disabled" className="wallet-balance-note">{balance===null?"Retrait désactivé dans cet aperçu.":"Préparation simulée uniquement, sans envoi de demande."}</p>
       <p className="wallet-balance-status" role="status" data-testid="wallet-balance-message">{view.message}</p>
     </section>
+    {balance!==null&&opened?<WithdrawalFlow balance={balance} onClose={close}/>:null}
+    </>
   )
 }

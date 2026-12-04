@@ -88,7 +88,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01–R23.11 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.12 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -116,6 +116,11 @@ test('R23.01–R23.11 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/components/wallet/WalletOverview.tsx',
     'looga-dashboard/components/wallet/WalletShell.tsx',
     'looga-dashboard/components/wallet/WalletBalanceCard.tsx',
+    'looga-dashboard/components/wallet/WithdrawalFlow.tsx',
+    'looga-dashboard/components/wallet/WithdrawalAmount.tsx',
+    'looga-dashboard/components/wallet/WithdrawalDestination.tsx',
+    'looga-dashboard/lib/wallet/withdrawal.ts',
+    'looga-dashboard/tests/wallet-withdrawal.cjs',
     'looga-dashboard/lib/wallet/balance-card.ts',
     'looga-dashboard/lib/wallet/overview.ts',
     'looga-dashboard/lib/wallet/transactions.ts',
@@ -329,7 +334,7 @@ test('R23.07 exact perimeter and read-only premium balance card', () => {
     ['components/wallet/WalletBalanceCard.tsx',['../../lib/wallet/types','../../lib/wallet/balance-card']],
     ['lib/wallet/balance-card.ts',['./types','./validation','./formatters']]
   ]) {
-    const source=fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
+    const source=file.endsWith('WalletBalanceCard.tsx')?execFileSync('git',['show','e05a2aeb1019ee6d292e1d70fec689a188d1c838:looga-dashboard/'+file],{cwd:root,encoding:'utf8'}):fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
     assert.doesNotMatch(source,/\bfetch\s*\(|\/api\/|supabase|geniuspay|useWallet|localStorage|sessionStorage|<input|<form|<a\s|onClick|onSubmit|use client/i)
     const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
     assert.deepEqual(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text).sort(),imports.sort())
@@ -371,7 +376,7 @@ test('R23.09 exact perimeter and explicitly authorized read-only journal',()=>{
   assert.deepEqual(execFileSync('git',['diff','--name-only',base,'af128d7f40026e553b6f24f518d0e384863586c9'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
-  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','hooks/wallet/useWallet.ts'])assert.equal(current(file),old(file))
+  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','hooks/wallet/useWallet.ts'])assert.equal(file==='components/wallet/WalletBalanceCard.tsx'?execFileSync('git',['show','af128d7f40026e553b6f24f518d0e384863586c9:looga-dashboard/'+file],{cwd:root,encoding:'utf8'}):current(file),old(file))
   assert.equal(current('lib/wallet/types.ts'),old('lib/wallet/types.ts').replace('  payoutHistory: WalletCapability','  payoutHistory: WalletCapability\n  transactionHistory: WalletCapability'))
   assert.equal(current('lib/wallet/provider.ts'),old('lib/wallet/provider.ts').replace("payoutHistory: 'available', withdrawal:","payoutHistory: 'available', transactionHistory: 'unavailable', withdrawal:"))
   for(const [file,imports] of [
@@ -397,7 +402,7 @@ test('R23.10 exact perimeter and local authorized filters',()=>{
   assert.deepEqual(execFileSync('git',['diff','--name-only',base,'3fdc4c7d235bf3702b93298e82700c1759c5c283'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
-  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/transactions.ts'])assert.equal(current(file),old(file))
+  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/transactions.ts'])assert.equal(file==='components/wallet/WalletBalanceCard.tsx'?execFileSync('git',['show','3fdc4c7d235bf3702b93298e82700c1759c5c283:looga-dashboard/'+file],{cwd:root,encoding:'utf8'}):current(file),old(file))
   for(const [file,imports] of [
     ['components/wallet/WalletTransactions.tsx',['react','../../lib/wallet/types','../../lib/wallet/transactions','../../lib/wallet/formatters','../../lib/wallet/transaction-filters']],
     ['lib/wallet/transaction-filters.ts',['./transactions','./validation']]
@@ -441,7 +446,7 @@ test('R23.11 exact perimeter and authorized read-only payout follow-up',()=>{
   assert.deepEqual(execFileSync('git',['diff','--name-only',base,'81a77b173e82b1d28020f23bdbf2faa98d046736'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
-  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletTransactions.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/adapter.ts','lib/wallet/selectors.ts'])assert.equal(current(file),old(file))
+  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletTransactions.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/adapter.ts','lib/wallet/selectors.ts'])assert.equal(file==='components/wallet/WalletBalanceCard.tsx'?execFileSync('git',['show','81a77b173e82b1d28020f23bdbf2faa98d046736:looga-dashboard/'+file],{cwd:root,encoding:'utf8'}):current(file),old(file))
   for(const [file,imports] of [
     ['components/wallet/WalletPayouts.tsx',['react','../../lib/wallet/types','../../lib/wallet/payout-history','../../lib/wallet/formatters']],
     ['lib/wallet/payout-history.ts',['./types','./selectors','./validation']]
@@ -464,7 +469,7 @@ test('R23.11 exact perimeter and authorized read-only payout follow-up',()=>{
 test('R23.11.01 exact accessibility correction perimeter',()=>{
   const base='81a77b173e82b1d28020f23bdbf2faa98d046736'
   const expected=["looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletPayouts.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs"]
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'9ff12317df0688308f6fbf458d2b4807d6448e7f'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const file='looga-dashboard/components/wallet/WalletPayouts.tsx'
   const old=execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
   const current=fs.readFileSync(path.join(root,file),'utf8')
@@ -476,4 +481,34 @@ test('R23.11.01 exact accessibility correction perimeter',()=>{
     .replace('<div className="wallet-payout-estimates">','<dl className="wallet-payout-estimates">')
     .replace('{formatXof(row.estimatedNet)}</dd></div></div>\n    </dl>','{formatXof(row.estimatedNet)}</dd></div></dl>\n    </div>')
   assert.equal(current,expectedSource)
+})
+
+
+test('R23.12 exact perimeter and local-only withdrawal preparation',()=>{
+  const base='9ff12317df0688308f6fbf458d2b4807d6448e7f'
+  const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletBalanceCard.tsx","looga-dashboard/components/wallet/WithdrawalAmount.tsx","looga-dashboard/components/wallet/WithdrawalDestination.tsx","looga-dashboard/components/wallet/WithdrawalFlow.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/withdrawal.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-withdrawal.cjs"]
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
+  const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
+  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletTransactions.tsx','components/wallet/WalletPayouts.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/adapter.ts','lib/wallet/balance-card.ts','lib/wallet/payout-history.ts'])assert.equal(current(file),old(file))
+  const allowed={
+    'components/wallet/WalletBalanceCard.tsx':['react','../../lib/wallet/withdrawal','./WithdrawalFlow','../../lib/wallet/types','../../lib/wallet/balance-card'],
+    'components/wallet/WithdrawalFlow.tsx':['react','../../lib/wallet/withdrawal','../../lib/wallet/payout-history','../../lib/wallet/formatters','./WithdrawalAmount','./WithdrawalDestination'],
+    'components/wallet/WithdrawalAmount.tsx':['../../lib/wallet/withdrawal','../../lib/wallet/formatters'],
+    'components/wallet/WithdrawalDestination.tsx':['../../lib/wallet/types','../../lib/wallet/withdrawal','../../lib/wallet/payout-history'],
+    'lib/wallet/withdrawal.ts':['./types','./validation','../payouts']
+  }
+  for(const [file,imports] of Object.entries(allowed)){
+    const source=current(file)
+    assert.doesNotMatch(source,/\bfetch\s*\(|\/api\/|supabase|geniuspay|useWallet|localStorage|sessionStorage|indexedDB|document\.cookie|URLSearchParams|useRouter|<form|<a\s|onSubmit|XMLHttpRequest|console\.|computeOrganizerBalance/i)
+    const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
+    assert.deepEqual([...new Set(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text))].sort(),imports.sort())
+    for(const n of ast.statements.filter(ts.isImportDeclaration))if(n.moduleSpecifier.text==='../payouts')assert.deepEqual(n.importClause.namedBindings.elements.map(e=>e.name.text),['commissionFor'])
+  }
+  const card=current('components/wallet/WalletBalanceCard.tsx')
+  assert.match(card,/eligibility\.allowed&&scopeKey\.trim\(\)/)
+  assert.match(card,/key=\{JSON\.stringify\(\[scopeKey,balance!==null\]\)\}/)
+  assert.match(card,/disabled=\{balance===null\}/)
+  assert.match(card,/\{balance!==null&&opened\?<WithdrawalFlow/)
+  assert.match(current('components/wallet/WithdrawalFlow.tsx'),/<button type="button" disabled>Confirmer le retrait — R23\.13<\/button>/)
 })
