@@ -762,3 +762,12 @@
 .looga-wallet .wallet-state-skeleton-dark span { background:#414141; }
 .looga-wallet .wallet-balance-values dd, .looga-wallet .wallet-kpi dd, .looga-wallet .wallet-payout-gross, .looga-wallet .wallet-journal-value, .looga-wallet .wallet-analysis-list dd, .looga-wallet .wallet-withdrawal-estimate dd, .looga-wallet .wallet-withdrawal-review-card dd { min-width:0; max-width:100%; overflow-wrap:anywhere; white-space:normal; font-variant-numeric:tabular-nums; }
 .looga-wallet .wallet-balance-primary dd { font-size:clamp(1.375rem,4vw,2.25rem); }
+
+/* R23.19 — Accessible targets, reflow and a motion-free financial interface. */
+.looga-wallet, .looga-wallet * { animation:none; transition:none; scroll-behavior:auto; }
+.looga-wallet h1, .looga-wallet h2, .looga-wallet h3, .looga-wallet p, .looga-wallet dt, .looga-wallet dd { overflow-wrap:anywhere; min-width:0; }
+.looga-wallet button, .looga-wallet summary, .looga-wallet .wallet-nav-link { min-height:44px; min-width:44px; box-sizing:border-box; max-width:100%; overflow-wrap:anywhere; }
+.looga-wallet .wallet-nav-link { white-space:normal; }
+.looga-wallet .wallet-balance-brand, .looga-wallet .wallet-balance-withdraw { flex-wrap:wrap; }
+.looga-wallet .wallet-withdrawal-steps li { min-width:0; overflow-wrap:anywhere; }
+.looga-wallet .wallet-privacy-toggle { font-size:.875rem; }

@@ -8,6 +8,21 @@ const mode = process.env.WALLET_EXPECT
 const phase = process.env.WALLET_PHASE || mode
 const out = process.env.WALLET_OUTPUT || 'wallet-recipe-output'
 
+// Root font scaling tests 200% text resizing (not a claim of native browser zoom).
+async function assertTextResize(wallet){
+  const result=await wallet.evaluate(el=>{
+    const root=document.documentElement,old=root.style.fontSize
+    const base=parseFloat(getComputedStyle(root).fontSize)
+    try{
+      root.style.fontSize=(base*2)+'px'
+      const enlarged=parseFloat(getComputedStyle(root).fontSize)
+      const overflow=[el,...el.querySelectorAll('h1,h2,h3,p,dt,dd,button,summary')].filter(n=>n.getClientRects().length&&n.scrollWidth>n.clientWidth+1).map(n=>n.tagName+'.'+n.className)
+      return {enlarged:enlarged/base,overflow}
+    }finally{root.style.fontSize=old}
+  })
+  assert.equal(result.enlarged,2)
+  assert.deepEqual(result.overflow,[])
+}
 async function run() {
   assert.ok(['enabled','blocked'].includes(mode))
   fs.mkdirSync(out,{recursive:true})
@@ -94,6 +109,12 @@ async function run() {
         assert.equal(await privacy.getAttribute('aria-pressed'),'false')
         await page.keyboard.press('Space')
         assert.equal(await privacy.getAttribute('aria-pressed'),'true')
+        assert.ok(await privacy.evaluate(el=>getComputedStyle(el).outlineStyle!=='none'&&parseFloat(getComputedStyle(el).outlineWidth)>=2))
+        await page.emulateMedia({reducedMotion:'reduce'})
+        assert.equal(await wallet.evaluate(el=>[el,...el.querySelectorAll('*')].every(n=>getComputedStyle(n).animationName==='none'&&getComputedStyle(n).transitionDuration.split(',').every(t=>parseFloat(t)===0))),true)
+        await assertTextResize(wallet)
+        await page.emulateMedia({reducedMotion:'no-preference'})
+        report.push({phase,width,scenario:'accessibility-text-resize-and-motion',status:'passed',financialRequests:0,externalRequests:0})
         const kpis=wallet.getByTestId('wallet-kpis')
         assert.equal(await kpis.locator('dd').count(),4)
         assert.deepEqual(await kpis.locator('dd').allTextContents(),['—','—','—','—'])
@@ -139,6 +160,7 @@ async function run() {
             const r=n.getBoundingClientRect(),s=a.getBoundingClientRect()
             return s.left>=r.left-1&&s.right<=r.right+1
           })
+          await assertTextResize(wallet)
         }
         const journalResponse=await page.goto(origin+'/wallet-preview?tab=transactions',{waitUntil:'networkidle'})
         assert.equal(journalResponse.status(),200)
@@ -524,6 +546,11 @@ async function run() {
       await click('Toggle withdrawal capability')
       await trigger.focus();await page.keyboard.press('Enter');await flow.waitFor()
       assert.equal(await flow.getAttribute('data-step'),'1')
+      assert.equal(await flow.getByRole('heading',{name:'Demande de retrait',exact:true}).evaluate(el=>document.activeElement===el),true)
+      await flow.getByRole('button',{name:'Fermer la demande de retrait',exact:true}).click()
+      assert.equal(await flow.count(),0)
+      assert.equal(await trigger.evaluate(el=>document.activeElement===el),true)
+      await page.keyboard.press('Enter');await flow.waitFor()
       const field=flow.getByLabel('Montant du retrait (FCFA)',{exact:true})
       const proceed=flow.getByRole('button',{name:'Continuer',exact:true})
       for(const invalid of ['0','-1','1.5','1e3','9999999','abc']){await field.fill(invalid);assert.equal(await proceed.isDisabled(),true)}

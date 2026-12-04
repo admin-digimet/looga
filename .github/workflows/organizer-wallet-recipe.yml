@@ -161,3 +161,65 @@ jobs:
           path: |
             ${{ runner.temp }}/wallet-recipe-output
             ${{ runner.temp }}/wallet-*.log
+
+  wallet-performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated laboratory tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/wallet-lab-deps" --no-audit --no-fund lighthouse@12.8.2 chrome-launcher@1.2.0 playwright@1.56.1
+          "$RUNNER_TEMP/wallet-lab-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Measure immutable R23.18 baseline then R23.19 candidate
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/wallet-lab-deps/node_modules"
+          export LIGHTHOUSE_DEPS="$NODE_PATH"
+          export WALLET_LAB_OUTPUT="$RUNNER_TEMP/wallet-lab-output"
+          mkdir -p "$WALLET_LAB_OUTPUT"
+          script="$GITHUB_WORKSPACE/looga-dashboard/tests/wallet-lighthouse.cjs"
+          for phase in baseline candidate; do
+            sha="$GITHUB_SHA"
+            if [ "$phase" = baseline ]; then sha=15e045fd726a531190c3a472eaa18cc2924b3712; fi
+            work="$RUNNER_TEMP/wallet-lab-$phase"
+            git worktree add --detach "$work" "$sha"
+            (
+              cd "$work/looga-dashboard"
+              npm ci --no-audit --no-fund
+              mv proxy.ts "$RUNNER_TEMP/wallet-lab-proxy-$phase.ts"
+              cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+              cp lib/supabase/client.ts lib/supabase/client.production-types.ts
+              cp tests/events-browser-server.txt lib/supabase/server.ts
+              cp tests/events-browser-client.txt lib/supabase/client.ts
+              node "$script" prepare "$PWD"
+              LOOGA_WALLET_PREVIEW=1 npm run build 2>&1 | tee "$WALLET_LAB_OUTPUT/$phase-build.log"
+              setsid env LOOGA_WALLET_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3100 > "$WALLET_LAB_OUTPUT/$phase-server.log" 2>&1 &
+              pid=$!
+              trap 'kill -- -"$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+              ready=0
+              for i in $(seq 1 60); do
+                if curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:3100/wallet-preview/lab; then ready=1; break; fi
+                sleep 2
+              done
+              test "$ready" = 1
+              node "$script" measure "$phase"
+            )
+            git worktree remove --force "$work"
+          done
+          node "$script" compare
+      - name: Publish laboratory evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallet-performance-comparison
+          path: ${{ runner.temp }}/wallet-lab-output

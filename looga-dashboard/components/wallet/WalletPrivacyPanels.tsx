@@ -9,8 +9,12 @@ import {privacyValue,privacyHistoryState,MASK} from '../../lib/wallet/privacy'
 import {usePrivacy} from './WalletPrivacyProvider'
 import WalletBalanceCard from './WalletBalanceCard'
 import WalletOverview from './WalletOverview'
-import WalletTransactions from './WalletTransactions'
-import WalletPayouts from './WalletPayouts'
+import dynamic from 'next/dynamic'
+
+// The active tab alone loads its history renderer; keep privacy gating outside the chunks.
+const HistoryLoading=()=> <p role="status">Chargement de l’historique…</p>
+const WalletTransactions=dynamic(()=>import('./WalletTransactions'),{loading:HistoryLoading})
+const WalletPayouts=dynamic(()=>import('./WalletPayouts'),{loading:HistoryLoading})
 
 const unavailable:WalletDataState={state:'unavailable',message:'Informations financières indisponibles.'}
 const restricted:WalletDataState={state:'restricted',message:'Accès restreint.'}
