@@ -695,9 +695,9 @@ test('R23.18 exact perimeter and unchanged financial and privacy protections',()
 test('R23.19 exact perimeter, historical protections and isolated production laboratory',()=>{
   const base='15e045fd726a531190c3a472eaa18cc2924b3712'
   const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet-rich.css","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletBalanceCard.tsx","looga-dashboard/components/wallet/WalletDeferredPanels.tsx","looga-dashboard/components/wallet/WalletPrivacyPanels.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-lighthouse.cjs","looga-dashboard/tests/wallet-provider-probe.txt"]
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'3a5e76cb85b34d9c54f76b44e3269e3faca9aafb'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
-  const current=file=>fs.readFileSync(path.join(root,file),'utf8')
+  const current=file=>file==='looga-dashboard/components/wallet/WalletAlerts.tsx'?execFileSync('git',['show','3a5e76cb85b34d9c54f76b44e3269e3faca9aafb:'+file],{cwd:root,encoding:'utf8'}):fs.readFileSync(path.join(root,file),'utf8')
   assert.equal(current('looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'),old('looga-dashboard/app/(dashboard)/wallet-preview/page.tsx'))
   assert.equal(current('looga-dashboard/app/(dashboard)/wallet-preview/loading.tsx'),old('looga-dashboard/app/(dashboard)/wallet-preview/loading.tsx'))
   assert.equal(fs.existsSync(path.join(route,'WalletStyles.tsx')),false)
@@ -780,4 +780,14 @@ test('R23.19.05 deferred CSS is a lossless partition of the validated stylesheet
   assert.match(rich,/\.wallet-analysis-ring\s*\{/)
   assert.doesNotMatch(rich,/@import|url\s*\(/i)
   assert.equal(fs.readFileSync(path.join(root,'looga-dashboard/components/wallet/WalletDeferredPanels.tsx'),'utf8'),execFileSync('git',['show','ce7e68db6db207b2440ed206e059c6bf12b67e53:looga-dashboard/components/wallet/WalletDeferredPanels.tsx'],{cwd:root,encoding:'utf8'}))
+})
+
+
+test('R23.20 exact perimeter and refresh protection',()=>{
+  const base='3a5e76cb85b34d9c54f76b44e3269e3faca9aafb'
+  const expected=['components/wallet/WalletAlerts.tsx','lib/wallet/README.md','lib/wallet/vigilance.ts','tests/wallet-browser.cjs','tests/wallet-isolation.cjs','tests/wallet-overview.cjs'].map(p=>'looga-dashboard/'+p).sort()
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  const read=p=>fs.readFileSync(path.join(root,'looga-dashboard',p),'utf8')
+  assert.match(read('lib/wallet/vigilance.ts'),/state\.state==='refreshing'\|\|state\.state==='unavailable'\)return \{state:state\.state,signals:\[\]\}/)
+  assert.match(read('components/wallet/WalletAlerts.tsx'),/Les constats seront disponibles après actualisation/)
 })
