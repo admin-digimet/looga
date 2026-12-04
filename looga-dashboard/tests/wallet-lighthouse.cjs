@@ -17,11 +17,11 @@ function prepare(app){
   fs.writeFileSync(path.join(target,'page.tsx'),[
     "import WalletShell from '@/components/wallet/WalletShell'",
     "import {resolveWalletTab} from '@/lib/wallet/navigation'",
-    "import '../wallet.css'",
+    ...(fs.existsSync(path.join(base,'app/(dashboard)/wallet-preview/WalletStyles.tsx'))?["import WalletStyles from '../WalletStyles'"]:["import '../wallet.css'"]),
     "export const dynamic='force-dynamic'",
     "export const metadata={robots:{index:false,follow:false}}",
     "export default async function Lab({searchParams}:{searchParams:Promise<{tab?:string|string[]}>}){",
-    " return <WalletShell active={resolveWalletTab((await searchParams).tab)}/>",
+    fs.existsSync(path.join(base,'app/(dashboard)/wallet-preview/WalletStyles.tsx'))?" return <><WalletStyles/><WalletShell active={resolveWalletTab((await searchParams).tab)}/></>":" return <WalletShell active={resolveWalletTab((await searchParams).tab)}/>",
     "}"
   ].join('\n'))
 }
@@ -47,6 +47,7 @@ async function preflight(){
       const wallet=page.locator('.looga-wallet')
       await wallet.getByRole('heading',{level:2,name:labels[i],exact:true}).waitFor()
       assert.equal(await wallet.getByRole('heading',{level:1,name:'Portefeuille',exact:true}).count(),1)
+      assert.equal(await wallet.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(244, 243, 239)')
       assert.equal(await wallet.getByTestId('wallet-privacy-toggle').getAttribute('aria-pressed'),'true')
       assert.equal(await wallet.getByTestId('wallet-gross').innerText(),'—')
       assert.equal(await wallet.getByRole('button',{name:'Retirer mes fonds',exact:true}).isDisabled(),true)
