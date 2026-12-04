@@ -377,6 +377,7 @@ async function run() {
       await next('Refresh');await wait('state','refreshing')
       assert.equal(await chart.getByTestId('wallet-chart-total').innerText(),format(2000))
       assert.equal(await vigilance.getAttribute('data-state'),'refreshing')
+      assert.equal(await vigilance.locator('[data-signal]').count(),0)
       await click('Network error');await wait('state','unavailable')
       assert.deepEqual(await kpis.locator('dd').allTextContents(),['—','—','—','—'])
       assert.equal(await vigilance.getAttribute('data-state'),'unavailable')
