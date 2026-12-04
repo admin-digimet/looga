@@ -16,11 +16,11 @@ const axe=require.resolve('axe-core/axe.min.js')
   await page.getByRole('button',{name:'Masquer le mot de passe'}).click()
   assert.equal(await page.locator('#ol-password').getAttribute('type'),'password')
   await page.getByRole('button',{name:'Se connecter',exact:true}).click()
-  await page.getByRole('alert').waitFor();assert.match(await page.getByRole('alert').innerText(),/Email ou mot de passe incorrect/)
+  const alert=page.locator('.ol-login .ol-alert[role="alert"]');await alert.getByText(/Email ou mot de passe incorrect/).waitFor();assert.match(await alert.innerText(),/Email ou mot de passe incorrect/)
   assert.equal(requests,1);assert.equal(await page.getByRole('link',{name:'S’inscrire'}).getAttribute('href'),'/register')
   await page.addScriptTag({path:axe});const result=await page.evaluate(()=>window.axe.run());assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[])
   if(process.env.LOGIN_OUTPUT){fs.mkdirSync(process.env.LOGIN_OUTPUT,{recursive:true});await page.screenshot({path:process.env.LOGIN_OUTPUT+'/login-'+width+'.png',fullPage:true})}
-  await page.close()
+  console.log('PASS login Chromium + axe: '+width+'px');await page.close()
  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
