@@ -392,7 +392,7 @@ test('R23.09 exact perimeter and explicitly authorized read-only journal',()=>{
 test('R23.10 exact perimeter and local authorized filters',()=>{
   const base='af128d7f40026e553b6f24f518d0e384863586c9'
   const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletTransactions.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/transaction-filters.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-transaction-filters.cjs"]
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'3fdc4c7d235bf3702b93298e82700c1759c5c283'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
   for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/transactions.ts'])assert.equal(current(file),old(file))
@@ -413,4 +413,21 @@ test('R23.10 exact perimeter and local authorized filters',()=>{
       assert.doesNotMatch(source,/\bWalletSnapshot\b|\bWalletTransaction\b|\.label\b|\.eventId\b|\.source\b/)
     }
   }
+})
+
+
+test('R23.10.01 only clarifies accessible filter labels and strengthens recipe',()=>{
+  const base='3fdc4c7d235bf3702b93298e82700c1759c5c283'
+  const expected=["looga-dashboard/components/wallet/WalletTransactions.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs"]
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  const file='looga-dashboard/components/wallet/WalletTransactions.tsx'
+  const old=execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
+  let expectedSource=old
+  for(const [name,key] of [['Type de transaction','type'],['Statut','status'],['Sens du mouvement','direction'],['Transactions par page','size'],['Trier par','sort']]){
+    expectedSource=expectedSource.replace('<label>'+name+'<select value={filters.'+key+'}','<label>'+name+'<select aria-label="'+name+'" value={filters.'+key+'}')
+  }
+  for(const [name,key] of [['Date de début','from'],['Date de fin','to']]){
+    expectedSource=expectedSource.replace('<label>'+name+'<input type="date" value={filters.'+key+'}','<label>'+name+'<input type="date" aria-label="'+name+'" value={filters.'+key+'}')
+  }
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),expectedSource)
 })

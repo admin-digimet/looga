@@ -81,14 +81,14 @@ function TransactionFilters({filters,change,reset,fetchedAt,invalid}: {filters:J
     </div>
     <div id="wallet-tx-filter-fields" hidden={!open}>
       <div className="wallet-filter-fields">
-        <label>Type de transaction<select value={filters.type} onChange={e=>change('type',e.target.value as JournalFilters['type'])}><option value="all">Tous les types</option>{TRANSACTION_TYPES.map(t=><option key={t} value={t}>{transactionLabels[t]}</option>)}</select></label>
-        <label>Statut<select value={filters.status} onChange={e=>change('status',e.target.value as JournalFilters['status'])}><option value="all">Tous les statuts</option>{TRANSACTION_STATUSES.map(t=><option key={t} value={t}>{transactionStatuses[t]}</option>)}</select></label>
-        <label>Sens du mouvement<select value={filters.direction} onChange={e=>change('direction',e.target.value as JournalFilters['direction'])}><option value="all">Tous les sens</option><option value="in">Entrées</option><option value="out">Sorties</option></select></label>
+        <label>Type de transaction<select aria-label="Type de transaction" value={filters.type} onChange={e=>change('type',e.target.value as JournalFilters['type'])}><option value="all">Tous les types</option>{TRANSACTION_TYPES.map(t=><option key={t} value={t}>{transactionLabels[t]}</option>)}</select></label>
+        <label>Statut<select aria-label="Statut" value={filters.status} onChange={e=>change('status',e.target.value as JournalFilters['status'])}><option value="all">Tous les statuts</option>{TRANSACTION_STATUSES.map(t=><option key={t} value={t}>{transactionStatuses[t]}</option>)}</select></label>
+        <label>Sens du mouvement<select aria-label="Sens du mouvement" value={filters.direction} onChange={e=>change('direction',e.target.value as JournalFilters['direction'])}><option value="all">Tous les sens</option><option value="in">Entrées</option><option value="out">Sorties</option></select></label>
       </div>
     </div>
     {filters.period==='custom'&&<div className="wallet-filter-fields">
-      <label>Date de début<input type="date" value={filters.from} max={new Date(fetchedAt).toISOString().slice(0,10)} aria-invalid={invalid} aria-describedby={invalid?'wallet-tx-date-error':undefined} onChange={e=>change('from',e.target.value)}/></label>
-      <label>Date de fin<input type="date" value={filters.to} max={new Date(fetchedAt).toISOString().slice(0,10)} aria-invalid={invalid} aria-describedby={invalid?'wallet-tx-date-error':undefined} onChange={e=>change('to',e.target.value)}/></label>
+      <label>Date de début<input type="date" aria-label="Date de début" value={filters.from} max={new Date(fetchedAt).toISOString().slice(0,10)} aria-invalid={invalid} aria-describedby={invalid?'wallet-tx-date-error':undefined} onChange={e=>change('from',e.target.value)}/></label>
+      <label>Date de fin<input type="date" aria-label="Date de fin" value={filters.to} max={new Date(fetchedAt).toISOString().slice(0,10)} aria-invalid={invalid} aria-describedby={invalid?'wallet-tx-date-error':undefined} onChange={e=>change('to',e.target.value)}/></label>
       {invalid&&<p id="wallet-tx-date-error" role="alert">Période invalide. Vérifie les dates et la date du dernier relevé.</p>}
     </div>}
     {chips.length>0&&<div className="wallet-filter-inline" aria-label="Filtres actifs">
@@ -101,7 +101,7 @@ function TransactionPagination({result,filters,change,setPage}: {result:JournalP
   return <div className="wallet-filter-panel wallet-filter-pagination">
     <div className="wallet-filter-top">
       <p>{result.first}–{result.last} sur {result.matched}</p>
-      <label>Transactions par page<select value={filters.size} onChange={e=>change('size',Number(e.target.value) as JournalFilters['size'])}>{[10,20,50].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+      <label>Transactions par page<select aria-label="Transactions par page" value={filters.size} onChange={e=>change('size',Number(e.target.value) as JournalFilters['size'])}>{[10,20,50].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
     </div>
     <div role="group" aria-label="Pagination des transactions" className="wallet-filter-inline">
       <button type="button" disabled={result.page===1} onClick={()=>setPage(result.page-1)}>Précédente</button>
@@ -127,7 +127,7 @@ function TransactionList({view,fetchedAt}: {view:Extract<JournalView,{days:unkno
     <TransactionFilters filters={filters} change={change} reset={reset} fetchedAt={fetchedAt} invalid={result.state==='invalid-period'}/>
     <div className="wallet-filter-top">
       <p role="status" data-testid="wallet-journal-results">{result.state==='ready'?result.matched+' résultat'+(result.matched===1?'':'s')+' sur '+result.total+' opérations fournies':'Recherche indisponible pour cette période.'}</p>
-      <label>Trier par<select value={filters.sort} onChange={e=>change('sort',e.target.value as JournalFilters['sort'])}>
+      <label>Trier par<select aria-label="Trier par" value={filters.sort} onChange={e=>change('sort',e.target.value as JournalFilters['sort'])}>
         <option value="recent">Plus récentes</option><option value="old">Plus anciennes</option><option value="high">Montant décroissant</option><option value="low">Montant croissant</option>
       </select></label>
     </div>
