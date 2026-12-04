@@ -68,6 +68,11 @@ jobs:
         run: |
           node --test tests/wallet-transactions.cjs
           ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/wallet/transactions.ts
+      - name: Verify R23.10 transaction filters
+        working-directory: looga-dashboard
+        run: |
+          node --test tests/wallet-transaction-filters.cjs
+          ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/wallet/transaction-filters.ts
       - name: Install isolated browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/wallet-browser-deps" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3

@@ -88,7 +88,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01–R23.09 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.10 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -119,6 +119,8 @@ test('R23.01–R23.09 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/lib/wallet/balance-card.ts',
     'looga-dashboard/lib/wallet/overview.ts',
     'looga-dashboard/lib/wallet/transactions.ts',
+    'looga-dashboard/lib/wallet/transaction-filters.ts',
+    'looga-dashboard/tests/wallet-transaction-filters.cjs',
     'looga-dashboard/tests/wallet-transactions.cjs',
     'looga-dashboard/tests/wallet-overview.cjs',
     'looga-dashboard/tests/wallet-balance-card.cjs',
@@ -364,7 +366,7 @@ test('R23.08 exact perimeter and capability-gated read-only overview',()=>{
 test('R23.09 exact perimeter and explicitly authorized read-only journal',()=>{
   const base='3a6d154edacca49f2c965efc2a2df9a6514dc367'
   const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletTransactions.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/provider.ts","looga-dashboard/lib/wallet/transactions.ts","looga-dashboard/lib/wallet/types.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-provider.cjs","looga-dashboard/tests/wallet-transactions.cjs"]
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'af128d7f40026e553b6f24f518d0e384863586c9'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
   for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','hooks/wallet/useWallet.ts'])assert.equal(current(file),old(file))
@@ -374,7 +376,7 @@ test('R23.09 exact perimeter and explicitly authorized read-only journal',()=>{
     ['components/wallet/WalletTransactions.tsx',['../../lib/wallet/types','../../lib/wallet/transactions','../../lib/wallet/formatters']],
     ['lib/wallet/transactions.ts',['./types','./validation','./formatters']]
   ]){
-    const source=current(file)
+    const source=execFileSync('git',['show','af128d7f40026e553b6f24f518d0e384863586c9:looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
     assert.doesNotMatch(source,/\bfetch\s*\(|\/api\/|supabase|geniuspay|useWallet|localStorage|sessionStorage|<input|<form|<a\s|onSubmit|onClick|XMLHttpRequest/i)
     const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
     assert.deepEqual([...new Set(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text))].sort(),imports.sort())
@@ -382,6 +384,33 @@ test('R23.09 exact perimeter and explicitly authorized read-only journal',()=>{
       assert.match(source,/<details>/);assert.match(source,/<summary\b/)
       assert.doesNotMatch(source.replace('key={row.key}',''),/<button\b|row\.key\}/)
       assert.match(source,/defaultState: WalletDataState = \{state:'unavailable'/)
+    }
+  }
+})
+
+
+test('R23.10 exact perimeter and local authorized filters',()=>{
+  const base='af128d7f40026e553b6f24f518d0e384863586c9'
+  const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletTransactions.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/transaction-filters.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-transaction-filters.cjs"]
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
+  const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
+  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/transactions.ts'])assert.equal(current(file),old(file))
+  for(const [file,imports] of [
+    ['components/wallet/WalletTransactions.tsx',['react','../../lib/wallet/types','../../lib/wallet/transactions','../../lib/wallet/formatters','../../lib/wallet/transaction-filters']],
+    ['lib/wallet/transaction-filters.ts',['./transactions','./validation']]
+  ]){
+    const source=current(file)
+    assert.doesNotMatch(source,/\bfetch\s*\(|\/api\/|supabase|geniuspay|useWallet|localStorage|sessionStorage|indexedDB|document\.cookie|URLSearchParams|useRouter|<form|<a\s|onSubmit|XMLHttpRequest/i)
+    const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
+    assert.deepEqual([...new Set(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text))].sort(),imports.sort())
+    if(file.endsWith('tsx')){
+      assert.match(source,/const view=presentTransactions\(state\)/)
+      assert.match(source,/\{'days' in view\?<TransactionList key=\{scopeKey\}/)
+      assert.match(source,/defaultState: WalletDataState = \{state:'unavailable'/)
+      assert.doesNotMatch(source.replaceAll('key={row.key}',''),/row\.key\}/)
+    }else{
+      assert.doesNotMatch(source,/\bWalletSnapshot\b|\bWalletTransaction\b|\.label\b|\.eventId\b|\.source\b/)
     }
   }
 })

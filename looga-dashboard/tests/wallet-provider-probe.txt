@@ -23,14 +23,15 @@ export default function WalletProviderProbe() {
   }), () => '2026-12-03T12:00:00Z'), [])
   const { state, refresh } = useWallet(identity, authorized, provider)
   const [chartAllowed,setChartAllowed] = useState(false)
-  const [journalMode,setJournalMode] = useState<'unavailable'|'ready'|'empty'|'invalid'|'restricted'>('unavailable')
+  const [journalMode,setJournalMode] = useState<'unavailable'|'ready'|'empty'|'invalid'|'restricted'|'large'>('unavailable')
   const sample: WalletTransaction[] = [
     {id:'fixture-sale',type:'ticket_sale',status:'completed',amount:25000,direction:'in',occurredAt:'2026-12-03T10:42:00Z',label:'private fixture phone',eventId:'private-event',source:'private-source'},
     {id:'fixture-payout',type:'payout',status:'pending',amount:150000,direction:'out',occurredAt:'2026-12-02T23:30:00-01:00',label:'private fixture bank',eventId:null,source:'private-source'},
     {id:'fixture-refund',type:'refund',status:'failed',amount:10000,direction:'out',occurredAt:'2026-12-02T09:00:00Z',label:'private fixture note',eventId:null,source:'private-source'},
     {id:'fixture-commission',type:'commission',status:'completed',amount:2000,direction:'out',occurredAt:'2026-12-01T10:00:00Z',label:'private fixture fee',eventId:null,source:'private-source'},
   ]
-  const enableJournal = (data: WalletSnapshot): WalletSnapshot => ({...data,capabilities:{...data.capabilities,transactionHistory:journalMode==='unavailable'?'unavailable':journalMode==='restricted'?'restricted':'available'},transactions:journalMode==='empty'||journalMode==='unavailable'?[]:journalMode==='invalid'?[sample[0],sample[0]]:sample})
+  const large: WalletTransaction[] = Array.from({length:36},(_,i)=>({id:'private-'+i,type:i%2?'payout':'ticket_sale',status:i%3?'completed':'pending',amount:(i%9+1)*25000,direction:i%2?'out':'in',occurredAt:new Date(Date.parse('2026-12-03T10:00:00Z')-i*86400000).toISOString(),label:'secret bank',eventId:'secret-event',source:'secret-source'}))
+  const enableJournal = (data: WalletSnapshot): WalletSnapshot => ({...data,capabilities:{...data.capabilities,transactionHistory:journalMode==='unavailable'?'unavailable':journalMode==='restricted'?'restricted':'available'},transactions:journalMode==='empty'||journalMode==='unavailable'?[]:journalMode==='invalid'?[sample[0],sample[0]]:journalMode==='large'?large:sample})
   const journalState = state.state==='ready'?{...state,data:enableJournal(state.data)}:state.state==='refreshing'?{...state,previous:enableJournal(state.previous)}:state
   // Only this disposable fixture can simulate the chart capability.
   const enableChart = (data: import('@/lib/wallet/types').WalletSnapshot) => ({...data,capabilities:{...data.capabilities,financialCharts:'available' as const}})
@@ -42,7 +43,7 @@ export default function WalletProviderProbe() {
   const complete = (amount: number) => latest()?.resolve({ kind: 'ok', payload: payload(amount) })
   return <main>
     <h1>Test CI fournisseur simulé</h1>
-    <div className="looga-wallet"><WalletBalanceCard state={state} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState}/></div>
+    <div className="looga-wallet"><WalletBalanceCard state={state} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/></div>
     <output data-testid="state">{state.state}</output>
     <output data-testid="amount">{amount === null ? 'none' : amount}</output>
     <output data-testid="source">{data?.source ?? 'none'}</output>
@@ -53,6 +54,7 @@ export default function WalletProviderProbe() {
     <button onClick={() => complete(0)}>Resolve zero</button>
     <button onClick={()=>setChartAllowed(v=>!v)}>Toggle chart capability</button>
     <button onClick={()=>setJournalMode('ready')}>Enable journal</button>
+    <button onClick={()=>setJournalMode('large')}>Large journal</button>
     <button onClick={()=>setJournalMode('empty')}>Empty journal</button>
     <button onClick={()=>setJournalMode('invalid')}>Invalid journal</button>
     <button onClick={()=>setJournalMode('restricted')}>Restrict journal</button>

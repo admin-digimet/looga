@@ -498,3 +498,71 @@
 }
 .looga-wallet .wallet-journal-detail dt { color: var(--wallet-muted); }
 .looga-wallet .wallet-journal-detail dd { margin: 0; font-weight: 600; }
+
+
+/* R23.10 — Local journal controls. */
+.looga-wallet .wallet-filter-panel {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  padding: .875rem;
+  border: 1px solid var(--wallet-border);
+  border-radius: .75rem;
+  background: var(--wallet-surface);
+}
+.looga-wallet .wallet-filter-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .75rem;
+  min-width: 0;
+}
+.looga-wallet .wallet-filter-top label, .looga-wallet .wallet-filter-fields label, .looga-wallet .wallet-filter-search {
+  display: grid;
+  gap: .25rem;
+  min-width: 0;
+  font-size: .8125rem;
+  color: var(--wallet-muted);
+}
+.looga-wallet .wallet-filter-search { flex: 1 1 15rem; }
+.looga-wallet .wallet-filter-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+}
+.looga-wallet .wallet-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  gap: .75rem;
+  min-width: 0;
+}
+.looga-wallet .wallet-journal input, .looga-wallet .wallet-journal select, .looga-wallet .wallet-journal button {
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: .5rem .75rem;
+  color: var(--wallet-text);
+  background: var(--wallet-surface);
+  border: 1px solid #a8a29e;
+  border-radius: .5rem;
+  font: inherit;
+}
+.looga-wallet .wallet-journal input { width: 100%; }
+.looga-wallet .wallet-journal input[type="search"] { flex: 1 1 10rem; width: auto; }
+.looga-wallet .wallet-journal button { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.looga-wallet .wallet-journal button[aria-pressed="true"], .looga-wallet .wallet-journal button[aria-current="page"] {
+  border-color: var(--wallet-accent-text);
+  background: #fff0e8;
+  color: var(--wallet-accent-text);
+}
+.looga-wallet .wallet-journal button:disabled { cursor: default; color: #57534e; background: #e7e5e4; }
+.looga-wallet .wallet-journal input:focus-visible, .looga-wallet .wallet-journal select:focus-visible, .looga-wallet .wallet-journal button:focus-visible {
+  outline: 2px solid var(--wallet-accent-text);
+  outline-offset: 2px;
+}
+.looga-wallet .wallet-journal input[aria-invalid="true"] { border-color: #b91c1c; }
+.looga-wallet .wallet-journal-results { display: grid; gap: .875rem; min-width: 0; }
