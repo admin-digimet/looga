@@ -83,6 +83,9 @@ async function measure(phase){
       fs.writeFileSync(path.join(out,name+'.json'),run.report[0])
       fs.writeFileSync(path.join(out,name+'.html'),run.report[1])
       console.log('WALLET_LIGHTHOUSE_RESULT '+JSON.stringify(row))
+      const breakdown=a['lcp-breakdown-insight']?.details?.items||[]
+      const blocking=a['render-blocking-insight']?.details?.items||[]
+      console.log('WALLET_LCP_DIAGNOSTICS '+JSON.stringify({phase,mode,tab,attempt,breakdown,blocking:blocking.map(x=>({url:x.url,totalBytes:x.totalBytes,wastedMs:x.wastedMs}))}))
       assert.equal(row.valid,true)
       assert.deepEqual(row.forbiddenRequests,[])
     }

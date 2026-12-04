@@ -680,10 +680,17 @@ test('R23.18 exact perimeter and unchanged financial and privacy protections',()
 
 test('R23.19 exact perimeter, historical protections and isolated production laboratory',()=>{
   const base='15e045fd726a531190c3a472eaa18cc2924b3712'
-  const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletPrivacyPanels.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-lighthouse.cjs"]
+  const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletPrivacyPanels.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-lighthouse.cjs"]
   assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,file),'utf8')
+  const shell=current('looga-dashboard/components/wallet/WalletShell.tsx')
+  assert.match(shell,/initialUnavailable:WalletDataState=\{state:'unavailable'/)
+  assert.match(shell,/state\.state==='loading'&&!requested\?initialUnavailable:state/)
+  assert.match(shell,/useWalletResilience\(visibleState,true,\(\)=>\{setRequested\(true\);refresh\(\)\}\)/)
+  assert.equal(current('looga-dashboard/hooks/wallet/useWallet.ts'),old('looga-dashboard/hooks/wallet/useWallet.ts'))
+  assert.equal(current('looga-dashboard/lib/wallet/provider.ts'),old('looga-dashboard/lib/wallet/provider.ts'))
+  assert.doesNotMatch(shell,/\bfetch\s*\(|\/api\/|supabase|geniuspay|localStorage|sessionStorage/i)
   const panels='looga-dashboard/components/wallet/WalletPrivacyPanels.tsx'
   const historical=old(panels)
   const expectedPanels=historical.replace("import WalletTransactions from './WalletTransactions'\nimport WalletPayouts from './WalletPayouts'","import dynamic from 'next/dynamic'\n\n// The active tab alone loads its history renderer; keep privacy gating outside the chunks.\nconst HistoryLoading=()=> <p role=\"status\">Chargement de l’historique…</p>\nconst WalletTransactions=dynamic(()=>import('./WalletTransactions'),{loading:HistoryLoading})\nconst WalletPayouts=dynamic(()=>import('./WalletPayouts'),{loading:HistoryLoading})")
