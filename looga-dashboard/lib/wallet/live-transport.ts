@@ -1,4 +1,4 @@
-import type { WalletPreviewTransport } from './provider'
+import { createPreviewWalletProvider, type WalletPreviewTransport } from './provider'
 
 // Same-origin authenticated read; no writes, no client-supplied organizer ID.
 export const livePayoutTransport: WalletPreviewTransport = async (_identity, signal) => {
@@ -10,3 +10,5 @@ export const livePayoutTransport: WalletPreviewTransport = async (_identity, sig
   if (!response.ok) return { kind: 'unavailable' }
   return { kind: 'ok', payload: await response.json() }
 }
+
+export const liveWalletProvider = createPreviewWalletProvider(livePayoutTransport)
