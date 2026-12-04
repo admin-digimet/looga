@@ -13,7 +13,7 @@ const paths: Record<WalletTab, string> = {
   documents: 'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',
 }
 
-export default function WalletNavigation({ active }: { active: WalletTab }) {
+export default function WalletNavigation({ active, live = false }: { active: WalletTab; live?: boolean }) {
   const nav = useRef<HTMLElement>(null)
   useEffect(() => {
     const container = nav.current
@@ -29,7 +29,7 @@ export default function WalletNavigation({ active }: { active: WalletTab }) {
   return (
     <nav ref={nav} className="wallet-navigation" aria-label="Navigation du portefeuille">
       {WALLET_TABS.map(tab => (
-        <Link key={tab.id} href={walletTabHref(tab.id)} prefetch={false} scroll={false}
+        <Link key={tab.id} href={live ? (tab.id === 'overview' ? '/payouts' : '/payouts?tab=' + tab.id) : walletTabHref(tab.id)} prefetch={false} scroll={false}
           className="wallet-nav-link" aria-current={active === tab.id ? 'page' : undefined}>
           <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d={paths[tab.id]} />
