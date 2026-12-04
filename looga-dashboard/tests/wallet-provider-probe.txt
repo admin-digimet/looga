@@ -12,6 +12,8 @@ import type { WalletSnapshot, WalletTransaction } from '@/lib/wallet/types'
 import {WalletPrivacyProvider} from '@/components/wallet/WalletPrivacyProvider'
 import WalletPrivacyToggle from '@/components/wallet/WalletPrivacyToggle'
 import {PrivacyBalance,PrivacyOverview,PrivacyTransactions,PrivacyPayouts} from '@/components/wallet/WalletPrivacyPanels'
+import {useWalletResilience} from '@/hooks/wallet/useWalletResilience'
+import {WalletStateNotice} from '@/components/wallet/WalletStates'
 import '../wallet.css'
 
 type Pending = { identity: string; signal: AbortSignal; resolve: (result: WalletTransportResult) => void; reject: (reason: Error) => void }
@@ -20,6 +22,7 @@ export default function WalletProviderProbe() {
   const requests = useRef<Pending[]>([])
   const [count, setCount] = useState(0)
   const [privacyProbe,setPrivacyProbe]=useState(false)
+  const [resilienceProbe,setResilienceProbe]=useState(false)
   const [identity, setIdentity] = useState('scope-a')
   const [authorized, setAuthorized] = useState(true)
   const provider = useMemo(() => createPreviewWalletProvider((identity, signal) => new Promise((resolve, reject) => {
@@ -27,6 +30,7 @@ export default function WalletProviderProbe() {
     setCount(requests.current.length)
   }), () => '2026-12-03T12:00:00Z'), [])
   const { state, refresh } = useWallet(identity, authorized, provider)
+  const resilience=useWalletResilience(state,authorized,refresh)
   const [chartAllowed,setChartAllowed] = useState(false)
   const [withdrawalAllowed,setWithdrawalAllowed]=useState(false)
   const simulated=useRef<Array<(result:'success'|'error')=>void>>([])
@@ -64,8 +68,10 @@ export default function WalletProviderProbe() {
   const complete = (amount: number) => latest()?.resolve({ kind: 'ok', payload: payload(amount) })
   return <main>
     <h1>Test CI fournisseur simulé</h1>
-    {privacyProbe?<WalletPrivacyProvider scopeKey={identity} authorized={authorized}><div className="looga-wallet"><WalletPrivacyToggle/><PrivacyBalance state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate}/><PrivacyOverview state={overviewState}/><PrivacyTransactions state={journalState} scopeKey={identity}/><PrivacyPayouts state={payoutState} scopeKey={identity}/></div></WalletPrivacyProvider>:<div className="looga-wallet"><WalletBalanceCard state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/><WalletPayouts state={payoutState} scopeKey={identity}/></div>}
+    {resilienceProbe?<WalletPrivacyProvider scopeKey={identity} authorized={authorized&&resilience.state.state!=='restricted'}><div className="looga-wallet"><WalletPrivacyToggle/><PrivacyBalance state={resilience.state===state?withdrawalState:resilience.state} scopeKey={identity} simulate={simulate}/><PrivacyOverview state={resilience.state===state?overviewState:resilience.state}/><PrivacyTransactions state={resilience.state===state?journalState:resilience.state} scopeKey={identity}/><PrivacyPayouts state={resilience.state===state?payoutState:resilience.state} scopeKey={identity}/><WalletStateNotice {...resilience}/></div></WalletPrivacyProvider>:privacyProbe?<WalletPrivacyProvider scopeKey={identity} authorized={authorized}><div className="looga-wallet"><WalletPrivacyToggle/><PrivacyBalance state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate}/><PrivacyOverview state={overviewState}/><PrivacyTransactions state={journalState} scopeKey={identity}/><PrivacyPayouts state={payoutState} scopeKey={identity}/></div></WalletPrivacyProvider>:<div className="looga-wallet"><WalletBalanceCard state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/><WalletPayouts state={payoutState} scopeKey={identity}/></div>}
     <button onClick={()=>setPrivacyProbe(true)}>Enable privacy probe</button>
+    <button onClick={()=>setResilienceProbe(true)}>Enable resilience probe</button>
+    <button onClick={()=>complete(999999999999)}>Resolve large amount</button>
     <output data-testid="state">{state.state}</output>
     <output data-testid="amount">{amount === null ? 'none' : amount}</output>
     <output data-testid="source">{data?.source ?? 'none'}</output>

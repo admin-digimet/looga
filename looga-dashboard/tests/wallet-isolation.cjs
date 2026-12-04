@@ -89,7 +89,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01–R23.17 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.18 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -118,6 +118,11 @@ test('R23.01–R23.17 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/components/wallet/WalletPrivacyProvider.tsx',
     'looga-dashboard/components/wallet/WalletPrivacyToggle.tsx',
     'looga-dashboard/components/wallet/WalletPrivacyPanels.tsx',
+    'looga-dashboard/app/(dashboard)/wallet-preview/loading.tsx',
+    'looga-dashboard/app/(dashboard)/wallet-preview/error.tsx',
+    'looga-dashboard/components/wallet/WalletStates.tsx',
+    'looga-dashboard/hooks/wallet/useWalletResilience.ts',
+    'looga-dashboard/lib/wallet/resilience.ts',
     'looga-dashboard/hooks/wallet/useWalletPrivacy.ts',
     'looga-dashboard/lib/wallet/privacy.ts',
     'looga-dashboard/components/wallet/WalletAlerts.tsx',
@@ -632,11 +637,11 @@ test('R23.16 exact perimeter, read-only vigilance and unchanged prior overview',
 test('R23.17 exact perimeter and privacy boundary preserves financial logic',()=>{
   const base='721d489dda1371582dd767fb4508757f248832db'
   const expected=["looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletHeader.tsx","looga-dashboard/components/wallet/WalletPrivacyPanels.tsx","looga-dashboard/components/wallet/WalletPrivacyProvider.tsx","looga-dashboard/components/wallet/WalletPrivacyToggle.tsx","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/hooks/wallet/useWalletPrivacy.ts","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/privacy.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-overview.cjs","looga-dashboard/tests/wallet-provider-probe.txt"]
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'e1bccd0eeba3eaf918f9ffc114d64c953f06abf5'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
   for(const file of ['app/(dashboard)/wallet-preview/page.tsx','app/(dashboard)/wallet-preview/preview-access.ts','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletAlerts.tsx','components/wallet/WalletTransactions.tsx','components/wallet/WalletPayouts.tsx','components/wallet/WalletAccounts.tsx','components/wallet/WalletDocuments.tsx','components/wallet/WithdrawalFlow.tsx','lib/wallet/provider.ts','lib/wallet/types.ts','hooks/wallet/useWallet.ts'])assert.equal(current(file),old(file))
-  const shell=current('components/wallet/WalletShell.tsx')
+  const shell=execFileSync('git',['show','e1bccd0eeba3eaf918f9ffc114d64c953f06abf5:looga-dashboard/components/wallet/WalletShell.tsx'],{cwd:root,encoding:'utf8'})
   assert.match(shell,/<WalletPrivacyProvider>/)
   assert.match(shell,/<PrivacyBalance state=/)
   assert.match(shell,/<WalletHeader><WalletPrivacyToggle\/><\/WalletHeader>/)
@@ -650,6 +655,24 @@ test('R23.17 exact perimeter and privacy boundary preserves financial logic',()=
   assert.doesNotMatch(hook,/localStorage|indexedDB|document\.cookie|fetch\s*\(|\/api\//)
   assert.equal((hook.match(/sessionStorage\.setItem\(/g)||[]).length,1)
   assert.match(hook,/sessionStorage\.setItem\(PRIVACY_KEY,String\(hidden\)\)/)
+  assert.ok(current('app/(dashboard)/wallet-preview/wallet.css').startsWith(old('app/(dashboard)/wallet-preview/wallet.css')))
+  assert.ok(current('lib/wallet/README.md').startsWith(old('lib/wallet/README.md')))
+})
+
+test('R23.18 exact perimeter and unchanged financial and privacy protections',()=>{
+  const base='e1bccd0eeba3eaf918f9ffc114d64c953f06abf5'
+  const expected=["looga-dashboard/app/(dashboard)/wallet-preview/error.tsx","looga-dashboard/app/(dashboard)/wallet-preview/loading.tsx","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletShell.tsx","looga-dashboard/components/wallet/WalletStates.tsx","looga-dashboard/hooks/wallet/useWalletResilience.ts","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/resilience.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-overview.cjs","looga-dashboard/tests/wallet-provider-probe.txt"]
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
+  const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
+  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','app/(dashboard)/wallet-preview/preview-access.ts','components/wallet/WalletPrivacyPanels.tsx','components/wallet/WalletPrivacyProvider.tsx','components/wallet/WalletPrivacyToggle.tsx','hooks/wallet/useWalletPrivacy.ts','lib/wallet/privacy.ts','hooks/wallet/useWallet.ts','lib/wallet/provider.ts','lib/wallet/types.ts','components/wallet/WithdrawalFlow.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletTransactions.tsx','components/wallet/WalletPayouts.tsx'])assert.equal(current(file),old(file))
+  const shell=current('components/wallet/WalletShell.tsx')
+  assert.match(shell,/useWallet\('wallet-preview-local',true\)/)
+  assert.match(shell,/<PrivacyBalance state=\{safe\}\/>/)
+  assert.match(shell,/<WalletPrivacyProvider authorized=\{!restricted\}>/)
+  assert.match(read('loading.tsx'),/if\(!canViewWalletPreview\([\s\S]*?\)\)return null/)
+  assert.doesNotMatch(read('error.tsx'),/error\.message|error\.digest|Portefeuille|wallet-preview/)
+  for(const file of ["app/(dashboard)/wallet-preview/error.tsx","components/wallet/WalletStates.tsx","hooks/wallet/useWalletResilience.ts","lib/wallet/resilience.ts"])assert.doesNotMatch(current(file),/\bfetch\s*\(|\/api\/|supabase|geniuspay|localStorage|sessionStorage|setInterval/i)
   assert.ok(current('app/(dashboard)/wallet-preview/wallet.css').startsWith(old('app/(dashboard)/wallet-preview/wallet.css')))
   assert.ok(current('lib/wallet/README.md').startsWith(old('lib/wallet/README.md')))
 })

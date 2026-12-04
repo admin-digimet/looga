@@ -120,3 +120,19 @@ test('privacy requires a verified same in-memory scope to restore explicit revea
   assert.equal(privacyPreference('false',true),false)
   assert.equal(privacyPreference('false',false),true)
 })
+
+const {resilienceState,canRetry}=load('wallet/resilience.ts')
+test('offline and reconnect never project stale financial data before retry',()=>{
+  const readyState={state:'ready',data:snapshot()}
+  assert.equal(resilienceState(readyState,true,'online',false),readyState)
+  assert.equal(resilienceState(readyState,true,'offline',false).state,'unavailable')
+  assert.equal(resilienceState(readyState,true,'recovering',false).state,'unavailable')
+  assert.deepEqual(resilienceState(readyState,true,'recovering',true),{state:'loading'})
+  for(const connection of ['online','offline','recovering'])assert.equal(resilienceState(readyState,false,connection,true).state,'restricted')
+  assert.equal(resilienceState({state:'restricted',message:'private'},true,'offline',false).state,'restricted')
+})
+test('retry is only authorized, online, unavailable and not pending',()=>{
+  const unavailable={state:'unavailable',message:'Unavailable'}
+  assert.equal(canRetry(unavailable,true,true,false),true)
+  for(const args of [[unavailable,false,true,false],[unavailable,true,false,false],[unavailable,true,true,true],[{state:'ready'},true,true,false],[{state:'restricted'},true,true,false]])assert.equal(canRetry(...args),false)
+})

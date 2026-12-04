@@ -743,3 +743,22 @@
 .looga-wallet .wallet-privacy-toggle:focus-visible { outline:2px solid var(--wallet-accent-text); outline-offset:2px; }
 .looga-wallet .wallet-privacy-toggle:disabled { cursor:not-allowed; }
 .looga-wallet .wallet-header .wallet-privacy-control p { font-size:.75rem; color:var(--wallet-muted); margin:0; }
+
+/* R23.18 — Responsive and state stability, no global selectors. */
+.looga-wallet .wallet-state-notice { display:grid; gap:.625rem; min-width:0; background:var(--wallet-surface); border:1px solid var(--wallet-border); border-radius:.75rem; padding:1rem; overflow-wrap:anywhere; }
+.looga-wallet .wallet-state-notice p { margin:0; color:var(--wallet-muted); }
+.looga-wallet .wallet-state-notice button { justify-self:start; min-height:44px; max-width:100%; overflow-wrap:anywhere; padding:.625rem 1rem; border:1px solid #a8a29e; border-radius:.5rem; color:var(--wallet-text); background:var(--wallet-surface); font:inherit; font-weight:600; }
+.looga-wallet .wallet-state-notice button:enabled { cursor:pointer; }
+.looga-wallet .wallet-state-notice button:disabled { background:#e7e5e4; color:var(--wallet-muted); }
+.looga-wallet .wallet-state-notice button:focus-visible { outline:2px solid var(--wallet-accent-text); outline-offset:2px; }
+.looga-wallet .wallet-state-skeleton { display:grid; gap:.75rem; min-width:0; }
+.looga-wallet .wallet-state-skeleton p { margin:0; color:var(--wallet-muted); }
+.looga-wallet .wallet-state-skeleton-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.75rem; }
+.looga-wallet .wallet-state-skeleton-card { min-width:0; min-height:9rem; display:grid; align-content:center; gap:1rem; padding:1rem; border-radius:1rem; background:var(--wallet-surface); }
+.looga-wallet .wallet-state-skeleton-card span { display:block; height:1rem; width:65%; border-radius:.375rem; background:#e7e5e4; }
+.looga-wallet .wallet-state-skeleton-card span:first-child { width:42%; }
+.looga-wallet .wallet-state-skeleton-card span:last-child { width:90%; height:1.75rem; }
+.looga-wallet .wallet-state-skeleton-dark { background:#191919; }
+.looga-wallet .wallet-state-skeleton-dark span { background:#414141; }
+.looga-wallet .wallet-balance-values dd, .looga-wallet .wallet-kpi dd, .looga-wallet .wallet-payout-gross, .looga-wallet .wallet-journal-value, .looga-wallet .wallet-analysis-list dd, .looga-wallet .wallet-withdrawal-estimate dd, .looga-wallet .wallet-withdrawal-review-card dd { min-width:0; max-width:100%; overflow-wrap:anywhere; white-space:normal; font-variant-numeric:tabular-nums; }
+.looga-wallet .wallet-balance-primary dd { font-size:clamp(1.375rem,4vw,2.25rem); }
