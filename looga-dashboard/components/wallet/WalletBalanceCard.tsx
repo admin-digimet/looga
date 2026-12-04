@@ -2,17 +2,18 @@
 import { useRef,useState } from 'react'
 import { withdrawalEligibility } from '../../lib/wallet/withdrawal'
 import WithdrawalFlow from './WithdrawalFlow'
+import type { ConfirmationSimulation } from '../../lib/wallet/withdrawal-confirmation'
 import type { WalletDataState } from '../../lib/wallet/types'
 import { presentBalanceCard } from '../../lib/wallet/balance-card'
 
 /** R23.12 — Local preparation only, no financial transport. */
-export default function WalletBalanceCard({state,scopeKey=''}:{state:WalletDataState;scopeKey?:string}){
+export default function WalletBalanceCard({state,scopeKey='',simulate}:{state:WalletDataState;scopeKey?:string;simulate?:ConfirmationSimulation}){
   const eligibility=withdrawalEligibility(state)
   // A positive authorized balance and an explicit identity are both required.
   const balance=eligibility.allowed&&scopeKey.trim()?eligibility.balance:null
-  return <BalanceCard key={JSON.stringify([scopeKey,balance!==null])} state={state} balance={balance}/>
+  return <BalanceCard key={JSON.stringify([scopeKey,balance!==null])} state={state} balance={balance} simulate={simulate}/>
 }
-function BalanceCard({state,balance}:{state:WalletDataState;balance:number|null}){
+function BalanceCard({state,balance,simulate}:{state:WalletDataState;balance:number|null;simulate?:ConfirmationSimulation}){
   const view=presentBalanceCard(state)
   const [opened,setOpened]=useState(false)
   const trigger=useRef<HTMLButtonElement>(null)
@@ -47,10 +48,10 @@ function BalanceCard({state,balance}:{state:WalletDataState;balance:number|null}
         </svg>
         Retirer mes fonds
       </button>
-      <p id="wallet-withdraw-disabled" className="wallet-balance-note">{balance===null?"Retrait désactivé dans cet aperçu.":"Préparation simulée uniquement, sans envoi de demande."}</p>
+      <p id="wallet-withdraw-disabled" className="wallet-balance-note">{balance===null?"Retrait désactivé dans cet aperçu.":"Retrait simulé uniquement, sans envoi de demande."}</p>
       <p className="wallet-balance-status" role="status" data-testid="wallet-balance-message">{view.message}</p>
     </section>
-    {balance!==null&&opened?<WithdrawalFlow balance={balance} onClose={close}/>:null}
+    {balance!==null&&opened?<WithdrawalFlow balance={balance} onClose={close} simulate={simulate}/>:null}
     </>
   )
 }

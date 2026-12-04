@@ -83,6 +83,11 @@ jobs:
         run: |
           node --test tests/wallet-withdrawal.cjs
           ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/wallet/withdrawal.ts
+      - name: Verify R23.13 withdrawal confirmation
+        working-directory: looga-dashboard
+        run: |
+          node --test tests/wallet-withdrawal-confirmation.cjs
+          ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/wallet/withdrawal-confirmation.ts
       - name: Install isolated browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/wallet-browser-deps" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3

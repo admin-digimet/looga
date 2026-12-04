@@ -88,7 +88,7 @@ test('existing navigation contains no link to the isolated route', () => {
   assert.match(source, /href:'\/payouts'/)
 })
 
-test('R23.01–R23.12 exact changed-file perimeter relative to audited baseline', () => {
+test('R23.01–R23.13 exact changed-file perimeter relative to audited baseline', () => {
   const base = '07971a0f500b16849dd1101d164d370a71eb8485'
   const expected = [
     '.github/workflows/organizer-dashboard-recipe.yml',
@@ -117,6 +117,11 @@ test('R23.01–R23.12 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/components/wallet/WalletShell.tsx',
     'looga-dashboard/components/wallet/WalletBalanceCard.tsx',
     'looga-dashboard/components/wallet/WithdrawalFlow.tsx',
+    'looga-dashboard/components/wallet/WithdrawalReview.tsx',
+    'looga-dashboard/components/wallet/WithdrawalSuccess.tsx',
+    'looga-dashboard/components/wallet/WithdrawalError.tsx',
+    'looga-dashboard/lib/wallet/withdrawal-confirmation.ts',
+    'looga-dashboard/tests/wallet-withdrawal-confirmation.cjs',
     'looga-dashboard/components/wallet/WithdrawalAmount.tsx',
     'looga-dashboard/components/wallet/WithdrawalDestination.tsx',
     'looga-dashboard/lib/wallet/withdrawal.ts',
@@ -487,7 +492,7 @@ test('R23.11.01 exact accessibility correction perimeter',()=>{
 test('R23.12 exact perimeter and local-only withdrawal preparation',()=>{
   const base='9ff12317df0688308f6fbf458d2b4807d6448e7f'
   const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletBalanceCard.tsx","looga-dashboard/components/wallet/WithdrawalAmount.tsx","looga-dashboard/components/wallet/WithdrawalDestination.tsx","looga-dashboard/components/wallet/WithdrawalFlow.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/withdrawal.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-withdrawal.cjs"]
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'09e94f1b8b830c3a3895e4b2295cdc531eb2e852'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
   for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletTransactions.tsx','components/wallet/WalletPayouts.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/adapter.ts','lib/wallet/balance-card.ts','lib/wallet/payout-history.ts'])assert.equal(current(file),old(file))
@@ -499,16 +504,53 @@ test('R23.12 exact perimeter and local-only withdrawal preparation',()=>{
     'lib/wallet/withdrawal.ts':['./types','./validation','../payouts']
   }
   for(const [file,imports] of Object.entries(allowed)){
-    const source=current(file)
+    const source=/\/(WalletBalanceCard|WithdrawalFlow)\.tsx$/.test(file)?execFileSync('git',['show','09e94f1b8b830c3a3895e4b2295cdc531eb2e852:looga-dashboard/'+file],{cwd:root,encoding:'utf8'}):current(file)
     assert.doesNotMatch(source,/\bfetch\s*\(|\/api\/|supabase|geniuspay|useWallet|localStorage|sessionStorage|indexedDB|document\.cookie|URLSearchParams|useRouter|<form|<a\s|onSubmit|XMLHttpRequest|console\.|computeOrganizerBalance/i)
     const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
     assert.deepEqual([...new Set(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text))].sort(),imports.sort())
     for(const n of ast.statements.filter(ts.isImportDeclaration))if(n.moduleSpecifier.text==='../payouts')assert.deepEqual(n.importClause.namedBindings.elements.map(e=>e.name.text),['commissionFor'])
+  }
+  const card=execFileSync('git',['show','09e94f1b8b830c3a3895e4b2295cdc531eb2e852:looga-dashboard/components/wallet/WalletBalanceCard.tsx'],{cwd:root,encoding:'utf8'})
+  assert.match(card,/eligibility\.allowed&&scopeKey\.trim\(\)/)
+  assert.match(card,/key=\{JSON\.stringify\(\[scopeKey,balance!==null\]\)\}/)
+  assert.match(card,/disabled=\{balance===null\}/)
+  assert.match(card,/\{balance!==null&&opened\?<WithdrawalFlow/)
+  assert.match(execFileSync('git',['show','09e94f1b8b830c3a3895e4b2295cdc531eb2e852:looga-dashboard/components/wallet/WithdrawalFlow.tsx'],{cwd:root,encoding:'utf8'}),/<button type="button" disabled>Confirmer le retrait — R23\.13<\/button>/)
+})
+
+
+test('R23.13 exact perimeter and local-only confirmation',()=>{
+  const base='09e94f1b8b830c3a3895e4b2295cdc531eb2e852'
+  const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletBalanceCard.tsx","looga-dashboard/components/wallet/WithdrawalError.tsx","looga-dashboard/components/wallet/WithdrawalFlow.tsx","looga-dashboard/components/wallet/WithdrawalReview.tsx","looga-dashboard/components/wallet/WithdrawalSuccess.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/withdrawal-confirmation.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-provider-probe.txt","looga-dashboard/tests/wallet-withdrawal-confirmation.cjs"]
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
+  const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
+  for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletTransactions.tsx','components/wallet/WalletPayouts.tsx','components/wallet/WithdrawalAmount.tsx','components/wallet/WithdrawalDestination.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/adapter.ts','lib/wallet/withdrawal.ts','lib/wallet/balance-card.ts','lib/wallet/payout-history.ts'])assert.equal(current(file),old(file))
+  const allowed={
+    'components/wallet/WalletBalanceCard.tsx':['react','../../lib/wallet/withdrawal','./WithdrawalFlow','../../lib/wallet/withdrawal-confirmation','../../lib/wallet/types','../../lib/wallet/balance-card'],
+    'components/wallet/WithdrawalFlow.tsx':['react','../../lib/wallet/withdrawal','../../lib/wallet/withdrawal-confirmation','../../lib/wallet/formatters','./WithdrawalAmount','./WithdrawalDestination','./WithdrawalReview','./WithdrawalSuccess','./WithdrawalError'],
+    'components/wallet/WithdrawalReview.tsx':['../../lib/wallet/withdrawal-confirmation','../../lib/wallet/formatters','../../lib/wallet/payout-history'],
+    'components/wallet/WithdrawalSuccess.tsx':['../../lib/wallet/withdrawal-confirmation','../../lib/wallet/formatters','../../lib/wallet/payout-history'],
+    'components/wallet/WithdrawalError.tsx':[],
+    'lib/wallet/withdrawal-confirmation.ts':['./withdrawal','./types']
+  }
+  for(const [file,imports] of Object.entries(allowed)){
+    const source=current(file)
+    assert.doesNotMatch(source,/\bfetch\s*\(|\/api\/|supabase|geniuspay|useWallet|localStorage|sessionStorage|indexedDB|document\.cookie|URLSearchParams|useRouter|<form|<a\s|onSubmit|XMLHttpRequest|console\.|computeOrganizerBalance|ExistingPayoutPayload/i)
+    const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
+    assert.deepEqual([...new Set(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text))].sort(),imports.sort())
   }
   const card=current('components/wallet/WalletBalanceCard.tsx')
   assert.match(card,/eligibility\.allowed&&scopeKey\.trim\(\)/)
   assert.match(card,/key=\{JSON\.stringify\(\[scopeKey,balance!==null\]\)\}/)
   assert.match(card,/disabled=\{balance===null\}/)
   assert.match(card,/\{balance!==null&&opened\?<WithdrawalFlow/)
-  assert.match(current('components/wallet/WithdrawalFlow.tsx'),/<button type="button" disabled>Confirmer le retrait — R23\.13<\/button>/)
+  const flow=current('components/wallet/WithdrawalFlow.tsx')
+  assert.match(flow,/simulate=simulateConfirmation/)
+  assert.match(flow,/lock\.begin\(consent,fresh\)/)
+  assert.match(flow,/await simulate\(\)/)
+  assert.match(flow,/if\(lock\.finish\(token\)\)setPhase\(outcome\)/)
+  assert.match(flow,/return \(\)=>lock\.cancel\(\)/)
+  assert.match(current('lib/wallet/withdrawal-confirmation.ts'),/simulateConfirmation:ConfirmationSimulation=async\(\)=> 'success'/)
+  assert.match(current('components/wallet/WithdrawalReview.tsx'),/disabled=\{!consent\}/)
 })

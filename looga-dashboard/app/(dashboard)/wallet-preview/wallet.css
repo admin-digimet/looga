@@ -648,3 +648,24 @@
 .looga-wallet .wallet-withdrawal-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
 .looga-wallet .wallet-withdrawal-complete { display:grid; gap:.75rem; }
 .looga-wallet .wallet-withdrawal .wallet-withdrawal-cancel { border-color:transparent; color:var(--wallet-muted); }
+
+
+/* R23.13 — Review and local confirmation only. */
+.looga-wallet .wallet-withdrawal-steps-four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.looga-wallet .wallet-withdrawal-review-card { display:grid; gap:1rem; padding:1rem; border-radius:1rem; background:#191919; color:#fff; min-width:0; }
+.looga-wallet .wallet-withdrawal-review-brand { display:flex; justify-content:space-between; align-items:center; gap:.5rem; color:#fff; }
+.looga-wallet .wallet-withdrawal-review-brand span { color:#d6d3d1; }
+.looga-wallet .wallet-withdrawal-review-card dl { display:grid; gap:.75rem; margin:0; min-width:0; }
+.looga-wallet .wallet-withdrawal-review-card dl div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.25rem .75rem; min-width:0; }
+.looga-wallet .wallet-withdrawal-review-card dt { color:#d6d3d1; }
+.looga-wallet .wallet-withdrawal-review-card dd { color:#fff; margin:0; font-weight:700; font-variant-numeric:tabular-nums; }
+.looga-wallet .wallet-withdrawal-review-card .wallet-withdrawal-review-net { display:grid; gap:.375rem; padding-bottom:.75rem; border-bottom:1px solid #57534e; }
+.looga-wallet .wallet-withdrawal-review-net dd { font-size:clamp(1.375rem,4vw,1.875rem); }
+.looga-wallet .wallet-withdrawal-consent { display:flex; align-items:start; gap:.75rem; min-height:44px; padding:.5rem 0; cursor:pointer; color:#191919; }
+.looga-wallet .wallet-withdrawal-consent input { accent-color:#b93808; width:1.25rem; height:1.25rem; flex-shrink:0; margin:.125rem 0 0; }
+.looga-wallet .wallet-withdrawal-result { display:grid; gap:.625rem; text-align:center; padding:1rem; border-radius:.75rem; background:#f4f3ef; }
+.looga-wallet .wallet-withdrawal-result span { display:grid; place-items:center; justify-self:center; width:3rem; height:3rem; border-radius:50%; font-size:1.5rem; font-weight:700; background:#fff; color:#57534e; }
+.looga-wallet .wallet-withdrawal-result-success { background:#eaf6ee; color:#166534; }
+.looga-wallet .wallet-withdrawal-result-success span { color:#166534; }
+.looga-wallet .wallet-withdrawal-result-error { background:#fef2f2; color:#991b1b; }
+.looga-wallet .wallet-withdrawal-result-error span { color:#991b1b; }

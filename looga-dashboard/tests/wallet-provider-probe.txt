@@ -25,6 +25,9 @@ export default function WalletProviderProbe() {
   const { state, refresh } = useWallet(identity, authorized, provider)
   const [chartAllowed,setChartAllowed] = useState(false)
   const [withdrawalAllowed,setWithdrawalAllowed]=useState(false)
+  const simulated=useRef<Array<(result:'success'|'error')=>void>>([])
+  const [simulationCount,setSimulationCount]=useState(0)
+  const simulate=()=>new Promise<'success'|'error'>(resolve=>{simulated.current.push(resolve);setSimulationCount(simulated.current.length)})
   const [smallerBalance,setSmallerBalance]=useState(false)
   const withdrawalData=(data:WalletSnapshot):WalletSnapshot=>({...data,capabilities:{...data.capabilities,withdrawal:withdrawalAllowed?'available':'restricted'},balance:smallerBalance?{state:'available',value:{currency:'XOF',basis:'gross',grossRevenue:100000,grossWithdrawn:0,grossReserved:0,grossAvailable:100000,estimatedWithdrawalFee:8000,estimatedWithdrawalNet:92000,reconciled:true}}:data.balance})
   const withdrawalState=state.state==='ready'?{...state,data:withdrawalData(state.data)}:state
@@ -57,7 +60,7 @@ export default function WalletProviderProbe() {
   const complete = (amount: number) => latest()?.resolve({ kind: 'ok', payload: payload(amount) })
   return <main>
     <h1>Test CI fournisseur simulé</h1>
-    <div className="looga-wallet"><WalletBalanceCard state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/><WalletPayouts state={payoutState} scopeKey={identity}/></div>
+    <div className="looga-wallet"><WalletBalanceCard state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/><WalletPayouts state={payoutState} scopeKey={identity}/></div>
     <output data-testid="state">{state.state}</output>
     <output data-testid="amount">{amount === null ? 'none' : amount}</output>
     <output data-testid="source">{data?.source ?? 'none'}</output>
@@ -69,6 +72,9 @@ export default function WalletProviderProbe() {
     <button onClick={()=>setChartAllowed(v=>!v)}>Toggle chart capability</button>
     <button onClick={()=>setWithdrawalAllowed(v=>!v)}>Toggle withdrawal capability</button>
     <button onClick={()=>setSmallerBalance(v=>!v)}>Toggle smaller balance</button>
+    <output data-testid="simulation-count">{simulationCount}</output>
+    <button onClick={()=>simulated.current[simulated.current.length-1]?.('success')}>Resolve simulation success</button>
+    <button onClick={()=>simulated.current[simulated.current.length-1]?.('error')}>Resolve simulation error</button>
     <button onClick={()=>setPayoutMode('ready')}>Enable payouts</button>
     <button onClick={()=>setPayoutMode('empty')}>Empty payouts</button>
     <button onClick={()=>setPayoutMode('restricted')}>Restrict payouts</button>
