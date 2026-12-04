@@ -1,6 +1,7 @@
 import WalletHeader from './WalletHeader'
 import WalletOverview from './WalletOverview'
 import WalletNavigation from './WalletNavigation'
+import WalletBalanceCard from './WalletBalanceCard'
 import WalletTransactions from './WalletTransactions'
 import WalletPayouts from './WalletPayouts'
 import WalletAccounts from './WalletAccounts'
@@ -21,6 +22,7 @@ export default function WalletShell({ active }: { active: WalletTab }) {
     <div className="looga-wallet">
       <div className="wallet-content">
         <WalletHeader />
+        <WalletBalanceCard state={{ state: 'unavailable', message: 'Solde indisponible.' }} />
         <WalletNavigation active={active} />
         <Panel />
       </div>
