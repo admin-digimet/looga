@@ -9,6 +9,9 @@ import WalletOverview from '@/components/wallet/WalletOverview'
 import WalletTransactions from '@/components/wallet/WalletTransactions'
 import WalletPayouts from '@/components/wallet/WalletPayouts'
 import type { WalletSnapshot, WalletTransaction } from '@/lib/wallet/types'
+import {WalletPrivacyProvider} from '@/components/wallet/WalletPrivacyProvider'
+import WalletPrivacyToggle from '@/components/wallet/WalletPrivacyToggle'
+import {PrivacyBalance,PrivacyOverview,PrivacyTransactions,PrivacyPayouts} from '@/components/wallet/WalletPrivacyPanels'
 import '../wallet.css'
 
 type Pending = { identity: string; signal: AbortSignal; resolve: (result: WalletTransportResult) => void; reject: (reason: Error) => void }
@@ -16,6 +19,7 @@ const payload = (amount: number) => ({ balance: { revenue_total: amount, paid_ou
 export default function WalletProviderProbe() {
   const requests = useRef<Pending[]>([])
   const [count, setCount] = useState(0)
+  const [privacyProbe,setPrivacyProbe]=useState(false)
   const [identity, setIdentity] = useState('scope-a')
   const [authorized, setAuthorized] = useState(true)
   const provider = useMemo(() => createPreviewWalletProvider((identity, signal) => new Promise((resolve, reject) => {
@@ -60,7 +64,8 @@ export default function WalletProviderProbe() {
   const complete = (amount: number) => latest()?.resolve({ kind: 'ok', payload: payload(amount) })
   return <main>
     <h1>Test CI fournisseur simulé</h1>
-    <div className="looga-wallet"><WalletBalanceCard state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/><WalletPayouts state={payoutState} scopeKey={identity}/></div>
+    {privacyProbe?<WalletPrivacyProvider scopeKey={identity} authorized={authorized}><div className="looga-wallet"><WalletPrivacyToggle/><PrivacyBalance state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate}/><PrivacyOverview state={overviewState}/><PrivacyTransactions state={journalState} scopeKey={identity}/><PrivacyPayouts state={payoutState} scopeKey={identity}/></div></WalletPrivacyProvider>:<div className="looga-wallet"><WalletBalanceCard state={withdrawalAllowed?withdrawalState:state} scopeKey={identity} simulate={simulate} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/><WalletPayouts state={payoutState} scopeKey={identity}/></div>}
+    <button onClick={()=>setPrivacyProbe(true)}>Enable privacy probe</button>
     <output data-testid="state">{state.state}</output>
     <output data-testid="amount">{amount === null ? 'none' : amount}</output>
     <output data-testid="source">{data?.source ?? 'none'}</output>

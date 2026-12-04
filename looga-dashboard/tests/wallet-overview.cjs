@@ -107,3 +107,16 @@ test('vigilance permission and refresh lifecycle fail closed',()=>{
   const restricted=vigilance({state:'ready',data:snapshot({capabilities:{...caps,balance:'restricted',payoutHistory:'restricted'}})})
   assert.deepEqual(restricted,{state:'partial',signals:[{id:'V05',level:'attention'}]})
 })
+
+const {privacyValue,privacyHistoryState,privacyPreference}=load('wallet/privacy.ts')
+test('privacy masks even zero and does not fabricate an unavailable value',()=>{
+  for(const value of ['0 FCFA','1 250 000 FCFA','100 FCFA'])assert.equal(privacyValue(value),'••••••')
+  assert.equal(privacyValue('—'),'—')
+  for(const state of ['ready','refreshing','empty'])assert.equal(privacyHistoryState(state),'masked')
+  for(const state of ['loading','unavailable','restricted','invalid'])assert.equal(privacyHistoryState(state),state)
+})
+test('privacy requires a verified same in-memory scope to restore explicit reveal',()=>{
+  for(const value of [null,undefined,'true','invalid',false])assert.equal(privacyPreference(value,true),true)
+  assert.equal(privacyPreference('false',true),false)
+  assert.equal(privacyPreference('false',false),true)
+})
