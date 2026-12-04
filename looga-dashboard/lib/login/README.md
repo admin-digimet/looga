@@ -1,0 +1,12 @@
+# L01.09 — Organizer login, Warm Premium
+Baseline: ce7e68db6db207b2440ed206e059c6bf12b67e53; dedicated branch feature/organizer-login. L01.08 approved by user.
+- L01.01 B: split desktop layout, black panel and cream form.
+- L01.02 C: three feature cards (events, ticketing, revenues), no fabricated financial indicators.
+- L01.03 A: Bon retour. / Retrouve ton espace organisateur.
+- L01.04 B: icon fields, orange focus, password visibility, autocomplete.
+- L01.05 C: orange action, registration link, recovery and assistance. Recovery and support destinations are not validated; show explicit unavailable informational text, never fake links. No password reset, mailto or new API until separately approved.
+- L01.06 B: compact black header on mobile; feature cards hidden.
+- L01.07 C: warm alert with generic title/detail; loading, restricted and unavailable states.
+- L01.08: final prototype approved.
+Implementation moves only the /login page into an independent route group, preserving its public URL and leaving the existing registration layout unchanged. The existing apiLogin, organizer-role check, Supabase token handoff and redirects remain; additionally fail closed if setSession reports an error, prevent duplicate submits and avoid displaying raw errors. No provider/proxy/permissions changes, no storage, no real credentials in CI.
+CI: exact diff allowlist relative to baseline, login source contract, existing dashboard/events model suites, real three production builds, Chromium/axe checks at mobile/tablet/desktop widths with mocked failed requests; no real auth or financial calls. No merge or deployment authorization. Historical branch-specific wallet/dashboard recipes must not be weakened; reconcile their isolation allowlists only at later integration.

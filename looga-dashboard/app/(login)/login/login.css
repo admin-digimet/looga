@@ -1,0 +1,52 @@
+/* L01.09 — intentionally scoped to the login route. */
+.ol-login{--ol-orange:#ff5c1a;--ol-ink:#191919;--ol-muted:#6e685f;--ol-cream:#f5f2ec;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:0;min-height:100svh;padding:16px;background:var(--ol-cream);color:var(--ol-ink);font-family:var(--font-dm-sans,"DM Sans",sans-serif)}
+.ol-login *{box-sizing:border-box}
+.ol-login svg{width:22px;height:22px;flex:none}
+.ol-brand{background:var(--ol-ink);color:white;border-radius:18px;padding:clamp(28px,4vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;min-width:0}
+.ol-logo{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.ol-logo>span{font-family:var(--font-syne,Syne,sans-serif);font-weight:800;font-size:42px;letter-spacing:-.06em}
+.ol-dot,.ol-slogan span{color:var(--ol-orange)}
+.ol-logo small{margin-top:7px;color:#bdb8b0;letter-spacing:.23em;font-size:10px;font-weight:600}
+.ol-brand-content{display:grid;gap:28px}
+.ol-slogan{font-family:var(--font-syne,Syne,sans-serif);font-size:clamp(24px,3.2vw,54px);line-height:1.07;font-weight:800;letter-spacing:-.04em;overflow-wrap:anywhere}
+.ol-features{display:grid;gap:12px;list-style:none;margin:0;padding:0;max-width:500px}
+.ol-features li{display:flex;align-items:center;gap:14px;background:#282828;border:1px solid #404040;border-radius:12px;padding:14px;min-width:0}
+.ol-feature-icon{display:grid;place-items:center;background:var(--ol-orange);color:var(--ol-ink);width:42px;height:42px;border-radius:9px;flex:none}
+.ol-features strong{font-size:15px;font-weight:700}
+.ol-features p{font-size:13px;color:#c5bfb7;margin-top:3px;line-height:1.4}
+.ol-brand-footer{color:#aaa49b;letter-spacing:.12em;font-size:10px}
+.ol-main{display:flex;align-items:center;justify-content:center;min-width:0;padding:clamp(24px,5vw,80px)}
+.ol-content{width:100%;max-width:440px;display:grid;gap:24px}
+.ol-heading{display:grid;gap:7px}
+.ol-heading .ol-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;color:#a33d15}
+.ol-heading h1{font-family:var(--font-syne,Syne,sans-serif);font-size:clamp(36px,4vw,54px);font-weight:800;line-height:1.08;letter-spacing:-.04em;margin:0}
+.ol-heading>p:last-child{color:var(--ol-muted);font-size:15px}
+.ol-form,.ol-field{display:grid;gap:10px;min-width:0}
+.ol-form{gap:20px}
+.ol-field label{font-weight:700;font-size:14px}
+.ol-input{display:flex;align-items:center;gap:10px;min-width:0;background:white;border:1px solid #c6bfb5;border-radius:10px;min-height:54px;padding:0 13px;color:#726c63}
+.ol-input:focus-within{border-color:#ad4018;outline:2px solid #ad4018;outline-offset:1px}
+.ol-input input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ol-ink);font:inherit;font-size:16px;min-height:52px}
+.ol-input input::placeholder{color:#746f67;opacity:1}
+.ol-eye{display:grid;place-items:center;min-width:44px;min-height:44px;background:transparent;border:0;cursor:pointer;color:#6e685f;border-radius:8px}
+.ol-eye:focus-visible,.ol-submit:focus-visible,.ol-register a:focus-visible{outline:2px solid #a33d15;outline-offset:3px}
+.ol-recovery{text-align:right;font-size:13px;color:var(--ol-muted)}
+.ol-recovery span,.ol-recovery small{display:block}
+.ol-recovery small{font-size:11px;margin-top:2px}
+.ol-submit{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ol-orange);color:var(--ol-ink);font-weight:700;font-size:16px;border:0;border-radius:10px;min-height:54px;cursor:pointer}
+.ol-submit:hover:not(:disabled){background:#f34e0d}
+.ol-submit:disabled{background:#ffb08c;cursor:wait}
+.ol-spinner{width:18px;height:18px;border:2px solid #191919;border-right-color:transparent;border-radius:50%;animation:ol-spin .8s linear infinite}
+@keyframes ol-spin{to{transform:rotate(360deg)}}
+.ol-register{text-align:center;color:var(--ol-muted);font-size:14px}
+.ol-register a{color:#a33d15;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.ol-support,.ol-alert{display:flex;align-items:flex-start;gap:12px;border-radius:10px;padding:15px;background:#ebe6de;border:1px solid #d8d0c5;color:var(--ol-ink)}
+.ol-support svg{color:#6e685f}
+.ol-support strong,.ol-alert strong{font-size:14px;font-weight:700}
+.ol-support p,.ol-alert p{font-size:13px;line-height:1.45;margin-top:3px;color:var(--ol-muted)}
+.ol-alert{background:#fff5f0;border-color:#e7c5b5;border-left:3px solid #b32626}
+.ol-alert svg{color:#b32626}
+.ol-alert p{color:#785449}
+@media(max-width:767px){.ol-login{display:flex;flex-direction:column;padding:0;min-height:100svh}.ol-brand{border-radius:0;padding:22px 24px;gap:20px;justify-content:flex-start}.ol-logo>span{font-size:34px}.ol-slogan{font-size:23px;line-height:1.1}.ol-features,.ol-brand-footer,.ol-kicker{display:none}.ol-main{padding:28px 24px 40px;align-items:flex-start;flex:1}.ol-content{gap:20px}.ol-heading h1{font-size:38px}}
+@media(max-width:359px){.ol-main{padding-inline:16px}.ol-brand{padding-inline:16px}.ol-slogan{font-size:20px}.ol-heading h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.ol-spinner{animation:none}}
