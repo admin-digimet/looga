@@ -20,7 +20,7 @@ export default function WalletAlerts({state,balance}:{state:WalletDataState;bala
     <p>Points de suivi issus des informations financières disponibles.</p>
     <div role="status">
       {view.state==='loading'?<p>Chargement de la vigilance…</p>:
-       view.state==='refreshing'?<p>Actualisation en cours. Dernières données autorisées disponibles.</p>:
+       view.state==='refreshing'?<p>Actualisation en cours. Les constats seront disponibles après actualisation.</p>:
        view.state==='unavailable'?<p>Vigilance indisponible. L’absence de données ne signifie pas l’absence de risque.</p>:
        view.state==='partial'?<p>Vigilance partielle. Certaines données ne sont pas exploitables.</p>:
        view.state==='ready'&&!view.signals.length?<p>Aucun point de suivi identifié dans les données disponibles.</p>:null}
