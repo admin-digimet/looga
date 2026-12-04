@@ -11,10 +11,10 @@ import {liveWalletProvider} from '../../lib/wallet/live-transport'
 import {PayoutsClient} from '../../app/(dashboard)/payouts/PayoutsClient'
 import type {WalletTab,WalletDataState} from '../../lib/wallet/types'
 
-function ExistingPayouts({state}:{state:WalletDataState}){
+function ExistingPayouts({state,refresh}:{state:WalletDataState;refresh:()=>void}){
   const {hidden,authorized}=usePrivacy()
   if(hidden||!authorized||state.state!=='ready')return <p role="status">Reversements masqués ou indisponibles.</p>
-  return <PayoutsClient/>
+  return <PayoutsClient onPayoutCreated={refresh}/>
 }
 
 export default function LiveWalletShell({active,identity}:{active:WalletTab;identity:string}){
@@ -24,7 +24,7 @@ export default function LiveWalletShell({active,identity}:{active:WalletTab;iden
       <WalletHeader><WalletPrivacyToggle/></WalletHeader>
       <PrivacyBalance state={state} scopeKey={identity}/>
       <WalletNavigation active={active} live/>
-      {active==='overview'?<PrivacyOverview state={state} scopeKey={identity}/>:active==='transactions'?<PrivacyTransactions state={state} scopeKey={identity}/>:active==='payouts'?<ExistingPayouts state={state}/>:active==='accounts'?<WalletAccounts/>:<WalletDocuments/>}
+      {active==='overview'?<PrivacyOverview state={state} scopeKey={identity}/>:active==='transactions'?<PrivacyTransactions state={state} scopeKey={identity}/>:active==='payouts'?<ExistingPayouts state={state} refresh={refresh}/>:active==='accounts'?<WalletAccounts/>:<WalletDocuments/>}
       <button type="button" className="btn btn-ghost" onClick={refresh}>Actualiser</button>
     </div></div>
   </WalletPrivacyProvider>
