@@ -707,7 +707,7 @@ async function run() {
       assert.ok(await privateWallet.locator('.wallet-journal-row,.wallet-payout-card').count()>0)
       const withdrawalTrigger=privateWallet.getByRole('button',{name:'Retirer mes fonds',exact:true})
       if(await withdrawalTrigger.isDisabled())await click('Toggle withdrawal capability')
-      await withdrawalTrigger.click();assert.equal(await privateWallet.getByTestId('wallet-withdrawal').count(),1)
+      await withdrawalTrigger.click();await privateWallet.getByTestId('wallet-withdrawal').waitFor();assert.equal(await privateWallet.getByTestId('wallet-withdrawal').count(),1)
       await privateWallet.getByTestId('wallet-withdrawal').locator('input').first().fill('50000')
       await privacy.click();await checkMasked()
       assert.equal(await privateWallet.getByRole('button',{name:'Retirer mes fonds',exact:true}).isDisabled(),true)

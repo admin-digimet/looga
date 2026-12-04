@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { canViewWalletPreview } from './preview-access'
 import WalletShell from '../../../components/wallet/WalletShell'
 import { resolveWalletTab } from '../../../lib/wallet/navigation'
-import WalletStyles from './WalletStyles'
+import './wallet.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
@@ -22,5 +22,5 @@ export default async function WalletPreviewPage({ searchParams }: {
   })) notFound()
 
   const { tab } = await searchParams
-  return <><WalletStyles/><WalletShell active={resolveWalletTab(tab)} /></>
+  return <WalletShell active={resolveWalletTab(tab)} />
 }

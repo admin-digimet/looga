@@ -1,10 +1,11 @@
 'use client'
-import { useRef,useState } from 'react'
+import { lazy,Suspense,useRef,useState } from 'react'
 import { withdrawalEligibility } from '../../lib/wallet/withdrawal'
-import WithdrawalFlow from './WithdrawalFlow'
 import type { ConfirmationSimulation } from '../../lib/wallet/withdrawal-confirmation'
 import type { WalletDataState } from '../../lib/wallet/types'
 import { presentBalanceCard } from '../../lib/wallet/balance-card'
+
+const WithdrawalFlow=lazy(()=>import('./WithdrawalFlow'))
 
 /** R23.12 — Local preparation only, no financial transport. */
 export default function WalletBalanceCard({state,scopeKey='',simulate}:{state:WalletDataState;scopeKey?:string;simulate?:ConfirmationSimulation}){
@@ -51,7 +52,7 @@ function BalanceCard({state,balance,simulate}:{state:WalletDataState;balance:num
       <p id="wallet-withdraw-disabled" className="wallet-balance-note">{balance===null?"Retrait désactivé dans cet aperçu.":"Retrait simulé uniquement, sans envoi de demande."}</p>
       <p className="wallet-balance-status" role="status" data-testid="wallet-balance-message">{view.message}</p>
     </section>
-    {balance!==null&&opened?<WithdrawalFlow balance={balance} onClose={close} simulate={simulate}/>:null}
+    {balance!==null&&opened?<Suspense fallback={<section className="wallet-withdrawal" aria-label="Préparation du retrait"><p role="status">Chargement de la simulation…</p><button type="button" onClick={close}>Annuler</button></section>}><WithdrawalFlow balance={balance} onClose={close} simulate={simulate}/></Suspense>:null}
     </>
   )
 }
