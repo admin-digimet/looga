@@ -7,6 +7,7 @@ import { useWallet } from '@/hooks/wallet/useWallet'
 import WalletBalanceCard from '@/components/wallet/WalletBalanceCard'
 import WalletOverview from '@/components/wallet/WalletOverview'
 import WalletTransactions from '@/components/wallet/WalletTransactions'
+import WalletPayouts from '@/components/wallet/WalletPayouts'
 import type { WalletSnapshot, WalletTransaction } from '@/lib/wallet/types'
 import '../wallet.css'
 
@@ -23,6 +24,15 @@ export default function WalletProviderProbe() {
   }), () => '2026-12-03T12:00:00Z'), [])
   const { state, refresh } = useWallet(identity, authorized, provider)
   const [chartAllowed,setChartAllowed] = useState(false)
+  const [payoutMode,setPayoutMode]=useState<'unavailable'|'ready'|'restricted'|'invalid'|'empty'>('unavailable')
+  const payoutFixtures: import('@/lib/wallet/types').WalletPayoutView[] = [
+    {id:'payout-private-a',method:'wave',status:'approved',grossAmount:250000,estimatedCommission:20000,estimatedNet:230000,maskedDestination:'•••• 4821',createdAt:'2026-12-02T10:00:00Z',reviewedAt:'2026-12-03T10:00:00Z',paidAt:null,note:'SECRET ADMIN NOTE'},
+    {id:'payout-private-b',method:'orange_money',status:'pending',grossAmount:150000,estimatedCommission:12000,estimatedNet:138000,maskedDestination:'•••• 9072',createdAt:'2026-12-03T09:00:00Z',reviewedAt:null,paidAt:null,note:null},
+    {id:'payout-private-c',method:'bank_transfer',status:'paid',grossAmount:500000,estimatedCommission:40000,estimatedNet:460000,maskedDestination:'•••• 5629',createdAt:'2026-11-28T10:00:00Z',reviewedAt:'2026-11-29T10:00:00Z',paidAt:'2026-11-30T10:00:00Z',note:null},
+    {id:'payout-private-d',method:'mtn_momo',status:'rejected',grossAmount:75000,estimatedCommission:6000,estimatedNet:69000,maskedDestination:'0700000000',createdAt:'2026-11-25T10:00:00Z',reviewedAt:null,paidAt:null,note:'SECRET ADMIN NOTE'},
+  ]
+  const payoutData=(data:WalletSnapshot):WalletSnapshot=>({...data,capabilities:{...data.capabilities,payoutHistory:payoutMode==='restricted'?'restricted':payoutMode==='unavailable'?'unavailable':'available'},payouts:payoutMode==='empty'||payoutMode==='unavailable'?[]:payoutMode==='invalid'?[payoutFixtures[0],payoutFixtures[0]]:payoutFixtures})
+  const payoutState=state.state==='ready'?{...state,data:payoutData(state.data)}:state.state==='refreshing'?{...state,previous:payoutData(state.previous)}:state
   const [journalMode,setJournalMode] = useState<'unavailable'|'ready'|'empty'|'invalid'|'restricted'|'large'>('unavailable')
   const sample: WalletTransaction[] = [
     {id:'fixture-sale',type:'ticket_sale',status:'completed',amount:25000,direction:'in',occurredAt:'2026-12-03T10:42:00Z',label:'private fixture phone',eventId:'private-event',source:'private-source'},
@@ -43,7 +53,7 @@ export default function WalletProviderProbe() {
   const complete = (amount: number) => latest()?.resolve({ kind: 'ok', payload: payload(amount) })
   return <main>
     <h1>Test CI fournisseur simulé</h1>
-    <div className="looga-wallet"><WalletBalanceCard state={state} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/></div>
+    <div className="looga-wallet"><WalletBalanceCard state={state} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState} scopeKey={identity}/><WalletPayouts state={payoutState} scopeKey={identity}/></div>
     <output data-testid="state">{state.state}</output>
     <output data-testid="amount">{amount === null ? 'none' : amount}</output>
     <output data-testid="source">{data?.source ?? 'none'}</output>
@@ -53,6 +63,10 @@ export default function WalletProviderProbe() {
     <button onClick={() => complete(2000)}>Resolve 2000</button>
     <button onClick={() => complete(0)}>Resolve zero</button>
     <button onClick={()=>setChartAllowed(v=>!v)}>Toggle chart capability</button>
+    <button onClick={()=>setPayoutMode('ready')}>Enable payouts</button>
+    <button onClick={()=>setPayoutMode('empty')}>Empty payouts</button>
+    <button onClick={()=>setPayoutMode('restricted')}>Restrict payouts</button>
+    <button onClick={()=>setPayoutMode('invalid')}>Invalid payouts</button>
     <button onClick={()=>setJournalMode('ready')}>Enable journal</button>
     <button onClick={()=>setJournalMode('large')}>Large journal</button>
     <button onClick={()=>setJournalMode('empty')}>Empty journal</button>
