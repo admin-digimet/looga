@@ -1,4 +1,5 @@
 'use client'
+import '../../app/(dashboard)/wallet-preview/wallet-rich.css'
 import type {WalletDataState} from '../../lib/wallet/types'
 import type {ConfirmationSimulation} from '../../lib/wallet/withdrawal-confirmation'
 import {presentBalanceCard} from '../../lib/wallet/balance-card'

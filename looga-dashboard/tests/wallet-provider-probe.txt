@@ -15,6 +15,7 @@ import {PrivacyBalance,PrivacyOverview,PrivacyTransactions,PrivacyPayouts} from 
 import {useWalletResilience} from '@/hooks/wallet/useWalletResilience'
 import {WalletStateNotice} from '@/components/wallet/WalletStates'
 import '../wallet.css'
+import '../wallet-rich.css'
 
 type Pending = { identity: string; signal: AbortSignal; resolve: (result: WalletTransportResult) => void; reject: (reason: Error) => void }
 const payload = (amount: number) => ({ balance: { revenue_total: amount, paid_out: 0, locked: 0, available: amount }, requests: [] })

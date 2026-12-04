@@ -58,7 +58,14 @@ async function preflight(phase){
           assert.ok(response.ok())
           assert.doesNotMatch(await response.text(),/wallet-withdrawal-title|wallet-journal-results|wallet-payout-card|wallet-analysis-ring/,'Rich financial renderer loaded before any data: '+url)
         }
-        console.log('WALLET_INITIAL_CHUNKS '+JSON.stringify({tab:tabs[i],scripts}))
+        const styles=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name).filter(u=>u.includes('/_next/static/')&&u.endsWith('.css')))
+        for(const url of new Set(styles)){
+          assert.equal(allowed(url),true)
+          const response=await context.request.get(url)
+          assert.ok(response.ok())
+          assert.doesNotMatch(await response.text(),/\.looga-wallet\s+\.wallet-withdrawal\s*\{|\.looga-wallet\s+\.wallet-journal-day\s*\{|\.looga-wallet\s+\.wallet-payout-card\s*\{|\.looga-wallet\s+\.wallet-analysis-ring\s*\{/,'Deferred financial CSS loaded before any data: '+url)
+        }
+        console.log('WALLET_INITIAL_CHUNKS '+JSON.stringify({tab:tabs[i],scripts,styles}))
       }
     }
     assert.deepEqual(forbidden,[])
