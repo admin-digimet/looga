@@ -103,7 +103,7 @@ test('vigilance permission and refresh lifecycle fail closed',()=>{
   assert.deepEqual(vigilance({state:'restricted',message:'private'}),{state:'restricted',signals:[{id:'V05',level:'attention'}]})
   assert.deepEqual(vigilance({state:'loading'}),{state:'loading',signals:[]})
   assert.deepEqual(vigilance({state:'unavailable',message:'private',previous:snapshot()}),{state:'unavailable',signals:[]})
-  assert.equal(vigilance({state:'refreshing',previous:snapshot()}).state,'refreshing')
+  assert.deepEqual(vigilance({state:'refreshing',previous:snapshot()}),{state:'refreshing',signals:[]})
   const restricted=vigilance({state:'ready',data:snapshot({capabilities:{...caps,balance:'restricted',payoutHistory:'restricted'}})})
   assert.deepEqual(restricted,{state:'partial',signals:[{id:'V05',level:'attention'}]})
 })
