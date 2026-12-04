@@ -72,6 +72,7 @@ export type WalletCapability = 'available' | 'unavailable' | 'restricted'
 export interface WalletCapabilities {
   balance: WalletCapability
   payoutHistory: WalletCapability
+  transactionHistory: WalletCapability
   withdrawal: WalletCapability
   salesHistory: WalletCapability
   financialCharts: WalletCapability

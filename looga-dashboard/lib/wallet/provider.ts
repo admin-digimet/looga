@@ -18,7 +18,7 @@ export interface WalletProvider {
 const restricted = (): WalletProviderResult => ({ kind: 'restricted', message: 'Accès financier indisponible.' })
 const unavailable = (): WalletProviderResult => ({ kind: 'unavailable', message: 'Informations financières indisponibles.' })
 const capabilities = (): WalletCapabilities => ({
-  balance: 'available', payoutHistory: 'available', withdrawal: 'restricted',
+  balance: 'available', payoutHistory: 'available', transactionHistory: 'unavailable', withdrawal: 'restricted',
   salesHistory: 'unavailable', financialCharts: 'unavailable', savedAccounts: 'unavailable',
   financialExports: 'unavailable', officialReceipts: 'unavailable',
 })

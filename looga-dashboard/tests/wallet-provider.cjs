@@ -42,7 +42,7 @@ test('valid injected response validated and adapted into explicit preview snapsh
 })
 test('only supported read capabilities available; withdrawal and other data not invented',async()=>{
   const result=await provider({kind:'ok',payload:payload()}).load('scope',signal())
-  assert.deepEqual(result.data.capabilities,{balance:'available',payoutHistory:'available',withdrawal:'restricted',salesHistory:'unavailable',financialCharts:'unavailable',savedAccounts:'unavailable',financialExports:'unavailable',officialReceipts:'unavailable'})
+  assert.deepEqual(result.data.capabilities,{balance:'available',payoutHistory:'available',transactionHistory:'unavailable',withdrawal:'restricted',salesHistory:'unavailable',financialCharts:'unavailable',savedAccounts:'unavailable',financialExports:'unavailable',officialReceipts:'unavailable'})
 })
 test('malformed, duplicate, missing or null data never creates zero or partial snapshot',async()=>{
   for(const input of [null,{}, {...payload(),balance:null},{...payload(),requests:[row,row]},{...payload(),requests:[{...row,amount:-1}]}]){

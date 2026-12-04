@@ -6,6 +6,8 @@ import type { WalletTransportResult } from '@/lib/wallet/provider'
 import { useWallet } from '@/hooks/wallet/useWallet'
 import WalletBalanceCard from '@/components/wallet/WalletBalanceCard'
 import WalletOverview from '@/components/wallet/WalletOverview'
+import WalletTransactions from '@/components/wallet/WalletTransactions'
+import type { WalletSnapshot, WalletTransaction } from '@/lib/wallet/types'
 import '../wallet.css'
 
 type Pending = { identity: string; signal: AbortSignal; resolve: (result: WalletTransportResult) => void; reject: (reason: Error) => void }
@@ -21,6 +23,15 @@ export default function WalletProviderProbe() {
   }), () => '2026-12-03T12:00:00Z'), [])
   const { state, refresh } = useWallet(identity, authorized, provider)
   const [chartAllowed,setChartAllowed] = useState(false)
+  const [journalMode,setJournalMode] = useState<'unavailable'|'ready'|'empty'|'invalid'|'restricted'>('unavailable')
+  const sample: WalletTransaction[] = [
+    {id:'fixture-sale',type:'ticket_sale',status:'completed',amount:25000,direction:'in',occurredAt:'2026-12-03T10:42:00Z',label:'private fixture phone',eventId:'private-event',source:'private-source'},
+    {id:'fixture-payout',type:'payout',status:'pending',amount:150000,direction:'out',occurredAt:'2026-12-02T23:30:00-01:00',label:'private fixture bank',eventId:null,source:'private-source'},
+    {id:'fixture-refund',type:'refund',status:'failed',amount:10000,direction:'out',occurredAt:'2026-12-02T09:00:00Z',label:'private fixture note',eventId:null,source:'private-source'},
+    {id:'fixture-commission',type:'commission',status:'completed',amount:2000,direction:'out',occurredAt:'2026-12-01T10:00:00Z',label:'private fixture fee',eventId:null,source:'private-source'},
+  ]
+  const enableJournal = (data: WalletSnapshot): WalletSnapshot => ({...data,capabilities:{...data.capabilities,transactionHistory:journalMode==='unavailable'?'unavailable':journalMode==='restricted'?'restricted':'available'},transactions:journalMode==='empty'||journalMode==='unavailable'?[]:journalMode==='invalid'?[sample[0],sample[0]]:sample})
+  const journalState = state.state==='ready'?{...state,data:enableJournal(state.data)}:state.state==='refreshing'?{...state,previous:enableJournal(state.previous)}:state
   // Only this disposable fixture can simulate the chart capability.
   const enableChart = (data: import('@/lib/wallet/types').WalletSnapshot) => ({...data,capabilities:{...data.capabilities,financialCharts:'available' as const}})
   const overviewState = chartAllowed && state.state === 'ready' ? {...state,data:enableChart(state.data)} :
@@ -31,7 +42,7 @@ export default function WalletProviderProbe() {
   const complete = (amount: number) => latest()?.resolve({ kind: 'ok', payload: payload(amount) })
   return <main>
     <h1>Test CI fournisseur simulé</h1>
-    <div className="looga-wallet"><WalletBalanceCard state={state} /><WalletOverview state={overviewState}/></div>
+    <div className="looga-wallet"><WalletBalanceCard state={state} /><WalletOverview state={overviewState}/><WalletTransactions state={journalState}/></div>
     <output data-testid="state">{state.state}</output>
     <output data-testid="amount">{amount === null ? 'none' : amount}</output>
     <output data-testid="source">{data?.source ?? 'none'}</output>
@@ -41,6 +52,10 @@ export default function WalletProviderProbe() {
     <button onClick={() => complete(2000)}>Resolve 2000</button>
     <button onClick={() => complete(0)}>Resolve zero</button>
     <button onClick={()=>setChartAllowed(v=>!v)}>Toggle chart capability</button>
+    <button onClick={()=>setJournalMode('ready')}>Enable journal</button>
+    <button onClick={()=>setJournalMode('empty')}>Empty journal</button>
+    <button onClick={()=>setJournalMode('invalid')}>Invalid journal</button>
+    <button onClick={()=>setJournalMode('restricted')}>Restrict journal</button>
     <button onClick={()=>latest()?.resolve({kind:'ok',payload:{
       balance:{revenue_total:2500000,paid_out:1000000,locked:250000,available:1250000},
       requests:['2026-07-02','2026-10-02','2026-11-02','2026-11-03','2026-11-04','2026-12-01'].map((date,i)=>({id:'fixture-'+i,amount:(i+1)*100,created_at:date+'T12:00:00Z',method:'wave',status:i===2?'pending':'paid',phone_number:null,bank_details:null,admin_note:'fixture private note',reviewed_at:null,paid_at:null}))
