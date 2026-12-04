@@ -69,7 +69,7 @@ function formatDate(d: string | null) {
   })
 }
 
-export function PayoutsClient() {
+export function PayoutsClient({onPayoutCreated}:{onPayoutCreated?:()=>void} = {}) {
   const [data, setData] = useState<PayoutsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -228,6 +228,7 @@ export function PayoutsClient() {
           onCreated={() => {
             setShowModal(false)
             load()
+            onPayoutCreated?.()
           }}
         />
       )}
