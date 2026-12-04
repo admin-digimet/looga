@@ -401,7 +401,8 @@ async function run() {
         assert.equal(await payouts.evaluate(el=>[el,...el.querySelectorAll('.wallet-payout-card,.wallet-payout-kpis,.wallet-payout-tabs,summary')].every(n=>n.scrollWidth<=n.clientWidth+1)),true)
       }
       const payoutAxe=await page.evaluate(async()=>window.axe.run('.looga-wallet',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}))
-      assert.deepEqual(payoutAxe.violations.map(v=>v.id),[])
+      assert.deepEqual(payoutAxe.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[])
+      assert.equal(await payouts.locator('dl').evaluateAll(lists=>lists.every(dl=>Array.from(dl.children).every(child=>['DT','DD'].includes(child.tagName)||(child.tagName==='DIV'&&Array.from(child.children).every(n=>['DT','DD'].includes(n.tagName)))))),true,'Definition lists must contain only terms and descriptions or valid grouped pairs')
       await click('Empty payouts');await checkPayouts('empty',0)
       assert.equal(await payouts.getByTestId('payout-progress-total').innerText(),format(0))
       await click('Invalid payouts');await checkPayouts('invalid',0)

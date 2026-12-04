@@ -16,8 +16,8 @@ const states={
 } as const
 function PayoutSummary({view}:{view:Available}){
   return <dl className="wallet-payout-kpis" aria-label="Résumé des demandes fournies">
-    <div><dt>Demandes en cours · brut</dt><dd data-testid="payout-progress-total">{formatXof(view.totals.progress.grossAmount)}</dd><span>{view.totals.progress.count} demande(s)</span></div>
-    <div><dt>Demandes payées · brut</dt><dd data-testid="payout-paid-total">{formatXof(view.totals.paid.grossAmount)}</dd><span>{view.totals.paid.count} demande(s)</span></div>
+    <div><dt>Demandes en cours · brut</dt><dd data-testid="payout-progress-total">{formatXof(view.totals.progress.grossAmount)}</dd><dd className="wallet-payout-count">{view.totals.progress.count} demande(s)</dd></div>
+    <div><dt>Demandes payées · brut</dt><dd data-testid="payout-paid-total">{formatXof(view.totals.paid.grossAmount)}</dd><dd className="wallet-payout-count">{view.totals.paid.count} demande(s)</dd></div>
   </dl>
 }
 function PayoutStatusTabs({view,active,onChange}:{view:Available;active:PayoutGroup;onChange:(group:PayoutGroup)=>void}){
@@ -39,10 +39,10 @@ function PayoutCard({row}:{row:HistoryRow}){
       <div className="wallet-payout-method"><span className="wallet-payout-method-icon" aria-hidden="true">{row.method==='bank_transfer'?'↔':'▣'}</span><div><strong>{payoutMethods[row.method]}</strong><span>{row.maskedDestination??'Destination non renseignée'}</span></div></div>
       <span className={'wallet-payout-status wallet-payout-status-'+row.status}>{payoutStatuses[row.status]}</span>
     </div>
-    <dl className="wallet-payout-amounts">
-      <div><dt>Montant brut demandé</dt><dd className="wallet-payout-gross">{formatXof(row.grossAmount)}</dd></div>
-      <div className="wallet-payout-estimates"><div><dt>Commission estimée (8 %)</dt><dd>{formatXof(row.estimatedCommission)}</dd></div><div><dt>Net estimé</dt><dd>{formatXof(row.estimatedNet)}</dd></div></div>
-    </dl>
+    <div className="wallet-payout-amounts">
+      <dl className="wallet-payout-gross-list"><dt>Montant brut demandé</dt><dd className="wallet-payout-gross">{formatXof(row.grossAmount)}</dd></dl>
+      <dl className="wallet-payout-estimates"><div><dt>Commission estimée (8 %)</dt><dd>{formatXof(row.estimatedCommission)}</dd></div><div><dt>Net estimé</dt><dd>{formatXof(row.estimatedNet)}</dd></div></dl>
+    </div>
     <p>Demandé le {formatWalletDate(row.createdAt)}</p>
     <details>
       <summary>Voir le suivi</summary>

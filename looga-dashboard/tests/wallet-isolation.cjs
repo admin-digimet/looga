@@ -438,7 +438,7 @@ test('R23.10.01 only clarifies accessible filter labels and strengthens recipe',
 test('R23.11 exact perimeter and authorized read-only payout follow-up',()=>{
   const base='c1e78f09a15ad034375958e9a24dcf072bff222f'
   const expected=[".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletPayouts.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/payout-history.ts","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-payouts.cjs","looga-dashboard/tests/wallet-provider-probe.txt"]
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'81a77b173e82b1d28020f23bdbf2faa98d046736'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const old=file=>execFileSync('git',['show',base+':looga-dashboard/'+file],{cwd:root,encoding:'utf8'})
   const current=file=>fs.readFileSync(path.join(root,'looga-dashboard',file),'utf8')
   for(const file of ['app/(dashboard)/wallet-preview/page.tsx','components/wallet/WalletShell.tsx','components/wallet/WalletBalanceCard.tsx','components/wallet/WalletOverview.tsx','components/wallet/WalletTransactions.tsx','hooks/wallet/useWallet.ts','lib/wallet/types.ts','lib/wallet/provider.ts','lib/wallet/adapter.ts','lib/wallet/selectors.ts'])assert.equal(current(file),old(file))
@@ -458,4 +458,22 @@ test('R23.11 exact perimeter and authorized read-only payout follow-up',()=>{
       assert.equal((source.match(/<button\b/g)||[]).length,1)
     }else assert.doesNotMatch(source,/\bp\.note\b|phone_number|bank_details|admin_note/)
   }
+})
+
+
+test('R23.11.01 exact accessibility correction perimeter',()=>{
+  const base='81a77b173e82b1d28020f23bdbf2faa98d046736'
+  const expected=["looga-dashboard/app/(dashboard)/wallet-preview/wallet.css","looga-dashboard/components/wallet/WalletPayouts.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/tests/wallet-browser.cjs","looga-dashboard/tests/wallet-isolation.cjs"]
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  const file='looga-dashboard/components/wallet/WalletPayouts.tsx'
+  const old=execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
+  const current=fs.readFileSync(path.join(root,file),'utf8')
+  const expectedSource=old
+    .replace('<span>{view.totals.progress.count} demande(s)</span>','<dd className="wallet-payout-count">{view.totals.progress.count} demande(s)</dd>')
+    .replace('<span>{view.totals.paid.count} demande(s)</span>','<dd className="wallet-payout-count">{view.totals.paid.count} demande(s)</dd>')
+    .replace('<dl className="wallet-payout-amounts">','<div className="wallet-payout-amounts">')
+    .replace('<div><dt>Montant brut demandé</dt><dd className="wallet-payout-gross">{formatXof(row.grossAmount)}</dd></div>','<dl className="wallet-payout-gross-list"><dt>Montant brut demandé</dt><dd className="wallet-payout-gross">{formatXof(row.grossAmount)}</dd></dl>')
+    .replace('<div className="wallet-payout-estimates">','<dl className="wallet-payout-estimates">')
+    .replace('{formatXof(row.estimatedNet)}</dd></div></div>\n    </dl>','{formatXof(row.estimatedNet)}</dd></div></dl>\n    </div>')
+  assert.equal(current,expectedSource)
 })
