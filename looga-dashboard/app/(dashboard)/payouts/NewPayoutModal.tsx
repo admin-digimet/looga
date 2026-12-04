@@ -28,7 +28,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
   const [error, setError] = useState<string | null>(null)
 
   const amountNum = Number(amount)
-  const amountValid = amountNum > 0 && amountNum <= available
+  const amountValid = Number.isSafeInteger(amountNum) && amountNum > 0 && amountNum <= available
   const isMobile = method !== 'bank_transfer'
   const mobileFilled = !isMobile || phone.trim().length > 0
   const bankFilled = method !== 'bank_transfer' || (bank.holder.trim() && bank.bank.trim() && bank.account.trim())
@@ -36,6 +36,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!canSubmit) return
     setError(null)
     setSubmitting(true)
     try {
