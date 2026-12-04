@@ -697,3 +697,29 @@
 .looga-wallet .wallet-accounts-privacy div { min-width:0; display:grid; gap:.375rem; }
 .looga-wallet .wallet-accounts .wallet-accounts-privacy h3 { color:#fff; }
 .looga-wallet .wallet-accounts .wallet-accounts-privacy p { color:#d6d6d6; }
+
+/* R23.15 — Native informational document disclosures. */
+.looga-wallet .wallet-documents { display:grid; gap:1.25rem; min-width:0; }
+.looga-wallet .wallet-documents-intro { display:grid; gap:.375rem; }
+.looga-wallet .wallet-documents-unavailable { display:grid; justify-items:center; gap:.625rem; padding:1.25rem; border:1px solid var(--wallet-border); border-radius:1rem; text-align:center; background:var(--wallet-surface); min-width:0; }
+.looga-wallet .wallet-documents-empty-icon { display:grid; place-items:center; width:4rem; height:4rem; border-radius:50%; color:var(--wallet-accent-text); background:#fff0e8; }
+.looga-wallet .wallet-documents-lock { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.375rem; font-size:.8125rem; }
+.looga-wallet .wallet-documents-types { display:grid; gap:.75rem; min-width:0; }
+.looga-wallet .wallet-documents-type { min-width:0; background:var(--wallet-surface); border:1px solid var(--wallet-border); border-radius:.875rem; }
+.looga-wallet .wallet-documents-type summary { display:flex; align-items:center; gap:.75rem; padding:.875rem; min-height:44px; cursor:pointer; list-style:none; border-radius:.875rem; min-width:0; }
+.looga-wallet .wallet-documents-type summary::-webkit-details-marker { display:none; }
+.looga-wallet .wallet-documents-type summary:focus-visible { outline:2px solid var(--wallet-accent-text); outline-offset:2px; }
+.looga-wallet .wallet-documents-type-icon { display:grid; place-items:center; flex:0 0 2.75rem; height:2.75rem; border-radius:.75rem; background:#fff0e8; color:var(--wallet-accent-text); }
+.looga-wallet .wallet-documents-type-label { display:grid; gap:.25rem; flex:1; min-width:0; overflow-wrap:anywhere; }
+.looga-wallet .wallet-documents-type-label span { color:var(--wallet-muted); font-size:.8125rem; }
+.looga-wallet .wallet-documents-chevron { flex:0 0 18px; color:var(--wallet-muted); }
+.looga-wallet .wallet-documents-type[open] .wallet-documents-chevron { transform:rotate(180deg); }
+.looga-wallet .wallet-documents-type-detail { display:grid; gap:.5rem; padding:1rem; border-top:1px solid var(--wallet-border); overflow-wrap:anywhere; }
+.looga-wallet .wallet-documents-type-detail p { margin:0; }
+.looga-wallet .wallet-documents-format { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; margin:0; color:var(--wallet-muted); font-size:.875rem; }
+.looga-wallet .wallet-documents-format dd { margin:0; font-weight:600; color:var(--wallet-text); }
+.looga-wallet .wallet-documents-privacy { display:flex; align-items:flex-start; gap:.75rem; padding:1rem; border-radius:.875rem; background:#191919; color:#fff; min-width:0; }
+.looga-wallet .wallet-documents-privacy svg { color:#ff5c1a; flex:0 0 24px; }
+.looga-wallet .wallet-documents-privacy div { min-width:0; display:grid; gap:.375rem; }
+.looga-wallet .wallet-documents .wallet-documents-privacy h3 { color:#fff; }
+.looga-wallet .wallet-documents .wallet-documents-privacy p { color:#d6d6d6; }
