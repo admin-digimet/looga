@@ -1,18 +1,14 @@
 import type { Metadata } from 'next'
-import { DM_Sans, Syne } from 'next/font/google'
+import '@fontsource/dm-sans/400.css'
+import '@fontsource/dm-sans/500.css'
+import '@fontsource/dm-sans/600.css'
+import '@fontsource/dm-sans/700.css'
+import '@fontsource/syne/400.css'
+import '@fontsource/syne/600.css'
+import '@fontsource/syne/700.css'
+import '@fontsource/syne/800.css'
+import './fonts.css'
 import './globals.css'
-
-const dmSans = DM_Sans({
-  variable: '--font-dm-sans',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-})
-
-const syne = Syne({
-  variable: '--font-syne',
-  subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-})
 
 export const metadata: Metadata = {
   title: 'Looga Dashboard',
@@ -23,7 +19,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" data-theme="looga" className={`${dmSans.variable} ${syne.variable}`}>
+    <html lang="fr" data-theme="looga" className="looga-local-fonts">
       <body className="min-h-screen bg-base-100 font-sans antialiased">
         {children}
       </body>

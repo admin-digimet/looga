@@ -10,6 +10,10 @@ on:
       - 'looga-dashboard/hooks/wallet/**'
       - 'looga-dashboard/lib/wallet/**'
       - 'looga-dashboard/tests/wallet-*.cjs'
+      - 'looga-dashboard/app/layout.tsx'
+      - 'looga-dashboard/app/fonts.css'
+      - 'looga-dashboard/package*.json'
+      - 'looga-dashboard/tests/organizer-fonts*.cjs'
       - 'looga-dashboard/tests/wallet-provider-probe.txt'
       - '.github/workflows/organizer-wallet-recipe.yml'
       - '.github/workflows/organizer-dashboard-recipe.yml'
@@ -182,7 +186,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/wallet-lab-deps" --no-audit --no-fund lighthouse@12.8.2 chrome-launcher@1.2.0 playwright@1.56.1
           "$RUNNER_TEMP/wallet-lab-deps/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Measure immutable R23.18 baseline then R23.19 candidate
+      - name: Measure R23.18 baseline and candidate with common local font delivery
         run: |
           set -euo pipefail
           export NODE_PATH="$RUNNER_TEMP/wallet-lab-deps/node_modules"
@@ -195,6 +199,7 @@ jobs:
             if [ "$phase" = baseline ]; then sha=15e045fd726a531190c3a472eaa18cc2924b3712; fi
             work="$RUNNER_TEMP/wallet-lab-$phase"
             git worktree add --detach "$work" "$sha"
+            if [ "$phase" = baseline ]; then node "$GITHUB_WORKSPACE/looga-dashboard/tests/organizer-fonts-baseline.cjs" "$work/looga-dashboard"; fi
             (
               cd "$work/looga-dashboard"
               npm ci --no-audit --no-fund

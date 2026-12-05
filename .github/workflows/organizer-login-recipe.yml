@@ -31,7 +31,7 @@ jobs:
         if: matrix.app == 'looga-dashboard'
         working-directory: looga-dashboard
         run: |
-          node --test tests/login-contract.cjs
+          node --test tests/login-contract.cjs tests/organizer-fonts.cjs
           node --test tests/wallet-isolation.cjs tests/wallet-live-mvp.cjs tests/wallet-validation.cjs tests/wallet-adapter.cjs tests/wallet-selectors.cjs tests/wallet-provider.cjs tests/wallet-balance-card.cjs tests/wallet-overview.cjs tests/wallet-transactions.cjs tests/wallet-transaction-filters.cjs tests/wallet-payouts.cjs tests/wallet-withdrawal.cjs tests/wallet-withdrawal-confirmation.cjs
           npm run test:dashboard
           node --test tests/dashboard-account.cjs tests/dashboard-organization.cjs tests/events-{model,cards,filters,overview,command,entries,participants,statistics,team,ticketing,actions,real-list}.cjs

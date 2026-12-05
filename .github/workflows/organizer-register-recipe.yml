@@ -7,6 +7,10 @@ on:
       - 'looga-dashboard/lib/register/**'
       - 'looga-dashboard/tests/register-*.cjs'
       - 'looga-dashboard/proxy.ts'
+      - 'looga-dashboard/app/layout.tsx'
+      - 'looga-dashboard/app/fonts.css'
+      - 'looga-dashboard/package*.json'
+      - 'looga-dashboard/tests/organizer-fonts*.cjs'
       - '.github/workflows/organizer-register-recipe.yml'
   workflow_dispatch:
 permissions:
@@ -33,6 +37,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Isolation, path and environment contracts
         run: node --test tests/register-isolation.cjs
+      - name: Locked local font contract
+        run: node --test tests/organizer-fonts.cjs
       - name: Pure registration model tests
         run: node --test tests/register-model.cjs
       - name: Strict type-check preview gate and model

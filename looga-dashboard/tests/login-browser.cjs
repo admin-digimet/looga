@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs')
+const {verifyOrganizerFonts}=require('./organizer-fonts-browser.cjs')
 const axe=require.resolve('axe-core/axe.min.js')
 ;(async()=>{
  const browser=await chromium.launch({headless:true});try{
@@ -9,6 +10,7 @@ const axe=require.resolve('axe-core/axe.min.js')
   await page.goto('http://127.0.0.1:3100/login');await page.getByRole('heading',{name:'Bon retour.'}).waitFor()
   assert.equal(await page.locator('.ol-features').isVisible(),width>=768)
   await page.evaluate(()=>document.fonts.ready)
+  await verifyOrganizerFonts(page)
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   const typography=await page.locator('.ol-slogan').evaluate(el=>{
    const bounds=el.getBoundingClientRect(), words=[]

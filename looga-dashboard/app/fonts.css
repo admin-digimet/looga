@@ -1,0 +1,5 @@
+/* I01.10.04.01 — locally bundled, pinned Fontsource faces. Retain the public CSS variables. */
+html.looga-local-fonts {
+  --font-dm-sans: "DM Sans", Arial, sans-serif;
+  --font-syne: "Syne", Arial, sans-serif;
+}

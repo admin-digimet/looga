@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+const {verifyOrganizerFonts}=require('./organizer-fonts-browser.cjs')
 const axe=require.resolve('axe-core/axe.min.js')
 ;(async()=>{
  const browser=await chromium.launch({headless:true})
@@ -16,6 +17,7 @@ const axe=require.resolve('axe-core/axe.min.js')
     assert.equal(response.status(),200)
     await page.getByRole('heading',{name:'Rejoins Looga.',exact:true}).waitFor()
     await page.evaluate(()=>document.fonts.ready)
+    await verifyOrganizerFonts(page)
     assert.equal(await page.locator('.or-brand-promises').isVisible(),width>=768)
     assert.equal(await page.locator('.or-origin').isVisible(),width>=768)
     assert.equal(await page.locator('.or-brand-footer').isVisible(),width>=768)
