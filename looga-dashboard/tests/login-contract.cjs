@@ -2,9 +2,12 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const base='ce7e68db6db207b2440ed206e059c6bf12b67e53'
 const read=p=>fs.readFileSync(p,'utf8')
 test('scope includes login only, no wallet/register/API or shared layout changes',()=>{
- const paths=cp.execFileSync('git',['diff','--name-only','--no-renames',base,'HEAD'],{encoding:'utf8'}).trim().split('\n')
+ const paths=cp.execFileSync('git',['diff','--name-only','--no-renames',base,'af7ec56a1303229d39f5a443e53dd2423a768a46'],{encoding:'utf8'}).trim().split('\n')
  const allowed=new Set(['looga-dashboard/app/(auth)/login/page.tsx','looga-dashboard/app/(login)/login/page.tsx','looga-dashboard/app/(login)/login/login.css','looga-dashboard/lib/login/README.md','looga-dashboard/tests/login-contract.cjs','looga-dashboard/tests/login-browser.cjs','.github/workflows/organizer-login-recipe.yml'])
- assert.ok(paths.length>0);assert.ok(paths.every(p=>allowed.has(p)),paths.join('\n'))
+ assert.deepEqual([...paths].sort(),[...allowed].sort())
+ const integrated=cp.execFileSync('git',['diff','--name-only','--no-renames','5c7881d3b252476b7cb5afba1fc4bd7d3285f9e4','b020a4a625c9032cda8b5151146c0acde8b2e2f9'],{encoding:'utf8'}).trim().split('\n')
+ assert.deepEqual([...integrated].sort(),[...allowed].sort())
+ for(const p of ['app/(login)/login/page.tsx','app/(login)/login/login.css']) assert.equal(read(p),cp.execFileSync('git',['show','af7ec56a1303229d39f5a443e53dd2423a768a46:looga-dashboard/'+p],{encoding:'utf8'}))
  assert.equal(fs.existsSync('app/(auth)/login/page.tsx'),false)
 })
 test('login preserves role gate, session handoff, and redirect order',()=>{

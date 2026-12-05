@@ -16,3 +16,13 @@ Initial run 47339447390: three Vercel statuses and three CI production builds su
 
 ## L01.09.02 — Support panel contrast
 Run 47339744678: three Vercel statuses successful; the corrected application-alert assertion was reached and passed, then axe-core reported color-contrast on `.ol-support > div > p`. Darken only support paragraph text to #514b44 on #ebe6de (calculated contrast 6.93:1). No auth, registration, wallet, global style or acceptance threshold changes. Repeat all six widths and builds; report axe failure details without suppressing any rules.
+
+
+## I01.10.01 — Integration into feature/pro-event-studio
+
+- Target baseline: `5c7881d3b252476b7cb5afba1fc4bd7d3285f9e4`.
+- Validated L01 source: `af7ec56a1303229d39f5a443e53dd2423a768a46` (all three original commits retained).
+- Exact seven-file merge: `b020a4a625c9032cda8b5151146c0acde8b2e2f9`; no runtime changes outside L01.
+- CI-only follow-up: enable the login recipe on the target branch; authorize only the seven L01 paths in dashboard/events historical scope checks; pin the wallet historical perimeter to its completed baseline and add an unchanged-wallet-runtime assertion. All existing protected-path checks remain in place.
+- Registration, shared auth layout, proxy, APIs, Supabase, GeniusPay, and financial runtime remain unchanged.
+- No production credentials or real account creation in CI.
