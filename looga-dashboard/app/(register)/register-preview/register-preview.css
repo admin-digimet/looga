@@ -1,6 +1,63 @@
-/* I01.10.02 — scoped foundation only; final UI starts in I01.10.04. */
-.or-register-preview { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #f5f2ec; color: #191919; font-family: var(--font-dm-sans, "DM Sans", sans-serif); }
-.or-register-preview .or-preview-foundation { box-sizing: border-box; width: min(100%, 560px); display: grid; gap: 16px; padding: 24px; border: 1px solid #d8d0c5; border-radius: 16px; background: #fff; }
-.or-register-preview .or-preview-label { color: #a33d15; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
-.or-register-preview h1 { font-family: var(--font-syne, Syne, sans-serif); font-size: clamp(22px, 4vw, 32px); font-weight: 700; overflow-wrap: break-word; }
-.or-register-preview p { margin: 0; line-height: 1.5; }
+/* I01.10.04 — independent Warm Premium registration shell. */
+.or-register-preview{--or-orange:#ff5c1a;--or-ink:#191919;--or-cream:#f5f2ec;--or-muted:#6e685f;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);min-height:100svh;padding:16px;background:var(--or-cream);color:var(--or-ink);font-family:var(--font-dm-sans,"DM Sans",sans-serif)}
+.or-register-preview *{box-sizing:border-box}
+.or-register-preview p{margin:0}
+.or-register-preview .or-brand{display:flex;flex-direction:column;justify-content:space-between;gap:48px;min-width:0;padding:clamp(28px,4vw,64px);border-radius:18px;background:var(--or-ink);color:white}
+.or-register-preview .or-logo{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.or-register-preview .or-logo>span{font-family:var(--font-syne,Syne,sans-serif);font-size:42px;font-weight:800;letter-spacing:-.06em}
+.or-register-preview .or-dot{color:var(--or-orange)}
+.or-register-preview .or-logo small{margin-top:7px;color:#bdb8b0;font-size:10px;font-weight:600;letter-spacing:.23em}
+.or-register-preview .or-brand-content{min-width:0;display:grid;gap:20px;container-type:inline-size}
+.or-register-preview .or-origin{justify-self:start;border:1px solid #514a42;border-radius:999px;padding:7px 12px;color:var(--or-orange);font-size:10px;font-weight:700;letter-spacing:.1em}
+.or-register-preview .or-slogan{min-width:0;font-family:var(--font-syne,Syne,sans-serif);font-size:min(54px,6.2cqi);line-height:1.08;font-weight:800;letter-spacing:-.04em;overflow-wrap:normal;word-break:normal;hyphens:none}
+.or-register-preview .or-slogan span{color:var(--or-orange)}
+.or-register-preview .or-brand-description{font-size:15px;line-height:1.55;color:#d1ccc5;max-width:380px}
+.or-register-preview .or-brand-promises{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:16px}
+.or-register-preview .or-brand-promises li{display:flex;align-items:center;gap:12px;min-width:0;padding-block:5px;color:#f5f2ec;font-size:14px;line-height:1.5}
+.or-register-preview .or-brand-promises li span{color:var(--or-orange);font-weight:700;font-size:12px;flex:none}
+.or-register-preview .or-brand-footer{color:#bdb8b0;letter-spacing:.12em;font-size:10px}
+.or-register-preview .or-main{display:flex;align-items:center;justify-content:center;min-width:0;padding:clamp(24px,5vw,80px)}
+.or-register-preview .or-content{width:100%;min-width:0;max-width:460px;display:grid;gap:26px}
+.or-register-preview .or-heading{display:grid;gap:7px}
+.or-register-preview .or-kicker{font-size:11px;font-weight:700;color:#a33d15;letter-spacing:.12em}
+.or-register-preview .or-heading h1{margin:0;font-family:var(--font-syne,Syne,sans-serif);font-size:clamp(34px,4vw,54px);font-weight:800;line-height:1.08;letter-spacing:-.04em;overflow-wrap:normal}
+.or-register-preview .or-heading>p:last-child{color:var(--or-muted);font-size:15px;line-height:1.5}
+.or-register-preview .or-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;margin:0;gap:0}
+.or-register-preview .or-steps li{position:relative;min-width:0;display:grid;justify-items:center;align-content:start;gap:8px;color:var(--or-muted);font-size:12px;font-weight:600;text-align:center}
+.or-register-preview .or-steps li:not(:last-child)::after{content:"";position:absolute;top:16px;left:calc(50% + 16px);width:calc(100% - 32px);height:1px;background:#c9c2b8}
+.or-register-preview .or-steps li[data-complete="true"]::after{background:var(--or-orange)}
+.or-register-preview .or-step-number{display:grid;place-items:center;width:32px;height:32px;border:1px solid #c9c2b8;border-radius:50%;background:#e9e4dc;color:var(--or-ink);font-weight:700;font-size:13px}
+.or-register-preview .or-steps li[aria-current="step"]{color:var(--or-ink);font-weight:700}
+.or-register-preview .or-steps li[aria-current="step"] .or-step-number,.or-register-preview .or-steps li[data-complete="true"] .or-step-number{background:var(--or-orange);border-color:var(--or-orange);color:var(--or-ink)}
+.or-register-preview .or-stage-slot{display:grid;justify-items:center;text-align:center;gap:12px;padding:28px 16px;background:#fff;border:1px dashed #c9c2b8;border-radius:12px;min-width:0}
+.or-register-preview .or-slot-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#fff0e7;color:#a33d15}
+.or-register-preview .or-slot-icon svg{width:24px;height:24px}
+.or-register-preview .or-stage-slot h2{font-size:16px;line-height:1.4;font-weight:700;margin:0;overflow-wrap:break-word}
+.or-register-preview .or-stage-slot p{color:var(--or-muted);font-size:13px;line-height:1.45}
+.or-register-preview .or-stage-slot .or-local-note{color:#514b44;font-size:12px}
+.or-register-preview .or-actions{display:grid;gap:8px}
+.or-register-preview .or-continue{display:flex;justify-content:center;align-items:center;gap:10px;min-height:54px;border:0;border-radius:10px;background:var(--or-orange);color:var(--or-ink);font-size:16px;font-weight:700}
+.or-register-preview .or-continue:disabled{background:#ffae89;cursor:not-allowed}
+.or-register-preview .or-actions p{font-size:12px;color:var(--or-muted);line-height:1.4;text-align:center}
+.or-register-preview .or-login-link{color:var(--or-muted);font-size:14px;line-height:1.5;text-align:center}
+.or-register-preview .or-login-link a{color:#a33d15;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.or-register-preview .or-login-link a:focus-visible{outline:2px solid #a33d15;outline-offset:3px}
+@container (max-width:400px){
+.or-register-preview .or-slogan{font-size:min(36px,7.0cqi)}
+}
+@media(max-width:767px){
+.or-register-preview{display:flex;flex-direction:column;padding:0}
+.or-register-preview .or-brand{border-radius:0;padding:22px 24px;gap:18px;justify-content:flex-start}
+.or-register-preview .or-logo>span{font-size:34px}
+.or-register-preview .or-brand-content{gap:0}
+.or-register-preview .or-slogan{font-size:min(28px,6.8cqi);line-height:1.1}
+.or-register-preview .or-origin,.or-register-preview .or-brand-description,.or-register-preview .or-brand-promises,.or-register-preview .or-brand-footer{display:none}
+.or-register-preview .or-main{padding:28px 24px 40px;align-items:flex-start;flex:1}
+.or-register-preview .or-content{gap:22px}
+.or-register-preview .or-heading h1{font-size:36px}
+}
+@media(max-width:359px){
+.or-register-preview .or-brand,.or-register-preview .or-main{padding-inline:16px}
+.or-register-preview .or-heading h1{font-size:30px}
+.or-register-preview .or-steps li{font-size:11px}
+}

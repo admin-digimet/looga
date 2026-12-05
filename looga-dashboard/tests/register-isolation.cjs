@@ -35,9 +35,17 @@ test('page independently gated; no data entry or real transport; all CSS scoped'
  assert.match(p,/export const dynamic = 'force-dynamic'/)
  assert.match(p,/robots: \{ index: false, follow: false \}/)
  assert.match(p,/if \(!canViewRegisterPreview\([\s\S]*?\)\) notFound\(\)/)
- assert.doesNotMatch(p,/['"]use client['"]|<form|<input|<button|fetch\s*\(|apiRegisterOrganizer|supabase|geniuspay|localStorage|sessionStorage/i)
+ assert.doesNotMatch(p,/['"]use client['"]|<form|<input|fetch\s*\(|apiRegisterOrganizer|supabase|geniuspay|localStorage|sessionStorage/i)
  const css=read('app/(register)/register-preview/register-preview.css').replace(/\/\*[\s\S]*?\*\//g,'')
- for(const block of css.split('}').filter(s=>s.trim()))assert.match(block.trim().split('{')[0].trim(),/^\.or-register-preview(?:\s|$)/)
+ for(const match of css.matchAll(/([^{}]+)\{/g)){
+  const selector=match[1].trim()
+  if(selector.startsWith('@')){assert.match(selector,/^@(?:media|container)\s*\(/);continue}
+  for(const part of selector.split(','))assert.match(part.trim(),/^\.or-register-preview(?:\s|$)/)
+ }
+ assert.match(p,/<button type="button" className="or-continue" disabled/)
+ assert.equal((p.match(/<button\b/g)||[]).length,1)
+ assert.match(p,/<a href="\/login">Se connecter<\/a>/)
+ assert.match(p,/initialRegisterState\(\)/)
 })
 test('exact lot perimeter and protected runtime unchanged',()=>{
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-register-recipe.yml","looga-dashboard/app/(register)/register-preview/page.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/README.md","looga-dashboard/lib/register/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/register-isolation.cjs"]
@@ -48,7 +56,17 @@ test('exact lot perimeter and protected runtime unchanged',()=>{
 
 test('I01.10.03 exact incremental perimeter; previous gate, page, and all protected runtime unchanged',()=>{
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-register-recipe.yml","looga-dashboard/lib/register/README.md","looga-dashboard/lib/register/model.ts","looga-dashboard/lib/register/types.ts","looga-dashboard/lib/register/validation.ts","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-model.cjs"]
- const changed=git('diff','--name-only','--no-renames','2aad3f94c3a02ef1e528fa7baa7f8d5310debed3','HEAD').trim().split('\n').filter(Boolean).sort()
+ const changed=git('diff','--name-only','--no-renames','2aad3f94c3a02ef1e528fa7baa7f8d5310debed3','0085d9b0c370eb5a4ca58f5cdb9cc5b99c642176').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,expected)
- assert.equal(git('diff','--name-only','2aad3f94c3a02ef1e528fa7baa7f8d5310debed3','HEAD','--','looga-dashboard/proxy.ts','looga-dashboard/app','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+ assert.equal(git('diff','--name-only','2aad3f94c3a02ef1e528fa7baa7f8d5310debed3','0085d9b0c370eb5a4ca58f5cdb9cc5b99c642176','--','looga-dashboard/proxy.ts','looga-dashboard/app','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+})
+
+test('I01.10.04 exact incremental perimeter and unchanged guard, model, protected runtime',()=>{
+ const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-register-recipe.yml","looga-dashboard/app/(register)/register-preview/page.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
+ const changed=git('diff','--name-only','--no-renames','0085d9b0c370eb5a4ca58f5cdb9cc5b99c642176','HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,expected)
+ const oldPage=git('show','0085d9b0c370eb5a4ca58f5cdb9cc5b99c642176:looga-dashboard/app/(register)/register-preview/page.tsx')
+ const guard=s=>s.slice(s.indexOf('export const dynamic'),s.indexOf('  return (')>=0?s.indexOf('  return ('):s.length).split('  const { stage }')[0]
+ assert.equal(guard(read('app/(register)/register-preview/page.tsx')).trim(),guard(oldPage).trim())
+ assert.equal(git('diff','--name-only','0085d9b0c370eb5a4ca58f5cdb9cc5b99c642176','HEAD','--','looga-dashboard/proxy.ts','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/app/globals.css','looga-dashboard/app/layout.tsx','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
 })

@@ -37,7 +37,11 @@ jobs:
         run: node --test tests/register-model.cjs
       - name: Strict type-check preview gate and model
         run: npx --no-install tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/register/preview-access.ts lib/register/types.ts lib/register/validation.ts lib/register/model.ts
-      - name: Actual HTTP gate in development
+      - name: Install isolated Chromium tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/register-tools" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
+          "$RUNNER_TEMP/register-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Actual HTTP gate and browser shell in development
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/register-recipe"
@@ -61,8 +65,9 @@ jobs:
             done
             test "$code" = "$expected" || { cat "$log"; echo "$label: expected $expected got $code"; return 1; }
             if [ "$expected" = 200 ]; then
-              grep -F 'Inscription — fondations' "$body"
+              grep -F 'Rejoins Looga.' "$body"
               grep -Fi 'noindex' "$body"
+              NODE_PATH="$RUNNER_TEMP/register-tools/node_modules" REGISTER_OUTPUT="$RUNNER_TEMP/register-recipe/screenshots" node tests/register-browser.cjs
             fi
             echo "PASS $label HTTP $code"
             kill -- -"$pid" 2>/dev/null || true
