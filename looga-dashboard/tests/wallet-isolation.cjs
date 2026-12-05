@@ -734,8 +734,13 @@ test('R23.19 exact perimeter, historical protections and isolated production lab
   const workflow='.github/workflows/organizer-wallet-recipe.yml'
   const historicalWorkflow=execFileSync('git',['show','76f28a58e711bb9aa0ad6eff93ce54ec47cc4a5a:'+workflow],{cwd:root,encoding:'utf8'})
   assert.ok(historicalWorkflow.startsWith(old(workflow)))
-  // Verify the current recipe differs only by the authorized live route triggers and the additional test file.
-  assert.equal(current(workflow),historicalWorkflow.replace("      - 'looga-dashboard/app/(dashboard)/wallet-preview/**'",()=>"      - 'looga-dashboard/app/(dashboard)/payouts/**'\n      - 'looga-dashboard/app/api/wallet/route.ts'\n      - 'looga-dashboard/app/(dashboard)/wallet-preview/**'").replace("run: node --test tests/wallet-isolation.cjs","run: node --test tests/wallet-isolation.cjs tests/wallet-live-mvp.cjs"))
+  // Verify the current recipe differs only by authorized live-route/test changes and I01.10.04.01 common font delivery.
+  const expectedLiveWorkflow=historicalWorkflow.replace("      - 'looga-dashboard/app/(dashboard)/wallet-preview/**'",()=>"      - 'looga-dashboard/app/(dashboard)/payouts/**'\n      - 'looga-dashboard/app/api/wallet/route.ts'\n      - 'looga-dashboard/app/(dashboard)/wallet-preview/**'").replace("run: node --test tests/wallet-isolation.cjs","run: node --test tests/wallet-isolation.cjs tests/wallet-live-mvp.cjs")
+  const expectedFontWorkflow=expectedLiveWorkflow
+    .replace("      - 'looga-dashboard/tests/wallet-*.cjs'","      - 'looga-dashboard/tests/wallet-*.cjs'\n      - 'looga-dashboard/app/layout.tsx'\n      - 'looga-dashboard/app/fonts.css'\n      - 'looga-dashboard/package*.json'\n      - 'looga-dashboard/tests/organizer-fonts*.cjs'")
+    .replace("Measure immutable R23.18 baseline then R23.19 candidate","Measure R23.18 baseline and candidate with common local font delivery")
+    .replace('            git worktree add --detach "$work" "$sha"','            git worktree add --detach "$work" "$sha"\n            if [ "$phase" = baseline ]; then node "$GITHUB_WORKSPACE/looga-dashboard/tests/organizer-fonts-baseline.cjs" "$work/looga-dashboard"; fi')
+  assert.equal(current(workflow),expectedFontWorkflow)
   assert.match(current(workflow),/git worktree add --detach/)
   assert.match(current(workflow),/for phase in baseline candidate/)
   assert.match(current(workflow),/sha=15e045fd726a531190c3a472eaa18cc2924b3712/)
