@@ -171,7 +171,7 @@ test('R23.01–R23.19 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/components/wallet/WalletAccounts.tsx',
     'looga-dashboard/components/wallet/WalletDocuments.tsx',
   ].sort()
-  const changed = execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  const changed = execFileSync('git',['diff','--name-only',base,'76f28a58e711bb9aa0ad6eff93ce54ec47cc4a5a'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
   assert.deepEqual(changed,expected)
   const protectedPaths = [
     'looga-dashboard/app/(dashboard)/payouts',
@@ -183,7 +183,7 @@ test('R23.01–R23.19 exact changed-file perimeter relative to audited baseline'
     'looga-dashboard/components/layout',
     'looga-webapp','looga-client','looga-scan','back-office','packages',
   ]
-  assert.equal(execFileSync('git',['diff','--name-only',base,'HEAD','--',...protectedPaths],{cwd:root,encoding:'utf8'}).trim(),'')
+  assert.equal(execFileSync('git',['diff','--name-only',base,'76f28a58e711bb9aa0ad6eff93ce54ec47cc4a5a','--',...protectedPaths],{cwd:root,encoding:'utf8'}).trim(),'')
 })
 
 
@@ -243,7 +243,7 @@ test('R23.04.01 CI-only correction and exact probe allowlists', () => {
   assert.deepEqual(changed,expected)
   for (const file of ['.github/workflows/organizer-dashboard-recipe.yml','.github/workflows/organizer-events-recipe.yml']) {
     const previous = execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'})
-    const current = fs.readFileSync(path.join(root,file),'utf8')
+    const current = execFileSync('git',['show','76f28a58e711bb9aa0ad6eff93ce54ec47cc4a5a:'+file],{cwd:root,encoding:'utf8'})
     const trigger = "      - 'looga-dashboard/tests/wallet-*.cjs'"
     const pattern = "|^\\.github/workflows/organizer-wallet-recipe\\.yml$'"
     assert.equal(current,previous.replace(trigger,()=>trigger+"\n      - 'looga-dashboard/tests/wallet-provider-probe.txt'").replace(pattern,()=>"|^looga-dashboard/tests/wallet-provider-probe\\.txt$"+pattern))
@@ -786,8 +786,17 @@ test('R23.19.05 deferred CSS is a lossless partition of the validated stylesheet
 test('R23.20 exact perimeter and refresh protection',()=>{
   const base='3a5e76cb85b34d9c54f76b44e3269e3faca9aafb'
   const expected=['components/wallet/WalletAlerts.tsx','lib/wallet/README.md','lib/wallet/vigilance.ts','tests/wallet-browser.cjs','tests/wallet-isolation.cjs','tests/wallet-overview.cjs'].map(p=>'looga-dashboard/'+p).sort()
-  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
+  assert.deepEqual(execFileSync('git',['diff','--name-only',base,'76f28a58e711bb9aa0ad6eff93ce54ec47cc4a5a'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort(),expected)
   const read=p=>fs.readFileSync(path.join(root,'looga-dashboard',p),'utf8')
   assert.match(read('lib/wallet/vigilance.ts'),/state\.state==='refreshing'\|\|state\.state==='unavailable'\)return \{state:state\.state,signals:\[\]\}/)
   assert.match(read('components/wallet/WalletAlerts.tsx'),/Les constats seront disponibles après actualisation/)
+})
+
+
+test('authorized live MVP delta is exact; preserve legacy financial API, Supabase and other apps',()=>{
+  const base='76f28a58e711bb9aa0ad6eff93ce54ec47cc4a5a'
+  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-wallet-recipe.yml","looga-dashboard/app/(dashboard)/payouts/NewPayoutModal.tsx","looga-dashboard/app/(dashboard)/payouts/PayoutsClient.tsx","looga-dashboard/app/(dashboard)/payouts/page.tsx","looga-dashboard/app/api/wallet/route.ts","looga-dashboard/components/layout/HybridNavigation.tsx","looga-dashboard/components/wallet/LiveWalletShell.tsx","looga-dashboard/lib/wallet/README.md","looga-dashboard/lib/wallet/live-mvp.ts","looga-dashboard/lib/wallet/live-transport.ts","looga-dashboard/tests/wallet-isolation.cjs","looga-dashboard/tests/wallet-live-mvp.cjs"].sort()
+  const changed=execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+  assert.deepEqual(changed,expected)
+  assert.equal(execFileSync('git',['diff','--name-only',base,'HEAD','--','looga-dashboard/app/api/payouts','looga-dashboard/lib/payouts.ts','looga-dashboard/lib/supabase','looga-webapp','looga-client','looga-scan','back-office','packages','looga-dashboard/app/(dashboard)/wallet-preview'],{cwd:root,encoding:'utf8'}).trim(),'')
 })

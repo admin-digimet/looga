@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { PaymentMethodIcon } from '@/components/PaymentMethodIcon'
 import { COMMISSION_RATE, commissionFor, netAfterCommission } from '@/lib/payouts'
 
@@ -25,6 +25,8 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
   const [phone, setPhone] = useState('')
   const [bank, setBank] = useState({ holder: '', bank: '', account: '' })
   const [submitting, setSubmitting] = useState(false)
+  const submissionLock = useRef(false)
+  const [uncertain, setUncertain] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const amountNum = Number(amount)
@@ -32,11 +34,12 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
   const isMobile = method !== 'bank_transfer'
   const mobileFilled = !isMobile || phone.trim().length > 0
   const bankFilled = method !== 'bank_transfer' || (bank.holder.trim() && bank.bank.trim() && bank.account.trim())
-  const canSubmit = amountValid && mobileFilled && bankFilled && !submitting
+  const canSubmit = amountValid && mobileFilled && bankFilled && !submitting && !uncertain
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!canSubmit) return
+    if (!canSubmit || submissionLock.current) return
+    submissionLock.current = true
     setError(null)
     setSubmitting(true)
     try {
@@ -52,13 +55,18 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(data.error ?? 'Erreur lors de la demande')
+        if (res.status >= 500) {
+          setUncertain(true)
+          setError('Résultat incertain. Ferme la fenêtre et actualise les reversements avant toute nouvelle demande.')
+        } else setError(data.error ?? 'Erreur lors de la demande')
         return
       }
       onCreated()
     } catch (e) {
-      setError((e as Error).message ?? 'Erreur réseau')
+      setUncertain(true)
+      setError('Résultat incertain. Ferme la fenêtre et actualise les reversements avant toute nouvelle demande.')
     } finally {
+      submissionLock.current = false
       setSubmitting(false)
     }
   }
@@ -116,7 +124,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
                 <button
                   key={m.value}
                   type="button"
-                  onClick={() => setMethod(m.value)}
+                  onClick={() => { if (m.value !== method) { setPhone(''); setBank({holder:'',bank:'',account:''}); setMethod(m.value) } }}
                   className={`btn btn-sm h-auto py-2 justify-start gap-2 ${
                     method === m.value ? 'btn-primary' : 'btn-ghost border border-base-300'
                   }`}

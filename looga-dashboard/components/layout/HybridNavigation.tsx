@@ -7,7 +7,7 @@ const items=[
  {href:'/',label:'Vue d’ensemble',icon:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
  {href:'/events',label:'Événements',icon:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16'},
  {href:'/team',label:'Mon équipe',icon:'M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M13 4a4 4 0 0 1 0 7 M20 21v-2a5 5 0 0 0-3-5 M9 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8'},
- {href:'/payouts',label:'Reversements',icon:'M4 5h15v15H4z M15 11h6v5h-6z'},
+ {href:'/payouts',label:'Mon portefeuille',icon:'M4 5h15v15H4z M15 11h6v5h-6z'},
  {href:'/settings',label:'Paramètres',icon:'M4 7h16 M4 17h16 M9 4v6 M15 14v6'}
 ]
 function Icon({path}:{path:string}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>}

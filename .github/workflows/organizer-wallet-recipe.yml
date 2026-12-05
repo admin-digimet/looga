@@ -3,6 +3,8 @@ on:
   push:
     branches: [feature/pro-event-studio]
     paths:
+      - 'looga-dashboard/app/(dashboard)/payouts/**'
+      - 'looga-dashboard/app/api/wallet/route.ts'
       - 'looga-dashboard/app/(dashboard)/wallet-preview/**'
       - 'looga-dashboard/components/wallet/**'
       - 'looga-dashboard/hooks/wallet/**'
@@ -37,7 +39,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Verify server gate and exact wallet isolation
         working-directory: looga-dashboard
-        run: node --test tests/wallet-isolation.cjs
+        run: node --test tests/wallet-isolation.cjs tests/wallet-live-mvp.cjs
       - name: Validate R23.02 contracts and strict TypeScript
         working-directory: looga-dashboard
         run: |
