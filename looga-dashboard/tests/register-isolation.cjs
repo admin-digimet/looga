@@ -41,7 +41,14 @@ test('page independently gated; no data entry or real transport; all CSS scoped'
 })
 test('exact lot perimeter and protected runtime unchanged',()=>{
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-register-recipe.yml","looga-dashboard/app/(register)/register-preview/page.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/README.md","looga-dashboard/lib/register/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/register-isolation.cjs"]
- const changed=git('diff','--name-only','--no-renames',base,'HEAD').trim().split('\n').filter(Boolean).sort()
+ const changed=git('diff','--name-only','--no-renames',base,'2aad3f94c3a02ef1e528fa7baa7f8d5310debed3').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,expected)
  assert.equal(git('diff','--name-only',base,'HEAD','--','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/components/wallet','looga-dashboard/hooks/wallet','looga-dashboard/app/globals.css','looga-dashboard/app/layout.tsx','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+})
+
+test('I01.10.03 exact incremental perimeter; previous gate, page, and all protected runtime unchanged',()=>{
+ const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-register-recipe.yml","looga-dashboard/lib/register/README.md","looga-dashboard/lib/register/model.ts","looga-dashboard/lib/register/types.ts","looga-dashboard/lib/register/validation.ts","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-model.cjs"]
+ const changed=git('diff','--name-only','--no-renames','2aad3f94c3a02ef1e528fa7baa7f8d5310debed3','HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,expected)
+ assert.equal(git('diff','--name-only','2aad3f94c3a02ef1e528fa7baa7f8d5310debed3','HEAD','--','looga-dashboard/proxy.ts','looga-dashboard/app','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
 })
