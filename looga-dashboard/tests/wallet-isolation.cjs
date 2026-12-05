@@ -732,7 +732,10 @@ test('R23.19 exact perimeter, historical protections and isolated production lab
   assert.ok(reconstructedWalletCss().startsWith(old('looga-dashboard/app/(dashboard)/wallet-preview/wallet.css')))
   assert.ok(current('looga-dashboard/lib/wallet/README.md').startsWith(old('looga-dashboard/lib/wallet/README.md')))
   const workflow='.github/workflows/organizer-wallet-recipe.yml'
-  assert.ok(current(workflow).startsWith(old(workflow)))
+  const historicalWorkflow=execFileSync('git',['show','76f28a58e711bb9aa0ad6eff93ce54ec47cc4a5a:'+workflow],{cwd:root,encoding:'utf8'})
+  assert.ok(historicalWorkflow.startsWith(old(workflow)))
+  // Verify the current recipe differs only by the authorized live route triggers and the additional test file.
+  assert.equal(current(workflow),historicalWorkflow.replace("      - 'looga-dashboard/app/(dashboard)/wallet-preview/**'",()=>"      - 'looga-dashboard/app/(dashboard)/payouts/**'\n      - 'looga-dashboard/app/api/wallet/route.ts'\n      - 'looga-dashboard/app/(dashboard)/wallet-preview/**'").replace("run: node --test tests/wallet-isolation.cjs","run: node --test tests/wallet-isolation.cjs tests/wallet-live-mvp.cjs"))
   assert.match(current(workflow),/git worktree add --detach/)
   assert.match(current(workflow),/for phase in baseline candidate/)
   assert.match(current(workflow),/sha=15e045fd726a531190c3a472eaa18cc2924b3712/)
