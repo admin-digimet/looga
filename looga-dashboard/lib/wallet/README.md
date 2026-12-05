@@ -152,3 +152,5 @@ User explicitly authorized default navigation, four live tabs and legacy withdra
 
 ### Live MVP browser acceptance
 The production CI browser recipe now exercises the real /payouts route with disposable auth, a local GET handler test, intercepted financial requests, four-tab allowlist, hidden/revealed balances, masked payout history, invalid amount, duplicate submit, refreshed balance, unavailable documents/journal and 503/403/signed-out handling. No real POST or Supabase operation. Historical Lighthouse measurement remains scoped to the preview laboratory and is not a live-route measurement.
+
+The existing organizer browser navigation recipe now expects the authorized label Mon portefeuille for /payouts; the link destination and all other navigation assertions are unchanged. The preceding run failed nine widths solely at the obsolete Reversements locator; all other 189 scenarios passed. No performance threshold was changed.

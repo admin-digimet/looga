@@ -22,7 +22,7 @@ async function main(){
   await eventLink.hover()
   assert.equal(await eventLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
   assert.ok(await eventLink.evaluate(el=>el.getBoundingClientRect().height>=44))
-  for(const [label,href] of [['Vue d’ensemble','/'],['Événements','/events'],['Mon équipe','/team'],['Reversements','/payouts'],['Paramètres','/settings']]){
+  for(const [label,href] of [['Vue d’ensemble','/'],['Événements','/events'],['Mon équipe','/team'],['Mon portefeuille','/payouts'],['Paramètres','/settings']]){
    const link=nav.getByRole('link',{name:label,exact:true})
    assert.equal(await link.getAttribute('href'),href)
    assert.equal(await link.getAttribute('aria-current'),href==='/events'?'page':null)
