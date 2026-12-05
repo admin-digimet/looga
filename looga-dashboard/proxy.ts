@@ -1,7 +1,20 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { canViewRegisterPreview, isRegisterPreviewPath } from './lib/register/preview-access'
+
 export async function proxy(request: NextRequest) {
+  // I01.10.02: exact, local-only, simulation route; no Supabase call.
+  if (isRegisterPreviewPath(request.nextUrl.pathname)) {
+    const enabled = canViewRegisterPreview({
+      nodeEnv: process.env.NODE_ENV,
+      enabled: process.env.LOOGA_REGISTER_PREVIEW,
+      vercel: process.env.VERCEL,
+      vercelEnv: process.env.VERCEL_ENV,
+    }, request.nextUrl.hostname)
+    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
+    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })
+  }
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(

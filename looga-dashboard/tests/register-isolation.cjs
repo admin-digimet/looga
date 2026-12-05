@@ -1,0 +1,47 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const cp = require('node:child_process')
+const ts = require('typescript')
+const root = path.resolve(__dirname, '..', '..')
+const app = path.join(root, 'looga-dashboard')
+const base = '4fdc4646cb82c525fe828d791a60f56386c9d878'
+const read = p => fs.readFileSync(path.join(app,p),'utf8')
+const git = (...args) => cp.execFileSync('git',args,{cwd:root,encoding:'utf8'})
+const m={exports:{}}
+new Function('module','exports',ts.transpileModule(read('lib/register/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports)
+const {canViewRegisterPreview,isRegisterPreviewPath}=m.exports
+
+test('preview requires exact explicit local opt-in; hosted, prod and other hosts fail closed',()=>{
+ const ok={nodeEnv:'development',enabled:'1'}
+ for(const host of ['localhost','127.0.0.1','[::1]','::1'])assert.equal(canViewRegisterPreview(ok,host),true)
+ for(const env of [{},{nodeEnv:'development'},{...ok,enabled:'true'},{...ok,enabled:'0'},{...ok,nodeEnv:'production'},{...ok,nodeEnv:'test'},{...ok,vercel:'1'},{...ok,vercel:''},{...ok,vercelEnv:'preview'},{...ok,vercelEnv:'production'},{...ok,vercelEnv:''}])assert.equal(canViewRegisterPreview(env,'localhost'),false)
+ for(const host of [undefined,'','example.com','localhost.example.com','127.0.0.2','0.0.0.0'])assert.equal(canViewRegisterPreview(ok,host),false)
+ assert.equal(isRegisterPreviewPath('/register-preview'),true)
+ for(const p of ['/register','/login','/payouts','/wallet-preview','/register-preview/','/register-preview/child','/api/register-preview','/register-preview-evil','/REGISTER-PREVIEW'])assert.equal(isRegisterPreviewPath(p),false)
+})
+test('proxy has exactly one isolated exception, preserving every original auth decision',()=>{
+ const source=read('proxy.ts')
+ const imp="import { canViewRegisterPreview, isRegisterPreviewPath } from './lib/register/preview-access'\n\n"
+ const gate="  // I01.10.02: exact, local-only, simulation route; no Supabase call.\n  if (isRegisterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = canViewRegisterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_REGISTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
+ assert.ok(source.includes(imp));assert.ok(source.includes(gate))
+ assert.equal(source.replace(imp,'').replace(gate,''),git('show',base+':looga-dashboard/proxy.ts'))
+ assert.ok(source.indexOf('if (isRegisterPreviewPath')<source.indexOf('createServerClient('))
+ assert.match(gate,/status: 404/);assert.match(gate,/no-store/);assert.match(gate,/noindex, nofollow/)
+})
+test('page independently gated; no data entry or real transport; all CSS scoped',()=>{
+ const p=read('app/(register)/register-preview/page.tsx')
+ assert.match(p,/export const dynamic = 'force-dynamic'/)
+ assert.match(p,/robots: \{ index: false, follow: false \}/)
+ assert.match(p,/if \(!canViewRegisterPreview\([\s\S]*?\)\) notFound\(\)/)
+ assert.doesNotMatch(p,/['"]use client['"]|<form|<input|<button|fetch\s*\(|apiRegisterOrganizer|supabase|geniuspay|localStorage|sessionStorage/i)
+ const css=read('app/(register)/register-preview/register-preview.css').replace(/\/\*[\s\S]*?\*\//g,'')
+ for(const block of css.split('}').filter(s=>s.trim()))assert.match(block.trim().split('{')[0].trim(),/^\.or-register-preview(?:\s|$)/)
+})
+test('exact lot perimeter and protected runtime unchanged',()=>{
+ const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-register-recipe.yml","looga-dashboard/app/(register)/register-preview/page.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/README.md","looga-dashboard/lib/register/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/register-isolation.cjs"]
+ const changed=git('diff','--name-only','--no-renames',base,'HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,expected)
+ assert.equal(git('diff','--name-only',base,'HEAD','--','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/components/wallet','looga-dashboard/hooks/wallet','looga-dashboard/app/globals.css','looga-dashboard/app/layout.tsx','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+})

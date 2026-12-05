@@ -1,0 +1,6 @@
+/* I01.10.02 — scoped foundation only; final UI starts in I01.10.04. */
+.or-register-preview { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #f5f2ec; color: #191919; font-family: var(--font-dm-sans, "DM Sans", sans-serif); }
+.or-register-preview .or-preview-foundation { box-sizing: border-box; width: min(100%, 560px); display: grid; gap: 16px; padding: 24px; border: 1px solid #d8d0c5; border-radius: 16px; background: #fff; }
+.or-register-preview .or-preview-label { color: #a33d15; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.or-register-preview h1 { font-family: var(--font-syne, Syne, sans-serif); font-size: clamp(22px, 4vw, 32px); font-weight: 700; overflow-wrap: break-word; }
+.or-register-preview p { margin: 0; line-height: 1.5; }

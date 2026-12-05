@@ -1,0 +1,94 @@
+name: Organizer register recipe
+on:
+  push:
+    branches: [feature/pro-event-studio]
+    paths:
+      - 'looga-dashboard/app/(register)/**'
+      - 'looga-dashboard/lib/register/**'
+      - 'looga-dashboard/tests/register-*.cjs'
+      - 'looga-dashboard/proxy.ts'
+      - '.github/workflows/organizer-register-recipe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  register-foundations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3100
+    defaults:
+      run:
+        working-directory: looga-dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Isolation, path and environment contracts
+        run: node --test tests/register-isolation.cjs
+      - name: Strict type-check preview gate
+        run: npx --no-install tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/register/preview-access.ts
+      - name: Actual HTTP gate in development
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/register-recipe"
+          run_case() {
+            local label="$1" flag="$2" hosted="$3" expected="$4"
+            local log="$RUNNER_TEMP/register-recipe/$label.log"
+            local body="$RUNNER_TEMP/register-recipe/$label.html"
+            if [ "$hosted" = yes ]; then
+              setsid env LOOGA_REGISTER_PREVIEW="$flag" VERCEL=1 npm run dev -- --webpack --hostname 127.0.0.1 --port 3100 > "$log" 2>&1 &
+            else
+              setsid env -u VERCEL -u VERCEL_ENV LOOGA_REGISTER_PREVIEW="$flag" npm run dev -- --webpack --hostname 127.0.0.1 --port 3100 > "$log" 2>&1 &
+            fi
+            local pid=$!
+            trap 'kill -- -"$pid" 2>/dev/null || true' RETURN
+            local code=000
+            for i in $(seq 1 90); do
+              code=$(curl -s --max-time 10 -o "$body" -w '%{http_code}' http://127.0.0.1:3100/register-preview || true)
+              if [ "$code" = "$expected" ]; then break; fi
+              if [ "$code" = 200 ] || [ "$code" = 404 ]; then break; fi
+              sleep 2
+            done
+            test "$code" = "$expected" || { cat "$log"; echo "$label: expected $expected got $code"; return 1; }
+            if [ "$expected" = 200 ]; then
+              grep -F 'Inscription — fondations' "$body"
+              grep -Fi 'noindex' "$body"
+            fi
+            echo "PASS $label HTTP $code"
+            kill -- -"$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - RETURN
+          }
+          run_case disabled 0 no 404
+          run_case enabled 1 no 200
+          run_case hosted 1 yes 404
+      - name: Production build with opt-in flag
+        run: LOOGA_REGISTER_PREVIEW=1 npm run build
+      - name: Production always denies preview
+        run: |
+          set -euo pipefail
+          setsid env LOOGA_REGISTER_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/register-recipe/production.log" 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/register-preview || true)
+            if [ "$code" = 404 ] || [ "$code" = 200 ]; then break; fi
+            sleep 2
+          done
+          test "$code" = 404
+          echo "PASS production opt-in denied HTTP $code"
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: organizer-register-foundations
+          path: ${{ runner.temp }}/register-recipe
