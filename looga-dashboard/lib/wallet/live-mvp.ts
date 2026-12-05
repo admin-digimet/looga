@@ -58,3 +58,14 @@ export function buildLiveReadPayload(tickets:unknown,requests:unknown) {
 export function isMaskedLiveDestination(value:unknown):value is string {
   return typeof value==='string'&&/^•••• [a-z0-9]{4}$/i.test(value)
 }
+
+/** Live display only; missing data remains distinct from masked amounts. */
+export function livePrivacyValue(value:string):string { return value==='—'?'—':'******' }
+/** Convenience amounts, not commercial thresholds. */
+export function liveWithdrawalShortcuts(available:number):number[] {
+  if(!Number.isSafeInteger(available)||available<=0)return []
+  const defaults=available>50000?[50000,100000,250000]:[500,1000]
+  const amounts=defaults.filter(n=>n<available)
+  if(!amounts.length&&available>1)amounts.push(Math.floor(available/2))
+  return [...amounts,available]
+}

@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { liveWithdrawalShortcuts } from '@/lib/wallet/live-mvp'
 import { PaymentMethodIcon } from '@/components/PaymentMethodIcon'
 import { COMMISSION_RATE, commissionFor, netAfterCommission } from '@/lib/payouts'
 
@@ -20,6 +21,7 @@ interface NewPayoutModalProps {
 }
 
 export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModalProps) {
+  const fieldId=useId()
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState<Method>('mtn_momo')
   const [phone, setPhone] = useState('')
@@ -72,42 +74,46 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
   }
 
   return (
-    <dialog className="modal modal-open">
+    <dialog className="modal modal-open wallet-payout-dialog" aria-modal="true" aria-labelledby={fieldId+'-title'}>
       <div className="modal-box max-w-lg">
-        <h3 className="font-heading font-bold text-lg mb-1">Nouvelle demande de reversement</h3>
+        <h3 id={fieldId+'-title'} className="font-heading font-bold text-lg mb-1">Nouvelle demande de reversement</h3>
         <p className="text-sm text-base-content/60 mb-5">
-          Solde disponible : <span className="font-bold text-primary">{available.toLocaleString('fr-FR')} FCFA</span>
+          Solde retirable actuel : <span className="font-bold text-primary">{available.toLocaleString('fr-FR')} FCFA</span>
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {/* Montant */}
           <div>
-            <label className="label py-1">
+            <label className="label py-1" htmlFor={fieldId+'-amount'}>
               <span className="label-text font-medium">Montant (FCFA)</span>
             </label>
             <input
               type="number"
+              id={fieldId+'-amount'}
               min={1}
               max={available}
               required
               className="input input-bordered w-full"
-              placeholder="Ex: 50000"
+              placeholder="Montant à retirer"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
+            <div className="wallet-amount-shortcuts" role="group" aria-label="Montants suggérés">
+              {liveWithdrawalShortcuts(available).map(n=><button key={n} type="button" className="btn btn-ghost" disabled={submitting||uncertain} aria-pressed={amountNum===n} onClick={()=>setAmount(String(n))}>{n===available?'Tout retirer':n.toLocaleString('fr-FR')}</button>)}
+            </div>
             {amount && !amountValid && (
               <p className="text-xs text-error mt-1">
                 Le montant doit être &gt; 0 et ≤ {available.toLocaleString('fr-FR')} FCFA
               </p>
             )}
             {amountValid && (
-              <div className="mt-2 rounded-lg bg-base-200 p-3 text-sm space-y-1">
+              <div className="mt-2 rounded-lg bg-base-200 p-3 text-sm space-y-1 wallet-modal-estimate">
                 <div className="flex justify-between text-base-content/70">
                   <span>Commission Looga ({Math.round(COMMISSION_RATE * 100)} %)</span>
                   <span>− {commissionFor(amountNum).toLocaleString('fr-FR')} FCFA</span>
                 </div>
                 <div className="flex justify-between font-semibold">
-                  <span>Tu recevras</span>
+                  <span>Net estimé</span>
                   <span className="text-success">{netAfterCommission(amountNum).toLocaleString('fr-FR')} FCFA</span>
                 </div>
               </div>
@@ -117,20 +123,22 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
           {/* Méthode */}
           <div>
             <label className="label py-1">
-              <span className="label-text font-medium">Méthode de paiement</span>
+              <span className="label-text font-medium">Moyen de reversement</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
               {METHODS.map((m) => (
                 <button
                   key={m.value}
                   type="button"
+                  aria-pressed={method===m.value}
+                  disabled={submitting}
                   onClick={() => { if (m.value !== method) { setPhone(''); setBank({holder:'',bank:'',account:''}); setMethod(m.value) } }}
                   className={`btn btn-sm h-auto py-2 justify-start gap-2 ${
                     method === m.value ? 'btn-primary' : 'btn-ghost border border-base-300'
                   }`}
                 >
                   <PaymentMethodIcon method={m.value} size="sm" />
-                  <span className="truncate text-xs">{m.label}</span>
+                  <span className="wallet-method-name text-xs">{m.label}</span>
                 </button>
               ))}
             </div>
@@ -139,7 +147,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
           {/* Numéro mobile money */}
           {isMobile && (
             <div>
-              <label className="label py-1">
+              <label className="label py-1" htmlFor={fieldId+'-phone'}>
                 <span className="label-text font-medium">Numéro de téléphone</span>
                 <span className="label-text-alt text-base-content/40">
                   {METHODS.find((m) => m.value === method)?.label}
@@ -147,6 +155,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
               </label>
               <input
                 type="tel"
+                id={fieldId+'-phone'}
                 required
                 className="input input-bordered w-full"
                 placeholder="+225 07 00 00 00 00"
@@ -164,6 +173,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
                 type="text"
                 required
                 className="input input-bordered input-sm w-full"
+                aria-label="Nom du titulaire"
                 placeholder="Nom du titulaire"
                 value={bank.holder}
                 onChange={(e) => setBank((b) => ({ ...b, holder: e.target.value }))}
@@ -172,6 +182,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
                 type="text"
                 required
                 className="input input-bordered input-sm w-full"
+                aria-label="Nom de la banque"
                 placeholder="Nom de la banque"
                 value={bank.bank}
                 onChange={(e) => setBank((b) => ({ ...b, bank: e.target.value }))}
@@ -180,6 +191,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
                 type="text"
                 required
                 className="input input-bordered input-sm w-full"
+                aria-label="RIB ou IBAN"
                 placeholder="RIB / IBAN"
                 value={bank.account}
                 onChange={(e) => setBank((b) => ({ ...b, account: e.target.value }))}
@@ -195,7 +207,7 @@ export function NewPayoutModal({ available, onClose, onCreated }: NewPayoutModal
                 <strong>{METHODS.find((m) => m.value === method)?.label}</strong>.
                 <br />
                 <span className="text-xs text-base-content/60">
-                  Délai habituel : 24 à 48 h. Tu seras notifié quand le virement est effectué.
+                  Demande soumise à validation. Le délai effectif dépend du traitement.
                 </span>
               </span>
             </div>

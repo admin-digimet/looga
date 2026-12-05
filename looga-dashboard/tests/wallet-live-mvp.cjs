@@ -67,3 +67,13 @@ test('default authenticated route, four tabs, old POST only, no V2 UI, pure read
   assert.match(read('app/(dashboard)/payouts/NewPayoutModal.tsx'),/submissionLock\.current/)
   assert.match(read('app/(dashboard)/payouts/NewPayoutModal.tsx'),/fetch\('\/api\/payouts'/)
 })
+
+test('live CV14 mask is fixed and amount shortcuts do not impose commercial limits',()=>{
+  const {livePrivacyValue,liveWithdrawalShortcuts}=load('live-mvp')
+  for(const v of ['0 FCFA','1 400 FCFA','999 999 999 FCFA'])assert.equal(livePrivacyValue(v),'******')
+  assert.equal(livePrivacyValue('—'),'—')
+  assert.deepEqual(liveWithdrawalShortcuts(1400),[500,1000,1400])
+  assert.deepEqual(liveWithdrawalShortcuts(1),[1])
+  assert.deepEqual(liveWithdrawalShortcuts(0),[])
+  assert.deepEqual(liveWithdrawalShortcuts(500000),[50000,100000,250000,500000])
+})

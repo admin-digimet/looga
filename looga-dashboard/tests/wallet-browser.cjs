@@ -33,7 +33,7 @@ async function testLiveMvp(browser,report){
   let posts=0,reads=0,responseStatus=200
   const unexpected=[],errors=[]
   const paid={id:'ci-paid',amount:200,method:'wave',status:'paid',created_at:'2026-06-08T12:00:00Z',reviewed_at:'2026-06-12T12:00:00Z',paid_at:'2026-06-12T12:00:00Z',phone_number:null,bank_details:null,admin_note:null,masked_destination:'•••• 1234'}
-  let payload={balance:{revenue_total:1600,paid_out:200,locked:0,available:1400},requests:[paid]}
+  let payload={balance:{revenue_total:1600,paid_out:200,locked:0,available:1400},requests:[paid,{...paid,id:'ci-rejected',amount:1200,status:'rejected',created_at:'2026-06-22T12:00:00Z',reviewed_at:'2026-06-22T12:00:00Z',paid_at:null}]}
   try{
     // Exercise the actual GET handler with the CI-only database adapter.
     const api=await context.request.get(origin+'/api/wallet')
@@ -74,25 +74,40 @@ async function testLiveMvp(browser,report){
     }
     let nav=await open('accounts')
     assert.equal(await nav.locator('[aria-current="page"]').innerText(),'Synthèse')
-    await expectGross('••••••')
+    await expectGross('******')
     assert.equal(await withdraw.isDisabled(),true)
     assert.equal(await wallet.locator('form,input').count(),0)
+    assert.deepEqual(await wallet.locator('.wallet-kpi dd').allTextContents(),['******','******','******','******'])
     await privacy.click()
     await expectGross(format(1400))
     assert.equal(await wallet.getByTestId('wallet-fee').innerText(),format(112))
     assert.equal(await wallet.getByTestId('wallet-net').innerText(),format(1288))
     await page.screenshot({path:path.join(out,'live-mvp-mobile.png'),fullPage:true})
+    assert.equal(await privacy.locator('svg').count(),1)
+    assert.equal(await privacy.innerText(),'')
     for(const width of [320,390,768,1440]){
       await page.setViewportSize({width,height:900})
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)
     }
+    assert.equal(await wallet.locator('.wallet-balance-values').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3)
+    await page.screenshot({path:path.join(out,'live-cv-desktop.png'),fullPage:true})
+    await page.setViewportSize({width:320,height:760})
+    await nav.getByRole('link',{name:'Documents',exact:true}).click()
+    await page.waitForFunction(()=>{const n=document.querySelector('.wallet-live .wallet-navigation'),a=n?.querySelector('[aria-current="page"]');if(a?.textContent!=='Documents')return false;const x=n.getBoundingClientRect(),y=a.getBoundingClientRect();return y.left>=x.left-1&&y.right<=x.right+1})
+    assert.equal(await nav.evaluate(el=>getComputedStyle(el).scrollbarWidth),'none')
     await nav.getByRole('link',{name:'Reversements',exact:true}).click()
     await wallet.getByTestId('wallet-payout-history').waitFor()
     await wallet.getByRole('button',{name:/Effectués/}).click()
     await wallet.getByText('•••• 1234',{exact:true}).waitFor()
     assert.doesNotMatch(await wallet.innerText(),/0100001234|SECRET ADMIN NOTE/)
+    assert.equal(await wallet.locator('.wallet-payout-card img').count(),1)
+    await wallet.getByRole('button',{name:/Refusés/}).click()
+    await wallet.getByText('Aucun versement pour cette demande.',{exact:true}).waitFor()
+    assert.equal(await wallet.locator('.wallet-payout-card .wallet-payout-estimates').count(),0)
+    await wallet.getByRole('button',{name:/Effectués/}).click()
+    await wallet.getByText('•••• 1234',{exact:true}).waitFor()
     await privacy.click()
-    await expectGross('••••••')
+    await expectGross('******')
     assert.equal(await wallet.locator('.wallet-payout-card').count(),0)
     assert.equal(await withdraw.isDisabled(),true)
     await privacy.click()
@@ -100,6 +115,27 @@ async function testLiveMvp(browser,report){
     await withdraw.click()
     const modal=wallet.locator('dialog')
     await modal.waitFor()
+    const contrast=await modal.evaluate(el=>{
+      const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number)
+      const lum=s=>rgb(s).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0)
+      const ratio=(a,b)=>{a=lum(a);b=lum(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}
+      const box=el.querySelector('.modal-box'),bg=getComputedStyle(box).backgroundColor
+      const checks=[ratio(getComputedStyle(box.querySelector('h3')).color,bg)]
+      for(const e of box.querySelectorAll('.label-text,.label-text-alt'))checks.push(ratio(getComputedStyle(e).color,bg))
+      for(const e of box.querySelectorAll('button,input')){const s=getComputedStyle(e);checks.push(ratio(s.color,s.backgroundColor));if(e.tagName==='INPUT')checks.push(ratio(getComputedStyle(e,'::placeholder').color,s.backgroundColor))}
+      return Math.min(...checks)
+    })
+    assert.ok(contrast>=4.5,'modal contrast '+contrast)
+    await modal.getByRole('button',{name:'Tout retirer',exact:true}).click()
+    assert.equal(await modal.locator('input[type=number]').inputValue(),'1400')
+    for(const method of [/MTN Mobile Money/,/Orange Money/,/Virement bancaire/,/^Wave(?: Wave)?$/]){
+      await modal.getByRole('button',{name:method}).click()
+      assert.equal(await modal.locator('button[aria-pressed="true"]').count(),2)
+      assert.equal(await modal.locator('input[type=tel]').count(),method.source==='Virement bancaire'?0:1)
+    }
+    await page.screenshot({path:path.join(out,'live-cv-modal-mobile.png'),fullPage:true})
+    await page.setViewportSize({width:1440,height:900})
+    await page.screenshot({path:path.join(out,'live-cv-modal-desktop.png'),fullPage:true})
     const amount=modal.locator('input[type=number]'),phone=modal.locator('input[type=tel]')
     await modal.getByRole('button',{name:/^Wave(?: Wave)?$/}).click()
     await phone.fill('0100001234')
