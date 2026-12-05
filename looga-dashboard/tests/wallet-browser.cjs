@@ -101,7 +101,7 @@ async function testLiveMvp(browser,report){
     const modal=wallet.locator('dialog')
     await modal.waitFor()
     const amount=modal.locator('input[type=number]'),phone=modal.locator('input[type=tel]')
-    await modal.getByRole('button',{name:'Wave',exact:true}).click()
+    await modal.getByRole('button',{name:/^Wave(?: Wave)?$/}).click()
     await phone.fill('0100001234')
     await amount.fill('1401')
     const submit=modal.getByRole('button',{name:'Confirmer la demande',exact:true})
