@@ -7,8 +7,9 @@
 .ol-logo>span{font-family:var(--font-syne,Syne,sans-serif);font-weight:800;font-size:42px;letter-spacing:-.06em}
 .ol-dot,.ol-slogan span{color:var(--ol-orange)}
 .ol-logo small{margin-top:7px;color:#bdb8b0;letter-spacing:.23em;font-size:10px;font-weight:600}
-.ol-brand-content{display:grid;gap:28px}
-.ol-slogan{font-family:var(--font-syne,Syne,sans-serif);font-size:clamp(24px,3.2vw,54px);line-height:1.07;font-weight:800;letter-spacing:-.04em;overflow-wrap:anywhere}
+.ol-brand-content{display:grid;gap:28px;min-width:0;container-type:inline-size}
+.ol-slogan{font-family:var(--font-syne,Syne,sans-serif);font-size:min(54px,6.2cqi);line-height:1.07;font-weight:800;letter-spacing:-.04em;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none}
+@container (max-width:400px){.ol-slogan{font-size:min(36px,7.5cqi)}}
 .ol-features{display:grid;gap:12px;list-style:none;margin:0;padding:0;max-width:500px}
 .ol-features li{display:flex;align-items:center;gap:14px;background:#282828;border:1px solid #404040;border-radius:12px;padding:14px;min-width:0}
 .ol-feature-icon{display:grid;place-items:center;background:var(--ol-orange);color:var(--ol-ink);width:42px;height:42px;border-radius:9px;flex:none}
@@ -48,6 +49,6 @@
 .ol-alert{background:#fff5f0;border-color:#e7c5b5;border-left:3px solid #b32626}
 .ol-alert svg{color:#b32626}
 .ol-alert p{color:#785449}
-@media(max-width:767px){.ol-login{display:flex;flex-direction:column;padding:0;min-height:100svh}.ol-brand{border-radius:0;padding:22px 24px;gap:20px;justify-content:flex-start}.ol-logo>span{font-size:34px}.ol-slogan{font-size:23px;line-height:1.1}.ol-features,.ol-brand-footer,.ol-kicker{display:none}.ol-main{padding:28px 24px 40px;align-items:flex-start;flex:1}.ol-content{gap:20px}.ol-heading h1{font-size:38px}}
-@media(max-width:359px){.ol-main{padding-inline:16px}.ol-brand{padding-inline:16px}.ol-slogan{font-size:20px}.ol-heading h1{font-size:32px}}
+@media(max-width:767px){.ol-login{display:flex;flex-direction:column;padding:0;min-height:100svh}.ol-brand{border-radius:0;padding:22px 24px;gap:20px;justify-content:flex-start}.ol-logo>span{font-size:34px}.ol-slogan{line-height:1.1}.ol-features,.ol-brand-footer,.ol-kicker{display:none}.ol-main{padding:28px 24px 40px;align-items:flex-start;flex:1}.ol-content{gap:20px}.ol-heading h1{font-size:38px}}
+@media(max-width:359px){.ol-main{padding-inline:16px}.ol-brand{padding-inline:16px}.ol-heading h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.ol-spinner{animation:none}}

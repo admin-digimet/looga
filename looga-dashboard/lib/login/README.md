@@ -26,3 +26,7 @@ Run 47339744678: three Vercel statuses successful; the corrected application-ale
 - CI-only follow-up: enable the login recipe on the target branch; authorize only the seven L01 paths in dashboard/events historical scope checks; pin the wallet historical perimeter to its completed baseline and add an unchanged-wallet-runtime assertion. All existing protected-path checks remain in place.
 - Registration, shared auth layout, proxy, APIs, Supabase, GeniusPay, and financial runtime remain unchanged.
 - No production credentials or real account creation in CI.
+
+
+## I01.10.01.02 — Responsive slogan typography
+User screenshot on deployed /login showed ÉVÉNEMENTS split before S. Root cause: viewport-based type size plus overflow-wrap:anywhere. Scope the width container to .ol-brand-content and scale the Syne slogan against its actual inline size. On panels over 400px target two lines; narrower panels may wrap between words (maximum three lines). Disable internal word breaks and hyphenation. Preserve all other CSS, original page markup, login behavior and other app/financial runtime. Chromium now waits for fonts, checks each word's rendered range for single-line bounds, verifies line count and overflow, captures clean and error screenshots, and retains all functional and axe assertions at twelve widths including 1649px and the 767/768 breakpoint. Historical exact L01 merge remains verified; current CSS changes limited to slogan/container rules. Three production builds remain mandatory.
