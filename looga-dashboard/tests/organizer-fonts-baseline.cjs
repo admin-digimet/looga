@@ -11,9 +11,15 @@ for(const name of ['@fontsource/dm-sans','@fontsource/syne']){
  assert.equal(pkg.dependencies[name],undefined);assert.equal(lock.packages['node_modules/'+name],undefined)
  pkg.dependencies[name]=srcPkg.dependencies[name];lock.packages[''].dependencies[name]=srcPkg.dependencies[name];lock.packages['node_modules/'+name]=srcLock.packages['node_modules/'+name]
 }
+for(const hook of ['predev','prebuild']){
+ assert.equal(pkg.scripts[hook],undefined)
+ assert.equal(srcPkg.scripts[hook],'node scripts/prepare-organizer-fonts.cjs')
+ pkg.scripts[hook]=srcPkg.scripts[hook]
+}
 fs.writeFileSync(path.join(target,'package.json'),JSON.stringify(pkg,null,2)+'\n')
 fs.writeFileSync(path.join(target,'package-lock.json'),JSON.stringify(lock,null,2)+'\n')
-for(const file of ['app/layout.tsx','app/fonts.css'])fs.copyFileSync(path.join(app,file),path.join(target,file))
+fs.mkdirSync(path.join(target,'scripts'),{recursive:true})
+for(const file of ['app/layout.tsx','app/fonts.css','scripts/prepare-organizer-fonts.cjs'])fs.copyFileSync(path.join(app,file),path.join(target,file))
 const changed=cp.execFileSync('git',['status','--porcelain','--untracked-files=all'],{cwd:target,encoding:'utf8'}).split('\n').filter(Boolean).map(line=>line.slice(3).trim()).sort()
-assert.deepEqual(changed,['looga-dashboard/app/fonts.css','looga-dashboard/app/layout.tsx','looga-dashboard/package-lock.json','looga-dashboard/package.json'])
+assert.deepEqual(changed,['looga-dashboard/app/fonts.css','looga-dashboard/app/layout.tsx','looga-dashboard/package-lock.json','looga-dashboard/package.json','looga-dashboard/scripts/prepare-organizer-fonts.cjs'])
 console.log('PASS R23.18 historical source preserved; only common font delivery overlaid in CI worktree')

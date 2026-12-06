@@ -22,9 +22,11 @@ async function verifyOrganizerFonts(page){
  assert.match(result.dm,/DM Sans/);assert.match(result.syne,/Syne/)
  assert.ok(result.checks.every(x=>x.count>0&&x.loaded&&x.localCount>0&&x.localLoaded&&x.delta<=.1),JSON.stringify(result))
  assert.deepEqual(result.remote,[])
- assert.equal(new Set(result.preloads.map(link=>link.url)).size,8,JSON.stringify(result.preloads))
+ const expectedPreloads=["/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2","/fonts/organizer/syne-5.2.6-latin-700-normal.woff2","/fonts/organizer/syne-5.2.6-latin-800-normal.woff2"]
+ assert.deepEqual([...new Set(result.preloads.map(link=>new URL(link.url).pathname))].sort(),expectedPreloads)
+ assert.equal(result.preloads.length,3,JSON.stringify(result.preloads))
  assert.ok(result.preloads.every(link=>link.origin===result.origin&&link.anonymous&&/\.woff2(?:\?|$)/.test(link.url)),JSON.stringify(result.preloads))
  assert.ok(result.preloadFetched,'preloaded local font resources must actually be fetched')
- console.log('PASS eight local Latin WOFF2 preloads; identical sample text widths; all original weights and Unicode fallback retained')
+ console.log('PASS three critical local Latin WOFF2 preloads; identical sample text widths; all eight original weights and Unicode fallback retained')
 }
 module.exports={verifyOrganizerFonts}

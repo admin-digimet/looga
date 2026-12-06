@@ -1,6 +1,64 @@
-/* I01.10.04.02 — Next preloads the exact pinned Latin WOFF2 faces.
-   Original Fontsource faces remain as the fallback for all other Unicode subsets. */
+/* I01.10.04.02 — versioned Latin WOFF2 assets, selective preload; preserve full Fontsource fallback. */
+@font-face {
+  font-family: "Looga DM Sans Latin";
+  src: url("/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Looga DM Sans Latin";
+  src: url("/fonts/organizer/dm-sans-5.3.0-latin-500-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Looga DM Sans Latin";
+  src: url("/fonts/organizer/dm-sans-5.3.0-latin-600-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Looga DM Sans Latin";
+  src: url("/fonts/organizer/dm-sans-5.3.0-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Looga Syne Latin";
+  src: url("/fonts/organizer/syne-5.2.6-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Looga Syne Latin";
+  src: url("/fonts/organizer/syne-5.2.6-latin-600-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Looga Syne Latin";
+  src: url("/fonts/organizer/syne-5.2.6-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Looga Syne Latin";
+  src: url("/fonts/organizer/syne-5.2.6-latin-800-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
 html.looga-local-fonts {
+  --font-dm-sans-latin: "Looga DM Sans Latin";
+  --font-syne-latin: "Looga Syne Latin";
   --font-dm-sans: var(--font-dm-sans-latin), "DM Sans", Arial, sans-serif;
   --font-syne: var(--font-syne-latin), "Syne", Arial, sans-serif;
 }
