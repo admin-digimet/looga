@@ -1,5 +1,6 @@
-/* I01.10.04.01 — locally bundled, pinned Fontsource faces. Retain the public CSS variables. */
+/* I01.10.04.02 — Next preloads the exact pinned Latin WOFF2 faces.
+   Original Fontsource faces remain as the fallback for all other Unicode subsets. */
 html.looga-local-fonts {
-  --font-dm-sans: "DM Sans", Arial, sans-serif;
-  --font-syne: "Syne", Arial, sans-serif;
+  --font-dm-sans: var(--font-dm-sans-latin), "DM Sans", Arial, sans-serif;
+  --font-syne: var(--font-syne-latin), "Syne", Arial, sans-serif;
 }

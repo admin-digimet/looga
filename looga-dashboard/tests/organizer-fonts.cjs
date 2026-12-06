@@ -5,15 +5,26 @@ const read=p=>fs.readFileSync(path.join(app,p),'utf8')
 const historical=p=>cp.execFileSync('git',['show',baseline+':looga-dashboard/'+p],{cwd:root,encoding:'utf8'})
 const weights={'dm-sans':[400,500,600,700],syne:[400,600,700,800]}
 const versions={'@fontsource/dm-sans':'5.3.0','@fontsource/syne':'5.2.6'}
-test('only approved font transport changes in root layout',()=>{
+test('historical .04.01 and current .04.02 font transport contracts',()=>{
  const original=historical('app/layout.tsx'),layout=read('app/layout.tsx')
  const imports=Object.entries(weights).flatMap(([family,list])=>list.map(weight=>"import '@fontsource/"+family+'/'+weight+".css'")).concat(["import './fonts.css'","import './globals.css'"]).join('\n')
  const expected=original.replace(original.slice(original.indexOf('import { DM_Sans'),original.indexOf('export const metadata')),()=>imports+'\n\n').replace('className={'+String.fromCharCode(96)+'$'+'{dmSans.variable} $'+'{syne.variable}'+String.fromCharCode(96)+'}','className="looga-local-fonts"')
- assert.equal(layout,expected)
+ const stabilized=cp.execFileSync('git',['show','5e34fd915d2bdf1941e9523e527ec2a27f7ff848:looga-dashboard/app/layout.tsx'],{cwd:root,encoding:'utf8'})
+ assert.equal(stabilized,expected)
+ const localBlock=Object.entries(weights).map(([family,list])=>{
+  const name=family==='dm-sans'?'dmSansLatin':'syneLatin'
+  return "const "+name+" = localFont({\n  src: [\n"+list.map(weight=>"    { path: '../node_modules/@fontsource/"+family+"/files/"+family+"-latin-"+weight+"-normal.woff2', weight: '"+weight+"', style: 'normal' },").join('\n')+"\n  ],\n  variable: '--font-"+family+"-latin',\n  display: 'swap',\n  preload: true,\n  adjustFontFallback: false,\n})"
+ }).join('\n\n')
+ const expectedOptimized=stabilized.replace("import type { Metadata } from 'next'","import type { Metadata } from 'next'\nimport localFont from 'next/font/local'").replace('export const metadata: Metadata',localBlock+'\n\nexport const metadata: Metadata').replace('className="looga-local-fonts"','className={'+String.fromCharCode(96)+'looga-local-fonts $'+'{dmSansLatin.variable} $'+'{syneLatin.variable}'+String.fromCharCode(96)+'}')
+ assert.equal(layout,expectedOptimized)
  assert.doesNotMatch(layout,/next\/font\/google|fonts\.googleapis|fonts\.gstatic/)
  assert.equal(read('app/globals.css'),historical('app/globals.css'))
- assert.match(read('app/fonts.css'),/--font-dm-sans:\s*"DM Sans", Arial, sans-serif;/)
- assert.match(read('app/fonts.css'),/--font-syne:\s*"Syne", Arial, sans-serif;/)
+ assert.match(read('app/fonts.css'),/--font-dm-sans:\s*var\(--font-dm-sans-latin\), "DM Sans", Arial, sans-serif;/)
+ assert.match(read('app/fonts.css'),/--font-syne:\s*var\(--font-syne-latin\), "Syne", Arial, sans-serif;/)
+ for(const [family,list] of Object.entries(weights))for(const weight of list){
+  const binary=fs.readFileSync(path.join(app,'node_modules','@fontsource',family,'files',family+'-latin-'+weight+'-normal.woff2'))
+  assert.equal(binary.subarray(0,4).toString('ascii'),'wOF2')
+ }
 })
 test('two pinned OFL packages; all previous lock entries intact',()=>{
  const pkg=JSON.parse(read('package.json')),lock=JSON.parse(read('package-lock.json'))
