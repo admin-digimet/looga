@@ -1,0 +1,10 @@
+.cc-preview { min-height: 100dvh; background: #f6f3ed; color: #191919; padding: clamp(16px, 4vw, 48px); font-family: var(--font-dm-sans, sans-serif); }
+.cc-preview .cc-preview-brand { max-width: 1000px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.cc-preview .cc-preview-logo { font-family: var(--font-syne, sans-serif); font-size: 28px; font-weight: 800; margin: 0; }
+.cc-preview .cc-preview-logo span { color: #b9380a; }
+.cc-preview .cc-preview-logo small { font-size: 11px; font-weight: 700; }
+.cc-preview .cc-preview-label { font-size: 12px; font-weight: 700; color: #57534e; }
+.cc-preview .cc-preview-panel { max-width: 1000px; margin: 0 auto; border-radius: 16px; background: #191919; color: #ffffff; padding: clamp(20px, 4vw, 44px); overflow-wrap: anywhere; }
+.cc-preview .cc-preview-kicker { color: #ffb18a; font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.cc-preview h1 { font-family: var(--font-syne, sans-serif); font-size: clamp(26px, 5vw, 42px); font-weight: 800; line-height: 1.15; margin: 12px 0; }
+.cc-preview .cc-preview-note { color: #e7e2da; margin-top: 24px; font-size: 14px; }

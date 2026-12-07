@@ -1,0 +1,59 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const cp=require('node:child_process')
+const ts=require('typescript')
+const root=path.resolve(__dirname,'../..')
+const read=p=>fs.readFileSync(path.join(root,'looga-dashboard',p),'utf8')
+const git=(...args)=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim()
+const base='22120219a8ddf3c0c96337d62a6b1b2904ac9290'
+const m={exports:{}}
+new Function('module','exports',ts.transpileModule(read('lib/events/command-center/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports)
+const {canViewCommandCenterPreview:can,isCommandCenterPreviewPath:exact}=m.exports
+test('local opt-in only, exact path',()=>{
+ const ok={nodeEnv:'development',enabled:'1'}
+ for(const host of ['localhost','127.0.0.1','[::1]','::1'])assert.equal(can(ok,host),true)
+ for(const host of [undefined,'','example.com','localhost.example.com','127.0.0.2','0.0.0.0'])assert.equal(can(ok,host),false)
+ for(const env of [{},{nodeEnv:'development'},{...ok,enabled:'true'},{...ok,enabled:'0'},{...ok,nodeEnv:'production'},{...ok,nodeEnv:'test'},{...ok,vercel:'1'},{...ok,vercel:''},{...ok,vercelEnv:'preview'},{...ok,vercelEnv:'production'},{...ok,vercelEnv:''}])assert.equal(can(env,'localhost'),false)
+ assert.equal(exact('/command-center-preview'),true)
+ for(const p of ['/command-center-preview/','/command-center-preview/child','/command-center-preview-evil','/COMMAND-CENTER-PREVIEW','/events/123','/events-preview','/register-preview','/api/command-center-preview'])assert.equal(exact(p),false)
+})
+test('only exact authorized changes, original proxy byte identical after removing additions',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',base,'HEAD').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs"])
+ const original=cp.execFileSync('git',['show',base+':looga-dashboard/proxy.ts'],{cwd:root,encoding:'utf8'})
+ const current=read('proxy.ts')
+ assert.ok(current.includes("import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'\n"));assert.ok(current.includes("  // CC04.01: exact local-only route; no authentication or business transport.\n  if (isCommandCenterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewCommandCenterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_COMMAND_CENTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"))
+ assert.equal(current.replace("import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'\n",'').replace("  // CC04.01: exact local-only route; no authentication or business transport.\n  if (isCommandCenterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewCommandCenterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_COMMAND_CENTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n",''),original)
+ for(const p of ['app/events-preview','app/dashboard-preview','components/events/preview','components/dashboard/preview'])assert.equal(fs.existsSync(path.join(root,'looga-dashboard',p)),false)
+})
+test('page is independently gated, static shell only, CSS scoped',()=>{
+ const p=read('app/(command-center)/command-center-preview/page.tsx')
+ assert.match(p,/export const dynamic = 'force-dynamic'/)
+ assert.match(p,/robots: \{ index: false, follow: false \}/)
+ assert.match(p,/if \(!canViewCommandCenterPreview\([\s\S]*?\)\) notFound\(\)/)
+ assert.doesNotMatch(p,/['"]use client['"]|<form|<input|<button|<a\s|fetch\s*\(|supabase|geniuspay|localStorage|sessionStorage/i)
+ for(const match of read('app/(command-center)/command-center-preview/command-center.css').matchAll(/([^{}]+)\{/g))for(const s of match[1].split(','))assert.match(s.trim(),/^\.cc-preview(?:\s|$)/)
+})
+test('proxy blocks mutations and hosted environments before any auth request',async()=>{
+ const src=read('proxy.ts')
+ let calls=0
+ class NextResponse{constructor(body,options){this.kind='response';this.status=options.status;this.options=options}static next(options){return {kind:'next',options}}static redirect(url){return {kind:'redirect',url}}}
+ const reg={exports:{}}
+ new Function('module','exports',ts.transpileModule(read('lib/register/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(reg,reg.exports)
+ const mod={exports:{}}
+ new Function('require','module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(n=>n==='@supabase/ssr'?{createServerClient:()=>{calls++;return {auth:{getUser:async()=>({data:{user:null}})}}}}:n==='next/server'?{NextResponse}:n==='./lib/register/preview-access'?reg.exports:n==='./lib/events/command-center/preview-access'?m.exports:assert.fail(n),mod,mod.exports)
+ const keys=['NODE_ENV','LOOGA_COMMAND_CENTER_PREVIEW','VERCEL','VERCEL_ENV'],old=Object.fromEntries(keys.map(k=>[k,process.env[k]]))
+ try{
+  process.env.NODE_ENV='development';process.env.LOOGA_COMMAND_CENTER_PREVIEW='1';delete process.env.VERCEL;delete process.env.VERCEL_ENV
+  const req=(pathname,method='GET',hostname='localhost')=>({method,url:'http://'+hostname+pathname,nextUrl:{pathname,hostname},cookies:{getAll:()=>[]}})
+  for(const method of ['GET','HEAD']){const r=await mod.exports.proxy(req('/command-center-preview',method));assert.equal(r.kind,'next');assert.equal(r.options.headers['Cache-Control'],'no-store');assert.equal(r.options.headers['X-Robots-Tag'],'noindex, nofollow')}
+  for(const method of ['POST','PATCH','DELETE','PUT','OPTIONS'])assert.equal((await mod.exports.proxy(req('/command-center-preview',method))).status,404)
+  assert.equal((await mod.exports.proxy(req('/command-center-preview','GET','example.com'))).status,404)
+  process.env.VERCEL_ENV='preview';assert.equal((await mod.exports.proxy(req('/command-center-preview'))).status,404);delete process.env.VERCEL_ENV
+  process.env.NODE_ENV='production';assert.equal((await mod.exports.proxy(req('/command-center-preview'))).status,404)
+  assert.equal(calls,0)
+  for(const p of ['/events/123','/events-preview','/command-center-preview-evil','/command-center-preview/child','/api/events'])assert.equal((await mod.exports.proxy(req(p))).kind,'redirect')
+  assert.equal(calls,5)
+ }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}
+})

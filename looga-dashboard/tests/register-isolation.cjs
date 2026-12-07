@@ -21,8 +21,13 @@ test('preview requires exact explicit local opt-in; hosted, prod and other hosts
  assert.equal(isRegisterPreviewPath('/register-preview'),true)
  for(const p of ['/register','/login','/payouts','/wallet-preview','/register-preview/','/register-preview/child','/api/register-preview','/register-preview-evil','/REGISTER-PREVIEW'])assert.equal(isRegisterPreviewPath(p),false)
 })
-test('proxy has only the two authorized exceptions, preserving every original auth decision',()=>{
- const source=read('proxy.ts')
+test('historical register and font exceptions remain byte-identical after exact CC04.01 addition',()=>{
+ const current=read('proxy.ts')
+ const ccImport="import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'\n"
+ const ccGate="  // CC04.01: exact local-only route; no authentication or business transport.\n  if (isCommandCenterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewCommandCenterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_COMMAND_CENTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
+ assert.ok(current.includes(ccImport));assert.ok(current.includes(ccGate))
+ const source=current.replace(ccImport,'').replace(ccGate,'')
+ assert.equal(source,git('show','22120219a8ddf3c0c96337d62a6b1b2904ac9290:looga-dashboard/proxy.ts'))
  const imp="import { canViewRegisterPreview, isRegisterPreviewPath } from './lib/register/preview-access'\n\n"
  const gate="  // I01.10.02: exact, local-only, simulation route; no Supabase call.\n  if (isRegisterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = canViewRegisterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_REGISTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
  assert.ok(source.includes(imp));assert.ok(source.includes(gate))
@@ -109,6 +114,7 @@ test('public font exception admits exactly eight paths for GET/HEAD, preserving 
   if(name==='@supabase/ssr')return {createServerClient:()=>{calls++;return {auth:{getUser:async()=>({data:{user}})}}}}
   if(name==='next/server')return {NextResponse}
   if(name==='./lib/register/preview-access')return m.exports
+  if(name==='./lib/events/command-center/preview-access'){const cc={exports:{}};new Function('module','exports',ts.transpileModule(read('lib/events/command-center/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(cc,cc.exports);return cc.exports}
   throw Error(name)
  }
  const mod={exports:{}}
@@ -320,7 +326,7 @@ test('I01.10.11 functional recipe only; exact test/documentation perimeter, all 
 test('I01.10.11 closure documentation only; I01.10.12 has an exact non-runtime perimeter',()=>{
  const closure='993eb57e83135c194fceca4f79a81ab052c1c1b2'
  assert.deepEqual(git('diff','--name-only','--no-renames','71d2b111e0041ae80dc48921424c0b07caeaf62b',closure).trim().split('\n').filter(Boolean),['looga-dashboard/lib/register/README.md'])
- assert.deepEqual(git('diff','--name-only','--no-renames',closure,'HEAD').trim().split('\n').filter(Boolean).sort(),["looga-dashboard/lib/register/INTEGRATION-REALE.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-isolation.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',closure,'a170e35e1f8bcffc9540f90dca93ee30ed1b54d0').trim().split('\n').filter(Boolean).sort(),["looga-dashboard/lib/register/INTEGRATION-REALE.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-isolation.cjs"])
  const dossier=read('lib/register/INTEGRATION-REALE.md')
  assert.match(dossier,/NON ACTIVÉ/)
  assert.match(dossier,/BLOCKED-DB/)

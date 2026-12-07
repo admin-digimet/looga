@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'
 import { canViewRegisterPreview, isRegisterPreviewPath } from './lib/register/preview-access'
 
 const PUBLIC_ORGANIZER_FONTS = new Set([
@@ -30,6 +31,17 @@ export async function proxy(request: NextRequest) {
     const enabled = canViewRegisterPreview({
       nodeEnv: process.env.NODE_ENV,
       enabled: process.env.LOOGA_REGISTER_PREVIEW,
+      vercel: process.env.VERCEL,
+      vercelEnv: process.env.VERCEL_ENV,
+    }, request.nextUrl.hostname)
+    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
+    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })
+  }
+  // CC04.01: exact local-only route; no authentication or business transport.
+  if (isCommandCenterPreviewPath(request.nextUrl.pathname)) {
+    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewCommandCenterPreview({
+      nodeEnv: process.env.NODE_ENV,
+      enabled: process.env.LOOGA_COMMAND_CENTER_PREVIEW,
       vercel: process.env.VERCEL,
       vercelEnv: process.env.VERCEL_ENV,
     }, request.nextUrl.hostname)
