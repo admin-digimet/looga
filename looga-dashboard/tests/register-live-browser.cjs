@@ -85,7 +85,7 @@ async function verifyVisual(page,width,height){
    assert.deepEqual(external,[])
    assert.ok(await page.getByRole('button',{name:'Créer mon compte'}).isEnabled())
    // Preserve accessible alert and focus even when the form scrolls independently.
-   await page.getByRole('alert').scrollIntoViewIfNeeded()
+   await page.locator('.or-register-live .or-live-error[role="alert"]').scrollIntoViewIfNeeded()
    await page.addScriptTag({path:axe});const result=await page.evaluate(()=>window.axe.run())
    assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),[])
    console.log('PASS real register Chromium, intercepted API, no external calls, axe: '+width+'px')
