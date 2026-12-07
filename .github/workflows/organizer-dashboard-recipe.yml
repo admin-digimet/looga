@@ -72,7 +72,3 @@ jobs:
             echo "Unexpected change outside dashboard scope"
             exit 1
           fi
- "$RUNNER_TEMP/dashboard-changes"; then
-            echo "Unexpected change outside dashboard scope"
-            exit 1
-          fi

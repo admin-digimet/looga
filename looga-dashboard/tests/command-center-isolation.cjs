@@ -57,3 +57,14 @@ test('proxy blocks mutations and hosted environments before any auth request',as
   assert.equal(calls,5)
  }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}
 })
+
+test('historical workflow allowlists are extended exactly, no other workflow changes',()=>{
+ for(const p of [".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml"]){
+  const before=cp.execFileSync('git',['show',base+':'+p],{cwd:root,encoding:'utf8'})
+  const current=fs.readFileSync(path.join(root,p),'utf8')
+  const marker="|^looga-dashboard/next\\.config\\.ts$'"
+  const extension="|^looga-dashboard/app/\\(command-center\\)/command-center-preview/(page\\.tsx|command-center\\.css)$|^looga-dashboard/tests/command-center-(isolation|browser)\\.cjs$|^\\.github/workflows/organizer-command-center-recipe\\.yml$|^looga-dashboard/lib/register/INTEGRATION-REALE\\.md$"
+  assert.ok(before.includes(marker))
+  assert.equal(current,before.replace(marker,()=>extension+marker))
+ }
+})

@@ -186,7 +186,7 @@ test('I01.10.05 profile isolated in local gated page; frozen protections and exa
  assert.doesNotMatch(profile,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|apiRegisterOrganizer|createClient|router\.push)\b|\bname=|\baction=|type: ['"](?:email-challenge|email-result|continue|complete-simulation)['"]/)
  const css=read('app/(register)/register-preview/register-preview.css')
  assert.ok(css.startsWith(git('show','67b9f0714ec5262c96848bdad58ad411143a60a2:looga-dashboard/app/(register)/register-preview/register-preview.css')))
- const workflow=git('show','HEAD:.github/workflows/organizer-events-recipe.yml')
+ const workflow=git('show','22120219a8ddf3c0c96337d62a6b1b2904ac9290:.github/workflows/organizer-events-recipe.yml')
  assert.match(workflow,/css-render-ab:\n    if: github.event_name == 'workflow_dispatch'/)
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(register)/register-preview/ProfileStep.tsx","looga-dashboard/app/(register)/register-preview/page.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
  assert.deepEqual(git('diff','--name-only','--no-renames','67b9f0714ec5262c96848bdad58ad411143a60a2','2aef2362ebf94fa2d5399eda250010d7c77ebc90').trim().split('\n').filter(Boolean).sort(),expected)
@@ -257,7 +257,7 @@ test('I01.10.07 organization preview uses existing model and does not change pro
  assert.ok(read('app/(register)/register-preview/register-preview.css').startsWith(git('show','db796b352d0e0ceb26723136460be8e76d345b0a:looga-dashboard/app/(register)/register-preview/register-preview.css')))
  for(const workflow of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
   const previous=git('show','db796b352d0e0ceb26723136460be8e76d345b0a:'+workflow)
-  assert.equal(git('show','HEAD:'+workflow),previous.replace("      - 'looga-dashboard/app/fonts.css'\n","      - 'looga-dashboard/app/fonts.css'\n      - 'looga-dashboard/app/(register)/**'\n"))
+  assert.equal(git('show','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f:'+workflow),previous.replace("      - 'looga-dashboard/app/fonts.css'\n","      - 'looga-dashboard/app/fonts.css'\n      - 'looga-dashboard/app/(register)/**'\n"))
  }
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(register)/register-preview/ProfileStep.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
  assert.deepEqual(git('diff','--name-only','--no-renames','db796b352d0e0ceb26723136460be8e76d345b0a','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f').trim().split('\n').filter(Boolean).sort(),expected)
