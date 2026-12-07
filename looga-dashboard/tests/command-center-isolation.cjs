@@ -88,7 +88,7 @@ test('CC04.02 all seven historical components exactly recovered except local imp
  for(const [old,next] of Object.entries(mapping)){
   const original=blob(archive,'looga-dashboard/components/events/preview/'+old+'.tsx')
   const expected=Object.entries(mapping).reduce((s,[a,b])=>s.replaceAll("'./"+a+"'","'./"+b+"'"),original)
-  const current=read('components/events/command-center/'+next+'.tsx')
+  const current=blob('cdda1e1618b07cf064a1c5c201fbc80810c47b15','looga-dashboard/components/events/command-center/'+next+'.tsx')
   assert.equal(current,expected,next)
   assert.doesNotMatch(current,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|createClient|createServerClient)\s*\(|['"](?:\/api\/|\/events-preview|\/dashboard-preview)|@supabase|geniuspay/i)
   for(const m of current.matchAll(/^import.*?from ['"]([^'"]+)['"]/gm)){
@@ -100,11 +100,12 @@ test('CC04.02 all seven historical components exactly recovered except local imp
  }
  assert.equal(read('components/events/command-center/e14-reference.css'),blob(archive,'looga-dashboard/app/events-preview/events-preview.css'))
 })
-test('CC04.02 recovered source remains unmounted and historical routes remain retired',()=>{
+test('Recovered source mounted only in the isolated RC01 preview; historical routes remain retired',()=>{
  const scan=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?scan(path.join(dir,e.name)):[path.join(dir,e.name)])
  const appDir=path.join(root,'looga-dashboard')
  for(const dir of ['app','components','hooks','lib']){
   for(const file of scan(path.join(appDir,dir)).filter(f=>/\.(tsx?|css)$/.test(f)&&!f.startsWith(path.join(appDir,'components/events/command-center')+path.sep))){
+   if(file===path.join(appDir,'app/(command-center)/command-center-preview/HybridTabs.tsx'))continue
    const source=fs.readFileSync(file,'utf8')
    assert.doesNotMatch(source,/from\s*['"][^'"]*components\/events\/command-center|import\s*\(\s*['"][^'"]*components\/events\/command-center|e14-reference\.css|from\s*['"][^'"]*\/command-center\/(?:CommandCenter|Ticketing|Participants|Entries|Team|Statistics|EventActions)['"]/i,file)
   }
@@ -163,10 +164,10 @@ test('navigation projection never exposes buyers, payments or metrics',()=>{
 
 const cc05Base='c77dcb1688c1e21e9e777669c64a284c243617f0'
 test('CC04.05 exact perimeter, gate, financial runtime, registration and workflows untouched',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',cc05Base,'HEAD').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/navigation.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc05Base,'cdda1e1618b07cf064a1c5c201fbc80810c47b15').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/navigation.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
  for(const p of ['proxy.ts','lib/events/command-center/preview-access.ts','lib/events/command-center/contracts.ts','lib/events/command-center/selectors.ts','lib/events/command-center/fixtures.ts','lib/events/actions.ts','app/(auth)/register/page.tsx','app/(auth)/register/register.css','app/(register)/register-preview/page.tsx','app/(register)/register-preview/register-preview.css','lib/api/auth.ts','lib/supabase/client.ts'])assert.equal(read(p),blob(cc05Base,'looga-dashboard/'+p))
  const previous=blob(cc05Base,'looga-dashboard/app/(command-center)/command-center-preview/page.tsx')
- const now=read('app/(command-center)/command-center-preview/page.tsx')
+ const now=blob('cdda1e1618b07cf064a1c5c201fbc80810c47b15','looga-dashboard/app/(command-center)/command-center-preview/page.tsx')
  assert.equal(now,previous.replace('CC04.04</p>','CC04.05</p>').replace('Navigation hybride · cinq espaces.','En-tête événement · navigation hybride.'))
  const client=read('app/(command-center)/command-center-preview/HybridTabs.tsx')
  assert.match(client,/action\.sensitive\?null:headerSecondaryTarget/)
@@ -184,4 +185,18 @@ test('header contextual navigation and unknown dates never enable mutations',()=
  assert.equal(eventDateLabel(null),'À définir');assert.equal(eventDateLabel('bad'),'À définir')
  assert.match(eventDateLabel('2026-12-02T19:00:00Z'),/19:00/)
  assert.equal(eventCategoryLabel('concert'),'Concert');assert.equal(eventCategoryLabel(''),'Catégorie à définir')
+})
+
+const rc01Base='cdda1e1618b07cf064a1c5c201fbc80810c47b15'
+test('RC01 exact perimeter; live routes, protection, E14 models and canonical contracts unchanged',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',rc01Base,'HEAD').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/fusion.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ for(const p of ['proxy.ts','lib/events/command-center/preview-access.ts','lib/events/command-center/contracts.ts','lib/events/command-center/selectors.ts','lib/events/command-center/fixtures.ts','lib/events/command-center/navigation.ts','lib/events/metrics.ts','lib/events/entries-model.ts','lib/events/statistics-model.ts','lib/events/participants-model.ts','lib/events/team-model.ts','lib/events/ticketing-model.ts','components/events/command-center/CommandCenter.tsx','components/events/command-center/EventActions.tsx','components/events/EventLivePreview.tsx','app/(dashboard)/events/[id]/page.tsx','app/(auth)/register/page.tsx','app/(auth)/register/register.css'])assert.equal(read(p),blob(rc01Base,'looga-dashboard/'+p))
+ const client=read('app/(command-center)/command-center-preview/HybridTabs.tsx')
+ for(const name of ['Ticketing','Participants','Statistics','Entries','Team'])assert.match(client,new RegExp("import "+name+" from '@/components/events/command-center/"+name+"'"))
+ assert.match(client,/import EventLivePreview from/)
+ assert.match(client,/commandSnapshot\(\{kind:'ready',data:working\}\)/)
+ assert.match(client,/if\(context.readOnly\)return/)
+ const old=blob(rc01Base,'looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx')
+ assert.equal(client.slice(client.indexOf('function EventHeader'),client.indexOf('function Overview')).trim(),old.slice(old.indexOf('function EventHeader'),old.indexOf('function EventSpaces')).trim())
+ for(const file of ['app/(command-center)/command-center-preview/HybridTabs.tsx','lib/events/command-center/fusion.ts',...['Ticketing','Participants','Statistics','Entries','Team'].map(n=>'components/events/command-center/'+n+'.tsx')])assert.doesNotMatch(read(file),/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|createClient|createServerClient)\s*\(|@supabase|geniuspay/i)
 })

@@ -3,8 +3,8 @@ import {useEffect,useRef,useState} from 'react'
 import type {Dataset,DemoEvent} from '@/lib/events/types'
 import {teamModel,changeAssignment,canManageTeam} from '@/lib/events/team-model'
 const date=(v:string)=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Abidjan'}).format(new Date(v))
-export default function EventTeam({data,event,onChange}:{data:Dataset;event:DemoEvent;onChange:(d:Dataset)=>void}){
- const m=teamModel(data,event.id),editable=canManageTeam(data,event)
+export default function EventTeam({data,event,onChange,readOnly=false}:{data:Dataset;event:DemoEvent;onChange:(d:Dataset)=>void;readOnly?:boolean}){
+ const m=teamModel(data,event.id),editable=!readOnly&&canManageTeam(data,event)
  const [selected,setSelected]=useState(''),[pending,setPending]=useState<string|null>(null),[message,setMessage]=useState('')
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement|null>(null)
  useEffect(()=>{const d=dialog.current;if(pending&&d&&!d.open)d.showModal();else if(!pending&&d?.open)d.close()},[pending])

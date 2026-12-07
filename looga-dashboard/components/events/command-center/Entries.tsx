@@ -1,13 +1,15 @@
 'use client'
 import {useState} from 'react'
+import type {CommandMetrics} from '@/lib/events/command-center/contracts'
 import type {Dataset,DemoEvent,Scan} from '@/lib/events/types'
 import {entryModel,assignedAgents,simulateScan} from '@/lib/events/entries-model'
 import {lifecycle} from '@/lib/events/lifecycle'
 const labels:Record<Scan['result'],string>={valid:'Validé',duplicate:'Doublon',invalid:'Invalide'}
 const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})
 const date=(v:string)=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'medium',timeZone:'Africa/Abidjan'}).format(new Date(v))
-export default function EventEntries({data,event,onChange,onReset}:{data:Dataset;event:DemoEvent;onChange:(d:Dataset)=>void;onReset:()=>void}){
- const m=entryModel(data,event.id),agents=assignedAgents(data,event.id),live=lifecycle(event,data.asOf)==='live'
+export default function EventEntries({data,event,onChange,onReset,canonical,readOnly=false}:{data:Dataset;event:DemoEvent;onChange:(d:Dataset)=>void;onReset:()=>void;canonical?:CommandMetrics;readOnly?:boolean}){
+ const legacy=entryModel(data,event.id),agents=assignedAgents(data,event.id),live=!readOnly&&lifecycle(event,data.asOf)==='live'
+ const m=canonical?{...legacy,entered:canonical.admissions.admitted,notAdmitted:canonical.admissions.notAdmitted,admissionRate:canonical.admissions.ratePercent,refused:canonical.admissions.refused,duplicates:canonical.admissions.duplicates,invalid:canonical.admissions.invalid}:legacy
  const [reference,setReference]=useState(''),[agent,setAgent]=useState(agents[0]?.id??''),[quantity,setQuantity]=useState('1'),[message,setMessage]=useState(''),[filter,setFilter]=useState<'all'|Scan['result']>('all'),[agentFilter,setAgentFilter]=useState(''),[page,setPage]=useState(1)
  const rows=m.journal.filter(s=>(filter==='all'||s.result===filter)&&(!agentFilter||s.agentId===agentFilter)),pages=Math.max(1,Math.ceil(rows.length/20)),current=Math.min(page,pages)
  return <div className="ep-entries">
