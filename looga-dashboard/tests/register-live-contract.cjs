@@ -5,7 +5,7 @@ const git=(...args)=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8'})
 const blob=p=>git('show',base+':'+p)
 const pagePath='app/(auth)/register/page.tsx',source=read(pagePath)
 test('IV02-05 exact authorized diff; no change to preview, real APIs, Supabase or Command Center runtime',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',base,'HEAD').trim().split('\n').sort(),[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-login-recipe.yml","looga-dashboard/app/(auth)/layout.tsx","looga-dashboard/app/(auth)/register/page.tsx","looga-dashboard/app/(auth)/register/register.css","looga-dashboard/lib/register/README.md","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-live-browser.cjs","looga-dashboard/tests/register-live-contract.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',base,'a121417b8b298493844f840d1a6d867b43e42484').trim().split('\n').sort(),[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-login-recipe.yml","looga-dashboard/app/(auth)/layout.tsx","looga-dashboard/app/(auth)/register/page.tsx","looga-dashboard/app/(auth)/register/register.css","looga-dashboard/lib/register/README.md","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-live-browser.cjs","looga-dashboard/tests/register-live-contract.cjs"])
  for(const p of ['app/(register)/register-preview/page.tsx','app/(register)/register-preview/ProfileStep.tsx','app/(register)/register-preview/register-preview.css','proxy.ts','lib/register/preview-access.ts','lib/api/auth.ts','lib/supabase/client.ts','app/(login)/login/page.tsx','app/(command-center)/command-center-preview/page.tsx'])assert.equal(read(p),blob('looga-dashboard/'+p))
  for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
   const marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/app/\\(auth\\)/(layout\\.tsx|register/(page\\.tsx|register\\.css))$|^looga-dashboard/tests/register-live-(contract|browser)\\.cjs$"
@@ -56,4 +56,10 @@ test('local validation and API error preserve behavior without real calls',async
  const h=harness();h.fill({...valid,confirmPassword:'different'});await h.submit();assert.equal(h.calls.length,0);assert.match(h.state[1],/correspondent pas/)
  h.fill({password:'abc',confirmPassword:'abc'});await h.submit();assert.equal(h.calls.length,0);assert.match(h.state[1],/6 caractères/)
  h.fill(valid);h.setFail();await h.submit();assert.equal(h.calls.length,1);assert.equal(h.state[1],'Erreur simulée');assert.equal(h.state[2],false);assert.ok(h.render().some(n=>n.props.role==='alert'))
+})
+
+const cvBase='a121417b8b298493844f840d1a6d867b43e42484'
+test('CV01-06 exact incremental scope; registration page, layout, preview, APIs and all other runtime byte-identical',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',cvBase,'HEAD').trim().split('\n').sort(),["looga-dashboard/app/(auth)/register/register.css","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-live-browser.cjs","looga-dashboard/tests/register-live-contract.cjs"])
+ for(const p of [pagePath,'app/(auth)/layout.tsx','app/(register)/register-preview/page.tsx','app/(register)/register-preview/ProfileStep.tsx','app/(register)/register-preview/register-preview.css','proxy.ts','lib/api/auth.ts','lib/supabase/client.ts'])assert.equal(read(p),git('show',cvBase+':looga-dashboard/'+p))
 })
