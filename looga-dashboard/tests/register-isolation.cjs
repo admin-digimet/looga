@@ -309,10 +309,21 @@ test('I01.10.10 welcome only uses minimal projection and preserves protected run
 
 test('I01.10.11 functional recipe only; exact test/documentation perimeter, all runtime unchanged',()=>{
  const expected=["looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-model.cjs"]
- assert.deepEqual(git('diff','--name-only','--no-renames','342a18bad9ad05f087ee3528a922cf845bfd914a','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.deepEqual(git('diff','--name-only','--no-renames','342a18bad9ad05f087ee3528a922cf845bfd914a','71d2b111e0041ae80dc48921424c0b07caeaf62b').trim().split('\n').filter(Boolean).sort(),expected)
  const browser=read('tests/register-browser.cjs')
  const model=read('tests/register-model.cjs')
  assert.match(browser,/second independent registration, keyboard, stale code/)
  assert.match(browser,/assert.deepEqual\(await storageSnapshot\(\),initialStorage\)/)
  assert.match(model,/new simulation is independent/)
+})
+
+test('I01.10.11 closure documentation only; I01.10.12 has an exact non-runtime perimeter',()=>{
+ const closure='993eb57e83135c194fceca4f79a81ab052c1c1b2'
+ assert.deepEqual(git('diff','--name-only','--no-renames','71d2b111e0041ae80dc48921424c0b07caeaf62b',closure).trim().split('\n').filter(Boolean),['looga-dashboard/lib/register/README.md'])
+ assert.deepEqual(git('diff','--name-only','--no-renames',closure,'HEAD').trim().split('\n').filter(Boolean).sort(),["looga-dashboard/lib/register/INTEGRATION-REALE.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-isolation.cjs"])
+ const dossier=read('lib/register/INTEGRATION-REALE.md')
+ assert.match(dossier,/NON ACTIVÉ/)
+ assert.match(dossier,/BLOCKED-DB/)
+ assert.match(dossier,/BLOCKED-BACKEND/)
+ assert.match(dossier,/BLOCKED-ENV/)
 })
