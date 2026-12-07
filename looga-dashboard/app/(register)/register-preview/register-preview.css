@@ -92,3 +92,19 @@
 .or-register-preview .or-secondary:disabled{color:var(--or-muted);cursor:not-allowed}
 .or-register-preview .or-secondary:focus-visible{outline:2px solid #a33d15;outline-offset:2px}
 .or-register-preview .or-stage-slot .or-form-success{color:#176348;font-weight:700}
+
+/* I01.10.07 — organization form. Only scoped additions. */
+.or-register-preview .or-org-types{border:0;padding:0;margin:0;min-width:0;display:grid;gap:8px}
+.or-register-preview .or-org-types legend{font-size:13px;font-weight:700;line-height:1.4;color:var(--or-ink);padding:0;margin-bottom:8px}
+.or-register-preview .or-org-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.or-register-preview .or-org-choice{display:grid;gap:4px;text-align:left;min-width:0;border:1px solid #a9a197;border-radius:10px;background:#fff;color:var(--or-ink);padding:13px 14px;font:inherit;cursor:pointer}
+.or-register-preview .or-org-choice strong{font-size:14px;line-height:1.4}
+.or-register-preview .or-org-choice span{font-size:12px;line-height:1.4;color:var(--or-muted)}
+.or-register-preview .or-org-choice[aria-pressed=true]{border-color:#a33d15;box-shadow:inset 0 0 0 1px #a33d15;background:#fff1e9}
+.or-register-preview .or-org-choice:focus-visible,.or-register-preview .or-field select:focus-visible{outline:2px solid #a33d15;outline-offset:2px}
+.or-register-preview .or-field select{width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid #a9a197;border-radius:9px;background:#fff;color:var(--or-ink);font:inherit;font-size:16px;line-height:1.4}
+.or-register-preview .or-field select[aria-invalid=true]{border:2px solid #a32626}
+.or-register-preview .or-field .or-own-name{display:flex;align-items:center;gap:9px;min-height:44px;font-size:13px;cursor:pointer}
+.or-register-preview .or-field .or-own-name input{width:20px;min-width:20px;min-height:20px;height:20px;padding:0;accent-color:#a33d15}
+.or-register-preview .or-profile-intro .or-org-verified{color:#176348;font-weight:700;font-size:12px}
+.or-register-preview .or-org-form input[readonly]{background:#e9e4dc}

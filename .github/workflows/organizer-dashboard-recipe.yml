@@ -23,6 +23,7 @@ on:
       - 'looga-dashboard/package*.json'
       - 'looga-dashboard/app/layout.tsx'
       - 'looga-dashboard/app/fonts.css'
+      - 'looga-dashboard/app/(register)/**'
       - 'looga-dashboard/next.config.ts'
       - 'looga-dashboard/tests/organizer-fonts*.cjs'
       - '.github/workflows/organizer-dashboard-recipe.yml'

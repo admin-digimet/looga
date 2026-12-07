@@ -2,9 +2,9 @@
 
 import { useState, useEffect, type FormEvent } from 'react'
 import { initialRegisterState, transitionRegister } from '@/lib/register/model'
-import { validateProfile, hasErrors } from '@/lib/register/validation'
+import { validateProfile, validateOrganization, effectivePublicName, hasErrors } from '@/lib/register/validation'
 import { createPreviewEmailAdapter, type PreviewEmailSnapshot } from '@/lib/register/preview-email'
-import type { PreviewEmailChallenge, RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue } from '@/lib/register/types'
+import type { PreviewEmailChallenge, RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue, RegisterOrganization } from '@/lib/register/types'
 
 type Field = keyof RegisterProfile
 const labels: Record<Field, string> = {
@@ -22,11 +22,18 @@ const message = (field: Field, issue?: RegisterIssue): string => {
   return 'Vérifie cette information.'
 }
 const today = () => new Date().toISOString().slice(0, 10)
+// Local preview catalogue, not a statement of commercial or payout eligibility.
+const countryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ')
+const countryNames = new Intl.DisplayNames(['fr'], { type: 'region' })
+const countries = countryCodes.filter(c => c !== 'CI').map(code => ({ code, label: countryNames.of(code) ?? code })).sort((a,b) => a.label.localeCompare(b.label,'fr'))
+
 
 export default function ProfileStep() {
   const [draft, setDraft] = useState<RegisterDraft>(initialRegisterState)
   const [errors, setErrors] = useState<RegisterErrors>({})
   const [attempted, setAttempted] = useState(false)
+  const [orgErrors, setOrgErrors] = useState<RegisterErrors>({})
+  const [orgAttempted, setOrgAttempted] = useState(false)
   const [ready, setReady] = useState(false)
   const [adapter] = useState(() => createPreviewEmailAdapter())
   const [challenge, setChallenge] = useState<PreviewEmailChallenge | null>(null)
@@ -43,7 +50,7 @@ export default function ProfileStep() {
     return () => window.clearInterval(timer)
   }, [adapter, challenge])
   useEffect(() => {
-    if (draft.stage === 'organization') document.getElementById('or-stage-title')?.focus()
+    if (draft.stage === 'organization' || draft.stage === 'security') document.getElementById('or-stage-title')?.focus()
   }, [draft.stage])
 
   function edit(field: Field, value: string) {
@@ -111,6 +118,27 @@ export default function ProfileStep() {
     setCode('')
     setOtpError('')
   }
+  function editOrganization(patch: Partial<RegisterOrganization>) {
+    const result = transitionRegister(draft, { type: 'edit-organization', patch }, today())
+    if (result.state.kind !== 'draft' || hasErrors(result.errors)) return
+    setDraft(result.state)
+    if (orgAttempted) setOrgErrors(validateOrganization(result.state.profile, result.state.organization))
+  }
+  function submitOrganization(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setOrgAttempted(true)
+    const issues = validateOrganization(draft.profile, draft.organization)
+    if (!countryCodes.includes(draft.organization.countryCode)) issues.countryCode = 'invalid'
+    if (hasErrors(issues)) {
+      setOrgErrors(issues)
+      const first = (['kind','publicName','countryCode','city'] as const).find(field => issues[field])
+      if (first) document.getElementById('or-org-' + first)?.focus()
+      return
+    }
+    const result = transitionRegister(draft, { type: 'continue' }, today())
+    setOrgErrors(result.errors)
+    if (result.state.kind === 'draft' && !hasErrors(result.errors)) setDraft(result.state)
+  }
   const steps = [{ key: 'profile', label: 'Profil' }, { key: 'organization', label: 'Organisation' }, { key: 'security', label: 'Sécurité' }]
   const activeIndex = steps.findIndex(step => step.key === draft.stage)
   const stepper = (
@@ -123,14 +151,74 @@ export default function ProfileStep() {
       ))}
     </ol>
   )
-  if (draft.stage === 'organization') return <>{stepper}
+  if (draft.stage === 'security') return <>{stepper}
     <section className="or-stage-slot" aria-labelledby="or-stage-title">
-      <h2 id="or-stage-title" tabIndex={-1}>Ton organisation</h2>
-      <p className="or-form-success" role="status">Adresse e-mail vérifiée dans la simulation.</p>
-      <p>Les informations de ton organisation seront intégrées au prochain lot.</p>
+      <h2 id="or-stage-title" tabIndex={-1}>Sécurise ton compte.</h2>
+      <p className="or-form-success" role="status">Organisation validée dans la simulation.</p>
+      <p>La configuration du mot de passe sera intégrée au prochain lot.</p>
       <p className="or-local-note">Prévisualisation locale — aucun compte créé.</p>
     </section>
   </>
+  if (draft.stage === 'organization') {
+    const organization = draft.organization
+    const ownName = organization.kind === 'independent' && organization.useOwnName
+    const orgError = (field: keyof RegisterOrganization) => orgErrors[field] ?
+      <p className="or-field-error" id={'or-org-error-' + field}>{field === 'kind' ? 'Choisis ton type d’organisateur.' : field === 'countryCode' ? 'Sélectionne un pays.' : 'Ce champ est obligatoire.'}</p> : null
+    const described = (field: keyof RegisterOrganization, hint?: string) =>
+      [hint, orgErrors[field] ? 'or-org-error-' + field : undefined].filter(Boolean).join(' ') || undefined
+    return <>{stepper}
+      <form className="or-profile-form or-org-form" noValidate autoComplete="off" onSubmit={submitOrganization} aria-labelledby="or-stage-title">
+        <div className="or-profile-intro">
+          <h2 id="or-stage-title" tabIndex={-1}>Ton organisation</h2>
+          <p>Dis-nous comment tu organises tes événements.</p>
+          <p className="or-org-verified" role="status">Adresse e-mail vérifiée dans la simulation.</p>
+        </div>
+        <fieldset className="or-org-types" aria-describedby={described('kind')}>
+          <legend>Type d’organisateur</legend>
+          <div className="or-org-choices">
+            <button id="or-org-kind" type="button" className="or-org-choice" aria-pressed={organization.kind === 'independent'} onClick={() => editOrganization({kind:'independent'})}>
+              <strong>Organisateur indépendant</strong><span>J’organise des événements en mon nom.</span>
+            </button>
+            <button type="button" className="or-org-choice" aria-pressed={organization.kind === 'organization'} onClick={() => editOrganization({kind:'organization'})}>
+              <strong>Organisation</strong><span>Je représente une structure ou un collectif.</span>
+            </button>
+          </div>
+          {orgError('kind')}
+        </fieldset>
+        <div className="or-field">
+          <label htmlFor="or-org-publicName">{organization.kind === 'organization' ? 'Nom de l’organisation' : organization.kind === 'independent' ? 'Nom public de l’organisateur' : 'Nom public'}</label>
+          <input id="or-org-publicName" type="text" value={ownName ? effectivePublicName(draft.profile, organization) : organization.publicName} readOnly={ownName} required autoComplete="off"
+            placeholder={organization.kind === 'organization' ? 'Ex. Studio Démo' : 'Ex. Alex Events'} aria-invalid={Boolean(orgErrors.publicName)} aria-describedby={described('publicName','or-org-name-hint')}
+            onChange={event => editOrganization({publicName:event.target.value})}/>
+          <p id="or-org-name-hint" className="or-field-hint">Ce nom sera visible sur tes événements.</p>
+          {orgError('publicName')}
+          {organization.kind === 'independent' && <label className="or-own-name"><input type="checkbox" checked={organization.useOwnName} onChange={event => editOrganization({useOwnName:event.target.checked})}/> Utiliser mon nom et prénom(s)</label>}
+        </div>
+        <div className="or-field">
+          <label htmlFor="or-org-countryCode">Pays d’activité</label>
+          <select id="or-org-countryCode" value={organization.countryCode} required aria-invalid={Boolean(orgErrors.countryCode)} aria-describedby={described('countryCode')}
+            onChange={event => editOrganization({countryCode:event.target.value})}>
+            <option value="">Sélectionner un pays</option>
+            <option value="CI">Côte d’Ivoire</option>
+            {countries.map(country => <option key={country.code} value={country.code}>{country.label}</option>)}
+          </select>
+          {orgError('countryCode')}
+        </div>
+        <div className="or-field">
+          <label htmlFor="or-org-city">Ville principale d’activité</label>
+          <input id="or-org-city" type="text" required autoComplete="off" value={organization.city} placeholder={organization.countryCode === 'CI' ? 'Ex. Abidjan' : 'Ex. capitale ou ville d’activité'} aria-invalid={Boolean(orgErrors.city)} aria-describedby={described('city','or-org-city-hint')}
+            onChange={event => editOrganization({city:event.target.value})}/>
+          <p id="or-org-city-hint" className="or-field-hint">Il s’agit de ta ville d’activité, pas de ton adresse personnelle.</p>
+          {orgError('city')}
+        </div>
+        <p className="or-preview-note">Prévisualisation locale : utilise uniquement des données fictives. Aucun compte n’est créé.</p>
+        <div className="or-actions">
+          <button type="submit" className="or-continue">Continuer <span aria-hidden="true">→</span></button>
+          {orgAttempted && hasErrors(orgErrors) && <p className="or-form-error" role="alert">Vérifie les champs signalés.</p>}
+        </div>
+      </form>
+    </>
+  }
   const clock = (seconds: number) => String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0')
   if (challenge && snapshot) return <>{stepper}
     <form className="or-profile-form or-otp-form" noValidate autoComplete="off" onSubmit={verify} aria-labelledby="or-stage-title">
