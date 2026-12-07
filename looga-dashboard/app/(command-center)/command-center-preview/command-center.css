@@ -146,7 +146,6 @@
 .cc-preview .ep-secondary { border-color:#756e65; }
 .cc-preview .ep-pagination { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 
-/* RC02 — shared Warm Premium presentation, strictly scoped to the preview. */
 .cc-preview { --cc-surface:#fff; --cc-canvas:#f6f3ed; --cc-border:#d9d3c9; --cc-muted:#57534e; --cc-ink:#191919; --cc-orange:#ff5c1a; --cc-gap:clamp(12px,2vw,20px); }
 .cc-preview .cc-workspace, .cc-preview .cc-preview-brand, .cc-preview .cc-preview-panel { max-width:1200px; }
 .cc-preview .cc-space { display:grid; gap:var(--cc-gap); }
