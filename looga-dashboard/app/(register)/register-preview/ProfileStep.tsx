@@ -253,11 +253,18 @@ export default function ProfileStep() {
     </ol>
   )
   if (completion) return <>{stepper}
-    <section className="or-stage-slot" aria-labelledby="or-stage-title">
-      <h2 id="or-stage-title" tabIndex={-1}>Inscription simulée terminée.</h2>
-      <p className="or-form-success" role="status">Sécurité validée dans la simulation.</p>
-      <p>L’écran de bienvenue sera intégré au prochain lot. Aucun compte, aucune session ni acceptation juridique réelle n’a été créé.</p>
-      <p className="or-local-note">Les mots de passe du brouillon ont été effacés de l’état de la simulation.</p>
+    <section className="or-welcome" aria-labelledby="or-stage-title">
+      <span className="or-welcome-check" aria-hidden="true">✓</span>
+      <p className="or-welcome-kicker">LES TROIS ÉTAPES SONT VALIDÉES</p>
+      <h2 id="or-stage-title" tabIndex={-1}>Bienvenue, {completion.firstName} !</h2>
+      <p className="or-form-success" role="status">Sécurité validée dans la simulation. Inscription simulée terminée.</p>
+      <div className="or-welcome-identity">
+        <span className="or-welcome-initials" aria-hidden="true">{completion.initials}</span>
+        <div><p>Ton organisation</p><strong>{completion.publicName}</strong></div>
+      </div>
+      <p className="or-welcome-message">Une nouvelle aventure commence. Imagine ton prochain événement et fais vibrer ton public.</p>
+      <p className="or-preview-note">Prévisualisation locale : aucun compte, aucune session ni acceptation juridique réelle n’a été créé. Le brouillon a été réinitialisé.</p>
+      <button type="button" className="or-continue" onClick={() => { focusOnStage.current = 'or-stage-title'; setCompletion(null) }}>Recommencer la simulation <span aria-hidden="true">↗</span></button>
     </section>
   </>
   if (draft.stage === 'security') {

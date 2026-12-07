@@ -125,3 +125,17 @@
 /* I01.10.09 — scoped navigation and focus. */
 .or-register-preview .or-back{min-height:44px;width:100%}
 .or-register-preview #or-stage-title:focus-visible{outline:2px solid #a33d15;outline-offset:4px}
+
+/* I01.10.10 — personalized welcome, preview only. */
+.or-register-preview .or-welcome{display:grid;justify-items:center;gap:14px;min-width:0;padding:clamp(16px,3vw,30px);text-align:center;background:#fff;border:1px solid #d5cfc5;border-radius:16px}
+.or-register-preview .or-welcome-check{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#fff0e7;color:#a33d15;font-size:28px;font-weight:700}
+.or-register-preview .or-welcome-kicker{color:#a33d15;font-size:11px;font-weight:700;letter-spacing:.08em}
+.or-register-preview .or-welcome h2{margin:0;max-width:100%;font-family:var(--font-syne,Syne,sans-serif);font-size:clamp(24px,3vw,34px);line-height:1.15;font-weight:800;overflow-wrap:anywhere}
+.or-register-preview .or-welcome-identity{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:12px;text-align:left;background:var(--or-cream);border-radius:12px}
+.or-register-preview .or-welcome-initials{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:10px;background:var(--or-ink);color:#fff;font-size:14px;font-weight:700;overflow:hidden}
+.or-register-preview .or-welcome-identity div{min-width:0}
+.or-register-preview .or-welcome-identity p{font-size:12px;color:var(--or-muted)}
+.or-register-preview .or-welcome-identity strong{display:block;color:var(--or-ink);font-size:15px;overflow-wrap:anywhere}
+.or-register-preview .or-welcome-message{font-size:14px;line-height:1.5;color:var(--or-muted)}
+.or-register-preview .or-welcome .or-continue{width:100%;padding:10px 12px;line-height:1.35;cursor:pointer}
+@media(max-width:359px){.or-register-preview .or-welcome{gap:12px;padding:14px}}
