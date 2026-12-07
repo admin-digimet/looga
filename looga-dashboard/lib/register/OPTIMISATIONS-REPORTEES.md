@@ -10,3 +10,20 @@ Date : 2026-12-07. Stratégie validée : terminer fonctionnellement Webapp et Or
 | OPT-05 | Webapp et Organizer — recette finale performance | Audit de performance global et mobile réel, latence réelle des API, navigation cache chaud/froid non couvert par les mesures précédentes. | Inventaire par parcours après MVP, budgets et seuils existants vérifiés; aucune prétention de défaut spécifique Webapp sans mesure. |
 
 Acquis figés : polices locales (8 graisses, 3 préchargements), proxy strict GET/HEAD, cache versionné, aucun transfert redondant observé. Ne pas rouvrir sans preuve de régression. CSS externes restent le défaut. Recettes fonctionnelles, accessibilité, responsive, sécurité, compilations restent obligatoires à chaque lot; garder les recettes Lighthouse ordinaires et leurs résultats, sans relance systématique du laboratoire expérimental. Références : https://github.com/admin-digimet/looga/actions/runs/47786914913 et https://github.com/admin-digimet/looga/actions/runs/47786914912. Reprise après finalisation des deux sites, avant lancement officiel.
+
+## Actualisation des mesures — I01.10.05, 7 décembre 2026
+Référence de mesure : 2aef2362ebf94fa2d5399eda250010d7c77ebc90. Recette Events Lighthouse [47803455724 / 146575168029](https://github.com/admin-digimet/looga/actions/runs/47803455724/job/146575168029), recette Wallet Performance [47803455779 / 146575167980](https://github.com/admin-digimet/looga/actions/runs/47803455779/job/146575167980). Médianes de trois mesures mobiles par page/onglet, seuil inchangé de 2500 ms.
+
+| Réserve | Page / onglet | LCP mobile (ms, arrondi) | Performance / accessibilité |
+| --- | --- | ---: | --- |
+| OPT-01 | Tableau de bord | 2868 | 95 / 100 |
+| OPT-01 | Événements | 2872 | 95 / 100 |
+| OPT-01 | Mon compte | 2265 | 98 / 100 |
+| OPT-01 | Paramètres | 2264 | 98 / 100 |
+| OPT-02 | Synthèse | 2730 | 96 / 100 |
+| OPT-02 | Transactions | 2435 | 97 / 100 |
+| OPT-02 | Reversements | 2859 | 95 / 100 |
+| OPT-02 | Comptes | 2737 | 95 / 100 |
+| OPT-02 | Documents | 2729 | 96 / 100 |
+
+Events : deux pages dépassent le LCP; CLS mobile 0, accessibilité et performance desktop 100, compilation secondaire réussie. Wallet : quatre onglets dépassent le LCP; accessibilité 100, performance desktop 100, CLS mobile maximal 0,000164, réduction des scripts de 8362 octets par rapport au baseline R23.18 avec transport des polices commun. Les deux échecs de recette sont des dépassements de seuil, pas des échecs de compilation. Variabilité inter-exécutions à conserver dans l'analyse future; aucune causalité attribuée au formulaire local isolé. OPT-03 reste reporté, expérimentation CSS A/B ignorée sur push. Aucun seuil, aucune police, aucune règle CSS, aucun runtime financier ou applicatif modifié dans cette mise à jour documentaire. La clôture de I01.10.05 reste conditionnée au résultat fonctionnel Events Browser (job 146575167515), indépendamment des réserves de performance.
