@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { eventActions } from '@/lib/events/actions'
+import EventActions from '@/components/events/command-center/EventActions'
 import { commandSnapshot } from '@/lib/events/command-center/selectors'
 import { loadFusionData, fusionData, overviewItems, overviewAlerts, recentActivity, money } from '@/lib/events/command-center/fusion'
 import type { Dataset, DemoEvent } from '@/lib/events/types'
@@ -12,22 +12,12 @@ import Statistics from '@/components/events/command-center/Statistics'
 import Entries from '@/components/events/command-center/Entries'
 import Team from '@/components/events/command-center/Team'
 import EventLivePreview from '@/components/events/EventLivePreview'
-import { spaces, accessSpaces, lifecycleContext, nextTabIndex, headerPrimary, headerSecondaryTarget, eventDateLabel, eventCategoryLabel, type NavigationScenario, type Space, type AccessSpace } from '@/lib/events/command-center/navigation'
+import { spaces, accessSpaces, lifecycleContext, nextTabIndex, eventDateLabel, eventCategoryLabel, type NavigationScenario, type Space, type AccessSpace } from '@/lib/events/command-center/navigation'
 
 type ReadyScenario=Extract<NavigationScenario,{kind:'ready'}>
 
 function EventHeader({scenario,onBack,onNavigate}:{scenario:ReadyScenario;onBack:()=>void;onNavigate:(space:Space,access?:AccessSpace)=>void}){
   const context=lifecycleContext[scenario.lifecycle]
-  const primary=headerPrimary[scenario.lifecycle]
-  const [expanded,setExpanded]=useState(false)
-  const menuRoot=useRef<HTMLDivElement>(null)
-  const trigger=useRef<HTMLButtonElement>(null)
-  useEffect(()=>{
-    if(!expanded)return
-    const close=(event:PointerEvent)=>{if(!menuRoot.current?.contains(event.target as Node))setExpanded(false)}
-    document.addEventListener('pointerdown',close)
-    return ()=>document.removeEventListener('pointerdown',close)
-  },[expanded])
   return <header className="cc-context cc-event-header">
     <button type="button" className="cc-back" onClick={onBack}>← Retour à Mes événements</button>
     <div className="cc-event-identity">
@@ -48,20 +38,7 @@ function EventHeader({scenario,onBack,onNavigate}:{scenario:ReadyScenario;onBack
     </div>
     <p role="status">{context.note}</p>
     {context.readOnly&&<p className="cc-readonly">Lecture seule</p>}
-    <div className="cc-header-actions">
-      <button type="button" className="cc-primary-action" onClick={()=>onNavigate(primary.space,primary.space==='access'?'entries':undefined)}>{primary.label}</button>
-      <div className="cc-action-root" ref={menuRoot} onKeyDown={e=>{if(e.key==='Escape'&&expanded){e.preventDefault();setExpanded(false);trigger.current?.focus()}}}>
-        <button type="button" className="cc-more-action" ref={trigger} aria-expanded={expanded} aria-controls="cc-secondary-actions" onClick={()=>setExpanded(v=>!v)}>Plus d’actions <span aria-hidden="true">⌄</span></button>
-        <div className="cc-action-popover" id="cc-secondary-actions" hidden={!expanded} role="group" aria-label="Actions secondaires">
-          {eventActions[scenario.lifecycle].secondary.map(action=>{
-            const target=action.sensitive?null:headerSecondaryTarget(scenario.lifecycle,action.label)
-            return <button type="button" key={action.label} disabled={!target} onClick={()=>{if(target){setExpanded(false);onNavigate(target.space,target.access)}}}>{action.label}{!target&&<small> · Non disponible</small>}</button>
-          })}
-          <p>Seules les navigations locales sont actives. Actions métier reportées.</p>
-          <button type="button" onClick={()=>{setExpanded(false);trigger.current?.focus()}}>Fermer</button>
-        </div>
-      </div>
-    </div>
+    <EventActions state={scenario.lifecycle} title={scenario.title} reserved={0} hybridNavigate={onNavigate}/>
   </header>
 }
 
@@ -70,9 +47,9 @@ function Overview({data,event,metrics,state,onNavigate}:{data:Dataset;event:Demo
  return <div className="cc-overview">
   <div className="ep-command-kpis">{overviewItems(event,metrics).map(item=><div key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>
   <section className="cc-subspace"><h4>Synthèse financière</h4><p>Estimations sur ventes confirmées, avant remboursements et reversements. Frais acheteur distincts ; frais de paiement supportés par Looga.</p><dl className="cc-financial-grid">{[['Ventes brutes',money(metrics.gross)],['Frais acheteur estimés (2 %)',money(metrics.buyerFeeEstimate)],['Commission organisateur estimée (8 %)',money(metrics.organizerCommissionEstimate)],['Revenus nets estimés',money(metrics.organizerNetEstimate)],['Solde disponible',money(metrics.availableBalance)]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
-  <section className="cc-subspace"><h4>Alertes</h4>{alerts.length?<ul>{alerts.map(a=><li key={a}>{a}</li>)}</ul>:<p>Aucune alerte dans les données de démonstration.</p>}</section>
+  <section className="cc-subspace"><h4>Alertes</h4>{alerts.length?<ul className="cc-alert-list">{alerts.map(a=><li key={a}>{a}</li>)}</ul>:<p className="cc-empty">Aucune alerte dans les données de démonstration.</p>}</section>
   <section className="cc-subspace"><h4>Accès rapides</h4><div className="ep-action-bar">{[['Billetterie','ticketing'],['Participants','participants'],['Entrées','access'],['Informations','information']].map(([label,target])=><button key={target} type="button" className="ep-secondary" onClick={()=>onNavigate(target as Space,target==='access'?'entries':undefined)}>Voir {label.toLowerCase()}</button>)}</div></section>
-  <section className="cc-subspace"><h4>Activité récente</h4>{activity.length?<ul>{activity.map(a=><li key={a.id}>{a.label} <small>· {eventDateLabel(a.at)}</small></li>)}</ul>:<p>Aucune activité enregistrée.</p>}</section>
+  <section className="cc-subspace"><h4>Activité récente</h4>{activity.length?<ul>{activity.map(a=><li key={a.id}>{a.label} <small>· {eventDateLabel(a.at)}</small></li>)}</ul>:<p className="cc-empty">Aucune activité enregistrée.</p>}</section>
   <section className="cc-subspace"><h4>Statistiques</h4><Statistics data={data} event={event} canonical={metrics} stateOverride={state}/></section>
  </div>
 }
@@ -80,7 +57,7 @@ function Information({data,event}:{data:Dataset;event:DemoEvent}){
  const [show,setShow]=useState(false)
  return <div className="cc-information">
   <dl className="cc-event-details"><div><dt>Nom</dt><dd>{event.title}</dd></div><div><dt>Catégorie</dt><dd>{eventCategoryLabel(event.category)}</dd></div><div><dt>Lieu</dt><dd>{event.location||'Lieu à définir'}</dd></div><div><dt>Début</dt><dd>{eventDateLabel(event.startsAt)}</dd></div><div><dt>Fin</dt><dd>{eventDateLabel(event.endsAt)}</dd></div></dl>
-  <h4>Configuration</h4><ul>{Object.entries(event.configuration).map(([key,ready])=><li key={key}>{({info:'Informations',location:'Lieu',media:'Visuels',ticketing:'Billetterie'} as Record<string,string>)[key]} : {ready?'Renseigné':'À compléter'}</li>)}</ul>
+  <h4>Configuration</h4><ul className="cc-configuration">{Object.entries(event.configuration).map(([key,ready])=><li key={key} data-ready={ready}>{({info:'Informations',location:'Lieu',media:'Visuels',ticketing:'Billetterie'} as Record<string,string>)[key]} : {ready?'Renseigné':'À compléter'}</li>)}</ul>
   <p>Les données fictives E14 ne contiennent pas de description, galerie ni programme détaillés. L’édition réelle reste dans le Studio existant.</p>
   <button type="button" className="ep-secondary" aria-expanded={show} onClick={()=>setShow(v=>!v)}>{show?'Masquer l’aperçu public':'Afficher l’aperçu public'}</button>
   {show&&<div className="cc-info-preview"><EventLivePreview title={event.title} category={event.category} image="" date={event.startsAt?.slice(0,10)??''} time={event.startsAt?.slice(11,16)??''} location={event.location} tickets={data.ticketTypes.filter(t=>t.eventId===event.id).map(t=>({name:t.name,price:t.price,stock_total:t.capacity}))}/></div>}
@@ -99,6 +76,7 @@ function EventSpaces({scenario,onBack}:{scenario:ReadyScenario;onBack:()=>void})
     const next=nextTabIndex(index,spaces.length,e.key)
     if(next===null)return
     e.preventDefault()
+    if(spaces[next].id!=='participants')setCategory(null)
     setActive(spaces[next].id)
     tabs.current[next]?.focus()
   }
@@ -118,7 +96,7 @@ function EventSpaces({scenario,onBack}:{scenario:ReadyScenario;onBack:()=>void})
     </div>
     {spaces.map(space=><section key={space.id} role="tabpanel" id={'cc-panel-'+space.id} aria-labelledby={'cc-tab-'+space.id} hidden={active!==space.id} tabIndex={0} className="cc-space">
       <h3>{space.label}</h3>
-      <p>{space.description}</p>
+      <p className="cc-space-description">{space.description}</p>
       {active===space.id&&<>
         {space.id==='overview'&&<Overview data={data} event={event} metrics={metrics} state={state} onNavigate={navigate}/>}
         {space.id==='information'&&<Information data={data} event={event}/>}

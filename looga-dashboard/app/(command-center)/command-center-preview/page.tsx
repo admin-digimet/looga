@@ -38,7 +38,7 @@ export default async function CommandCenterPreviewPage() {
     <main className="cc-preview">
       <header className="cc-preview-brand">
         <p className="cc-preview-logo">looga<span>.</span> <small>ORGANIZER</small></p>
-        <p className="cc-preview-label">MODE DÉMONSTRATION LOCAL · RC01</p>
+        <p className="cc-preview-label">MODE DÉMONSTRATION LOCAL · RC02</p>
       </header>
       <section className="cc-preview-panel" aria-labelledby="cc-preview-title">
         <p className="cc-preview-kicker">ESPACE ORGANISATEUR</p>
