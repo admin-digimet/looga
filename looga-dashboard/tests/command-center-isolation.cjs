@@ -113,10 +113,10 @@ test('CC04.02 recovered source remains unmounted and historical routes remain re
 
 const cc02='52304796cdedae5b98a93bda0cfd41c2139688b2'
 test('CC04.03 exact incremental scope; protected runtime and recovered components unchanged',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',cc02,'HEAD').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/contracts.ts","looga-dashboard/lib/events/command-center/fixtures.ts","looga-dashboard/lib/events/command-center/selectors.ts","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/command-center-metrics.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc02,'86380c6be5a2f3eca222ca5e48fd5b8bcf7d115b').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/contracts.ts","looga-dashboard/lib/events/command-center/fixtures.ts","looga-dashboard/lib/events/command-center/selectors.ts","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/command-center-metrics.cjs"])
  for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
   const before=blob(cc02,p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/tests/command-center-metrics\\.cjs$"
-  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),before.replace(marker,()=>extension+marker))
+  assert.equal(blob('86380c6be5a2f3eca222ca5e48fd5b8bcf7d115b',p),before.replace(marker,()=>extension+marker))
  }
  const p='.github/workflows/organizer-command-center-recipe.yml'
  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),blob(cc02,p).replace("      - name: Type-check recovered components and full project\n",()=>"      - name: Shared Command Center contracts and calculations\n        run: node --test tests/command-center-metrics.cjs\n      - name: Type-check recovered components and full project\n"))

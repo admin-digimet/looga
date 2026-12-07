@@ -1,0 +1,58 @@
+/* IV02 — Warm Premium real registration, strictly scoped. */
+.or-register-live{--or-orange:#ff5c1a;--or-ink:#191919;--or-cream:#f5f2ec;--or-muted:#6e685f;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);min-height:100svh;padding:16px;background:var(--or-cream);color:var(--or-ink);font-family:var(--font-dm-sans,"DM Sans",sans-serif)}
+.or-register-live *{box-sizing:border-box}
+.or-register-live p{margin:0}
+.or-register-live .or-brand{display:flex;flex-direction:column;justify-content:space-between;gap:48px;min-width:0;padding:clamp(28px,4vw,64px);border-radius:18px;background:var(--or-ink);color:white}
+.or-register-live .or-logo{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.or-register-live .or-logo>span{font-family:var(--font-syne,Syne,sans-serif);font-size:42px;font-weight:800;letter-spacing:-.06em}
+.or-register-live .or-dot{color:var(--or-orange)}
+.or-register-live .or-logo small{margin-top:7px;color:#bdb8b0;font-size:10px;font-weight:600;letter-spacing:.23em}
+.or-register-live .or-brand-content{min-width:0;display:grid;gap:20px;container-type:inline-size}
+.or-register-live .or-origin{justify-self:start;border:1px solid #514a42;border-radius:999px;padding:7px 12px;color:var(--or-orange);font-size:10px;font-weight:700;letter-spacing:.1em}
+.or-register-live .or-slogan{min-width:0;font-family:var(--font-syne,Syne,sans-serif);font-size:min(54px,6.2cqi);line-height:1.08;font-weight:800;letter-spacing:-.04em;overflow-wrap:normal;word-break:normal;hyphens:none}
+.or-register-live .or-slogan span{color:var(--or-orange)}
+.or-register-live .or-brand-description{font-size:15px;line-height:1.55;color:#d1ccc5;max-width:380px}
+.or-register-live .or-brand-promises{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:16px}
+.or-register-live .or-brand-promises li{display:flex;align-items:center;gap:12px;min-width:0;padding-block:5px;color:#f5f2ec;font-size:14px;line-height:1.5}
+.or-register-live .or-brand-promises li span{color:var(--or-orange);font-weight:700;font-size:12px;flex:none}
+.or-register-live .or-brand-footer{color:#bdb8b0;letter-spacing:.12em;font-size:10px}
+.or-register-live .or-main{display:flex;align-items:center;justify-content:center;min-width:0;padding:clamp(24px,5vw,80px)}
+.or-register-live .or-content{width:100%;min-width:0;max-width:460px;display:grid;gap:26px}
+.or-register-live .or-heading{display:grid;gap:7px}
+.or-register-live .or-kicker{font-size:11px;font-weight:700;color:#a33d15;letter-spacing:.12em}
+.or-register-live .or-heading h1{margin:0;font-family:var(--font-syne,Syne,sans-serif);font-size:clamp(34px,4vw,54px);font-weight:800;line-height:1.08;letter-spacing:-.04em;overflow-wrap:normal}
+.or-register-live .or-heading>p:last-child{color:var(--or-muted);font-size:15px;line-height:1.5}
+.or-register-live .or-continue{display:flex;justify-content:center;align-items:center;gap:10px;min-height:54px;border:0;border-radius:10px;background:var(--or-orange);color:var(--or-ink);font-size:16px;font-weight:700}
+.or-register-live .or-continue:disabled{background:#ffae89;cursor:not-allowed}
+.or-register-live .or-login-link{color:var(--or-muted);font-size:14px;line-height:1.5;text-align:center}
+.or-register-live .or-login-link a{color:#a33d15;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.or-register-live .or-login-link a:focus-visible{outline:2px solid #a33d15;outline-offset:3px}
+.or-register-live .or-field input{width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid #a9a197;border-radius:9px;background:#fff;color:var(--or-ink);font:inherit;font-size:16px;line-height:1.4}
+.or-register-live .or-field input::placeholder{color:#70695f;opacity:1}
+.or-register-live .or-field input:focus-visible,.or-register-live .or-continue:focus-visible{outline:2px solid #a33d15;outline-offset:2px}
+ .or-register-live .or-live-form{display:grid;gap:22px;min-width:0}
+.or-register-live .or-live-group{display:grid;gap:12px;min-width:0;border:0;padding:0;margin:0}
+.or-register-live .or-live-group legend{margin:0 0 10px;padding:0;font-size:16px;font-weight:700;line-height:1.4;color:var(--or-ink)}
+.or-register-live .or-field{display:grid;gap:6px;min-width:0;font-size:13px;font-weight:700;line-height:1.4;color:var(--or-ink)}
+.or-register-live .or-optional{font-weight:400;color:var(--or-muted)}
+.or-register-live .or-live-error{padding:12px;border:1px solid #a32626;border-radius:9px;background:#fff1ef;color:#a32626;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.or-register-live .or-continue{width:100%;padding:12px;cursor:pointer}
+.or-register-live .or-field input:focus-visible,.or-register-live .or-continue:focus-visible{outline:2px solid #a33d15;outline-offset:2px}
+@container (max-width:400px){
+.or-register-live .or-slogan{font-size:min(36px,7.0cqi)}
+}
+@media(max-width:767px){
+.or-register-live{display:flex;flex-direction:column;padding:0}
+.or-register-live .or-brand{border-radius:0;padding:22px 24px;gap:18px;justify-content:flex-start}
+.or-register-live .or-logo>span{font-size:34px}
+.or-register-live .or-brand-content{gap:0}
+.or-register-live .or-slogan{font-size:min(28px,6.8cqi);line-height:1.1}
+.or-register-live .or-origin,.or-register-live .or-brand-description,.or-register-live .or-brand-promises,.or-register-live .or-brand-footer{display:none}
+.or-register-live .or-main{padding:28px 24px 40px;align-items:flex-start;flex:1}
+.or-register-live .or-content{gap:22px}
+.or-register-live .or-heading h1{font-size:36px}
+}
+@media(max-width:359px){
+.or-register-live .or-brand,.or-register-live .or-main{padding-inline:16px}
+.or-register-live .or-heading h1{font-size:30px}
+}

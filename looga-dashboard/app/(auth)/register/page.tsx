@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { apiRegisterOrganizer } from '@/lib/api/auth'
+import './register.css'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -66,136 +67,68 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="card bg-base-200 shadow-sm">
-      <div className="card-body gap-5">
-        <div>
-          <h2 className="card-title font-heading text-2xl">Compte organisateur</h2>
-          <p className="text-base-content/60 text-sm mt-1">
-            Commence à publier tes événements
-          </p>
+    <main className="or-register-live">
+      <aside className="or-brand" aria-label="Looga Organizer">
+        <div className="or-logo" aria-label="Looga Organizer">
+          <span>looga<span className="or-dot">.</span></span>
+          <small>ORGANIZER</small>
         </div>
-
-        {error && (
-          <div className="alert alert-error text-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <label className="form-control">
-            <div className="label"><span className="label-text font-medium">Ton nom</span></div>
-            <input
-              name="name"
-              type="text"
-              placeholder="Diabaté Ismael"
-              className="input input-bordered w-full"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
-          </label>
-
-          <label className="form-control">
-            <div className="label"><span className="label-text font-medium">Nom de l&apos;organisation</span></div>
-            <input
-              name="organization_name"
-              type="text"
-              placeholder="AfroEvent Productions"
-              className="input input-bordered w-full"
-              value={form.organization_name}
-              onChange={handleChange}
-              required
-            />
-          </label>
-
-          <label className="form-control">
-            <div className="label"><span className="label-text font-medium">Email</span></div>
-            <input
-              name="email"
-              type="email"
-              placeholder="ton@email.com"
-              className="input input-bordered w-full"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-          </label>
-
-          <label className="form-control">
-            <div className="label">
-              <span className="label-text font-medium">Téléphone</span>
-              <span className="label-text-alt text-base-content/40">Optionnel</span>
-            </div>
-            <input
-              name="phone"
-              type="tel"
-              placeholder="+2250701020304"
-              className="input input-bordered w-full"
-              value={form.phone}
-              onChange={handleChange}
-            />
-          </label>
-
-          <label className="form-control">
-            <div className="label">
-              <span className="label-text font-medium">Description</span>
-              <span className="label-text-alt text-base-content/40">Optionnel</span>
-            </div>
-            <input
-              name="description"
-              type="text"
-              placeholder="Organisateur de concerts à Abidjan"
-              className="input input-bordered w-full"
-              value={form.description}
-              onChange={handleChange}
-            />
-          </label>
-
-          <label className="form-control">
-            <div className="label"><span className="label-text font-medium">Mot de passe</span></div>
-            <input
-              name="password"
-              type="password"
-              placeholder="Min. 6 caractères"
-              className="input input-bordered w-full"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
-          </label>
-
-          <label className="form-control">
-            <div className="label"><span className="label-text font-medium">Confirmer le mot de passe</span></div>
-            <input
-              name="confirmPassword"
-              type="password"
-              placeholder="••••••••"
-              className="input input-bordered w-full"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              required
-            />
-          </label>
-
-          <button
-            type="submit"
-            className="btn btn-primary w-full mt-2"
-            disabled={loading}
-          >
-            {loading ? <span className="loading loading-spinner loading-sm" /> : 'Créer mon compte'}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-base-content/60">
-          Déjà un compte ?{' '}
-          <Link href="/login" className="text-primary font-medium hover:underline">
-            Se connecter
-          </Link>
-        </p>
-      </div>
-    </div>
+        <div className="or-brand-content">
+          <span className="or-origin">MADE IN ABIDJAN</span>
+          <p className="or-slogan">ABIDJAN BOUGE.<br/><span>FAIS-LA VIBRER.</span></p>
+          <p className="or-brand-description">Crée les événements qui font bouger la ville.</p>
+          <ol className="or-brand-promises">
+            {['Imagine ton prochain événement.', 'Rassemble ton public.', 'Fais grandir ton activité.'].map((promise, index) => (
+              <li key={promise}><span aria-hidden="true">0{index + 1}</span>{promise}</li>
+            ))}
+          </ol>
+        </div>
+        <p className="or-brand-footer">LOOGA · ESPACE PROFESSIONNEL</p>
+      </aside>
+      <section className="or-main" aria-labelledby="or-live-register-title">
+        <div className="or-content">
+          <header className="or-heading">
+            <p className="or-kicker">ESPACE ORGANISATEUR</p>
+            <h1 id="or-live-register-title">Rejoins Looga.</h1>
+            <p>Crée ton compte organisateur.</p>
+          </header>
+          <form onSubmit={handleSubmit} className="or-live-form" aria-label="Créer ton compte organisateur" aria-busy={loading}>
+            {error && <div className="or-live-error" role="alert">{error}</div>}
+            <fieldset className="or-live-group">
+              <legend>Ton profil</legend>
+              <label className="or-field" htmlFor="or-live-name">Nom complet
+                <input id="or-live-name" name="name" type="text" placeholder="Ton nom et prénom" autoComplete="name" value={form.name} onChange={handleChange} required />
+              </label>
+              <label className="or-field" htmlFor="or-live-email">Adresse e-mail
+                <input id="or-live-email" name="email" type="email" placeholder="ton@email.com" autoComplete="email" value={form.email} onChange={handleChange} required />
+              </label>
+              <label className="or-field" htmlFor="or-live-phone"><span>Téléphone <span className="or-optional">· Facultatif</span></span>
+                <input id="or-live-phone" name="phone" type="tel" placeholder="+2250701020304" autoComplete="tel" value={form.phone} onChange={handleChange} />
+              </label>
+            </fieldset>
+            <fieldset className="or-live-group">
+              <legend>Ton organisation</legend>
+              <label className="or-field" htmlFor="or-live-organization">Nom de l&apos;organisation
+                <input id="or-live-organization" name="organization_name" type="text" placeholder="AfroEvent Productions" autoComplete="organization" value={form.organization_name} onChange={handleChange} required />
+              </label>
+              <label className="or-field" htmlFor="or-live-description"><span>Description <span className="or-optional">· Facultative</span></span>
+                <input id="or-live-description" name="description" type="text" placeholder="Présente ton activité" value={form.description} onChange={handleChange} />
+              </label>
+            </fieldset>
+            <fieldset className="or-live-group">
+              <legend>Sécurité</legend>
+              <label className="or-field" htmlFor="or-live-password">Mot de passe
+                <input id="or-live-password" name="password" type="password" placeholder="Min. 6 caractères" autoComplete="new-password" value={form.password} onChange={handleChange} required />
+              </label>
+              <label className="or-field" htmlFor="or-live-confirm">Confirmer le mot de passe
+                <input id="or-live-confirm" name="confirmPassword" type="password" placeholder="••••••••" autoComplete="new-password" value={form.confirmPassword} onChange={handleChange} required />
+              </label>
+            </fieldset>
+            <button type="submit" className="or-continue" disabled={loading}>{loading ? 'Création du compte…' : 'Créer mon compte'}</button>
+          </form>
+          <p className="or-login-link">Déjà un compte ? <Link href="/login">Se connecter</Link></p>
+        </div>
+      </section>
+    </main>
   )
 }
