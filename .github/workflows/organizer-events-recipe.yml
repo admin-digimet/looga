@@ -7,6 +7,7 @@ on:
       - 'looga-dashboard/package-lock.json'
       - 'looga-dashboard/app/layout.tsx'
       - 'looga-dashboard/app/fonts.css'
+      - 'looga-dashboard/next.config.ts'
       - 'looga-dashboard/tests/organizer-fonts*.cjs'
       - 'looga-dashboard/app/(dashboard)/settings/**'
       - 'looga-dashboard/app/api/organizer/route.ts'
@@ -68,7 +69,7 @@ jobs:
       - name: Verify isolation from E14 baseline
         run: |
           git diff --name-only c7a43b1de603c4ecdd809696367e72bde4d56535 HEAD | tee "$RUNNER_TEMP/events-changes"
-          if grep -Ev '^looga-dashboard/components/events/event-live-preview\.css$|^looga-dashboard/app/\(dashboard\)/route-state\.css$|^looga-dashboard/lib/dashboard/revenue-date\.ts$|^looga-dashboard/app/globals\.css$|^looga-dashboard/components/events/EventLivePreview\.tsx$|^looga-dashboard/app/(visual-probe|responsive-probe)/page\.tsx$|^looga-dashboard/package\.json$|^looga-dashboard/lib/dashboard/organization\.ts$|^looga-dashboard/tests/dashboard-organization\.cjs$|^looga-dashboard/app/\(dashboard\)/settings/(page\.tsx|SettingsClient\.tsx|settings\.css)$|^looga-dashboard/app/api/organizer/route\.ts$|^looga-dashboard/lib/dashboard/account\.ts$|^looga-dashboard/tests/dashboard-account\.cjs$|^looga-dashboard/app/\(dashboard\)/account/(page\.tsx|AccountLogout\.tsx|account\.css)$|^looga-dashboard/app/\(dashboard\)/dashboard-live\.css$|^looga-dashboard/components/dashboard/(DashboardLive(Layout|Header|Visual)|RevenueChart)\.tsx$|^looga-dashboard/app/\(dashboard\)/(page|loading|error)\.tsx$|^looga-dashboard/components/AutoRefresh\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/app/dashboard-preview/|^looga-dashboard/components/dashboard/preview/|^looga-dashboard/tests/events-browser-(server|client)\.txt$|^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$|^looga-dashboard/app/\(dashboard\)/wallet-preview/|^looga-dashboard/(components/wallet/|hooks/wallet/|lib/wallet/|tests/wallet-[^/]+\.cjs$)|^looga-dashboard/tests/wallet-provider-probe\.txt$|^looga-dashboard/app/\(dashboard\)/payouts/(page|NewPayoutModal|PayoutsClient)\.tsx$|^looga-dashboard/app/api/wallet/route\.ts$|^\.github/workflows/organizer-wallet-recipe\.yml$|^looga-dashboard/app/\(auth\)/login/page\.tsx$|^looga-dashboard/app/\(login\)/login/(page\.tsx|login\.css)$|^looga-dashboard/lib/login/README\.md$|^looga-dashboard/tests/login-(browser|contract)\.cjs$|^\.github/workflows/organizer-login-recipe\.yml$|^looga-dashboard/proxy\.ts$|^looga-dashboard/app/\(register\)/register-preview/(page\.tsx|register-preview\.css)$|^looga-dashboard/lib/register/(preview-access\.ts|README\.md|types\.ts|validation\.ts|model\.ts)$|^looga-dashboard/tests/register-(isolation|model|browser)\.cjs$|^\.github/workflows/organizer-register-recipe\.yml$|^looga-dashboard/app/(layout\.tsx|fonts\.css)$|^looga-dashboard/package-lock\.json$|^looga-dashboard/tests/organizer-fonts(-browser|-baseline)?\.cjs$|^looga-dashboard/scripts/prepare-organizer-fonts\.cjs$|^looga-dashboard/\.gitignore$' "$RUNNER_TEMP/events-changes"; then
+          if grep -Ev '^looga-dashboard/components/events/event-live-preview\.css$|^looga-dashboard/app/\(dashboard\)/route-state\.css$|^looga-dashboard/lib/dashboard/revenue-date\.ts$|^looga-dashboard/app/globals\.css$|^looga-dashboard/components/events/EventLivePreview\.tsx$|^looga-dashboard/app/(visual-probe|responsive-probe)/page\.tsx$|^looga-dashboard/package\.json$|^looga-dashboard/lib/dashboard/organization\.ts$|^looga-dashboard/tests/dashboard-organization\.cjs$|^looga-dashboard/app/\(dashboard\)/settings/(page\.tsx|SettingsClient\.tsx|settings\.css)$|^looga-dashboard/app/api/organizer/route\.ts$|^looga-dashboard/lib/dashboard/account\.ts$|^looga-dashboard/tests/dashboard-account\.cjs$|^looga-dashboard/app/\(dashboard\)/account/(page\.tsx|AccountLogout\.tsx|account\.css)$|^looga-dashboard/app/\(dashboard\)/dashboard-live\.css$|^looga-dashboard/components/dashboard/(DashboardLive(Layout|Header|Visual)|RevenueChart)\.tsx$|^looga-dashboard/app/\(dashboard\)/(page|loading|error)\.tsx$|^looga-dashboard/components/AutoRefresh\.tsx$|^looga-dashboard/components/layout/(HybridNavigation\.tsx|hybrid-navigation\.css)$|^looga-dashboard/app/dashboard-preview/|^looga-dashboard/components/dashboard/preview/|^looga-dashboard/tests/events-browser-(server|client)\.txt$|^looga-dashboard/app/\(dashboard\)/events/(page\.tsx|events-list\.css)$|^looga-dashboard/(app/events-preview/|components/events/preview/|lib/events/|tests/events-[^/]+\.cjs$)|^\.github/workflows/organizer-(events|dashboard)-recipe\.yml$|^looga-dashboard/app/\(dashboard\)/wallet-preview/|^looga-dashboard/(components/wallet/|hooks/wallet/|lib/wallet/|tests/wallet-[^/]+\.cjs$)|^looga-dashboard/tests/wallet-provider-probe\.txt$|^looga-dashboard/app/\(dashboard\)/payouts/(page|NewPayoutModal|PayoutsClient)\.tsx$|^looga-dashboard/app/api/wallet/route\.ts$|^\.github/workflows/organizer-wallet-recipe\.yml$|^looga-dashboard/app/\(auth\)/login/page\.tsx$|^looga-dashboard/app/\(login\)/login/(page\.tsx|login\.css)$|^looga-dashboard/lib/login/README\.md$|^looga-dashboard/tests/login-(browser|contract)\.cjs$|^\.github/workflows/organizer-login-recipe\.yml$|^looga-dashboard/proxy\.ts$|^looga-dashboard/app/\(register\)/register-preview/(page\.tsx|register-preview\.css)$|^looga-dashboard/lib/register/(preview-access\.ts|README\.md|types\.ts|validation\.ts|model\.ts)$|^looga-dashboard/tests/register-(isolation|model|browser)\.cjs$|^\.github/workflows/organizer-register-recipe\.yml$|^looga-dashboard/app/(layout\.tsx|fonts\.css)$|^looga-dashboard/package-lock\.json$|^looga-dashboard/tests/organizer-fonts(-browser|-baseline)?\.cjs$|^looga-dashboard/scripts/prepare-organizer-fonts\.cjs$|^looga-dashboard/\.gitignore$|^looga-dashboard/next\.config\.ts$' "$RUNNER_TEMP/events-changes"; then
             echo "Unexpected change outside E14 scope"
             exit 1
           fi
@@ -185,3 +186,83 @@ jobs:
             ${{ runner.temp }}/lighthouse-server.log
             ${{ runner.temp }}/lighthouse-build.log
             ${{ runner.temp }}/lighthouse-baseline-build.log
+
+  css-render-ab:
+    # Identical application and fixtures; only CSS delivery differs. No production activation.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated laboratory dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/css-ab-tools" --no-audit --no-fund lighthouse@12.8.2 chrome-launcher@1.2.0 playwright@1.56.1 axe-core@4.10.3
+          "$RUNNER_TEMP/css-ab-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Compare external and inline CSS on identical sources
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/css-ab-tools/node_modules"
+          export LIGHTHOUSE_DEPS="$NODE_PATH"
+          export CSS_AB_OUTPUT="$RUNNER_TEMP/css-ab-output"
+          export WALLET_LAB_OUTPUT="$CSS_AB_OUTPUT/wallet"
+          mkdir -p "$CSS_AB_OUTPUT"
+          app="$GITHUB_WORKSPACE/looga-dashboard"
+          wallet="$app/tests/wallet-lighthouse.cjs"
+          visual="$app/lib/events/css-render-recipe.cjs"
+          for phase in baseline candidate; do
+            work="$RUNNER_TEMP/css-ab-$phase"
+            git worktree add --detach "$work" "$GITHUB_SHA"
+            (
+              cd "$work/looga-dashboard"
+              npm ci --no-audit --no-fund
+              mv proxy.ts "$RUNNER_TEMP/css-ab-proxy-$phase.ts"
+              cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+              cp lib/supabase/client.ts lib/supabase/client.production-types.ts
+              cp tests/events-browser-server.txt lib/supabase/server.ts
+              cp tests/events-browser-client.txt lib/supabase/client.ts
+              node "$wallet" prepare "$PWD"
+              export LOOGA_INLINE_CSS_EXPERIMENT=0
+              if [ "$phase" = candidate ]; then export LOOGA_INLINE_CSS_EXPERIMENT=1; fi
+              LOOGA_WALLET_PREVIEW=1 npm run build 2>&1 | tee "$CSS_AB_OUTPUT/$phase-build.log"
+              setsid env LOOGA_WALLET_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3100 > "$CSS_AB_OUTPUT/$phase-server.log" 2>&1 &
+              pid=$!
+              trap 'kill -- -"$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+              ready=0
+              for i in $(seq 1 60); do
+                if curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:3100/events; then ready=1; break; fi
+                sleep 2
+              done
+              test "$ready" = 1
+              node "$visual" capture "$phase"
+              # A threshold failure must not stop collection of the other phase.
+              # The final compare validates reports and reasserts the unchanged threshold.
+              rc=0
+              RECIPE_OUTPUT="$CSS_AB_OUTPUT/events-$phase" node "$app/lib/events/lighthouse-recipe.cjs" || rc=$?
+              printf '%s\n' "$rc" > "$CSS_AB_OUTPUT/events-$phase.exit"
+              node "$wallet" measure "$phase"
+              if [ "$phase" = candidate ]; then
+                RECIPE_OUTPUT="$CSS_AB_OUTPUT/browser" node "$app/lib/events/browser-recipe.cjs"
+              fi
+            )
+            git worktree remove --force "$work"
+          done
+          # Collect both comparisons even if one fails; final result remains failing.
+          result=0
+          node "$visual" compare || result=1
+          node "$wallet" compare || result=1
+          exit "$result"
+      - name: Publish CSS A/B evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: organizer-css-render-ab
+          path: ${{ runner.temp }}/css-ab-output
