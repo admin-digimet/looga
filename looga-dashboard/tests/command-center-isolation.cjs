@@ -74,15 +74,15 @@ const archive='9b987f80276c4584b3a047e2cc0a4fbb74289294'
 const mapping={"EventCommandCenter":"CommandCenter","EventTicketing":"Ticketing","EventParticipants":"Participants","EventEntries":"Entries","EventTeam":"Team","EventStatistics":"Statistics","EventActions":"EventActions"}
 const blob=(ref,p)=>cp.execFileSync('git',['show',ref+':'+p],{cwd:root,encoding:'utf8'})
 test('CC04.02 exact incremental perimeter; no change to any gate, shell, business model or live route',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',cc01,'HEAD').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/components/events/command-center/CommandCenter.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/components/events/command-center/e14-reference.css","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-isolation.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc01,'52304796cdedae5b98a93bda0cfd41c2139688b2').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/components/events/command-center/CommandCenter.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/components/events/command-center/e14-reference.css","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-isolation.cjs"])
  for(const p of ['proxy.ts','app/(command-center)/command-center-preview/page.tsx','app/(command-center)/command-center-preview/command-center.css','lib/events/command-center/preview-access.ts','tests/command-center-browser.cjs'])assert.equal(read(p),blob(cc01,'looga-dashboard/'+p))
  for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
   const before=blob(cc01,p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/components/events/command-center/(CommandCenter|Ticketing|Participants|Entries|Team|Statistics|EventActions)\\.tsx$|^looga-dashboard/components/events/command-center/e14-reference\\.css$"
   assert.ok(before.includes(marker))
-  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),before.replace(marker,()=>extension+marker))
+  assert.equal(blob('52304796cdedae5b98a93bda0cfd41c2139688b2',p),before.replace(marker,()=>extension+marker))
  }
  const before=blob(cc01,'.github/workflows/organizer-command-center-recipe.yml')
- assert.equal(fs.readFileSync(path.join(root,'.github/workflows/organizer-command-center-recipe.yml'),'utf8'),before.replace('      - name: Type-check gate\n',()=>"      - name: Historical E14 model regression\n        run: node --test tests/events-*.cjs\n      - name: Type-check recovered components and full project\n        run: npx --no-install tsc --noEmit --incremental false\n      - name: Type-check gate\n"))
+ assert.equal(blob('52304796cdedae5b98a93bda0cfd41c2139688b2','.github/workflows/organizer-command-center-recipe.yml'),before.replace('      - name: Type-check gate\n',()=>"      - name: Historical E14 model regression\n        run: node --test tests/events-*.cjs\n      - name: Type-check recovered components and full project\n        run: npx --no-install tsc --noEmit --incremental false\n      - name: Type-check gate\n"))
 })
 test('CC04.02 all seven historical components exactly recovered except local import renames',()=>{
  for(const [old,next] of Object.entries(mapping)){
@@ -108,5 +108,23 @@ test('CC04.02 recovered source remains unmounted and historical routes remain re
    const source=fs.readFileSync(file,'utf8')
    assert.doesNotMatch(source,/from\s*['"][^'"]*components\/events\/command-center|import\s*\(\s*['"][^'"]*components\/events\/command-center|e14-reference\.css|from\s*['"][^'"]*\/command-center\/(?:CommandCenter|Ticketing|Participants|Entries|Team|Statistics|EventActions)['"]/i,file)
   }
+ }
+})
+
+const cc02='52304796cdedae5b98a93bda0cfd41c2139688b2'
+test('CC04.03 exact incremental scope; protected runtime and recovered components unchanged',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc02,'HEAD').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/contracts.ts","looga-dashboard/lib/events/command-center/fixtures.ts","looga-dashboard/lib/events/command-center/selectors.ts","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/command-center-metrics.cjs"])
+ for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
+  const before=blob(cc02,p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/tests/command-center-metrics\\.cjs$"
+  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),before.replace(marker,()=>extension+marker))
+ }
+ const p='.github/workflows/organizer-command-center-recipe.yml'
+ assert.equal(fs.readFileSync(path.join(root,p),'utf8'),blob(cc02,p).replace("      - name: Type-check recovered components and full project\n",()=>"      - name: Shared Command Center contracts and calculations\n        run: node --test tests/command-center-metrics.cjs\n      - name: Type-check recovered components and full project\n"))
+})
+test('CC04.03 pure contracts, selectors and fixtures only; no runtime transport',()=>{
+ for(const file of ['contracts','selectors','fixtures']){
+  const source=read('lib/events/command-center/'+file+'.ts')
+  assert.doesNotMatch(source,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|createClient|createServerClient)\s*\(|@supabase|geniuspay|process\.env|Date\.now\(/i)
+  for(const m of source.matchAll(/^import.*?from ['"]([^'"]+)['"]/gm))assert.ok(/^\.\.?\//.test(m[1]),m[1])
  }
 })

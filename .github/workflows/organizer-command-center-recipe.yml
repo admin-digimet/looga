@@ -36,6 +36,8 @@ jobs:
         run: node --test tests/command-center-isolation.cjs
       - name: Historical E14 model regression
         run: node --test tests/events-*.cjs
+      - name: Shared Command Center contracts and calculations
+        run: node --test tests/command-center-metrics.cjs
       - name: Type-check recovered components and full project
         run: npx --no-install tsc --noEmit --incremental false
       - name: Type-check gate
