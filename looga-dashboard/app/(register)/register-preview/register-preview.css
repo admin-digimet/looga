@@ -61,3 +61,26 @@
 .or-register-preview .or-heading h1{font-size:30px}
 .or-register-preview .or-steps li{font-size:11px}
 }
+
+/* I01.10.05 — profile form; isolated, in-memory preview. */
+.or-register-preview .or-profile-form{display:grid;gap:16px;min-width:0}
+.or-register-preview .or-profile-intro{display:grid;gap:5px}
+.or-register-preview .or-profile-intro h2{margin:0;font-size:19px;font-weight:700;line-height:1.35}
+.or-register-preview .or-profile-intro p{font-size:13px;color:var(--or-muted);line-height:1.5}
+.or-register-preview .or-name-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.or-register-preview .or-field{display:grid;gap:6px;min-width:0;align-content:start}
+.or-register-preview .or-field label,.or-register-preview .or-phone-field legend{font-size:13px;font-weight:700;line-height:1.4;color:var(--or-ink)}
+.or-register-preview .or-field input{width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid #a9a197;border-radius:9px;background:#fff;color:var(--or-ink);font:inherit;font-size:16px;line-height:1.4}
+.or-register-preview .or-field input::placeholder{color:#70695f;opacity:1}
+.or-register-preview .or-field input:focus-visible,.or-register-preview .or-continue:focus-visible{outline:2px solid #a33d15;outline-offset:2px}
+.or-register-preview .or-field input[aria-invalid="true"]{border:2px solid #a32626}
+.or-register-preview .or-field-hint{font-size:12px;color:var(--or-muted);line-height:1.45}
+.or-register-preview .or-field-error{font-size:12px;color:#a32626;line-height:1.45}
+.or-register-preview .or-phone-field{display:grid;gap:7px;min-width:0;border:0;padding:0;margin:0}
+.or-register-preview .or-phone-grid{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);gap:10px;align-items:start}
+.or-register-preview .or-preview-note{font-size:12px;line-height:1.45;color:#514b44;background:#e9e4dc;border-radius:8px;padding:10px 12px}
+.or-register-preview .or-actions .or-form-error{color:#a32626}
+.or-register-preview .or-actions .or-form-success{color:#176348;background:#e7f2eb;border-radius:8px;padding:10px}
+@media(max-width:1023px){
+.or-register-preview .or-name-grid{grid-template-columns:minmax(0,1fr)}
+}

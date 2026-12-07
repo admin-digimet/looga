@@ -34,8 +34,8 @@ test('proxy has only the two authorized exceptions, preserving every original au
  assert.ok(source.indexOf('if (isRegisterPreviewPath')<source.indexOf('createServerClient('))
  assert.match(gate,/status: 404/);assert.match(gate,/no-store/);assert.match(gate,/noindex, nofollow/)
 })
-test('page independently gated; no data entry or real transport; all CSS scoped',()=>{
- const p=read('app/(register)/register-preview/page.tsx')
+test('historical shell independently gated; no data entry or real transport; all CSS scoped',()=>{
+ const p=git('show','277704bff0af5cbc9baddcf4517e270c3c986c83:looga-dashboard/app/(register)/register-preview/page.tsx')
  assert.match(p,/export const dynamic = 'force-dynamic'/)
  assert.match(p,/robots: \{ index: false, follow: false \}/)
  assert.match(p,/if \(!canViewRegisterPreview\([\s\S]*?\)\) notFound\(\)/)
@@ -160,7 +160,29 @@ test('CSS experiment is opt-in in CI only; default configuration and all runtime
  assert.deepEqual(resolveConfig({CI:'true',LOOGA_INLINE_CSS_EXPERIMENT:'0'}),normal)
  assert.deepEqual(resolveConfig({CI:'true',LOOGA_INLINE_CSS_EXPERIMENT:'1'}),{...normal,experimental:{inlineCss:true}})
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/lib/events/css-render-recipe.cjs","looga-dashboard/lib/register/README.md","looga-dashboard/next.config.ts","looga-dashboard/tests/register-isolation.cjs"]
- const changed=git('diff','--name-only','--no-renames','678a89168e0ddd6460b3357fa4814fad7ae56809','HEAD').trim().split('\n').filter(Boolean).sort()
+ const changed=git('diff','--name-only','--no-renames','678a89168e0ddd6460b3357fa4814fad7ae56809','67b9f0714ec5262c96848bdad58ad411143a60a2').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,expected)
- assert.equal(git('diff','--name-only','678a89168e0ddd6460b3357fa4814fad7ae56809','HEAD','--','looga-dashboard/app','looga-dashboard/proxy.ts','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/scripts/prepare-organizer-fonts.cjs','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+ assert.equal(git('diff','--name-only','678a89168e0ddd6460b3357fa4814fad7ae56809','67b9f0714ec5262c96848bdad58ad411143a60a2','--','looga-dashboard/app','looga-dashboard/proxy.ts','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/scripts/prepare-organizer-fonts.cjs','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+})
+
+test('I01.10.05 profile isolated in local gated page; frozen protections and exact scope',()=>{
+ const old=git('show','67b9f0714ec5262c96848bdad58ad411143a60a2:looga-dashboard/app/(register)/register-preview/page.tsx')
+ const page=read('app/(register)/register-preview/page.tsx')
+ const expectedPage=old.replace("import './register-preview.css'","import ProfileStep from './ProfileStep'\nimport './register-preview.css'").replace(/          <section className="or-stage-slot"[\s\S]*?(?=          <p className="or-login-link")/,"          <ProfileStep />\n")
+ assert.equal(page,expectedPage)
+ const profile=read('app/(register)/register-preview/ProfileStep.tsx')
+ assert.match(profile,/^'use client'/)
+ assert.match(profile,/initialRegisterState/)
+ assert.match(profile,/transitionRegister\(draft, \{ type: 'edit-profile'/)
+ assert.match(profile,/validateProfile\(draft.profile, today\(\)\)/)
+ assert.match(profile,/event.preventDefault\(\)/)
+ assert.match(profile,/noValidate autoComplete="off"/)
+ assert.doesNotMatch(profile,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|apiRegisterOrganizer|createClient|router\.push)\b|\bname=|\baction=|type: ['"](?:email-challenge|email-result|continue|complete-simulation)['"]/)
+ const css=read('app/(register)/register-preview/register-preview.css')
+ assert.ok(css.startsWith(git('show','67b9f0714ec5262c96848bdad58ad411143a60a2:looga-dashboard/app/(register)/register-preview/register-preview.css')))
+ const workflow=git('show','HEAD:.github/workflows/organizer-events-recipe.yml')
+ assert.match(workflow,/css-render-ab:\n    if: github.event_name == 'workflow_dispatch'/)
+ const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(register)/register-preview/ProfileStep.tsx","looga-dashboard/app/(register)/register-preview/page.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
+ assert.deepEqual(git('diff','--name-only','--no-renames','67b9f0714ec5262c96848bdad58ad411143a60a2','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.equal(git('diff','--name-only','67b9f0714ec5262c96848bdad58ad411143a60a2','HEAD','--','looga-dashboard/proxy.ts','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/app/layout.tsx','looga-dashboard/app/fonts.css','looga-dashboard/app/globals.css','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/scripts/prepare-organizer-fonts.cjs','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
 })

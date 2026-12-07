@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { canViewRegisterPreview } from '@/lib/register/preview-access'
 import { initialRegisterState } from '@/lib/register/model'
 import type { RegisterStage } from '@/lib/register/types'
+import ProfileStep from './ProfileStep'
 import './register-preview.css'
 
 export const dynamic = 'force-dynamic'
@@ -69,20 +70,7 @@ export default async function RegisterPreviewPage() {
               </li>
             ))}
           </ol>
-          <section className="or-stage-slot" aria-labelledby="or-stage-title">
-            <span className="or-slot-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>
-            </span>
-            <h2 id="or-stage-title">Tes informations personnelles</h2>
-            <p>Les champs seront intégrés au prochain lot.</p>
-            <p className="or-local-note">Prévisualisation locale — aucun compte créé.</p>
-          </section>
-          <div className="or-actions">
-            <button type="button" className="or-continue" disabled aria-describedby="or-action-note">
-              Continuer <span aria-hidden="true">→</span>
-            </button>
-            <p id="or-action-note">Disponible après intégration des champs du profil.</p>
-          </div>
+          <ProfileStep />
           <p className="or-login-link">Déjà un compte ? <a href="/login">Se connecter</a></p>
         </div>
       </section>
