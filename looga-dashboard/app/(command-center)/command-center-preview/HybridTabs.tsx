@@ -49,16 +49,16 @@ function Overview({data,event,metrics,state,onNavigate}:{data:Dataset;event:Demo
   <section className="cc-subspace"><h4>Synthèse financière</h4><p>Estimations sur ventes confirmées, avant remboursements et reversements. Frais acheteur distincts ; frais de paiement supportés par Looga.</p><dl className="cc-financial-grid">{[['Ventes brutes',money(metrics.gross)],['Frais acheteur estimés (2 %)',money(metrics.buyerFeeEstimate)],['Commission organisateur estimée (8 %)',money(metrics.organizerCommissionEstimate)],['Revenus nets estimés',money(metrics.organizerNetEstimate)],['Solde disponible',money(metrics.availableBalance)]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
   <section className="cc-subspace"><h4>Alertes</h4>{alerts.length?<ul className="cc-alert-list">{alerts.map(a=><li key={a}>{a}</li>)}</ul>:<p className="cc-empty">Aucune alerte dans les données de démonstration.</p>}</section>
   <section className="cc-subspace"><h4>Accès rapides</h4><div className="ep-action-bar">{[['Billetterie','ticketing'],['Participants','participants'],['Entrées','access'],['Informations','information']].map(([label,target])=><button key={target} type="button" className="ep-secondary" onClick={()=>onNavigate(target as Space,target==='access'?'entries':undefined)}>Voir {label.toLowerCase()}</button>)}</div></section>
-  <section className="cc-subspace"><h4>Activité récente</h4>{activity.length?<ul>{activity.map(a=><li key={a.id}>{a.label} <small>· {eventDateLabel(a.at)}</small></li>)}</ul>:<p className="cc-empty">Aucune activité enregistrée.</p>}</section>
-  <section className="cc-subspace"><h4>Statistiques</h4><Statistics data={data} event={event} canonical={metrics} stateOverride={state}/></section>
+  <section className="cc-subspace"><h4>Activité récente</h4>{activity.length?<ol className="cc-activity">{activity.map(a=><li key={a.id}><strong>{a.label}</strong><small>{eventDateLabel(a.at)}</small></li>)}</ol>:<p className="cc-empty">Aucune activité enregistrée.</p>}</section>
+  <section className="cc-subspace"><h4>Statistiques</h4><Statistics data={data} event={event} canonical={metrics} stateOverride={state} compactOverview/></section>
  </div>
 }
 function Information({data,event}:{data:Dataset;event:DemoEvent}){
  const [show,setShow]=useState(false)
  return <div className="cc-information">
-  <dl className="cc-event-details"><div><dt>Nom</dt><dd>{event.title}</dd></div><div><dt>Catégorie</dt><dd>{eventCategoryLabel(event.category)}</dd></div><div><dt>Lieu</dt><dd>{event.location||'Lieu à définir'}</dd></div><div><dt>Début</dt><dd>{eventDateLabel(event.startsAt)}</dd></div><div><dt>Fin</dt><dd>{eventDateLabel(event.endsAt)}</dd></div></dl>
-  <h4>Configuration</h4><ul className="cc-configuration">{Object.entries(event.configuration).map(([key,ready])=><li key={key} data-ready={ready}>{({info:'Informations',location:'Lieu',media:'Visuels',ticketing:'Billetterie'} as Record<string,string>)[key]} : {ready?'Renseigné':'À compléter'}</li>)}</ul>
-  <p>Les données fictives E14 ne contiennent pas de description, galerie ni programme détaillés. L’édition réelle reste dans le Studio existant.</p>
+  <section className="cc-subspace"><h4>Informations complémentaires</h4><p>Nom, catégorie, lieu et dates figurent dans l’en-tête de l’événement.</p><dl className="cc-information-grid"><div><dt>Fuseau horaire</dt><dd>Abidjan · GMT</dd></div><div><dt>Visuel public</dt><dd>Non fourni dans les données fictives</dd></div><div><dt>Description et galerie</dt><dd>Non fournies</dd></div><div><dt>Programme détaillé</dt><dd>Non fourni</dd></div></dl></section>
+  <section className="cc-subspace"><h4>Configuration déclarée</h4><p>{Object.values(event.configuration).filter(Boolean).length} / 4 éléments renseignés</p><progress className="cc-config-progress" aria-label="Complétude déclarée" max={4} value={Object.values(event.configuration).filter(Boolean).length}/><ul className="cc-configuration">{Object.entries(event.configuration).map(([key,ready])=><li key={key} data-ready={ready}>{({info:'Informations',location:'Lieu',media:'Visuels',ticketing:'Billetterie'} as Record<string,string>)[key]} : {ready?'Renseigné':'À compléter'}</li>)}</ul><p>La complétude déclarée ne confirme pas la présence des contenus publics dans la fixture.</p></section>
+  <h4>Aperçu public</h4><p>Consulter la présentation du Studio existant. Données fictives, aucune transaction possible.</p>
   <button type="button" className="ep-secondary" aria-expanded={show} onClick={()=>setShow(v=>!v)}>{show?'Masquer l’aperçu public':'Afficher l’aperçu public'}</button>
   {show&&<div className="cc-info-preview"><EventLivePreview title={event.title} category={event.category} image="" date={event.startsAt?.slice(0,10)??''} time={event.startsAt?.slice(11,16)??''} location={event.location} tickets={data.ticketTypes.filter(t=>t.eventId===event.id).map(t=>({name:t.name,price:t.price,stock_total:t.capacity}))}/></div>}
  </div>
@@ -72,6 +72,7 @@ function EventSpaces({scenario,onBack}:{scenario:ReadyScenario;onBack:()=>void})
   const [originalScans]=useState(()=>working?.scans??[])
   const snapshot=working?commandSnapshot({kind:'ready',data:working}):null
   const tabs=useRef<(HTMLButtonElement|null)[]>([])
+  useEffect(()=>{const tab=tabs.current[spaces.findIndex(s=>s.id===active)],strip=tab?.parentElement;if(!tab||!strip)return;const a=tab.getBoundingClientRect(),b=strip.getBoundingClientRect();if(a.left<b.left+5)strip.scrollLeft+=a.left-b.left-5;else if(a.right>b.right-5)strip.scrollLeft+=a.right-b.right+5},[active])
   function keyDown(e:KeyboardEvent<HTMLButtonElement>,index:number){
     const next=nextTabIndex(index,spaces.length,e.key)
     if(next===null)return
@@ -91,6 +92,7 @@ function EventSpaces({scenario,onBack}:{scenario:ReadyScenario;onBack:()=>void})
   function update(next:Dataset){if(context.readOnly)return;const normalized=fusionData(next,event.id);if(normalized)setWorking(normalized)}
   return <div className="cc-navigation">
     <EventHeader scenario={scenario} onBack={onBack} onNavigate={navigate}/>
+    <p className="cc-tabs-hint">Espaces de l’événement · faire défiler si nécessaire →</p>
     <div className="cc-tabs" role="tablist" aria-label="Espaces de l’événement">
       {spaces.map((space,index)=><button key={space.id} ref={el=>{tabs.current[index]=el}} type="button" role="tab" id={'cc-tab-'+space.id} aria-selected={active===space.id} aria-controls={'cc-panel-'+space.id} tabIndex={active===space.id?0:-1} onClick={()=>{if(space.id!=='participants')setCategory(null);setActive(space.id)}} onKeyDown={e=>keyDown(e,index)}>{space.label}</button>)}
     </div>

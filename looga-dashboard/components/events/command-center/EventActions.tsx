@@ -18,14 +18,16 @@ export default function EventActions({state,title,reserved,onOpen,hybridNavigate
  // In hybrid preview only explicitly allowlisted navigation can run.
  if(hybridNavigate){
   const primary=headerPrimary[state]
+  const enabled=actions.secondary.filter(a=>!a.sensitive&&headerSecondaryTarget(state,a.label)),disabled=actions.secondary.filter(a=>a.sensitive||!headerSecondaryTarget(state,a.label))
   return <div className="cc-header-actions" ref={root}>
    <button type="button" className="cc-primary-action" onClick={()=>{setMenu(false);hybridNavigate(primary.space,primary.space==='access'?'entries':undefined)}}>{primary.label}</button>
    <div className="cc-action-root" onKeyDown={e=>{if(e.key==='Escape'&&menu){e.preventDefault();setMenu(false);trigger.current?.focus()}}}>
     <button type="button" className="cc-more-action" ref={trigger} aria-expanded={menu} aria-controls="cc-secondary-actions" onClick={()=>setMenu(v=>!v)}>Plus d’actions <span aria-hidden="true">⌄</span></button>
     <div className="cc-action-popover" id="cc-secondary-actions" hidden={!menu} role="group" aria-label="Actions secondaires">
-     {actions.secondary.map(action=>{
+     {enabled.length>0&&<p className="cc-action-group">Navigation</p>}
+     {[...enabled,...disabled].map((action,index)=>{
       const target=action.sensitive?null:headerSecondaryTarget(state,action.label)
-      return <button type="button" key={action.label} disabled={!target} onClick={()=>{if(target){setMenu(false);hybridNavigate(target.space,target.access)}}}>{action.label}{!target&&<small> · Non disponible</small>}</button>
+      return <div className="cc-action-item" key={action.label}>{index===enabled.length&&<p className="cc-action-group">Opérations non disponibles</p>}<button type="button" disabled={!target} onClick={()=>{if(target){setMenu(false);hybridNavigate(target.space,target.access)}}}>{target&&action.label==='Prévisualiser'?'Informations et aperçu':action.label}{!target&&<small> · Non disponible</small>}</button></div>
      })}
      <p>Navigation locale uniquement. Modification, export, partage et opérations sensibles réservés à l’intégration réelle.</p>
      <button type="button" onClick={()=>{setMenu(false);trigger.current?.focus()}}>Fermer</button>

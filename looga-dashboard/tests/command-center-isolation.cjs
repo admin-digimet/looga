@@ -33,7 +33,7 @@ test('CC04.01 historical static shell, current CSS scoped',()=>{
  assert.match(p,/robots: \{ index: false, follow: false \}/)
  assert.match(p,/if \(!canViewCommandCenterPreview\([\s\S]*?\)\) notFound\(\)/)
  assert.doesNotMatch(p,/['"]use client['"]|<form|<input|<button|<a\s|fetch\s*\(|supabase|geniuspay|localStorage|sessionStorage/i)
- for(const match of read('app/(command-center)/command-center-preview/command-center.css').matchAll(/([^{}]+)\{/g))for(const s of match[1].split(','))assert.match(s.trim(),/^\.cc-preview(?:\s|$)/)
+ require('postcss').parse(read('app/(command-center)/command-center-preview/command-center.css')).walkRules(rule=>{for(const s of rule.selectors)assert.match(s.trim(),/^\.cc-preview(?:\s|$)/)})
 })
 test('proxy blocks mutations and hosted environments before any auth request',async()=>{
  const src=read('proxy.ts')
@@ -204,7 +204,7 @@ test('RC01 exact perimeter; live routes, protection, E14 models and canonical co
 const rc02Base='21ae5c28a234463e43029115fdfcf0be71ec1a1d'
 test('RC02 exact scope, existing E14 views, canonical calculations and real paths preserved',()=>{
  assert.deepEqual(git('diff','--name-only','--no-renames',rc02Base,'7f6103dc7b104942a293da2742ed6081f0675245').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
- for(const p of ['proxy.ts','lib/events/command-center/preview-access.ts','lib/events/command-center/contracts.ts','lib/events/command-center/selectors.ts','lib/events/command-center/fixtures.ts','lib/events/command-center/navigation.ts','lib/events/command-center/fusion.ts','lib/events/actions.ts','lib/events/metrics.ts','lib/events/entries-model.ts','lib/events/statistics-model.ts','lib/events/participants-model.ts','lib/events/team-model.ts','lib/events/ticketing-model.ts','components/events/command-center/CommandCenter.tsx','components/events/command-center/Ticketing.tsx','components/events/command-center/Statistics.tsx','components/events/command-center/e14-reference.css','components/events/EventLivePreview.tsx','app/(dashboard)/events/[id]/page.tsx','app/(auth)/register/page.tsx','app/(auth)/register/register.css'])assert.equal(read(p),blob(rc02Base,'looga-dashboard/'+p))
+ for(const p of ['proxy.ts','lib/events/command-center/preview-access.ts','lib/events/command-center/contracts.ts','lib/events/command-center/selectors.ts','lib/events/command-center/fixtures.ts','lib/events/command-center/navigation.ts','lib/events/command-center/fusion.ts','lib/events/actions.ts','lib/events/metrics.ts','lib/events/entries-model.ts','lib/events/statistics-model.ts','lib/events/participants-model.ts','lib/events/team-model.ts','lib/events/ticketing-model.ts','components/events/command-center/CommandCenter.tsx','components/events/command-center/Ticketing.tsx','components/events/command-center/Statistics.tsx','components/events/command-center/e14-reference.css','components/events/EventLivePreview.tsx','app/(dashboard)/events/[id]/page.tsx','app/(auth)/register/page.tsx','app/(auth)/register/register.css'])assert.equal(['components/events/command-center/Ticketing.tsx','components/events/command-center/Statistics.tsx'].includes(p)?blob('89b2441985cb363d92d54669b070762a1c051b31','looga-dashboard/'+p):read(p),blob(rc02Base,'looga-dashboard/'+p))
  const client=read('app/(command-center)/command-center-preview/HybridTabs.tsx'),actions=read('components/events/command-center/EventActions.tsx')
  for(const name of ['Ticketing','Participants','Statistics','Entries','Team','EventActions'])assert.match(client,new RegExp("import "+name+" from '@/components/events/command-center/"+name+"'"))
  assert.match(client,/hybridNavigate=\{onNavigate\}/)
@@ -219,9 +219,18 @@ test('RC02 exact scope, existing E14 views, canonical calculations and real path
 
 const rc03Base='7f6103dc7b104942a293da2742ed6081f0675245'
 test('RC03 is evidence only: no application, provider, finance, route, workflow or build configuration change',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',rc03Base,'HEAD').split('\n').sort(),["looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/command-center-metrics.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',rc03Base,'89b2441985cb363d92d54669b070762a1c051b31').split('\n').sort(),["looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/command-center-metrics.cjs"])
  for(const dir of ['looga-dashboard/app','looga-dashboard/components','looga-dashboard/lib/events','looga-dashboard/lib/wallet','looga-dashboard/proxy.ts','.github/workflows','looga-webapp','back-office','looga-scan','packages']){
-  const changed=git('diff','--name-only','--no-renames',rc03Base,'HEAD','--',dir).split('\n').filter(Boolean)
+  const changed=git('diff','--name-only','--no-renames',rc03Base,'89b2441985cb363d92d54669b070762a1c051b31','--',dir).split('\n').filter(Boolean)
   assert.deepEqual(changed,dir==='looga-dashboard/lib/events'?['looga-dashboard/lib/events/command-center/README.md']:[],dir)
  }
+})
+
+const rc0302Base='89b2441985cb363d92d54669b070762a1c051b31'
+test('RC03.02 exact approved scope; all other files including real routes, finance, providers and guards unchanged',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',rc0302Base,'HEAD').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ const client=read('app/(command-center)/command-center-preview/HybridTabs.tsx')
+ assert.match(client,/compactOverview/);assert.match(client,/if\(context.readOnly\)return/)
+ assert.match(read('components/events/command-center/Participants.tsx'),/pagination\("haut"\)/)
+ assert.match(read('components/events/command-center/EventActions.tsx'),/action\.sensitive\?null:headerSecondaryTarget/)
 })
