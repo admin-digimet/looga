@@ -142,6 +142,67 @@ const axe=require.resolve('axe-core/axe.min.js')
    assert.deepEqual(await page.evaluate(async()=> (await window.axe.run()).violations.map(v=>v.id)),[])
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
    await more.click()
+   // RC03: all original scenarios + invalid-date case, on representative mobile and desktop.
+   // Preserve the full RC02 regression at all twelve widths above.
+   if(width===390||width===1440){
+    const evidence=[]
+    const scenarios=[
+     ['S02','Brouillon',0,'0','Indisponible'],['S03','Brouillon',0,'0','0 %'],
+     ['S04','À venir',0,'0','0 %'],['S05','À venir',0,'240','48 %'],
+     ['S06','À venir',0,'180','90 %'],['S07','À venir',0,'500','100 %'],
+     ['S08','À venir',0,'240','48 %'],['S09','En cours',4,'240','48 %'],
+     ['S10','Passé',0,'480','96 %'],['S11','Annulé',0,'12','12 %'],
+     ['S12','À venir',0,'35','23,3 %'],['S13','En cours',4,'5','50 %'],
+     ['S14','À venir',0,'0','0 %'],['date-error','Dates à vérifier',1,'240','48 %']
+    ]
+    const kpi=(label)=>page.locator('.cc-overview > .ep-command-kpis > div').filter({has:page.getByText(label,{exact:true})}).locator('strong')
+    const checkGeometry=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+    for(const [id,state,initial,places,fill] of scenarios){
+     if(await select.inputValue()===id)await select.selectOption('S01')
+     await select.selectOption(id)
+     await page.locator('.cc-state').filter({hasText:state}).waitFor()
+     assert.equal(await selected().textContent(),labels[initial])
+     await tabs.first().click()
+     assert.equal(await kpi('Places réservées').innerText(),places,id)
+     assert.equal((await kpi('Remplissage').innerText()).replace(/\\s+/g,' '),fill,id)
+     assert.match(await page.locator('.cc-financial-grid').innerText(),/Indisponible/)
+     if(id==='S07')await page.getByText('Événement complet.',{exact:true}).waitFor()
+     if(id==='S06')await page.getByText('Disponibilités limitées.',{exact:true}).waitFor()
+     if(id==='date-error')await page.getByText('Graphiques temporels indisponibles : dates à vérifier.',{exact:true}).waitFor()
+     await checkGeometry()
+     assert.deepEqual(await page.evaluate(async()=> (await window.axe.run()).violations.map(v=>v.id)),[],id)
+     evidence.push({id,state,places,fill,status:'pass'})
+    }
+    for(const [id,heading] of [['S01','Aucun événement'],['S15','Données indisponibles']]){
+     await select.selectOption(id);await page.getByRole('heading',{name:heading,exact:true}).waitFor()
+     assert.equal(await tabs.count(),0);await checkGeometry()
+     evidence.push({id,state:heading,status:'pass'})
+    }
+    await select.selectOption('S13')
+    await page.getByLabel('Référence',{exact:true}).fill('multi-r0')
+    await page.getByLabel('Places',{exact:true}).fill('2')
+    await page.getByRole('button',{name:'Simuler le scan',exact:true}).click()
+    await page.getByText('2 entrée(s) validée(s).',{exact:true}).waitFor()
+    await tabs.first().click()
+    assert.equal(await kpi('Entrées validées').innerText(),'5')
+    await tabs.nth(3).click()
+    await page.getByText('5/5 · Utilisé',{exact:true}).waitFor()
+    await tabs.last().click()
+    await page.getByRole('button',{name:'Réinitialiser la simulation'}).click()
+    await tabs.first().click()
+    assert.equal(await kpi('Entrées validées').innerText(),'3')
+    await select.selectOption('S05')
+    for(let i=0;i<5;i++){
+     await tabs.nth(i).click()
+     await checkGeometry()
+     await page.screenshot({path:path.join(out,'RC03-'+width+'-'+['overview','information','ticketing','participants','entries'][i]+'.png'),fullPage:true,animations:'disabled'})
+    }
+    await page.getByRole('button',{name:'Équipe',exact:true}).click()
+    await page.screenshot({path:path.join(out,'RC03-'+width+'-team.png'),fullPage:true,animations:'disabled'})
+    fs.writeFileSync(path.join(out,'RC03-'+width+'-scenarios.json'),JSON.stringify({width,scenarios:evidence,multiplace:'pass',screenshots:6},null,2))
+    console.log('PASS RC03 16 scenarios and multiplace reconciliation at '+width+'px')
+    await tabs.first().click()
+   }
    assert.deepEqual(unexpected,[])
    await page.screenshot({path:path.join(out,width+'.png'),fullPage:true})
    await page.close()

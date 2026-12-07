@@ -82,3 +82,68 @@ test('confirmed price historical, not current category price; safe integer bound
  const d=fixture('S13');d.ticketTypes[0].price=10000;assert.equal(metric(d).gross,16665)
  assert.throws(()=>estimateReservationMoney({unitPrice:Number.MAX_SAFE_INTEGER,quantity:2}))
 })
+
+const {loadFusionData,fusionData,overviewItems,overviewAlerts,recentActivity,money:displayMoney}=load('command-center/fusion')
+const {simulateScan}=load('entries-model')
+const {changeAssignment}=load('team-model')
+const {participantModel,emptyParticipantFilters}=load('participants-model')
+const {statisticsModel}=load('statistics-model')
+test('RC03 all sixteen scenarios: same canonical snapshot after projection; no cross-event activity or mutation',()=>{
+ for(const id of [...commandScenarios.map(s=>s.id),'date-error']){
+  const result=loadFusionData(id)
+  if(id==='S15'){assert.equal(result.kind,'unavailable');continue}
+  assert.equal(result.kind,'ready')
+  const data=result.data,before=JSON.stringify(data)
+  if(id==='S01'){assert.equal(data.events.length,0);assert.equal(commandSnapshot(result).kind,'empty');continue}
+  for(const e of data.events){
+   const projected=fusionData(data,e.id);assert.ok(projected,id)
+   assert.deepEqual(projected.events.map(x=>x.id),[e.id])
+   for(const key of ['ticketTypes','reservations','scans','assignments'])assert.ok(projected[key].every(x=>x.eventId===e.id),id+key)
+   const original=commandSnapshot(result,e.id),scoped=snapshot(projected,e.id)
+   assert.equal(original.kind,'ready');assert.equal(scoped.kind,'ready')
+   assert.deepEqual(scoped.metrics,original.metrics,id)
+   assert.equal(scoped.lifecycle,original.lifecycle,id)
+   assert.equal(overviewItems(e,scoped.metrics).find(x=>x.label==='Places réservées').value,String(scoped.metrics.places))
+   assert.equal(displayMoney(scoped.metrics.availableBalance),'Indisponible')
+   const pm=participantModel(projected,e.id,emptyParticipantFilters,1),stats=statisticsModel(projected,e,'all')
+   assert.equal(pm.places,scoped.metrics.places);assert.equal(pm.buyers,scoped.metrics.buyers)
+   assert.equal(pm.entered,scoped.metrics.admissions.admitted)
+   assert.equal(stats.totals.gross,scoped.metrics.gross);assert.equal(stats.totals.net,scoped.metrics.organizerNetEstimate)
+   assert.equal(stats.totals.entered,scoped.metrics.admissions.admitted)
+   const activity=recentActivity(projected,e.id)
+   assert.ok(activity.length<=5);assert.ok(activity.every(a=>Date.parse(a.at)<=Date.parse(projected.asOf)))
+   assert.ok(activity.every((a,i)=>i===0||Date.parse(activity[i-1].at)>=Date.parse(a.at)))
+  }
+  assert.equal(JSON.stringify(data),before,id)
+ }
+})
+test('RC03 alerts and missing values: draft, full, near-full, cancelled and invalid dates',()=>{
+ for(const [id,expected] of [['S02','Configuration incomplète.'],['S06','Disponibilités limitées.'],['S07','Événement complet.'],['S10','Événement terminé : consultation uniquement.'],['S11','Montants historiques avant remboursements ; aucun solde à verser déduit.'],['date-error','Dates à vérifier. Aucune action de gestion disponible.']]){
+  const s=commandSnapshot(loadFusionData(id));assert.equal(s.kind,'ready')
+  assert.ok(overviewAlerts(s.event,s.metrics,s.lifecycle).includes(expected),id)
+ }
+ const draft=commandSnapshot(loadFusionData('S02'));assert.equal(draft.metrics.capacity,null);assert.equal(draft.metrics.fillPercent,null)
+ const free=commandSnapshot(loadFusionData('S12'));assert.equal(free.metrics.places,35);assert.equal(free.metrics.gross,0);assert.equal(free.metrics.buyerFeeEstimate,0);assert.equal(free.metrics.organizerNetEstimate,0)
+})
+test('RC03 multiplace simulation propagates to all canonical and E14 views, then reset',()=>{
+ const source=loadFusionData('S13').data,e=source.events[0],d=fusionData(source,e.id)
+ const before=metric(d,e.id);assert.equal(before.places,5);assert.equal(before.admissions.admitted,3)
+ const completed=simulateScan(d,e,'multi-r0','agent-0',2)
+ assert.equal(completed.scan.result,'valid')
+ const next=fusionData(completed.data,e.id),after=metric(next,e.id)
+ assert.equal(after.admissions.admitted,5);assert.equal(after.admissions.notAdmitted,0);assert.equal(after.gross,before.gross)
+ assert.equal(participantModel(next,e.id,emptyParticipantFilters,1).rows[0].entry,'complete')
+ assert.equal(statisticsModel(next,e,'all').totals.entered,5)
+ const duplicate=simulateScan(next,e,'multi-r0','agent-0',1)
+ assert.equal(duplicate.scan.result,'duplicate');assert.equal(metric(duplicate.data,e.id).admissions.admitted,5)
+ assert.deepEqual(metric({...next,scans:d.scans},e.id),before)
+ assert.equal(metric(source,e.id).admissions.admitted,3)
+})
+test('RC03 team history survives local removal without changing financial or admission totals',()=>{
+ const source=loadFusionData('S09').data,e=source.events[0],d=fusionData(source,e.id),before=metric(d,e.id)
+ const assigned=changeAssignment(d,e,'reserve-1','assign');assert.equal(assigned.ok,true)
+ const removed=changeAssignment(assigned.data,e,'reserve-1','remove');assert.equal(removed.ok,true)
+ assert.ok(removed.data.assignments.some(a=>a.agentId==='reserve-1'&&a.removedAt===d.asOf))
+ assert.deepEqual(metric(removed.data,e.id),before)
+ assert.equal(d.assignments.some(a=>a.agentId==='reserve-1'),false)
+})
