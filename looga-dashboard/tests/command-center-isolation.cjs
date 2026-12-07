@@ -131,7 +131,7 @@ test('CC04.03 pure contracts, selectors and fixtures only; no runtime transport'
 
 const cc04Base='99663276bdf991b798ae44964a40b36d598eed35'
 test('CC04.04 exact changes only; gate and recovered components remain untouched',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',cc04Base,'HEAD').split('\n').sort(),[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/navigation.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-live-contract.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc04Base,'c77dcb1688c1e21e9e777669c64a284c243617f0').split('\n').sort(),[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/navigation.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-live-contract.cjs"])
  for(const p of ['proxy.ts','lib/events/command-center/preview-access.ts','lib/events/command-center/contracts.ts','lib/events/command-center/selectors.ts','lib/events/command-center/fixtures.ts','app/(auth)/register/page.tsx','app/(auth)/register/register.css','app/(register)/register-preview/page.tsx','app/(register)/register-preview/register-preview.css','lib/api/auth.ts','lib/supabase/client.ts'])assert.equal(read(p),blob(cc04Base,'looga-dashboard/'+p))
  const page=read('app/(command-center)/command-center-preview/page.tsx')
  assert.match(page,/if \(!canViewCommandCenterPreview\([\s\S]*?\)\) notFound\(\)/)
@@ -157,6 +157,31 @@ test('five spaces, lifecycle defaults and keyboard boundary behavior',()=>{
 })
 test('navigation projection never exposes buyers, payments or metrics',()=>{
  const {navigationScenario}=nav.exports
- assert.deepEqual(navigationScenario('x','label',{kind:'ready',event:{title:'test'},lifecycle:'live',metrics:{gross:99}}),{id:'x',label:'label',kind:'ready',title:'test',lifecycle:'live'})
+ assert.deepEqual(navigationScenario('x','label',{kind:'ready',event:{title:'test',category:'concert',location:'Abidjan',startsAt:'2026-12-02T19:00:00Z',endsAt:null,imageUrl:'https://example.invalid/image'},asOf:'2026-12-02T20:00:00Z',lifecycle:'live',metrics:{gross:99}}),{id:'x',label:'label',kind:'ready',title:'test',lifecycle:'live',category:'concert',location:'Abidjan',startsAt:'2026-12-02T19:00:00Z',endsAt:null,asOf:'2026-12-02T20:00:00Z'})
  for(const kind of ['empty','unavailable'])assert.deepEqual(navigationScenario('x','label',{kind,metrics:null}),{id:'x',label:'label',kind})
+})
+
+const cc05Base='c77dcb1688c1e21e9e777669c64a284c243617f0'
+test('CC04.05 exact perimeter, gate, financial runtime, registration and workflows untouched',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc05Base,'HEAD').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/navigation.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ for(const p of ['proxy.ts','lib/events/command-center/preview-access.ts','lib/events/command-center/contracts.ts','lib/events/command-center/selectors.ts','lib/events/command-center/fixtures.ts','lib/events/actions.ts','app/(auth)/register/page.tsx','app/(auth)/register/register.css','app/(register)/register-preview/page.tsx','app/(register)/register-preview/register-preview.css','lib/api/auth.ts','lib/supabase/client.ts'])assert.equal(read(p),blob(cc05Base,'looga-dashboard/'+p))
+ const previous=blob(cc05Base,'looga-dashboard/app/(command-center)/command-center-preview/page.tsx')
+ const now=read('app/(command-center)/command-center-preview/page.tsx')
+ assert.equal(now,previous.replace('CC04.04</p>','CC04.05</p>').replace('Navigation hybride · cinq espaces.','En-tête événement · navigation hybride.'))
+ const client=read('app/(command-center)/command-center-preview/HybridTabs.tsx')
+ assert.match(client,/action\.sensitive\?null:headerSecondaryTarget/)
+ assert.match(client,/disabled=\{!target\}/)
+ assert.doesNotMatch(client,/window\.open|navigator\.share|navigator\.clipboard|href=|\.submit\(|\.mutate\(/)
+})
+test('header contextual navigation and unknown dates never enable mutations',()=>{
+ const {headerPrimary,headerSecondaryTarget,eventDateLabel,eventCategoryLabel}=nav.exports
+ assert.deepEqual(Object.fromEntries(Object.entries(headerPrimary).map(([k,v])=>[k,v.space])),{draft:'information',upcoming:'overview',live:'access',past:'overview',cancelled:'overview',unknown:'information'})
+ assert.equal(headerSecondaryTarget('draft','Supprimer le brouillon'),null)
+ assert.equal(headerSecondaryTarget('upcoming','Annuler l’événement'),null)
+ for(const s of ['past','cancelled','unknown'])for(const a of ['Modifier','Dupliquer','Exporter le bilan','Agents','Billetterie','Prévisualiser'])assert.equal(headerSecondaryTarget(s,a),null)
+ assert.deepEqual(headerSecondaryTarget('live','Agents'),{space:'access',access:'team'})
+ assert.deepEqual(headerSecondaryTarget('upcoming','Billetterie'),{space:'ticketing'})
+ assert.equal(eventDateLabel(null),'À définir');assert.equal(eventDateLabel('bad'),'À définir')
+ assert.match(eventDateLabel('2026-12-02T19:00:00Z'),/19:00/)
+ assert.equal(eventCategoryLabel('concert'),'Concert');assert.equal(eventCategoryLabel(''),'Catégorie à définir')
 })

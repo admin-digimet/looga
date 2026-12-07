@@ -41,12 +41,12 @@ export default async function CommandCenterPreviewPage() {
     <main className="cc-preview">
       <header className="cc-preview-brand">
         <p className="cc-preview-logo">looga<span>.</span> <small>ORGANIZER</small></p>
-        <p className="cc-preview-label">MODE DÉMONSTRATION LOCAL · CC04.04</p>
+        <p className="cc-preview-label">MODE DÉMONSTRATION LOCAL · CC04.05</p>
       </header>
       <section className="cc-preview-panel" aria-labelledby="cc-preview-title">
         <p className="cc-preview-kicker">ESPACE ORGANISATEUR</p>
         <h1 id="cc-preview-title">Command Center hybride</h1>
-        <p>Navigation hybride · cinq espaces.</p>
+        <p>En-tête événement · navigation hybride.</p>
         <p className="cc-preview-note">Aucune donnée réelle. Les contenus détaillés seront intégrés dans les prochains lots.</p>
       </section>
       <HybridTabs scenarios={scenarios}/>
