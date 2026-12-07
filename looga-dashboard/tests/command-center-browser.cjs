@@ -6,9 +6,32 @@ const axe=require.resolve('axe-core/axe.min.js')
 ;(async()=>{
  const browser=await chromium.launch({headless:true})
  const out=process.env.CC_OUTPUT||'cc-output';fs.mkdirSync(out,{recursive:true})
+ const matrix=[...[320,360,390,767,768,820,1024,1280,1440,1536,1649,1920].map(width=>[width,900]),[320,568],[360,640],[390,667],[667,375],[844,390],[768,1024],[1024,600],[1280,720]]
+ assert.equal(new Set(matrix.map(d=>d.join('x'))).size,20)
+ const results=[]
+ const stableGraphs=async page=>{
+  await page.getByRole('img',{name:'Revenus journaliers'}).locator('.recharts-area-area').first().waitFor({state:'visible'})
+  await page.getByRole('img',{name:'Comparaison des réservations et des admissions journalières'}).locator('.recharts-bar-rectangle').first().waitFor({state:'visible'})
+  await page.evaluate(async()=>{
+   const sample=()=>Array.from(document.querySelectorAll('.ep-chart-frame .recharts-area-area,.ep-chart-frame .recharts-bar-rectangle path,.ep-chart-frame .recharts-bar-rectangle rect')).map(el=>{const b=el.getBoundingClientRect();return [el.getAttribute('d'),el.getAttribute('width'),el.getAttribute('height'),b.width,b.height]})
+   let previous='',unchanged=0
+   for(let i=0;i<50;i++){
+    const values=sample(),key=JSON.stringify(values)
+    if(values.some(v=>v[3]>0&&v[4]>0)&&key===previous)unchanged++;else unchanged=0
+    if(unchanged>=4)return
+    previous=key;await new Promise(resolve=>setTimeout(resolve,100))
+   }
+   throw Error('Chart geometry did not stabilize')
+  })
+ }
  try{
-  for(const width of [320,360,390,767,768,820,1024,1280,1440,1536,1649,1920]){
-   const page=await browser.newPage({viewport:{width,height:900}})
+  for(const [width,height] of matrix){
+   const dim=width+'x'+height
+   const representative=height===900&&(width===390||width===1440)
+   const page=await browser.newPage({viewport:{width,height}})
+   const capture=async(name,fullPage=false)=>{await page.screenshot({path:path.join(out,'RC0303-'+dim+'-'+name+'.png'),fullPage,animations:'disabled'})}
+   const geometry=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,dim)
+   const modalBounds=async dialog=>{const b=await dialog.boundingBox();assert.ok(b&&b.width>0&&b.height>0,dim);assert.ok(b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,'Dialog outside viewport '+dim)}
    const unexpected=[]
    await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!=='http://127.0.0.1:3100'||u.pathname.startsWith('/api/')){unexpected.push(u.pathname);await r.abort()}else await r.continue()})
    const response=await page.goto('http://127.0.0.1:3100/command-center-preview',{waitUntil:'networkidle'})
@@ -40,6 +63,9 @@ const axe=require.resolve('axe-core/axe.min.js')
    await more.click()
    assert.equal(await more.getAttribute('aria-expanded'),'true')
    await page.getByText('Opérations non disponibles',{exact:true}).waitFor()
+   await page.locator('#cc-secondary-actions').scrollIntoViewIfNeeded()
+   await capture('actions-open')
+   await geometry()
    assert.ok(await page.getByRole('button',{name:/Annuler l’événement/}).isDisabled())
    await page.getByRole('button',{name:'Agents',exact:true}).click()
    assert.equal(await selected().textContent(),labels[4])
@@ -75,6 +101,8 @@ const axe=require.resolve('axe-core/axe.min.js')
    await detail.click()
    const reservation=page.getByRole('dialog',{name:'Détail de la réservation'})
    await reservation.waitFor()
+   await modalBounds(reservation)
+   await capture('reservation-dialog')
    await page.keyboard.press('Escape')
    await reservation.waitFor({state:'hidden'})
    assert.equal(await detail.evaluate(el=>document.activeElement===el),true)
@@ -101,6 +129,7 @@ const axe=require.resolve('axe-core/axe.min.js')
      assert.equal(await page.locator('.cc-readonly').count(),readOnly?1:0)
      if(id==='S09'){
        await page.getByRole('heading',{name:'Entrées',exact:true}).waitFor()
+       if(representative){await capture('live-entries',true);await page.getByRole('combobox',{name:'Résultat',exact:true}).selectOption('duplicate');assert.ok(await page.locator('.ep-scan-list [data-result=duplicate]').count()>0);assert.equal(await page.locator('.ep-scan-list [data-result=valid]').count(),0);await capture('duplicate-journal',true);await page.getByRole('combobox',{name:'Résultat',exact:true}).selectOption('all')}
        await page.getByLabel('Référence',{exact:true}).fill('babi-r185')
        await page.getByRole('button',{name:'Simuler le scan',exact:true}).click()
        await page.getByText('1 entrée(s) validée(s).',{exact:true}).waitFor()
@@ -110,10 +139,13 @@ const axe=require.resolve('axe-core/axe.min.js')
        await page.getByRole('combobox',{name:'Agent disponible',exact:true}).selectOption('reserve-1')
        await page.getByRole('button',{name:'Affecter à l’événement',exact:true}).click()
        await page.getByText('Agent 5 affecté à l’événement.',{exact:true}).waitFor()
+       if(representative)await capture('team-assigned',true)
        const agent=page.locator('.ep-team .ep-ticket-category').filter({hasText:'Agent 5'})
        await agent.getByRole('button',{name:'Retirer l’agent'}).click()
        const confirm=page.getByRole('dialog',{name:'Retirer Agent 5 ?'})
        await confirm.waitFor()
+       await modalBounds(confirm)
+       await capture('remove-agent-dialog')
        await confirm.getByRole('button',{name:'Annuler',exact:true}).click()
        await confirm.waitFor({state:'hidden'})
        await agent.getByRole('button',{name:'Retirer l’agent'}).click()
@@ -148,7 +180,7 @@ const axe=require.resolve('axe-core/axe.min.js')
    await more.click()
    // RC03: all original scenarios + invalid-date case, on representative mobile and desktop.
    // Preserve the full RC02 regression at all twelve widths above.
-   if(width===390||width===1440){
+   if(representative){
     const evidence=[]
     const scenarios=[
      ['S02','Brouillon',0,'0','Indisponible'],['S03','Brouillon',0,'0','0 %'],
@@ -175,14 +207,25 @@ const axe=require.resolve('axe-core/axe.min.js')
      if(id==='date-error')await page.getByText('Graphiques temporels indisponibles : dates à vérifier.',{exact:true}).waitFor()
      await checkGeometry()
      assert.deepEqual(await page.evaluate(async()=> (await window.axe.run()).violations.map(v=>v.id)),[],id)
+     if(['S02','S04','S06','S07','S09','S10','S11','S12','S13','date-error'].includes(id)){
+      await capture(id+'-overview',true)
+      await tabs.nth(2).click();await geometry();await capture(id+'-ticketing',true)
+      await tabs.nth(3).click();await geometry();await capture(id+'-participants',true)
+     }
      evidence.push({id,state,places,fill,status:'pass'})
     }
     for(const [id,heading] of [['S01','Aucun événement'],['S15','Données indisponibles']]){
      await select.selectOption(id);await page.getByRole('heading',{name:heading,exact:true}).waitFor()
      assert.equal(await tabs.count(),0);await checkGeometry()
+     await capture(id+'-empty-state',true)
      evidence.push({id,state:heading,status:'pass'})
     }
     await select.selectOption('S13')
+    await page.getByRole('button',{name:'Équipe',exact:true}).click()
+    await page.getByRole('button',{name:'Retirer l’agent'}).click()
+    const lastAgent=page.getByRole('dialog',{name:'Retirer Agent 1 ?'})
+    await lastAgent.waitFor();await lastAgent.getByText('Attention : aucun agent actif ne restera affecté.',{exact:true}).waitFor();await modalBounds(lastAgent);await capture('last-agent-warning');await lastAgent.getByRole('button',{name:'Annuler',exact:true}).click();await lastAgent.waitFor({state:'hidden'})
+    await page.getByRole('button',{name:'Entrées',exact:true}).click()
     await page.getByLabel('Référence',{exact:true}).fill('multi-r0')
     await page.getByLabel('Places',{exact:true}).fill('2')
     await page.getByRole('button',{name:'Simuler le scan',exact:true}).click()
@@ -204,11 +247,18 @@ const axe=require.resolve('axe-core/axe.min.js')
     const preview=page.getByRole('button',{name:'Afficher l’aperçu public'})
     await preview.click();await page.getByRole('group',{name:'Format de prévisualisation'}).waitFor();await checkGeometry()
     await page.screenshot({path:path.join(out,'RC0302-'+width+'-public-preview.png'),fullPage:true,animations:'disabled'})
+    await capture('public-card',true)
+    await page.getByRole('button',{name:'Mobile',exact:true}).click();await page.locator('.studio-device-frame').first().waitFor();await geometry();await capture('public-mobile',true)
+    await page.getByRole('button',{name:'Agrandir l’aperçu'}).click()
+    const studio=page.getByRole('dialog',{name:'Prévisualisation de l’événement'})
+    await studio.waitFor();await modalBounds(studio);await capture('public-dialog-mobile')
+    for(const mode of ['Tablette','Desktop']){await studio.getByRole('button',{name:mode,exact:true}).click();await modalBounds(studio);await capture('public-dialog-'+mode.toLowerCase())}
+    await studio.getByRole('button',{name:'Fermer ×'}).click();await studio.waitFor({state:'hidden'})
     await page.getByRole('button',{name:'Masquer l’aperçu public'}).click()
     for(let i=0;i<5;i++){
      await tabs.nth(i).click()
      await checkGeometry()
-     if(i===0){await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ep-chart-frame .recharts-area-area')).some(p=>{const b=p.getBoundingClientRect();return b.width>0&&b.height>0}));await page.getByRole('img',{name:'Comparaison des réservations et des admissions journalières'}).locator('.recharts-bar-rectangle').first().waitFor({state:'visible'})}
+     if(i===0)await stableGraphs(page)
      await page.screenshot({path:path.join(out,'RC03-'+width+'-'+['overview','information','ticketing','participants','entries'][i]+'.png'),fullPage:true,animations:'disabled'})
     }
     await page.getByRole('button',{name:'Équipe',exact:true}).click()
@@ -217,10 +267,15 @@ const axe=require.resolve('axe-core/axe.min.js')
     console.log('PASS RC03 16 scenarios and multiplace reconciliation at '+width+'px')
     await tabs.first().click()
    }
+   await tabs.first().click();await stableGraphs(page);await geometry()
    assert.deepEqual(unexpected,[])
-   await page.screenshot({path:path.join(out,width+'.png'),fullPage:true})
+   await capture('overview',true)
+   if(height===900)await page.screenshot({path:path.join(out,width+'.png'),fullPage:true})
+   const screenshots=fs.readdirSync(out).filter(name=>name.startsWith('RC0303-'+dim+'-')&&name.endsWith('.png'))
+   results.push({width,height,scenarioCoverage:representative?'16 scenarios + multiplace':'historical lifecycle and interactions',axe:'pass',noBusinessTransport:true,noPageOverflow:true,charts:'stable',screenshots})
+   fs.writeFileSync(path.join(out,'RC0303-matrix.json'),JSON.stringify({expected:20,completed:results.length,results},null,2))
    await page.close()
-   console.log('PASS RC02 unified E14 actions, dialogs, local simulations, axe, no transport and no overflow: '+width+'px')
+   console.log('PASS RC03.03 '+dim+' Chromium, axe, dialogs, graphs, isolation')
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

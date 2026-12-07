@@ -228,9 +228,18 @@ test('RC03 is evidence only: no application, provider, finance, route, workflow 
 
 const rc0302Base='89b2441985cb363d92d54669b070762a1c051b31'
 test('RC03.02 exact approved scope; all other files including real routes, finance, providers and guards unchanged',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',rc0302Base,'HEAD').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',rc0302Base,'1672ad037acca984cc0cda6a5f2efd5591c098f0').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
  const client=read('app/(command-center)/command-center-preview/HybridTabs.tsx')
  assert.match(client,/compactOverview/);assert.match(client,/if\(context.readOnly\)return/)
  assert.match(read('components/events/command-center/Participants.tsx'),/pagination\("haut"\)/)
  assert.match(read('components/events/command-center/EventActions.tsx'),/action\.sensitive\?null:headerSecondaryTarget/)
+})
+
+const rc0303Base='1672ad037acca984cc0cda6a5f2efd5591c098f0'
+test('RC03.03 evidence only: all application files, workflow definitions, runtime guards and financial contracts unchanged',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',rc0303Base,'HEAD').split('\n').sort(),["looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ const script=read('tests/command-center-browser.cjs')
+ assert.match(script,/\[320,568\],\[360,640\],\[390,667\],\[667,375\],\[844,390\],\[768,1024\],\[1024,600\],\[1280,720\]/)
+ assert.match(script,/assert\.deepEqual\(unexpected,\[\]\)/)
+ assert.match(script,/RC0303-matrix\.json/)
 })
