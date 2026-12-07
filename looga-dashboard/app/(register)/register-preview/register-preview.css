@@ -84,3 +84,11 @@
 @media(max-width:1023px){
 .or-register-preview .or-name-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* I01.10.06 — local verification substep. */
+.or-register-preview .or-email-address{overflow-wrap:anywhere}
+.or-register-preview .or-field .or-otp-input{font-size:26px;font-weight:700;letter-spacing:.35em;text-align:center;min-height:56px}
+.or-register-preview .or-secondary{min-height:44px;border:1px solid #a9a197;border-radius:9px;background:transparent;color:#a33d15;font:inherit;font-size:14px;font-weight:700;padding:8px 12px;cursor:pointer}
+.or-register-preview .or-secondary:disabled{color:var(--or-muted);cursor:not-allowed}
+.or-register-preview .or-secondary:focus-visible{outline:2px solid #a33d15;outline-offset:2px}
+.or-register-preview .or-stage-slot .or-form-success{color:#176348;font-weight:700}

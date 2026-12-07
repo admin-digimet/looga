@@ -2,8 +2,6 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { canViewRegisterPreview } from '@/lib/register/preview-access'
-import { initialRegisterState } from '@/lib/register/model'
-import type { RegisterStage } from '@/lib/register/types'
 import ProfileStep from './ProfileStep'
 import './register-preview.css'
 
@@ -27,14 +25,6 @@ export default async function RegisterPreviewPage() {
     vercel: process.env.VERCEL,
     vercelEnv: process.env.VERCEL_ENV,
   }, hostname)) notFound()
-
-  const { stage } = initialRegisterState()
-  const steps: { key: RegisterStage; label: string }[] = [
-    { key: 'profile', label: 'Profil' },
-    { key: 'organization', label: 'Organisation' },
-    { key: 'security', label: 'Sécurité' },
-  ]
-  const activeIndex = steps.findIndex(step => step.key === stage)
 
   return (
     <main className="or-register-preview">
@@ -62,14 +52,6 @@ export default async function RegisterPreviewPage() {
             <h1 id="or-register-title">Rejoins Looga.</h1>
             <p>Crée ton compte organisateur.</p>
           </header>
-          <ol className="or-steps" aria-label="Étapes de l’inscription">
-            {steps.map((step, index) => (
-              <li key={step.key} aria-current={index === activeIndex ? 'step' : undefined} data-complete={index < activeIndex ? 'true' : undefined}>
-                <span className="or-step-number" aria-hidden="true">{index < activeIndex ? '✓' : index + 1}</span>
-                <span>{step.label}</span>
-              </li>
-            ))}
-          </ol>
           <ProfileStep />
           <p className="or-login-link">Déjà un compte ? <a href="/login">Se connecter</a></p>
         </div>

@@ -3,7 +3,8 @@
 import { useState, useEffect, type FormEvent } from 'react'
 import { initialRegisterState, transitionRegister } from '@/lib/register/model'
 import { validateProfile, hasErrors } from '@/lib/register/validation'
-import type { RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue } from '@/lib/register/types'
+import { createPreviewEmailAdapter, type PreviewEmailSnapshot } from '@/lib/register/preview-email'
+import type { PreviewEmailChallenge, RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue } from '@/lib/register/types'
 
 type Field = keyof RegisterProfile
 const labels: Record<Field, string> = {
@@ -27,15 +28,28 @@ export default function ProfileStep() {
   const [errors, setErrors] = useState<RegisterErrors>({})
   const [attempted, setAttempted] = useState(false)
   const [ready, setReady] = useState(false)
-  const [checked, setChecked] = useState(false)
+  const [adapter] = useState(() => createPreviewEmailAdapter())
+  const [challenge, setChallenge] = useState<PreviewEmailChallenge | null>(null)
+  const [snapshot, setSnapshot] = useState<PreviewEmailSnapshot | null>(null)
+  const [code, setCode] = useState('')
+  const [otpError, setOtpError] = useState('')
   const [date, setDate] = useState('')
   useEffect(() => { setDate(today()); setReady(true) }, [])
+
+  useEffect(() => {
+    if (!challenge) return
+    const timer = window.setInterval(() => setSnapshot(adapter.snapshot()), 250)
+    document.getElementById('or-otp')?.focus()
+    return () => window.clearInterval(timer)
+  }, [adapter, challenge])
+  useEffect(() => {
+    if (draft.stage === 'organization') document.getElementById('or-stage-title')?.focus()
+  }, [draft.stage])
 
   function edit(field: Field, value: string) {
     const next = transitionRegister(draft, { type: 'edit-profile', patch: { [field]: value } }, today()).state
     if (next.kind !== 'draft') return
     setDraft(next)
-    setChecked(false)
     if (attempted) setErrors(validateProfile(next.profile, today()))
   }
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,12 +57,105 @@ export default function ProfileStep() {
     const issues = validateProfile(draft.profile, today())
     setAttempted(true)
     setErrors(issues)
-    setChecked(!hasErrors(issues))
     const first = order.find(field => issues[field])
-    if (first) document.getElementById('or-' + first)?.focus()
-    // I01.10.06 will add the simulated e-mail challenge.
-    // No challenge, stage advancement, real transport, account or session here.
+    if (first) { document.getElementById('or-' + first)?.focus(); return }
+    issueCode()
   }
+  function issueCode() {
+    try {
+      const nextChallenge = adapter.request(draft.profile.email)
+      const result = transitionRegister(draft, { type: 'email-challenge', challenge: nextChallenge }, today())
+      if (result.state.kind !== 'draft' || hasErrors(result.errors)) {
+        adapter.cancel()
+        setErrors(result.errors)
+        return
+      }
+      setDraft(result.state)
+      setChallenge(nextChallenge)
+      setSnapshot(adapter.snapshot())
+      setCode('')
+      setOtpError('')
+    } catch {
+      setOtpError('Le code ne peut pas être renouvelé maintenant. Réessaie après le délai indiqué.')
+    }
+  }
+  function changeEmail() {
+    adapter.cancel()
+    setChallenge(null)
+    setSnapshot(null)
+    setCode('')
+    setOtpError('')
+    setDraft({ ...draft, verification: { status: 'unverified' } })
+    window.requestAnimationFrame(() => document.getElementById('or-email')?.focus())
+  }
+  function verify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!challenge) return
+    if (!/^\d{6}$/.test(code)) { setOtpError('Saisis les 6 chiffres du code.'); document.getElementById('or-otp')?.focus(); return }
+    const result = adapter.verify(challenge, code)
+    setSnapshot(adapter.snapshot())
+    if (result.kind === 'simulation-rejected') {
+      setOtpError(result.reason === 'expired' ? 'Le code a expiré. Demande un nouveau code.' :
+        result.reason === 'locked' ? 'Cinq tentatives utilisées. Demande un nouveau code.' : 'Code incorrect. Vérifie les chiffres et réessaie.')
+      document.getElementById('or-otp')?.focus()
+      return
+    }
+    const verified = transitionRegister(draft, { type: 'email-result', result }, today())
+    if (verified.state.kind !== 'draft' || hasErrors(verified.errors)) { setOtpError('Cette vérification n’est plus valide. Modifie ton adresse.'); return }
+    const next = transitionRegister(verified.state, { type: 'continue' }, today())
+    if (next.state.kind !== 'draft' || hasErrors(next.errors)) { setOtpError('Le profil doit être vérifié à nouveau.'); return }
+    adapter.cancel()
+    setDraft(next.state)
+    setChallenge(null)
+    setSnapshot(null)
+    setCode('')
+    setOtpError('')
+  }
+  const steps = [{ key: 'profile', label: 'Profil' }, { key: 'organization', label: 'Organisation' }, { key: 'security', label: 'Sécurité' }]
+  const activeIndex = steps.findIndex(step => step.key === draft.stage)
+  const stepper = (
+    <ol className="or-steps" aria-label="Étapes de l’inscription">
+      {steps.map((step, index) => (
+        <li key={step.key} aria-current={index === activeIndex ? 'step' : undefined} data-complete={index < activeIndex ? 'true' : undefined}>
+          <span className="or-step-number" aria-hidden="true">{index < activeIndex ? '✓' : index + 1}</span>
+          <span>{step.label}</span>
+        </li>
+      ))}
+    </ol>
+  )
+  if (draft.stage === 'organization') return <>{stepper}
+    <section className="or-stage-slot" aria-labelledby="or-stage-title">
+      <h2 id="or-stage-title" tabIndex={-1}>Ton organisation</h2>
+      <p className="or-form-success" role="status">Adresse e-mail vérifiée dans la simulation.</p>
+      <p>Les informations de ton organisation seront intégrées au prochain lot.</p>
+      <p className="or-local-note">Prévisualisation locale — aucun compte créé.</p>
+    </section>
+  </>
+  const clock = (seconds: number) => String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0')
+  if (challenge && snapshot) return <>{stepper}
+    <form className="or-profile-form or-otp-form" noValidate autoComplete="off" onSubmit={verify} aria-labelledby="or-stage-title">
+      <div className="or-profile-intro">
+        <h2 id="or-stage-title">Vérifie ton adresse e-mail.</h2>
+        <p>Saisis le code à 6 chiffres associé à <strong className="or-email-address">{challenge.email}</strong>.</p>
+      </div>
+      <p className="or-preview-note">Simulation locale : aucun e-mail envoyé. Code de démonstration : <strong data-testid="or-demo-code">{snapshot.demoCode}</strong>.</p>
+      <div className="or-field">
+        <label htmlFor="or-otp">Code à 6 chiffres</label>
+        <input id="or-otp" className="or-otp-input" type="text" inputMode="numeric" autoComplete="off" value={code} maxLength={6}
+          required aria-invalid={Boolean(otpError)} aria-describedby={'or-otp-hint' + (otpError ? ' or-otp-error' : '')}
+          onChange={event => { setCode(event.target.value.replace(/\D/g, '').slice(0, 6)); setOtpError('') }} />
+        <p className="or-field-hint" id="or-otp-hint">Validité : <span data-testid="or-otp-validity">{clock(snapshot.remaining)}</span> · Tentatives restantes : {snapshot.attemptsLeft}</p>
+        {otpError && <p id="or-otp-error" className="or-field-error" role="alert">{otpError}</p>}
+        {!snapshot.remaining && <p className="or-field-error" role="status">Code expiré.</p>}
+      </div>
+      <div className="or-actions">
+        <button type="submit" className="or-continue" disabled={!snapshot.remaining || !snapshot.attemptsLeft}>Vérifier mon adresse</button>
+        <button type="button" className="or-secondary" disabled={snapshot.resendIn > 0} onClick={issueCode}>Renvoyer le code{snapshot.resendIn > 0 ? ' dans ' + clock(snapshot.resendIn) : ''}</button>
+        <button type="button" className="or-secondary" onClick={changeEmail}>Modifier mon adresse e-mail</button>
+      </div>
+    </form>
+  </>
+
   const describedBy = (field: Field, hint?: string) =>
     [hint, errors[field] ? 'or-error-' + field : undefined].filter(Boolean).join(' ') || undefined
   const error = (field: Field) => errors[field] ? <p id={'or-error-' + field} className="or-field-error">{message(field, errors[field])}</p> : null
@@ -64,7 +171,8 @@ export default function ProfileStep() {
       {error(field)}
     </div>
   )
-  return (
+  return (<>
+    {stepper}
     <form className="or-profile-form" noValidate autoComplete="off" onSubmit={submit} aria-labelledby="or-stage-title">
       <div className="or-profile-intro">
         <h2 id="or-stage-title">Tes informations personnelles</h2>
@@ -111,8 +219,8 @@ export default function ProfileStep() {
       <div className="or-actions">
         <button type="submit" className="or-continue" disabled={!ready}>Continuer <span aria-hidden="true">→</span></button>
         {attempted && hasErrors(errors) && <p className="or-form-error" role="alert">Vérifie les champs signalés.</p>}
-        {checked && <p className="or-form-success" role="status">Profil valide dans la simulation. La vérification e-mail sera intégrée au prochain lot.</p>}
+        {otpError && <p className="or-form-error" role="alert">{otpError}</p>}
       </div>
     </form>
-  )
+  </>)
 }

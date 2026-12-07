@@ -40,9 +40,9 @@ jobs:
       - name: Locked local font contract
         run: node --test tests/organizer-fonts.cjs
       - name: Pure registration model tests
-        run: node --test tests/register-model.cjs
+        run: node --test tests/register-model.cjs tests/register-email.cjs
       - name: Strict type-check preview gate and model
-        run: npx --no-install tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/register/preview-access.ts lib/register/types.ts lib/register/validation.ts lib/register/model.ts
+        run: npx --no-install tsc --noEmit --strict --skipLibCheck --target ES2020 --module commonjs lib/register/preview-access.ts lib/register/types.ts lib/register/validation.ts lib/register/model.ts lib/register/preview-email.ts
       - name: Install isolated Chromium tools
         run: |
           npm install --prefix "$RUNNER_TEMP/register-tools" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3

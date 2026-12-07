@@ -167,10 +167,10 @@ test('CSS experiment is opt-in in CI only; default configuration and all runtime
 
 test('I01.10.05 profile isolated in local gated page; frozen protections and exact scope',()=>{
  const old=git('show','67b9f0714ec5262c96848bdad58ad411143a60a2:looga-dashboard/app/(register)/register-preview/page.tsx')
- const page=read('app/(register)/register-preview/page.tsx')
+ const page=git('show','2aef2362ebf94fa2d5399eda250010d7c77ebc90:looga-dashboard/app/(register)/register-preview/page.tsx')
  const expectedPage=old.replace("import './register-preview.css'","import ProfileStep from './ProfileStep'\nimport './register-preview.css'").replace(/          <section className="or-stage-slot"[\s\S]*?(?=          <p className="or-login-link")/,"          <ProfileStep />\n")
  assert.equal(page,expectedPage)
- const profile=read('app/(register)/register-preview/ProfileStep.tsx')
+ const profile=git('show','2aef2362ebf94fa2d5399eda250010d7c77ebc90:looga-dashboard/app/(register)/register-preview/ProfileStep.tsx')
  assert.match(profile,/^'use client'/)
  assert.match(profile,/initialRegisterState/)
  assert.match(profile,/transitionRegister\(draft, \{ type: 'edit-profile'/)
@@ -189,5 +189,27 @@ test('I01.10.05 profile isolated in local gated page; frozen protections and exa
 
 test('performance register follow-up changes only documentation and its scope test',()=>{
  const expected=["looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/tests/register-isolation.cjs"]
- assert.deepEqual(git('diff','--name-only','--no-renames','2aef2362ebf94fa2d5399eda250010d7c77ebc90','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.deepEqual(git('diff','--name-only','--no-renames','2aef2362ebf94fa2d5399eda250010d7c77ebc90','fabbfa8b5c9f1d34c8a4c82374a452e337b74058').trim().split('\n').filter(Boolean).sort(),expected)
+})
+
+test('I01.10.06 strictly local email simulation, original gate and model intact',()=>{
+ const oldPage=git('show','fabbfa8b5c9f1d34c8a4c82374a452e337b74058:looga-dashboard/app/(register)/register-preview/page.tsx')
+ const expectedPage=oldPage.replace("import { initialRegisterState } from '@/lib/register/model'\n","").replace("import type { RegisterStage } from '@/lib/register/types'\n","").replace(/  const \{ stage \} = initialRegisterState\(\)[\s\S]*?(?=  return \()/,"").replace(/          <ol className="or-steps"[\s\S]*?          <\/ol>\n/,"")
+ assert.equal(read('app/(register)/register-preview/page.tsx'),expectedPage)
+ const profile=read('app/(register)/register-preview/ProfileStep.tsx'),adapter=read('lib/register/preview-email.ts')
+ for(const code of [profile,adapter])assert.doesNotMatch(code,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|apiRegisterOrganizer|createClient|router\.push)\b|\bname=|\baction=/)
+ assert.match(profile,/createPreviewEmailAdapter/)
+ assert.match(profile,/type: 'email-challenge'/)
+ assert.match(profile,/type: 'email-result'/)
+ assert.match(profile,/type: 'continue'/)
+ assert.doesNotMatch(profile,/type: 'complete-simulation'/)
+ assert.match(profile,/event.preventDefault\(\)/)
+ assert.match(profile,/Simulation locale : aucun e-mail envoyé/)
+ assert.match(adapter,/REGISTER_POLICY.emailMaxAttemptsPerCode/)
+ assert.match(adapter,/REGISTER_POLICY.emailResendDelaySeconds/)
+ assert.match(adapter,/REGISTER_POLICY.emailCodeLifetimeSeconds/)
+ assert.ok(read('app/(register)/register-preview/register-preview.css').startsWith(git('show','fabbfa8b5c9f1d34c8a4c82374a452e337b74058:looga-dashboard/app/(register)/register-preview/register-preview.css')))
+ const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-register-recipe.yml","looga-dashboard/app/(register)/register-preview/ProfileStep.tsx","looga-dashboard/app/(register)/register-preview/page.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/README.md","looga-dashboard/lib/register/preview-email.ts","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-email.cjs","looga-dashboard/tests/register-isolation.cjs"]
+ assert.deepEqual(git('diff','--name-only','--no-renames','fabbfa8b5c9f1d34c8a4c82374a452e337b74058','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.equal(git('diff','--name-only','fabbfa8b5c9f1d34c8a4c82374a452e337b74058','HEAD','--','looga-dashboard/proxy.ts','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/app/layout.tsx','looga-dashboard/app/fonts.css','looga-dashboard/app/globals.css','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/scripts/prepare-organizer-fonts.cjs','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
 })
