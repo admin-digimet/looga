@@ -196,7 +196,7 @@ test('I01.10.06 strictly local email simulation, original gate and model intact'
  const oldPage=git('show','fabbfa8b5c9f1d34c8a4c82374a452e337b74058:looga-dashboard/app/(register)/register-preview/page.tsx')
  const expectedPage=oldPage.replace("import { initialRegisterState } from '@/lib/register/model'\n","").replace("import type { RegisterStage } from '@/lib/register/types'\n","").replace(/  const \{ stage \} = initialRegisterState\(\)[\s\S]*?(?=  return \()/,"").replace(/          <ol className="or-steps"[\s\S]*?          <\/ol>\n/,"")
  assert.equal(read('app/(register)/register-preview/page.tsx'),expectedPage)
- const profile=read('app/(register)/register-preview/ProfileStep.tsx'),adapter=read('lib/register/preview-email.ts')
+ const profile=git('show','91f0048de360872320334956642d5ed31896c5b2:looga-dashboard/app/(register)/register-preview/ProfileStep.tsx'),adapter=read('lib/register/preview-email.ts')
  for(const code of [profile,adapter])assert.doesNotMatch(code,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|apiRegisterOrganizer|createClient|router\.push)\b|\bname=|\baction=/)
  assert.match(profile,/createPreviewEmailAdapter/)
  assert.match(profile,/type: 'email-challenge'/)
@@ -239,7 +239,7 @@ test('I01.10.06 temporal browser scenario isolated from all twelve native font m
 })
 
 test('I01.10.07 organization preview uses existing model and does not change protected runtime',()=>{
- const source=read('app/(register)/register-preview/ProfileStep.tsx')
+ const source=git('show','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f:looga-dashboard/app/(register)/register-preview/ProfileStep.tsx')
  assert.match(source,/type: 'edit-organization'/)
  assert.match(source,/validateOrganization\(draft.profile, draft.organization\)/)
  assert.match(source,/effectivePublicName\(draft.profile, organization\)/)
@@ -254,6 +254,23 @@ test('I01.10.07 organization preview uses existing model and does not change pro
   assert.equal(git('show','HEAD:'+workflow),previous.replace("      - 'looga-dashboard/app/fonts.css'\n","      - 'looga-dashboard/app/fonts.css'\n      - 'looga-dashboard/app/(register)/**'\n"))
  }
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(register)/register-preview/ProfileStep.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
- assert.deepEqual(git('diff','--name-only','--no-renames','db796b352d0e0ceb26723136460be8e76d345b0a','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
- assert.equal(git('diff','--name-only','db796b352d0e0ceb26723136460be8e76d345b0a','HEAD','--','looga-dashboard/app/(register)/register-preview/page.tsx','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/proxy.ts','looga-dashboard/app/layout.tsx','looga-dashboard/app/fonts.css','looga-dashboard/app/globals.css','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/register/preview-email.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+ assert.deepEqual(git('diff','--name-only','--no-renames','db796b352d0e0ceb26723136460be8e76d345b0a','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.equal(git('diff','--name-only','db796b352d0e0ceb26723136460be8e76d345b0a','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f','--','looga-dashboard/app/(register)/register-preview/page.tsx','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/proxy.ts','looga-dashboard/app/layout.tsx','looga-dashboard/app/fonts.css','looga-dashboard/app/globals.css','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/register/preview-email.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+})
+
+test('I01.10.08 security is local, model-authoritative and clears the draft on completion',()=>{
+ const source=read('app/(register)/register-preview/ProfileStep.tsx')
+ assert.match(source,/type: 'edit-security'/)
+ assert.match(source,/type: 'complete-simulation'/)
+ assert.match(source,/passwordLengthStatus\(security.password\)/)
+ assert.match(source,/result.state.kind === 'simulation-complete'/)
+ assert.match(source,/setCompletion\(result.state\)/)
+ assert.match(source,/setDraft\(initialRegisterState\(\)\)/)
+ assert.match(source,/security.termsAccepted/)
+ assert.match(source,/Aucun compte ni consentement juridique réel/)
+ assert.doesNotMatch(source,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|apiRegisterOrganizer|createClient|router\.push)\b|\bname=|\baction=/)
+ assert.ok(read('app/(register)/register-preview/register-preview.css').startsWith(git('show','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f:looga-dashboard/app/(register)/register-preview/register-preview.css')))
+ const expected=["looga-dashboard/app/(register)/register-preview/ProfileStep.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
+ assert.deepEqual(git('diff','--name-only','--no-renames','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.equal(git('diff','--name-only','d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f','HEAD','--','looga-dashboard/app/(register)/register-preview/page.tsx','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/proxy.ts','looga-dashboard/app/layout.tsx','looga-dashboard/app/fonts.css','looga-dashboard/app/globals.css','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/register/preview-email.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-webapp','looga-client','looga-scan','back-office','packages','.github/workflows').trim(),'')
 })

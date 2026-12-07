@@ -108,3 +108,16 @@
 .or-register-preview .or-field .or-own-name input{width:20px;min-width:20px;min-height:20px;height:20px;padding:0;accent-color:#a33d15}
 .or-register-preview .or-profile-intro .or-org-verified{color:#176348;font-weight:700;font-size:12px}
 .or-register-preview .or-org-form input[readonly]{background:#e9e4dc}
+
+/* I01.10.08 — security preview only. */
+.or-register-preview .or-secret-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.or-register-preview .or-secret-toggle{min-height:48px;padding:8px 10px;white-space:nowrap}
+.or-register-preview .or-length-indicator{display:grid;gap:6px}
+.or-register-preview .or-length-meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.or-register-preview .or-length-meter span{height:5px;border-radius:4px;background:#d5cfc5}
+.or-register-preview .or-length-meter[data-length-status=short] span:first-child{background:#a32626}
+.or-register-preview .or-length-meter[data-length-status=minimum] span:nth-child(-n+2){background:#a33d15}
+.or-register-preview .or-length-meter[data-length-status=recommended] span{background:#176348}
+.or-register-preview .or-field .or-consent{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;cursor:pointer;line-height:1.5}
+.or-register-preview .or-field .or-consent input{width:20px;min-width:20px;height:20px;min-height:20px;padding:0;margin:1px 0 0;accent-color:#a33d15}
+.or-register-preview .or-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

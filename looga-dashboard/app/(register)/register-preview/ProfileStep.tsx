@@ -2,9 +2,10 @@
 
 import { useState, useEffect, type FormEvent } from 'react'
 import { initialRegisterState, transitionRegister } from '@/lib/register/model'
-import { validateProfile, validateOrganization, effectivePublicName, hasErrors } from '@/lib/register/validation'
+import { validateProfile, validateOrganization, effectivePublicName, validateSecurity, passwordLengthStatus, hasErrors } from '@/lib/register/validation'
 import { createPreviewEmailAdapter, type PreviewEmailSnapshot } from '@/lib/register/preview-email'
-import type { PreviewEmailChallenge, RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue, RegisterOrganization } from '@/lib/register/types'
+import { REGISTER_POLICY } from '@/lib/register/types'
+import type { PreviewEmailChallenge, RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue, RegisterOrganization, RegisterSecurity, RegisterPreviewComplete } from '@/lib/register/types'
 
 type Field = keyof RegisterProfile
 const labels: Record<Field, string> = {
@@ -34,6 +35,11 @@ export default function ProfileStep() {
   const [attempted, setAttempted] = useState(false)
   const [orgErrors, setOrgErrors] = useState<RegisterErrors>({})
   const [orgAttempted, setOrgAttempted] = useState(false)
+  const [securityErrors, setSecurityErrors] = useState<RegisterErrors>({})
+  const [securityAttempted, setSecurityAttempted] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmation, setShowConfirmation] = useState(false)
+  const [completion, setCompletion] = useState<RegisterPreviewComplete | null>(null)
   const [ready, setReady] = useState(false)
   const [adapter] = useState(() => createPreviewEmailAdapter())
   const [challenge, setChallenge] = useState<PreviewEmailChallenge | null>(null)
@@ -50,8 +56,8 @@ export default function ProfileStep() {
     return () => window.clearInterval(timer)
   }, [adapter, challenge])
   useEffect(() => {
-    if (draft.stage === 'organization' || draft.stage === 'security') document.getElementById('or-stage-title')?.focus()
-  }, [draft.stage])
+    if (completion || draft.stage === 'organization' || draft.stage === 'security') document.getElementById('or-stage-title')?.focus()
+  }, [draft.stage, completion])
 
   function edit(field: Field, value: string) {
     const next = transitionRegister(draft, { type: 'edit-profile', patch: { [field]: value } }, today()).state
@@ -139,8 +145,41 @@ export default function ProfileStep() {
     setOrgErrors(result.errors)
     if (result.state.kind === 'draft' && !hasErrors(result.errors)) setDraft(result.state)
   }
+  function editSecurity(patch: Partial<RegisterSecurity>) {
+    const result = transitionRegister(draft, { type: 'edit-security', patch }, today())
+    if (result.state.kind !== 'draft' || hasErrors(result.errors)) return
+    setDraft(result.state)
+    if (securityAttempted) setSecurityErrors(validateSecurity(result.state.security))
+  }
+  function submitSecurity(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSecurityAttempted(true)
+    const result = transitionRegister(draft, { type: 'complete-simulation' }, today())
+    setSecurityErrors(result.errors)
+    if (result.state.kind === 'simulation-complete' && !hasErrors(result.errors)) {
+      // Retain only the model's minimal projection; discard the whole sensitive draft.
+      setCompletion(result.state)
+      setDraft(initialRegisterState())
+      setErrors({})
+      setOrgErrors({})
+      setSecurityErrors({})
+      setAttempted(false)
+      setOrgAttempted(false)
+      setSecurityAttempted(false)
+      setShowPassword(false)
+      setShowConfirmation(false)
+      adapter.cancel()
+      setChallenge(null)
+      setSnapshot(null)
+      setCode('')
+      setOtpError('')
+      return
+    }
+    const first = (['password','confirmation','termsAccepted'] as const).find(field => result.errors[field])
+    if (first) document.getElementById('or-security-' + first)?.focus()
+  }
   const steps = [{ key: 'profile', label: 'Profil' }, { key: 'organization', label: 'Organisation' }, { key: 'security', label: 'Sécurité' }]
-  const activeIndex = steps.findIndex(step => step.key === draft.stage)
+  const activeIndex = completion ? steps.length : steps.findIndex(step => step.key === draft.stage)
   const stepper = (
     <ol className="or-steps" aria-label="Étapes de l’inscription">
       {steps.map((step, index) => (
@@ -151,14 +190,73 @@ export default function ProfileStep() {
       ))}
     </ol>
   )
-  if (draft.stage === 'security') return <>{stepper}
+  if (completion) return <>{stepper}
     <section className="or-stage-slot" aria-labelledby="or-stage-title">
-      <h2 id="or-stage-title" tabIndex={-1}>Sécurise ton compte.</h2>
-      <p className="or-form-success" role="status">Organisation validée dans la simulation.</p>
-      <p>La configuration du mot de passe sera intégrée au prochain lot.</p>
-      <p className="or-local-note">Prévisualisation locale — aucun compte créé.</p>
+      <h2 id="or-stage-title" tabIndex={-1}>Inscription simulée terminée.</h2>
+      <p className="or-form-success" role="status">Sécurité validée dans la simulation.</p>
+      <p>L’écran de bienvenue sera intégré au prochain lot. Aucun compte, aucune session ni acceptation juridique réelle n’a été créé.</p>
+      <p className="or-local-note">Les mots de passe du brouillon ont été effacés de l’état de la simulation.</p>
     </section>
   </>
+  if (draft.stage === 'security') {
+    const security = draft.security
+    const status = passwordLengthStatus(security.password)
+    const count = Array.from(security.password).length
+    const securityError = (field: keyof RegisterSecurity) => {
+      const issue = securityErrors[field]
+      if (!issue) return null
+      const detail = field === 'termsAccepted' ? 'Coche la case pour continuer la simulation.' :
+        issue === 'mismatch' ? 'Les mots de passe ne correspondent pas.' :
+        issue === 'tooShort' ? 'Utilise au moins 12 caractères.' : 'Ce champ est obligatoire.'
+      return <p className="or-field-error" id={'or-security-error-' + field}>{detail}</p>
+    }
+    const described = (field: keyof RegisterSecurity, hint?: string) =>
+      [hint, securityErrors[field] ? 'or-security-error-' + field : undefined].filter(Boolean).join(' ') || undefined
+    return <>{stepper}
+      <form className="or-profile-form or-security-form" noValidate autoComplete="off" onSubmit={submitSecurity} aria-labelledby="or-stage-title">
+        <div className="or-profile-intro">
+          <h2 id="or-stage-title" tabIndex={-1}>Sécurise ton compte.</h2>
+          <p>Choisis un mot de passe pour ton futur compte organisateur.</p>
+          <p className="or-org-verified" role="status">Organisation validée dans la simulation.</p>
+        </div>
+        <p className="or-preview-note">Simulation locale : utilise uniquement un mot de passe fictif. Aucun compte ni consentement juridique réel ne sera enregistré.</p>
+        <div className="or-field">
+          <label htmlFor="or-security-password">Mot de passe</label>
+          <div className="or-secret-row">
+            <input id="or-security-password" type={showPassword ? 'text' : 'password'} value={security.password} required autoComplete="off" aria-invalid={Boolean(securityErrors.password)} aria-describedby={described('password','or-security-length')}
+              onChange={event => editSecurity({password:event.target.value})}/>
+            <button type="button" className="or-secondary or-secret-toggle" aria-controls="or-security-password" aria-pressed={showPassword} onClick={()=>setShowPassword(!showPassword)}>{showPassword ? 'Masquer' : 'Afficher'}<span className="or-visually-hidden"> le mot de passe</span></button>
+          </div>
+          <div id="or-security-length" className="or-length-indicator">
+            <div className="or-length-meter" data-length-status={status} aria-hidden="true"><span/><span/><span/></div>
+            <p className="or-field-hint">Longueur : {count} caractère{count !== 1 ? 's' : ''} · {status === 'short' ? 'Trop court' : status === 'minimum' ? 'Minimum atteint' : 'Longueur recommandée atteinte'}. {REGISTER_POLICY.minimumPasswordLength} minimum, {REGISTER_POLICY.recommendedPasswordLength} recommandés. La longueur seule ne garantit pas la robustesse.</p>
+          </div>
+          {securityError('password')}
+        </div>
+        <div className="or-field">
+          <label htmlFor="or-security-confirmation">Confirme ton mot de passe</label>
+          <div className="or-secret-row">
+            <input id="or-security-confirmation" type={showConfirmation ? 'text' : 'password'} value={security.confirmation} required autoComplete="off" aria-invalid={Boolean(securityErrors.confirmation)} aria-describedby={described('confirmation')}
+              onChange={event => editSecurity({confirmation:event.target.value})}/>
+            <button type="button" className="or-secondary or-secret-toggle" aria-controls="or-security-confirmation" aria-pressed={showConfirmation} onClick={()=>setShowConfirmation(!showConfirmation)}>{showConfirmation ? 'Masquer' : 'Afficher'}<span className="or-visually-hidden"> la confirmation</span></button>
+          </div>
+          {securityError('confirmation')}
+        </div>
+        <div className="or-field">
+          <label className="or-consent" htmlFor="or-security-termsAccepted">
+            <input id="or-security-termsAccepted" type="checkbox" required checked={security.termsAccepted} aria-invalid={Boolean(securityErrors.termsAccepted)} aria-describedby={described('termsAccepted','or-consent-hint')} onChange={event => editSecurity({termsAccepted:event.target.checked})}/>
+            <span>J’accepte les conditions générales d’utilisation et la politique de confidentialité (simulation).</span>
+          </label>
+          <p className="or-field-hint" id="or-consent-hint">Les documents définitifs et la preuve d’acceptation seront intégrés avant l’activation réelle.</p>
+          {securityError('termsAccepted')}
+        </div>
+        <div className="or-actions">
+          <button type="submit" className="or-continue">Terminer la simulation <span aria-hidden="true">→</span></button>
+          {securityAttempted && hasErrors(securityErrors) && <p className="or-form-error" role="alert">Vérifie les champs signalés.</p>}
+        </div>
+      </form>
+    </>
+  }
   if (draft.stage === 'organization') {
     const organization = draft.organization
     const ownName = organization.kind === 'independent' && organization.useOwnName
