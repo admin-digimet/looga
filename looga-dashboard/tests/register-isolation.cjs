@@ -304,5 +304,15 @@ test('I01.10.10 welcome only uses minimal projection and preserves protected run
  assert.doesNotMatch(welcome,/draft\.|\b(?:fetch|localStorage|sessionStorage|router\.push)\b/)
  assert.ok(read('app/(register)/register-preview/register-preview.css').startsWith(git('show','f4b40ea1930765e082bcbb815c67c31096f2540b:looga-dashboard/app/(register)/register-preview/register-preview.css')))
  const expected=["looga-dashboard/app/(register)/register-preview/ProfileStep.tsx","looga-dashboard/app/(register)/register-preview/register-preview.css","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
- assert.deepEqual(git('diff','--name-only','--no-renames','f4b40ea1930765e082bcbb815c67c31096f2540b','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.deepEqual(git('diff','--name-only','--no-renames','f4b40ea1930765e082bcbb815c67c31096f2540b','342a18bad9ad05f087ee3528a922cf845bfd914a').trim().split('\n').filter(Boolean).sort(),expected)
+})
+
+test('I01.10.11 functional recipe only; exact test/documentation perimeter, all runtime unchanged',()=>{
+ const expected=["looga-dashboard/lib/register/OPTIMISATIONS-REPORTEES.md","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-model.cjs"]
+ assert.deepEqual(git('diff','--name-only','--no-renames','342a18bad9ad05f087ee3528a922cf845bfd914a','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ const browser=read('tests/register-browser.cjs')
+ const model=read('tests/register-model.cjs')
+ assert.match(browser,/second independent registration, keyboard, stale code/)
+ assert.match(browser,/assert.deepEqual\(await storageSnapshot\(\),initialStorage\)/)
+ assert.match(model,/new simulation is independent/)
 })

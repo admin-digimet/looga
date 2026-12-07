@@ -147,3 +147,32 @@ test('model is pure: no network, persistence or platform imports',()=>{
   for(const node of ast.statements)if(ts.isImportDeclaration(node))assert.ok(['./types','./validation'].includes(node.moduleSpecifier.text))
  }
 })
+
+test('independent completion projects the actual own name, accents and no other fields',()=>{
+ const o=ok(organization(),{type:'edit-organization',patch:{kind:'independent',useOwnName:true,countryCode:'CI',city:'Abidjan'}})
+ const secured=ok(ok(o,{type:'continue'}),{type:'edit-security',patch:security})
+ const snapshot=JSON.stringify(secured)
+ const complete=ok(secured,{type:'complete-simulation'})
+ assert.deepEqual(complete,{kind:'simulation-complete',firstName:'Koffi',publicName:'Koffi Jean Kouamé',initials:'KJ'})
+ assert.equal(JSON.stringify(secured),snapshot)
+ assert.deepEqual(ok(complete,{type:'reset'}),initialRegisterState())
+})
+test('completed registration cannot accept edits, replay proof or navigate backward',()=>{
+ const complete=ok(ok(ready(),{type:'edit-security',patch:security}),{type:'complete-simulation'})
+ for(const action of [{type:'back'},{type:'continue'},{type:'edit-profile',patch:profile},{type:'edit-organization',patch:org},{type:'edit-security',patch:security},{type:'email-challenge',challenge},{type:'email-result',result},{type:'complete-simulation'}]){
+  const rejected=step(complete,action)
+  assert.equal(rejected.state,complete)
+  assert.equal(rejected.errors.stage,'wrongStage')
+ }
+})
+test('new simulation is independent and cannot inherit an old proof, consent or public identity',()=>{
+ const complete=ok(ok(ready(),{type:'edit-security',patch:security}),{type:'complete-simulation'})
+ const reset=ok(complete,{type:'reset'})
+ assert.deepEqual(reset,initialRegisterState())
+ const second=ok(reset,{type:'edit-profile',patch:{...profile,email:'second@example.invalid'}})
+ assert.equal(step(second,{type:'email-result',result}).errors.emailVerification,'staleChallenge')
+ assert.equal(step(second,{type:'continue'}).errors.emailVerification,'notVerified')
+ assert.equal(second.security.password,'')
+ assert.equal(second.security.termsAccepted,false)
+ assert.equal(second.organization.publicName,'')
+})

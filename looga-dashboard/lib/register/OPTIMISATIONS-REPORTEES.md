@@ -36,3 +36,6 @@ Référence d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f. Events Lighthouse job 1465
 
 ## Actualisation des mesures — I01.10.08
 Référence f2b84b5aa185a20244277b7586bbc87cff078048, Events Lighthouse job 146600469319 : LCP mobile (ms) tableau de bord 2887, événements 2711, compte 2559, paramètres 2270. OPT-01 : 3/4 au-dessus de 2500 ms; accessibilité 100, performance desktop 100, CLS mobile 0, TBT mobile 83–118 ms. Wallet non relancé sur ce commit; dernière mesure OPT-02 d9b0aaa conservée, aucun nouveau résultat imputé. Aucun seuil modifié ni optimisation engagée. Events Browser 198/198 et Register réussis.
+
+## Actualisation des mesures — I01.10.10
+Référence 342a18bad9ad05f087ee3528a922cf845bfd914a, Events Lighthouse job 146629439344 : LCP mobile (ms) tableau de bord 2707, événements 2684, compte 2531, paramètres 2531. OPT-01 : 4/4 au-dessus de 2500 ms; accessibilité 100, performance desktop 100, CLS mobile 0, TBT mobile 58–75 ms. Recette fonctionnelle Events Browser 198/198 et Register réussies. Wallet non relancé; OPT-02 inchangée. Aucune causalité établie avec la bienvenue isolée; aucune optimisation ni modification de seuil.
