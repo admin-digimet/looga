@@ -27,8 +27,8 @@ test('only exact authorized changes, original proxy byte identical after removin
  assert.equal(current.replace("import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'\n",'').replace("  // CC04.01: exact local-only route; no authentication or business transport.\n  if (isCommandCenterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewCommandCenterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_COMMAND_CENTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n",''),original)
  for(const p of ['app/events-preview','app/dashboard-preview','components/events/preview','components/dashboard/preview'])assert.equal(fs.existsSync(path.join(root,'looga-dashboard',p)),false)
 })
-test('page is independently gated, static shell only, CSS scoped',()=>{
- const p=read('app/(command-center)/command-center-preview/page.tsx')
+test('CC04.01 historical static shell, current CSS scoped',()=>{
+ const p=blob('29dff9c9b410b59e23a5b36c80d25373eef48ca3','looga-dashboard/app/(command-center)/command-center-preview/page.tsx')
  assert.match(p,/export const dynamic = 'force-dynamic'/)
  assert.match(p,/robots: \{ index: false, follow: false \}/)
  assert.match(p,/if \(!canViewCommandCenterPreview\([\s\S]*?\)\) notFound\(\)/)
@@ -75,7 +75,7 @@ const mapping={"EventCommandCenter":"CommandCenter","EventTicketing":"Ticketing"
 const blob=(ref,p)=>cp.execFileSync('git',['show',ref+':'+p],{cwd:root,encoding:'utf8'})
 test('CC04.02 exact incremental perimeter; no change to any gate, shell, business model or live route',()=>{
  assert.deepEqual(git('diff','--name-only','--no-renames',cc01,'52304796cdedae5b98a93bda0cfd41c2139688b2').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/components/events/command-center/CommandCenter.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/components/events/command-center/e14-reference.css","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-isolation.cjs"])
- for(const p of ['proxy.ts','app/(command-center)/command-center-preview/page.tsx','app/(command-center)/command-center-preview/command-center.css','lib/events/command-center/preview-access.ts','tests/command-center-browser.cjs'])assert.equal(read(p),blob(cc01,'looga-dashboard/'+p))
+ for(const p of ['proxy.ts','app/(command-center)/command-center-preview/page.tsx','app/(command-center)/command-center-preview/command-center.css','lib/events/command-center/preview-access.ts','tests/command-center-browser.cjs'])assert.equal(blob('52304796cdedae5b98a93bda0cfd41c2139688b2','looga-dashboard/'+p),blob(cc01,'looga-dashboard/'+p))
  for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
   const before=blob(cc01,p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/components/events/command-center/(CommandCenter|Ticketing|Participants|Entries|Team|Statistics|EventActions)\\.tsx$|^looga-dashboard/components/events/command-center/e14-reference\\.css$"
   assert.ok(before.includes(marker))
@@ -127,4 +127,36 @@ test('CC04.03 pure contracts, selectors and fixtures only; no runtime transport'
   assert.doesNotMatch(source,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|createClient|createServerClient)\s*\(|@supabase|geniuspay|process\.env|Date\.now\(/i)
   for(const m of source.matchAll(/^import.*?from ['"]([^'"]+)['"]/gm))assert.ok(/^\.\.?\//.test(m[1]),m[1])
  }
+})
+
+const cc04Base='99663276bdf991b798ae44964a40b36d598eed35'
+test('CC04.04 exact changes only; gate and recovered components remain untouched',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc04Base,'HEAD').split('\n').sort(),[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(command-center)/command-center-preview/HybridTabs.tsx","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/navigation.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-live-contract.cjs"])
+ for(const p of ['proxy.ts','lib/events/command-center/preview-access.ts','lib/events/command-center/contracts.ts','lib/events/command-center/selectors.ts','lib/events/command-center/fixtures.ts','app/(auth)/register/page.tsx','app/(auth)/register/register.css','app/(register)/register-preview/page.tsx','app/(register)/register-preview/register-preview.css','lib/api/auth.ts','lib/supabase/client.ts'])assert.equal(read(p),blob(cc04Base,'looga-dashboard/'+p))
+ const page=read('app/(command-center)/command-center-preview/page.tsx')
+ assert.match(page,/if \(!canViewCommandCenterPreview\([\s\S]*?\)\) notFound\(\)/)
+ assert.ok(page.indexOf('notFound()')<page.indexOf('const scenarios = listCommandScenarios()'))
+ assert.match(page,/export const dynamic = 'force-dynamic'/)
+ assert.match(page,/robots: \{ index: false, follow: false \}/)
+ const client=read('app/(command-center)/command-center-preview/HybridTabs.tsx')
+ assert.doesNotMatch(client,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|createClient|createServerClient)\s*\(|@supabase|geniuspay|<form|<a\s|<input|useRouter|window\.location/)
+ assert.match(client,/role="tablist"/);assert.match(client,/role="tabpanel"/)
+ for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
+  const before=blob(cc04Base,p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/app/\\(command-center\\)/command-center-preview/HybridTabs\\.tsx$"
+  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),before.replace(marker,()=>extension+marker))
+ }
+})
+const nav={exports:{}}
+new Function('module','exports',ts.transpileModule(read('lib/events/command-center/navigation.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(nav,nav.exports)
+test('five spaces, lifecycle defaults and keyboard boundary behavior',()=>{
+ const {spaces,accessSpaces,lifecycleContext,nextTabIndex}=nav.exports
+ assert.deepEqual(spaces.map(s=>s.id),['overview','information','ticketing','participants','access'])
+ assert.deepEqual(accessSpaces.map(s=>s.id),['entries','team'])
+ assert.deepEqual(Object.fromEntries(Object.entries(lifecycleContext).map(([k,v])=>[k,[v.initial,v.readOnly]])),{draft:['overview',false],upcoming:['overview',false],live:['access',false],past:['overview',true],cancelled:['overview',true],unknown:['information',true]})
+ assert.equal(nextTabIndex(0,5,'ArrowLeft'),4);assert.equal(nextTabIndex(4,5,'ArrowRight'),0);assert.equal(nextTabIndex(2,5,'Home'),0);assert.equal(nextTabIndex(2,5,'End'),4);assert.equal(nextTabIndex(2,5,'Tab'),null);assert.equal(nextTabIndex(-1,5,'Home'),null)
+})
+test('navigation projection never exposes buyers, payments or metrics',()=>{
+ const {navigationScenario}=nav.exports
+ assert.deepEqual(navigationScenario('x','label',{kind:'ready',event:{title:'test'},lifecycle:'live',metrics:{gross:99}}),{id:'x',label:'label',kind:'ready',title:'test',lifecycle:'live'})
+ for(const kind of ['empty','unavailable'])assert.deepEqual(navigationScenario('x','label',{kind,metrics:null}),{id:'x',label:'label',kind})
 })
