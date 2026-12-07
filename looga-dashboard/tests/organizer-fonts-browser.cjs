@@ -10,6 +10,8 @@ async function verifyPublicFonts(page){
   assert.equal(res.status(),200,url)
   assert.match(res.headers()['content-type']||'',/^(font\/woff2|application\/(?:font-woff2|octet-stream))(?:;|$)/i,url)
   assert.equal(res.headers()['set-cookie'],undefined,url)
+  assert.equal(res.headers()['cache-control'],'public, max-age=31536000, immutable',url)
+  assert.equal(res.headers()['x-content-type-options'],'nosniff',url)
   const bytes=await res.body()
   assert.equal(bytes.subarray(0,4).toString('ascii'),'wOF2',url)
   assert.deepEqual(bytes,fs.readFileSync(path.join(__dirname,'..','public',url.slice(1))),url)
@@ -47,14 +49,18 @@ async function verifyOrganizerFonts(page){
   }
   await document.fonts.ready
   const resources=performance.getEntriesByType('resource')
-  return {checks,preloads,origin:location.origin,dm:styles.getPropertyValue('--font-dm-sans'),syne:styles.getPropertyValue('--font-syne'),remote:resources.filter(entry=>/fonts\.(googleapis|gstatic)\.com/i.test(entry.name)).map(entry=>entry.name),preloadFetched:preloads.every(link=>resources.some(entry=>entry.name===link.url))}
+  return {checks,preloads,origin:location.origin,dm:styles.getPropertyValue('--font-dm-sans'),syne:styles.getPropertyValue('--font-syne'),remote:resources.filter(entry=>/fonts\.(googleapis|gstatic)\.com/i.test(entry.name)).map(entry=>entry.name),preloadFetched:preloads.every(link=>resources.some(entry=>entry.name===link.url)),preloadTransfers:[...new Set(preloads.map(link=>link.url))].map(url=>({url,entries:resources.filter(entry=>entry.name===url).length,transfers:resources.filter(entry=>entry.name===url&&entry.transferSize>0).length}))}
  })
  assert.match(result.dm,/DM Sans/);assert.match(result.syne,/Syne/)
  assert.ok(result.checks.every(x=>x.count>0&&x.loaded&&x.localCount>0&&x.localLoaded&&x.delta<=.1),JSON.stringify(result))
  assert.deepEqual(result.remote,[])
  const expectedPreloads=["/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2","/fonts/organizer/syne-5.2.6-latin-700-normal.woff2","/fonts/organizer/syne-5.2.6-latin-800-normal.woff2"]
  assert.deepEqual([...new Set(result.preloads.map(link=>new URL(link.url).pathname))].sort(),expectedPreloads)
- assert.equal(result.preloads.length,3,JSON.stringify(result.preloads))
+ // React/Next may materialize both the server link and its hoisted resource hint.
+ // Validate the three exact unique URLs and reject extra network transfers.
+ assert.ok(result.preloads.length>=3&&result.preloads.length<=6,JSON.stringify(result.preloads))
+ assert.ok(result.preloadTransfers.every(x=>x.entries>0&&x.transfers<=1),JSON.stringify(result.preloadTransfers))
+ console.log('PASS exactly three unique preload URLs; markup hints='+result.preloads.length+'; resource transfers='+JSON.stringify(result.preloadTransfers))
  assert.ok(result.preloads.every(link=>link.origin===result.origin&&link.anonymous&&/\.woff2(?:\?|$)/.test(link.url)),JSON.stringify(result.preloads))
  assert.ok(result.preloadFetched,'preloaded local font resources must actually be fetched')
  console.log('PASS three critical local Latin WOFF2 preloads; identical sample text widths; all eight original weights and Unicode fallback retained')
