@@ -1,5 +1,35 @@
-const assert=require('node:assert/strict')
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+const publicFonts=["/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2","/fonts/organizer/dm-sans-5.3.0-latin-500-normal.woff2","/fonts/organizer/dm-sans-5.3.0-latin-600-normal.woff2","/fonts/organizer/dm-sans-5.3.0-latin-700-normal.woff2","/fonts/organizer/syne-5.2.6-latin-400-normal.woff2","/fonts/organizer/syne-5.2.6-latin-600-normal.woff2","/fonts/organizer/syne-5.2.6-latin-700-normal.woff2","/fonts/organizer/syne-5.2.6-latin-800-normal.woff2"]
+
+async function verifyPublicFonts(page){
+ // Fresh browser context, no authentication or redirect-following.
+ const origin=new URL(page.url()).origin
+ assert.deepEqual(await page.context().cookies(),[])
+ for(const url of publicFonts){
+  const res=await page.request.get(origin+url,{maxRedirects:0})
+  assert.equal(res.status(),200,url)
+  assert.match(res.headers()['content-type']||'',/^(font\/woff2|application\/(?:font-woff2|octet-stream))(?:;|$)/i,url)
+  assert.equal(res.headers()['set-cookie'],undefined,url)
+  const bytes=await res.body()
+  assert.equal(bytes.subarray(0,4).toString('ascii'),'wOF2',url)
+  assert.deepEqual(bytes,fs.readFileSync(path.join(__dirname,'..','public',url.slice(1))),url)
+  const head=await page.request.head(origin+url,{maxRedirects:0})
+  assert.equal(head.status(),200,url)
+  assert.match(head.headers()['content-type']||'',/woff2|octet-stream/i,url)
+  assert.equal((await head.body()).length,0,url)
+  assert.equal(head.headers()['set-cookie'],undefined,url)
+  console.log('PASS unauthenticated GET/HEAD '+url+'; cache='+String(res.headers()['cache-control']||''))
+ }
+ for(const url of ['/','/events','/account','/settings','/payouts','/api/wallet','/fonts/organizer/unknown.woff2',publicFonts[0]+'/child',publicFonts[0]+'-evil']){
+  const res=await page.request.get(origin+url,{maxRedirects:0})
+  assert.equal(res.status(),307,url)
+  assert.equal(new URL(res.headers().location,origin).pathname,'/login',url)
+ }
+ assert.deepEqual(await page.context().cookies(),[])
+ console.log('PASS unauthenticated protected routes and unlisted font paths remain guarded')
+}
 async function verifyOrganizerFonts(page){
+ await verifyPublicFonts(page)
  const result=await page.evaluate(async()=>{
   const styles=getComputedStyle(document.documentElement),checks=[]
   const preloads=[...document.querySelectorAll('link[rel="preload"][as="font"]')].map(link=>({url:new URL(link.href,location.href).href,origin:new URL(link.href,location.href).origin,anonymous:link.crossOrigin==='anonymous'||link.crossOrigin===''}))

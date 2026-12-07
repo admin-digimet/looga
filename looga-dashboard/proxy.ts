@@ -3,7 +3,28 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { canViewRegisterPreview, isRegisterPreviewPath } from './lib/register/preview-access'
 
+const PUBLIC_ORGANIZER_FONTS = new Set([
+  '/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2',
+  '/fonts/organizer/dm-sans-5.3.0-latin-500-normal.woff2',
+  '/fonts/organizer/dm-sans-5.3.0-latin-600-normal.woff2',
+  '/fonts/organizer/dm-sans-5.3.0-latin-700-normal.woff2',
+  '/fonts/organizer/syne-5.2.6-latin-400-normal.woff2',
+  '/fonts/organizer/syne-5.2.6-latin-600-normal.woff2',
+  '/fonts/organizer/syne-5.2.6-latin-700-normal.woff2',
+  '/fonts/organizer/syne-5.2.6-latin-800-normal.woff2',
+])
+
 export async function proxy(request: NextRequest) {
+  // I01.10.04.02: public, versioned font bytes only; never bypass application routes.
+  if ((request.method === 'GET' || request.method === 'HEAD') &&
+      PUBLIC_ORGANIZER_FONTS.has(request.nextUrl.pathname)) {
+    return NextResponse.next({
+      headers: {
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    })
+  }
   // I01.10.02: exact, local-only, simulation route; no Supabase call.
   if (isRegisterPreviewPath(request.nextUrl.pathname)) {
     const enabled = canViewRegisterPreview({

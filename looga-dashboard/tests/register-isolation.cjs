@@ -21,12 +21,16 @@ test('preview requires exact explicit local opt-in; hosted, prod and other hosts
  assert.equal(isRegisterPreviewPath('/register-preview'),true)
  for(const p of ['/register','/login','/payouts','/wallet-preview','/register-preview/','/register-preview/child','/api/register-preview','/register-preview-evil','/REGISTER-PREVIEW'])assert.equal(isRegisterPreviewPath(p),false)
 })
-test('proxy has exactly one isolated exception, preserving every original auth decision',()=>{
+test('proxy has only the two authorized exceptions, preserving every original auth decision',()=>{
  const source=read('proxy.ts')
  const imp="import { canViewRegisterPreview, isRegisterPreviewPath } from './lib/register/preview-access'\n\n"
  const gate="  // I01.10.02: exact, local-only, simulation route; no Supabase call.\n  if (isRegisterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = canViewRegisterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_REGISTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
  assert.ok(source.includes(imp));assert.ok(source.includes(gate))
- assert.equal(source.replace(imp,'').replace(gate,''),git('show',base+':looga-dashboard/proxy.ts'))
+ const fontDeclaration="const PUBLIC_ORGANIZER_FONTS = new Set([\n  '/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2',\n  '/fonts/organizer/dm-sans-5.3.0-latin-500-normal.woff2',\n  '/fonts/organizer/dm-sans-5.3.0-latin-600-normal.woff2',\n  '/fonts/organizer/dm-sans-5.3.0-latin-700-normal.woff2',\n  '/fonts/organizer/syne-5.2.6-latin-400-normal.woff2',\n  '/fonts/organizer/syne-5.2.6-latin-600-normal.woff2',\n  '/fonts/organizer/syne-5.2.6-latin-700-normal.woff2',\n  '/fonts/organizer/syne-5.2.6-latin-800-normal.woff2',\n])\n\n"
+ const fontException="  // I01.10.04.02: public, versioned font bytes only; never bypass application routes.\n  if ((request.method === 'GET' || request.method === 'HEAD') &&\n      PUBLIC_ORGANIZER_FONTS.has(request.nextUrl.pathname)) {\n    return NextResponse.next({\n      headers: {\n        'Cache-Control': 'public, max-age=31536000, immutable',\n        'X-Content-Type-Options': 'nosniff',\n      },\n    })\n  }\n"
+ assert.ok(source.includes(fontDeclaration));assert.ok(source.includes(fontException))
+ assert.equal(source.replace(fontDeclaration,'').replace(fontException,''),git('show','ec400003470bcb79783b56b9d7876f3531fb7f53:looga-dashboard/proxy.ts'))
+ assert.equal(source.replace(fontDeclaration,'').replace(fontException,'').replace(imp,'').replace(gate,''),git('show',base+':looga-dashboard/proxy.ts'))
  assert.ok(source.indexOf('if (isRegisterPreviewPath')<source.indexOf('createServerClient('))
  assert.match(gate,/status: 404/);assert.match(gate,/no-store/);assert.match(gate,/noindex, nofollow/)
 })
@@ -87,7 +91,54 @@ test('I01.10.04.02 exact incremental font optimization scope and preserved prote
 
 test('I01.10.04.02 selective preload exact incremental perimeter; no protected runtime changes',()=>{
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/.gitignore","looga-dashboard/app/fonts.css","looga-dashboard/app/layout.tsx","looga-dashboard/lib/register/README.md","looga-dashboard/package.json","looga-dashboard/scripts/prepare-organizer-fonts.cjs","looga-dashboard/tests/organizer-fonts-baseline.cjs","looga-dashboard/tests/organizer-fonts-browser.cjs","looga-dashboard/tests/organizer-fonts.cjs","looga-dashboard/tests/register-isolation.cjs"]
- const changed=git('diff','--name-only','--no-renames','cfe08a25141af1269479f0467f381eb26274b476','HEAD').trim().split('\n').filter(Boolean).sort()
+ const changed=git('diff','--name-only','--no-renames','cfe08a25141af1269479f0467f381eb26274b476','ec400003470bcb79783b56b9d7876f3531fb7f53').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,expected)
- assert.equal(git('diff','--name-only','cfe08a25141af1269479f0467f381eb26274b476','HEAD','--','looga-dashboard/proxy.ts','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(register)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/app/globals.css','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/package-lock.json','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+ assert.equal(git('diff','--name-only','cfe08a25141af1269479f0467f381eb26274b476','ec400003470bcb79783b56b9d7876f3531fb7f53','--','looga-dashboard/proxy.ts','looga-dashboard/app/(auth)','looga-dashboard/app/(login)','looga-dashboard/app/(register)','looga-dashboard/app/(dashboard)','looga-dashboard/app/api','looga-dashboard/app/globals.css','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/package-lock.json','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
+})
+
+test('public font exception admits exactly eight paths for GET/HEAD, preserving all other auth decisions',async()=>{
+ const fonts=["/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2","/fonts/organizer/dm-sans-5.3.0-latin-500-normal.woff2","/fonts/organizer/dm-sans-5.3.0-latin-600-normal.woff2","/fonts/organizer/dm-sans-5.3.0-latin-700-normal.woff2","/fonts/organizer/syne-5.2.6-latin-400-normal.woff2","/fonts/organizer/syne-5.2.6-latin-600-normal.woff2","/fonts/organizer/syne-5.2.6-latin-700-normal.woff2","/fonts/organizer/syne-5.2.6-latin-800-normal.woff2"]
+ const css=read('app/fonts.css')
+ assert.deepEqual([...css.matchAll(/url\("(\/fonts\/organizer\/[^"]+)"\)/g)].map(m=>m[1]).sort(),fonts.slice().sort())
+ let calls=0,user=null
+ const NextResponse={
+  next:options=>({kind:'next',options}),
+  redirect:url=>({kind:'redirect',url}),
+ }
+ const mockRequire=name=>{
+  if(name==='@supabase/ssr')return {createServerClient:()=>{calls++;return {auth:{getUser:async()=>({data:{user}})}}}}
+  if(name==='next/server')return {NextResponse}
+  if(name==='./lib/register/preview-access')return m.exports
+  throw Error(name)
+ }
+ const mod={exports:{}}
+ new Function('require','module','exports',ts.transpileModule(read('proxy.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(mockRequire,mod,mod.exports)
+ const make=(pathname,method)=>({method,url:'http://localhost:3100'+pathname,nextUrl:{pathname,hostname:'localhost'},cookies:{getAll:()=>[]}})
+ for(const pathname of fonts)for(const method of ['GET','HEAD']){
+  const before=calls,r=await mod.exports.proxy(make(pathname,method))
+  assert.equal(r.kind,'next');assert.equal(calls,before)
+  assert.equal(r.options.headers['Cache-Control'],'public, max-age=31536000, immutable')
+  assert.equal(r.options.headers['X-Content-Type-Options'],'nosniff')
+ }
+ for(const pathname of ['/','/events','/account','/settings','/payouts','/api/wallet','/fonts/organizer','/fonts/organizer/unknown.woff2','/fonts/organizer/dm-sans-5.3.0-LICENSE.txt',fonts[0]+'/child',fonts[0]+'-evil',fonts[0].toUpperCase(),'/fonts/other/'+fonts[0].split('/').pop()]){
+  const before=calls,r=await mod.exports.proxy(make(pathname,'GET'))
+  assert.equal(r.kind,'redirect',pathname);assert.equal(r.url.pathname,'/login');assert.equal(calls,before+1)
+ }
+ for(const method of ['POST','PUT','DELETE','PATCH','OPTIONS']){
+  const before=calls,r=await mod.exports.proxy(make(fonts[0],method))
+  assert.equal(r.kind,'redirect');assert.equal(calls,before+1)
+ }
+ for(const pathname of ['/login','/register','/auth/callback']){
+  const before=calls,r=await mod.exports.proxy(make(pathname,'GET'))
+  assert.equal(r.kind,'next');assert.equal(calls,before+1)
+ }
+ user={id:'fake-only'}
+ assert.equal((await mod.exports.proxy(make('/payouts','GET'))).kind,'next')
+ assert.equal((await mod.exports.proxy(make('/login','GET'))).url.pathname,'/')
+})
+test('I01.10.04.02 exact proxy follow-up perimeter; all other runtime and protections unchanged',()=>{
+ const expected=["looga-dashboard/lib/register/README.md","looga-dashboard/proxy.ts","looga-dashboard/tests/organizer-fonts-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
+ const changed=git('diff','--name-only','--no-renames','ec400003470bcb79783b56b9d7876f3531fb7f53','HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,expected)
+ assert.equal(git('diff','--name-only','ec400003470bcb79783b56b9d7876f3531fb7f53','HEAD','--','looga-dashboard/app','looga-dashboard/components','looga-dashboard/hooks','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-webapp','looga-client','looga-scan','back-office','packages').trim(),'')
 })
