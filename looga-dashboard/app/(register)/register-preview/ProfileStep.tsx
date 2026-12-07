@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { initialRegisterState, transitionRegister } from '@/lib/register/model'
-import { validateProfile, validateOrganization, effectivePublicName, validateSecurity, passwordLengthStatus, hasErrors } from '@/lib/register/validation'
+import { validateProfile, validateOrganization, effectivePublicName, validateSecurity, passwordLengthStatus, verifiedForEmail, hasErrors } from '@/lib/register/validation'
 import { createPreviewEmailAdapter, type PreviewEmailSnapshot } from '@/lib/register/preview-email'
 import { REGISTER_POLICY } from '@/lib/register/types'
-import type { PreviewEmailChallenge, RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue, RegisterOrganization, RegisterSecurity, RegisterPreviewComplete } from '@/lib/register/types'
+import type { PreviewEmailChallenge, RegisterDraft, RegisterErrors, RegisterProfile, RegisterIssue, RegisterOrganization, RegisterSecurity, RegisterPreviewComplete, RegisterStage } from '@/lib/register/types'
 
 type Field = keyof RegisterProfile
 const labels: Record<Field, string> = {
@@ -40,6 +40,8 @@ export default function ProfileStep() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [completion, setCompletion] = useState<RegisterPreviewComplete | null>(null)
+  const [navigationError, setNavigationError] = useState('')
+  const focusOnStage = useRef<string | null>(null)
   const [ready, setReady] = useState(false)
   const [adapter] = useState(() => createPreviewEmailAdapter())
   const [challenge, setChallenge] = useState<PreviewEmailChallenge | null>(null)
@@ -56,13 +58,56 @@ export default function ProfileStep() {
     return () => window.clearInterval(timer)
   }, [adapter, challenge])
   useEffect(() => {
-    if (completion || draft.stage === 'organization' || draft.stage === 'security') document.getElementById('or-stage-title')?.focus()
+    const target = focusOnStage.current
+    focusOnStage.current = null
+    if (target || completion || draft.stage === 'organization' || draft.stage === 'security') {
+      (document.getElementById(target || 'or-stage-title') || document.getElementById('or-stage-title'))?.focus()
+    }
   }, [draft.stage, completion])
+
+  function goBack() {
+    const result = transitionRegister(draft, { type: 'back' }, today())
+    if (result.state.kind !== 'draft' || hasErrors(result.errors)) return
+    setNavigationError('')
+    setShowPassword(false)
+    setShowConfirmation(false)
+    focusOnStage.current = 'or-stage-title'
+    setDraft(result.state)
+  }
+  // Recover the earliest invalid step without skipping any model transition.
+  function recoverEarlierErrors(issues: RegisterErrors): boolean {
+    const profileField = order.find(field => issues[field])
+    const orgField = (['kind','publicName','countryCode','city','useOwnName'] as const).find(field => issues[field])
+    const target: RegisterStage | null = profileField || issues.emailVerification ? 'profile' : orgField ? 'organization' : null
+    if (!target || target === draft.stage) return false
+    let current: RegisterDraft = draft
+    while (current.stage !== target) {
+      const result = transitionRegister(current, { type: 'back' }, today())
+      if (result.state.kind !== 'draft' || hasErrors(result.errors)) return false
+      current = result.state
+    }
+    setShowPassword(false)
+    setShowConfirmation(false)
+    if (target === 'profile') {
+      setAttempted(true)
+      setErrors(validateProfile(current.profile, today()))
+      focusOnStage.current = 'or-' + (profileField || 'email')
+      setNavigationError('Vérifie ton profil et ton adresse e-mail avant de continuer.')
+    } else {
+      setOrgAttempted(true)
+      setOrgErrors(validateOrganization(current.profile, current.organization))
+      focusOnStage.current = 'or-org-' + (orgField === 'useOwnName' ? 'kind' : orgField)
+      setNavigationError('Vérifie les informations de ton organisation avant de continuer.')
+    }
+    setDraft(current)
+    return true
+  }
 
   function edit(field: Field, value: string) {
     const next = transitionRegister(draft, { type: 'edit-profile', patch: { [field]: value } }, today()).state
     if (next.kind !== 'draft') return
     setDraft(next)
+    setNavigationError('')
     if (attempted) setErrors(validateProfile(next.profile, today()))
   }
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -72,6 +117,17 @@ export default function ProfileStep() {
     setErrors(issues)
     const first = order.find(field => issues[field])
     if (first) { document.getElementById('or-' + first)?.focus(); return }
+    setNavigationError('')
+    if (verifiedForEmail(draft.verification, draft.profile.email)) {
+      const result = transitionRegister(draft, { type: 'continue' }, today())
+      if (result.state.kind === 'draft' && !hasErrors(result.errors)) {
+        setDraft(result.state)
+        return
+      }
+      setErrors(result.errors)
+      setNavigationError('Vérifie les informations de ton profil.')
+      return
+    }
     issueCode()
   }
   function issueCode() {
@@ -128,6 +184,7 @@ export default function ProfileStep() {
     const result = transitionRegister(draft, { type: 'edit-organization', patch }, today())
     if (result.state.kind !== 'draft' || hasErrors(result.errors)) return
     setDraft(result.state)
+    setNavigationError('')
     if (orgAttempted) setOrgErrors(validateOrganization(result.state.profile, result.state.organization))
   }
   function submitOrganization(event: FormEvent<HTMLFormElement>) {
@@ -142,8 +199,10 @@ export default function ProfileStep() {
       return
     }
     const result = transitionRegister(draft, { type: 'continue' }, today())
+    if (recoverEarlierErrors(result.errors)) return
     setOrgErrors(result.errors)
-    if (result.state.kind === 'draft' && !hasErrors(result.errors)) setDraft(result.state)
+    if (result.state.kind === 'draft' && !hasErrors(result.errors)) { setNavigationError(''); setDraft(result.state) }
+    else if (hasErrors(result.errors)) setNavigationError('Impossible de continuer. Vérifie les informations signalées.')
   }
   function editSecurity(patch: Partial<RegisterSecurity>) {
     const result = transitionRegister(draft, { type: 'edit-security', patch }, today())
@@ -155,10 +214,12 @@ export default function ProfileStep() {
     event.preventDefault()
     setSecurityAttempted(true)
     const result = transitionRegister(draft, { type: 'complete-simulation' }, today())
+    if (recoverEarlierErrors(result.errors)) return
     setSecurityErrors(result.errors)
     if (result.state.kind === 'simulation-complete' && !hasErrors(result.errors)) {
       // Retain only the model's minimal projection; discard the whole sensitive draft.
       setCompletion(result.state)
+      setNavigationError('')
       setDraft(initialRegisterState())
       setErrors({})
       setOrgErrors({})
@@ -177,6 +238,7 @@ export default function ProfileStep() {
     }
     const first = (['password','confirmation','termsAccepted'] as const).find(field => result.errors[field])
     if (first) document.getElementById('or-security-' + first)?.focus()
+    else if (hasErrors(result.errors)) setNavigationError('Impossible de terminer. Vérifie les étapes précédentes.')
   }
   const steps = [{ key: 'profile', label: 'Profil' }, { key: 'organization', label: 'Organisation' }, { key: 'security', label: 'Sécurité' }]
   const activeIndex = completion ? steps.length : steps.findIndex(step => step.key === draft.stage)
@@ -252,6 +314,8 @@ export default function ProfileStep() {
         </div>
         <div className="or-actions">
           <button type="submit" className="or-continue">Terminer la simulation <span aria-hidden="true">→</span></button>
+          <button type="button" className="or-secondary or-back" onClick={goBack}>← Précédent</button>
+          {navigationError && <p className="or-form-error" role="alert">{navigationError}</p>}
           {securityAttempted && hasErrors(securityErrors) && <p className="or-form-error" role="alert">Vérifie les champs signalés.</p>}
         </div>
       </form>
@@ -312,6 +376,8 @@ export default function ProfileStep() {
         <p className="or-preview-note">Prévisualisation locale : utilise uniquement des données fictives. Aucun compte n’est créé.</p>
         <div className="or-actions">
           <button type="submit" className="or-continue">Continuer <span aria-hidden="true">→</span></button>
+          <button type="button" className="or-secondary or-back" onClick={goBack}>← Précédent</button>
+          {navigationError && <p className="or-form-error" role="alert">{navigationError}</p>}
           {orgAttempted && hasErrors(orgErrors) && <p className="or-form-error" role="alert">Vérifie les champs signalés.</p>}
         </div>
       </form>
@@ -353,7 +419,7 @@ export default function ProfileStep() {
         aria-invalid={Boolean(errors[field])} aria-describedby={describedBy(field, hint)}
         onChange={event => edit(field, event.target.value)} />
       {hint === 'or-age-hint' && <p className="or-field-hint" id={hint}>Tu dois avoir au moins 18 ans.</p>}
-      {hint === 'or-email-hint' && <p className="or-field-hint" id={hint}>Ton adresse sera vérifiée à l'étape suivante.</p>}
+      {hint === 'or-email-hint' && <p className="or-field-hint" id={hint}>{verifiedForEmail(draft.verification, draft.profile.email) ? 'Adresse e-mail déjà vérifiée dans la simulation.' : 'Ton adresse sera vérifiée à l’étape suivante.'}</p>}
       {error(field)}
     </div>
   )
@@ -361,7 +427,7 @@ export default function ProfileStep() {
     {stepper}
     <form className="or-profile-form" noValidate autoComplete="off" onSubmit={submit} aria-labelledby="or-stage-title">
       <div className="or-profile-intro">
-        <h2 id="or-stage-title">Tes informations personnelles</h2>
+        <h2 id="or-stage-title" tabIndex={-1}>Tes informations personnelles</h2>
         <p>Pour commencer, parle-nous un peu de toi. Tous les champs sont obligatoires.</p>
       </div>
       <div className="or-name-grid">
@@ -405,6 +471,7 @@ export default function ProfileStep() {
       <div className="or-actions">
         <button type="submit" className="or-continue" disabled={!ready}>Continuer <span aria-hidden="true">→</span></button>
         {attempted && hasErrors(errors) && <p className="or-form-error" role="alert">Vérifie les champs signalés.</p>}
+        {navigationError && <p className="or-form-error" role="alert">{navigationError}</p>}
         {otpError && <p className="or-form-error" role="alert">{otpError}</p>}
       </div>
     </form>

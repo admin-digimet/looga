@@ -121,3 +121,7 @@
 .or-register-preview .or-field .or-consent{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;cursor:pointer;line-height:1.5}
 .or-register-preview .or-field .or-consent input{width:20px;min-width:20px;height:20px;min-height:20px;padding:0;margin:1px 0 0;accent-color:#a33d15}
 .or-register-preview .or-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* I01.10.09 — scoped navigation and focus. */
+.or-register-preview .or-back{min-height:44px;width:100%}
+.or-register-preview #or-stage-title:focus-visible{outline:2px solid #a33d15;outline-offset:4px}

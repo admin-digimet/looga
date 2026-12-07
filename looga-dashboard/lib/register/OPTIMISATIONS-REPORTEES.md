@@ -33,3 +33,6 @@ Référence runtime 91f0048de360872320334956642d5ed31896c5b2. Correctifs de test
 
 ## Actualisation des mesures — I01.10.07
 Référence d9b0aaa2c43ce917f43c83bfb13f44fbd114d08f. Events Lighthouse job 146593205023 : LCP mobile (ms) tableau de bord 2678, événements 2668, compte 2511, paramètres 2262. Wallet Performance job 146593204501 : synthèse 2687, transactions 2833, reversements 2833, comptes 2865, documents 2679. Accessibilité et performance desktop 100, réduction scripts Wallet 8362 octets préservée. OPT-01 (3/4) et OPT-02 (5/5) dépassent le seuil 2500 ms; aucune causalité établie avec le formulaire isolé. Recettes fonctionnelles conformes, aucune optimisation ni seuil modifié.
+
+## Actualisation des mesures — I01.10.08
+Référence f2b84b5aa185a20244277b7586bbc87cff078048, Events Lighthouse job 146600469319 : LCP mobile (ms) tableau de bord 2887, événements 2711, compte 2559, paramètres 2270. OPT-01 : 3/4 au-dessus de 2500 ms; accessibilité 100, performance desktop 100, CLS mobile 0, TBT mobile 83–118 ms. Wallet non relancé sur ce commit; dernière mesure OPT-02 d9b0aaa conservée, aucun nouveau résultat imputé. Aucun seuil modifié ni optimisation engagée. Events Browser 198/198 et Register réussis.
