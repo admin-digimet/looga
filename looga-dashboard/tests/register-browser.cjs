@@ -4,7 +4,11 @@ const axe=require.resolve('axe-core/axe.min.js')
 ;(async()=>{
  const browser=await chromium.launch({headless:true})
  try{
-  for(const width of [320,360,390,767,768,820,1024,1280,1440,1536,1649,1920]){
+  const widths=[320,360,390,767,768,820,1024,1280,1440,1536,1649,1920]
+  // All 12 ordinary viewport recipes keep the native resource timing clock.
+  // The extra temporal scenario uses its own fresh context at 390px.
+  const cases=[...widths.map(width=>({width,timed:false})),{width:390,timed:true}]
+  for(const {width,timed} of cases){
    const page=await browser.newPage({viewport:{width,height:900}})
    try{
     const remote=[]
@@ -14,12 +18,12 @@ const axe=require.resolve('axe-core/axe.min.js')
      await route.continue()
     })
     // Install before hydration: adapter captures Date.now when constructed.
-    if(width===390)await page.clock.install({time:new Date()})
+    if(timed)await page.clock.install({time:new Date()})
     const response=await page.goto('http://127.0.0.1:3100/register-preview')
     assert.equal(response.status(),200)
     await page.getByRole('heading',{name:'Rejoins Looga.',exact:true}).waitFor()
     await page.evaluate(()=>document.fonts.ready)
-    await verifyOrganizerFonts(page)
+    if(!timed)await verifyOrganizerFonts(page)
     assert.equal(await page.locator('.or-brand-promises').isVisible(),width>=768)
     assert.equal(await page.locator('.or-origin').isVisible(),width>=768)
     assert.equal(await page.locator('.or-brand-footer').isVisible(),width>=768)
@@ -79,7 +83,7 @@ const axe=require.resolve('axe-core/axe.min.js')
     await page.addScriptTag({path:axe})
     assert.deepEqual((await page.evaluate(()=>window.axe.run())).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[])
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
-    if(process.env.REGISTER_OUTPUT){fs.mkdirSync(process.env.REGISTER_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.REGISTER_OUTPUT,'email-'+width+'.png'),fullPage:true})}
+    if(process.env.REGISTER_OUTPUT){fs.mkdirSync(process.env.REGISTER_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.REGISTER_OUTPUT,'email-'+width+(timed?'-temporal':'')+'.png'),fullPage:true})}
     await change.click()
     await page.waitForFunction(()=>document.activeElement?.id==='or-email')
     assert.equal(await field('lastName').inputValue(),'Test-Kouassi')
@@ -93,7 +97,7 @@ const axe=require.resolve('axe-core/axe.min.js')
     assert.match(await page.locator('.or-email-address').innerText(),/autre@example.test/)
     await otp.fill('482619');await verify.click()
     await page.getByRole('alert').filter({hasText:'Code incorrect'}).waitFor()
-    if(width===390){
+    if(timed){
      for(let i=0;i<4;i++){await otp.fill('000000');await verify.click()}
      await page.getByRole('alert').filter({hasText:'Cinq tentatives'}).waitFor()
      assert.equal(await verify.isDisabled(),true)
@@ -152,8 +156,8 @@ const axe=require.resolve('axe-core/axe.min.js')
     const result=await page.evaluate(()=>window.axe.run())
     assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),[])
     assert.deepEqual(remote,[])
-    if(process.env.REGISTER_OUTPUT){fs.mkdirSync(process.env.REGISTER_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.REGISTER_OUTPUT,'register-'+width+'.png'),fullPage:true})}
-    console.log('PASS register shell Chromium + axe: '+width+'px, '+geometry.layout+', '+geometry.lines+' slogan lines')
+    if(process.env.REGISTER_OUTPUT){fs.mkdirSync(process.env.REGISTER_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.REGISTER_OUTPUT,'register-'+width+(timed?'-temporal':'')+'.png'),fullPage:true})}
+    console.log('PASS register shell Chromium + axe: '+width+'px, '+geometry.layout+', '+geometry.lines+' slogan lines'+(timed?' (isolated temporal scenario)':''))
    }finally{await page.close()}
   }
  }finally{await browser.close()}

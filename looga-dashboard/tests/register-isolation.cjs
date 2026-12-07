@@ -221,6 +221,19 @@ test('I01.10.06 browser clock correction is test-only and precedes hydration',()
  assert.match(browser,/page\.clock\.fastForward\(60000\)/)
  assert.match(browser,/page\.clock\.fastForward\(600000\)/)
  const expected=["looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
- assert.deepEqual(git('diff','--name-only','--no-renames','91f0048de360872320334956642d5ed31896c5b2','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
- assert.equal(git('diff','--name-only','91f0048de360872320334956642d5ed31896c5b2','HEAD','--','looga-dashboard/app','looga-dashboard/proxy.ts','looga-dashboard/lib/register/preview-email.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-webapp','looga-client','looga-scan','back-office','packages','.github/workflows').trim(),'')
+ assert.deepEqual(git('diff','--name-only','--no-renames','91f0048de360872320334956642d5ed31896c5b2','48713435a7d2dec68a52125fd197a35a65e58714').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.equal(git('diff','--name-only','91f0048de360872320334956642d5ed31896c5b2','48713435a7d2dec68a52125fd197a35a65e58714','--','looga-dashboard/app','looga-dashboard/proxy.ts','looga-dashboard/lib/register/preview-email.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-webapp','looga-client','looga-scan','back-office','packages','.github/workflows').trim(),'')
+})
+
+test('I01.10.06 temporal browser scenario isolated from all twelve native font measurements',()=>{
+ const browser=read('tests/register-browser.cjs')
+ assert.match(browser,/const widths=\[320,360,390,767,768,820,1024,1280,1440,1536,1649,1920\]/)
+ assert.match(browser,/const cases=\[\.\.\.widths\.map\(width=>\(\{width,timed:false\}\)\),\{width:390,timed:true\}\]/)
+ assert.match(browser,/if\(timed\)await page\.clock\.install/)
+ assert.match(browser,/if\(!timed\)await verifyOrganizerFonts\(page\)/)
+ assert.match(browser,/page\.clock\.fastForward\(60000\)/)
+ assert.match(browser,/page\.clock\.fastForward\(600000\)/)
+ const expected=["looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-browser.cjs","looga-dashboard/tests/register-isolation.cjs"]
+ assert.deepEqual(git('diff','--name-only','--no-renames','48713435a7d2dec68a52125fd197a35a65e58714','HEAD').trim().split('\n').filter(Boolean).sort(),expected)
+ assert.equal(git('diff','--name-only','48713435a7d2dec68a52125fd197a35a65e58714','HEAD','--','looga-dashboard/app','looga-dashboard/proxy.ts','looga-dashboard/lib/register/preview-email.ts','looga-dashboard/lib/register/model.ts','looga-dashboard/lib/register/types.ts','looga-dashboard/lib/register/validation.ts','looga-dashboard/lib/register/preview-access.ts','looga-dashboard/next.config.ts','looga-dashboard/package.json','looga-dashboard/package-lock.json','looga-dashboard/lib/api','looga-dashboard/lib/supabase','looga-dashboard/lib/wallet','looga-webapp','looga-client','looga-scan','back-office','packages','.github/workflows').trim(),'')
 })
