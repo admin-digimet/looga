@@ -20,7 +20,7 @@ test('local opt-in only, exact path',()=>{
  for(const p of ['/command-center-preview/','/command-center-preview/child','/command-center-preview-evil','/COMMAND-CENTER-PREVIEW','/events/123','/events-preview','/register-preview','/api/command-center-preview'])assert.equal(exact(p),false)
 })
 test('only exact authorized changes, original proxy byte identical after removing additions',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',base,'HEAD').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',base,'29dff9c9b410b59e23a5b36c80d25373eef48ca3').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/app/(command-center)/command-center-preview/page.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/lib/events/command-center/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs"])
  const original=cp.execFileSync('git',['show',base+':looga-dashboard/proxy.ts'],{cwd:root,encoding:'utf8'})
  const current=read('proxy.ts')
  assert.ok(current.includes("import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'\n"));assert.ok(current.includes("  // CC04.01: exact local-only route; no authentication or business transport.\n  if (isCommandCenterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewCommandCenterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_COMMAND_CENTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"))
@@ -61,10 +61,52 @@ test('proxy blocks mutations and hosted environments before any auth request',as
 test('historical workflow allowlists are extended exactly, no other workflow changes',()=>{
  for(const p of [".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml"]){
   const before=cp.execFileSync('git',['show',base+':'+p],{cwd:root,encoding:'utf8'})
-  const current=fs.readFileSync(path.join(root,p),'utf8')
+  const current=cp.execFileSync('git',['show','29dff9c9b410b59e23a5b36c80d25373eef48ca3:'+p],{cwd:root,encoding:'utf8'})
   const marker="|^looga-dashboard/next\\.config\\.ts$'"
   const extension="|^looga-dashboard/app/\\(command-center\\)/command-center-preview/(page\\.tsx|command-center\\.css)$|^looga-dashboard/tests/command-center-(isolation|browser)\\.cjs$|^\\.github/workflows/organizer-command-center-recipe\\.yml$|^looga-dashboard/lib/register/INTEGRATION-REALE\\.md$"
   assert.ok(before.includes(marker))
   assert.equal(current,before.replace(marker,()=>extension+marker))
+ }
+})
+
+const cc01='29dff9c9b410b59e23a5b36c80d25373eef48ca3'
+const archive='9b987f80276c4584b3a047e2cc0a4fbb74289294'
+const mapping={"EventCommandCenter":"CommandCenter","EventTicketing":"Ticketing","EventParticipants":"Participants","EventEntries":"Entries","EventTeam":"Team","EventStatistics":"Statistics","EventActions":"EventActions"}
+const blob=(ref,p)=>cp.execFileSync('git',['show',ref+':'+p],{cwd:root,encoding:'utf8'})
+test('CC04.02 exact incremental perimeter; no change to any gate, shell, business model or live route',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',cc01,'HEAD').split('\n').sort(),[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/components/events/command-center/CommandCenter.tsx","looga-dashboard/components/events/command-center/Entries.tsx","looga-dashboard/components/events/command-center/EventActions.tsx","looga-dashboard/components/events/command-center/Participants.tsx","looga-dashboard/components/events/command-center/Statistics.tsx","looga-dashboard/components/events/command-center/Team.tsx","looga-dashboard/components/events/command-center/Ticketing.tsx","looga-dashboard/components/events/command-center/e14-reference.css","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-isolation.cjs"])
+ for(const p of ['proxy.ts','app/(command-center)/command-center-preview/page.tsx','app/(command-center)/command-center-preview/command-center.css','lib/events/command-center/preview-access.ts','tests/command-center-browser.cjs'])assert.equal(read(p),blob(cc01,'looga-dashboard/'+p))
+ for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
+  const before=blob(cc01,p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/components/events/command-center/(CommandCenter|Ticketing|Participants|Entries|Team|Statistics|EventActions)\\.tsx$|^looga-dashboard/components/events/command-center/e14-reference\\.css$"
+  assert.ok(before.includes(marker))
+  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),before.replace(marker,()=>extension+marker))
+ }
+ const before=blob(cc01,'.github/workflows/organizer-command-center-recipe.yml')
+ assert.equal(fs.readFileSync(path.join(root,'.github/workflows/organizer-command-center-recipe.yml'),'utf8'),before.replace('      - name: Type-check gate\n',()=>"      - name: Historical E14 model regression\n        run: node --test tests/events-*.cjs\n      - name: Type-check recovered components and full project\n        run: npx --no-install tsc --noEmit --incremental false\n      - name: Type-check gate\n"))
+})
+test('CC04.02 all seven historical components exactly recovered except local import renames',()=>{
+ for(const [old,next] of Object.entries(mapping)){
+  const original=blob(archive,'looga-dashboard/components/events/preview/'+old+'.tsx')
+  const expected=Object.entries(mapping).reduce((s,[a,b])=>s.replaceAll("'./"+a+"'","'./"+b+"'"),original)
+  const current=read('components/events/command-center/'+next+'.tsx')
+  assert.equal(current,expected,next)
+  assert.doesNotMatch(current,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|createClient|createServerClient)\s*\(|['"](?:\/api\/|\/events-preview|\/dashboard-preview)|@supabase|geniuspay/i)
+  for(const m of current.matchAll(/^import.*?from ['"]([^'"]+)['"]/gm)){
+   const spec=m[1]
+   assert.ok(spec==='react'||spec==='recharts'||spec.startsWith('@/lib/events/')||Object.values(mapping).includes(spec.slice(2))&&spec.startsWith('./'),spec)
+  }
+  const parsed=ts.createSourceFile(next+'.tsx',current,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)
+  assert.equal(parsed.parseDiagnostics.length,0,next)
+ }
+ assert.equal(read('components/events/command-center/e14-reference.css'),blob(archive,'looga-dashboard/app/events-preview/events-preview.css'))
+})
+test('CC04.02 recovered source remains unmounted and historical routes remain retired',()=>{
+ const scan=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?scan(path.join(dir,e.name)):[path.join(dir,e.name)])
+ const appDir=path.join(root,'looga-dashboard')
+ for(const dir of ['app','components','hooks','lib']){
+  for(const file of scan(path.join(appDir,dir)).filter(f=>/\.(tsx?|css)$/.test(f)&&!f.startsWith(path.join(appDir,'components/events/command-center')+path.sep))){
+   const source=fs.readFileSync(file,'utf8')
+   assert.doesNotMatch(source,/from\s*['"][^'"]*components\/events\/command-center|import\s*\(\s*['"][^'"]*components\/events\/command-center|e14-reference\.css|from\s*['"][^'"]*\/command-center\/(?:CommandCenter|Ticketing|Participants|Entries|Team|Statistics|EventActions)['"]/i,file)
+  }
  }
 })
