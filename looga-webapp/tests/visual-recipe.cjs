@@ -6,7 +6,7 @@ const date=new Date(Date.now()+7*86400000).toISOString().slice(0,10)
 const e={id:'vg-event',title:'Concert VG',description:'Événement fictif pour la recette visuelle.',category:'concert',event_date:date,event_time:'20:00:00',location_name:'Abidjan',status:'published',min_price:5000,image_url:'',created_at:'2026-01-01T00:00:00Z',organizer:{id:'vg-org',name:'Organisation VG'},ticket_types:[{id:'vg-type',name:'Standard',price:5000,stock_remaining:50,stock_total:50,is_active:true}]}
 const ticket={id:'vg-ticket',event_id:e.id,ticket_number:'VG-001',qr_code:'VG-SYNTHETIC',status:'valid',payment_ref:'vg-ref',quantity:1,total_price:5000,created_at:'2026-01-01T00:00:00Z',event:e,ticket_type:{name:'Standard'}}
 const user={id:'vg-user',name:'Participant VG',email:'vg@example.invalid',phone:null,role:'user',avatar_url:null}
-const publicRoutes=[['/','ABIDJAN NE'],['/search','événements'],['/events/vg-event','Concert VG'],['/auth/login','Content de te revoir'],['/auth/register',null],...['a-propos','aide','contact','cgu','confidentialite','organisateur','mobile','carrieres','communaute','securite'].map(s=>['/'+s,null])]
+const publicRoutes=[['/','ABIDJAN NE'],['/search','LA VILLE\\s+T’ATTEND\\.'],['/events/vg-event','Concert VG'],['/auth/login','Content de te revoir'],['/auth/register',null],...['a-propos','aide','contact','cgu','confidentialite','organisateur','mobile','carrieres','communaute','securite'].map(s=>['/'+s,null])]
 const privateRoutes=[['/tickets','Mes billets'],['/tickets/vg-ticket','Concert VG'],['/payment/success?reference=vg-ref',null],['/payment/error',null],['/favorites','favoris'],['/parametres','Paramètres'],['/profile','Mon profil'],...['informations','billets','notifications','securite','aide','legal','suppression'].map(s=>['/profile/'+s,null])]
 const results=[],violations=[],blocked=[],unexpected=[]
 function slug(s){return s.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'home'}
@@ -41,10 +41,15 @@ async function visit(p,route,expected,width,height){
   assert.equal(resp.status(),200)
   const h=p.locator('h1').first();await h.waitFor({state:'visible',timeout:15000})
   if(expected)assert.match(await h.innerText(),new RegExp(expected,'i'))
+  if(route==='/search')await p.getByRole('heading',{level:2,name:/Tous les événements/i}).waitFor({state:'visible'})
   assert.equal(new URL(p.url()).pathname,route.split('?')[0])
   await p.evaluate(()=>document.fonts.ready)
   const dims=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}))
   item.geometry=dims
+  if(dims.scroll>dims.width+1){
+   item.overflow=await p.evaluate(()=>Array.from(document.querySelectorAll('body *')).map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName,cls:typeof el.className==='string'?el.className:'',text:el.textContent?.trim().slice(0,70),right:Math.round(r.right),left:Math.round(r.left),width:Math.round(r.width),scroll:el.scrollWidth,client:el.clientWidth}}).filter(x=>x.width>0&&x.right>document.documentElement.clientWidth+1).sort((a,b)=>b.right-a.right).slice(0,12))
+   console.log('VG_OVERFLOW',route,width,JSON.stringify(item.overflow))
+  }
   assert.ok(dims.scroll<=dims.width+1,'Horizontal overflow: '+JSON.stringify(dims))
   if(route==='/'){await p.getByPlaceholder('Tu sors où ?').waitFor();if(width<768){await p.getByRole('button',{name:'Ouvrir le menu'}).click();await p.getByRole('navigation',{name:'Navigation mobile'}).waitFor();await p.getByRole('button',{name:'Fermer le menu'}).click()}}
   if(route==='/tickets'){for(const label of ['En attente','Passés','À venir'])await p.getByRole('button',{name:new RegExp(label)}).first().click()}
@@ -63,6 +68,8 @@ async function main(){
  fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch()
  try{for(const [width,height] of [[320,568],[390,844],[1440,900]]){for(const [auth,routes] of [[false,publicRoutes],[true,privateRoutes]]){const c=await context(browser,width,height,auth);try{const p=await c.newPage();for(const [route,expected] of routes)await visit(p,route,expected,width,height)}finally{await c.close()}}}}
  finally{await browser.close();fs.writeFileSync(path.join(out,'matrix.json'),JSON.stringify({results,violations,blocked,unexpected},null,2))}
+ const byRule={};for(const x of violations)for(const v of x.violations){const k=v.id;byRule[k]??={impact:v.impact,occurrences:0,nodes:0};byRule[k].occurrences++;byRule[k].nodes+=v.count}
+ console.log('VG_ACCESSIBILITY',JSON.stringify(byRule))
  const summary={total:results.length,passed:results.filter(x=>x.pass).length,failed:results.filter(x=>!x.pass).length,accessibilityFindings:violations.reduce((n,x)=>n+x.violations.length,0),unexpectedRequests:[...new Set(unexpected)],externalBlocked:blocked.length}
  console.log('VG_SUMMARY',JSON.stringify(summary))
  assert.equal(results.length,(publicRoutes.length+privateRoutes.length)*3)
