@@ -55,3 +55,6 @@ La recette du nouveau HEAD reste à confirmer. Ne pas déclarer SEC01/02 défini
 ## T02.16 clôture fonctionnelle / T02.17 préparation sans migration
 SHA 0d0ab36eb499ed11dfe6086c2334aebb0ac4316c : 75/75 tests essentiels, HTTP/Chromium et trois builds réussis, Vercel 3/3 (runs 48042306877, 48042306692). T02.16 clôturé fonctionnellement, RLS/sauvegarde non vérifiées.
 T02.17 : voir [contrats et réserves](T02.17-CONTRATS.md) et [propositions SQL non exécutées](T02.17-SQL-PROPOSITIONS.md). 12 scénarios synthétiques de spécification, aucun transport réel. Pas de modification de runtime ni de schéma. RT02 et RT10 ouvertes ; aucune intégration réelle. Contrôle historique T02.16 conservé au SHA de clôture et nouveau périmètre exact de documentation/tests T02.17.
+
+## T02.18 — invitation et activation isolées
+T02.17 validé documentaire sur 4046cf54b1c1856433fb2e25d6e153302764e984 (77/77 tests CI dont 12 scénarios regroupés, trois builds et Vercel 3/3). Voir [T02.18](T02.18-INVITATIONS.md). T02.18.01–10 : implémentation locale dans /team-preview, sans nouveau chemin public ni transport réel ; .11–12 verrouillés. Aucune migration, API réelle, Scan, GeniusPay, Back Office ou optimisation. Recette du nouveau SHA à confirmer.

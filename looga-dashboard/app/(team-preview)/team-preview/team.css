@@ -157,3 +157,17 @@
  .team-preview .tp-card {padding:12px;}
  .team-preview .tp-tabs button {padding:8px;font-size:13px;}
 }
+
+/* T02.18 — isolated invitation and activation screens, existing local gate. */
+.team-preview .tp-inv-grid {display:grid;grid-template-columns:1fr;gap:14px;align-items:start;margin:16px 0;}
+.team-preview .tp-inv-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.team-preview .tp-inv-narrow {max-width:520px;margin:24px auto;}
+.team-preview .tp-inv-logo {font:800 32px/1.2 var(--font-syne,"Syne",Arial,sans-serif);color:#9a3412;text-align:center;}
+.team-preview .tp-inv-strength {display:flex;gap:5px;}
+.team-preview .tp-inv-strength span {height:5px;flex:1;background:#e5e0d8;border-radius:4px;}
+.team-preview .tp-inv-strength .tp-inv-pass {background:#166534;}
+.team-preview .tp-inv-rules {list-style:none;padding:0;margin:0;color:#57534e;font-size:13px;}
+.team-preview .tp-inv-controls {margin-top:18px;}
+.team-preview .tp-inv-controls label {margin:12px 0;}
+@media (min-width:900px) {.team-preview .tp-inv-grid {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);}}
+@media (max-width:360px) {.team-preview .tp-inv-fields {grid-template-columns:1fr;}}
