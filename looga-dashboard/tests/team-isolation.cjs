@@ -143,10 +143,10 @@ test('Events reset visual follow-up preserves T02.20 and all other runtime',()=>
  assert.deepEqual(changed,["looga-dashboard/app/(dashboard)/events/events-list.css","looga-dashboard/app/(dashboard)/events/page.tsx","looga-dashboard/tests/events-real-list.cjs","looga-dashboard/tests/team-isolation.cjs"])
 })
 
-test('T02.21 consolidated recipe only, all runtime and reset preserved',()=>{
+test('T02.21 consolidated recipe and two local UI corrections only; real routes and reset preserved',()=>{
  const baseline='8f92000eeb151af34f5331697662b33def5e4114'
  const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
- assert.deepEqual(changed,[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-team-recipe.yml","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.21-RECETTE.md","looga-dashboard/tests/team-consolidated-browser.cjs","looga-dashboard/tests/team-isolation.cjs"])
+ assert.deepEqual(changed,[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/TeamPanel.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.21-RECETTE.md","looga-dashboard/tests/team-consolidated-browser.cjs","looga-dashboard/tests/team-isolation.cjs"])
  for(const p of ['proxy.ts','app/(dashboard)/events/page.tsx','app/(dashboard)/events/events-list.css','app/(dashboard)/team/page.tsx','app/(dashboard)/team/[id]/page.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','lib/team/preview-access.ts'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
 })
 
