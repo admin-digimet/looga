@@ -8,6 +8,9 @@ on:
       - 'looga-dashboard/components/team/**'
       - 'looga-dashboard/tests/team-*.cjs'
       - 'looga-dashboard/proxy.ts'
+      - 'looga-dashboard/app/api/team/**'
+      - 'looga-dashboard/app/api/events/[id]/assignments/route.ts'
+      - 'looga-dashboard/app/(dashboard)/team/[id]/page.tsx'
       - '.github/workflows/organizer-team-recipe.yml'
   workflow_dispatch:
 permissions:
@@ -34,6 +37,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Isolation and historical protections
         run: node --test tests/team-isolation.cjs tests/team-model.cjs tests/register-isolation.cjs tests/register-live-contract.cjs tests/command-center-isolation.cjs
+      - name: Essential real API handler security (isolated mocks)
+        run: node --test tests/team-security-live.cjs
       - name: Type-check
         run: npx --no-install tsc --noEmit --incremental false
       - name: Install isolated Chromium tools
