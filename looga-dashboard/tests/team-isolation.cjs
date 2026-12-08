@@ -32,7 +32,7 @@ test('exact T02.01 scope; proxy byte-identical outside its new gate',()=>{
  for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
   const old=git('show',base+':'+p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/app/\\(team-preview\\)/team-preview/(page\\.tsx|team\\.css)$|^looga-dashboard/lib/team/(preview-access\\.ts|README\\.md)$|^looga-dashboard/tests/team-(isolation|browser)\\.cjs$|^\\.github/workflows/organizer-team-recipe\\.yml$"
   assert.equal(old.split(marker).length,2)
-  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),old.replace(marker,()=>extension+marker))
+  assert.equal(git('show','1a5d472be79666093551257a4bd50e1343e80684:'+p),old.replace(marker,()=>extension+marker))
  }
 })
 test('protected server entry; scoped CSS and no business transport',()=>{
@@ -148,4 +148,18 @@ test('T02.21 consolidated recipe only, all runtime and reset preserved',()=>{
  const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-team-recipe.yml","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.21-RECETTE.md","looga-dashboard/tests/team-consolidated-browser.cjs","looga-dashboard/tests/team-isolation.cjs"])
  for(const p of ['proxy.ts','app/(dashboard)/events/page.tsx','app/(dashboard)/events/events-list.css','app/(dashboard)/team/page.tsx','app/(dashboard)/team/[id]/page.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','lib/team/preview-access.ts'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+})
+
+// T02.21 changes to historical workflows are confined to exact approved file alternatives.
+test('T02.21 historical workflow guards extended only by approved literal paths',()=>{
+ const prior='8f92000eeb151af34f5331697662b33def5e4114'
+ const paths=git('ls-tree','-r','--name-only',prior).trim().split('\n').filter(p=>/^(looga-dashboard\/(components\/team\/|lib\/team\/|tests\/team-))/.test(p)||['looga-dashboard/app/(dashboard)/team/[id]/page.tsx','looga-dashboard/app/api/team/route.ts','looga-dashboard/app/api/team/[id]/route.ts','looga-dashboard/app/api/events/[id]/assignments/route.ts'].includes(p))
+ const additions=[...new Set([...paths,'looga-dashboard/lib/team/T02.21-RECETTE.md','looga-dashboard/tests/team-consolidated-browser.cjs'])].sort()
+ const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+ for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
+  const lines=git('show',prior+':'+p).split('\n'),i=lines.findIndex(l=>l.includes("if grep -Ev '^")),end=lines[i].indexOf("' \"$RUNNER_TEMP/")
+  assert.ok(i>=0&&end>=0)
+  lines[i]=lines[i].slice(0,end)+additions.map(x=>'|^'+escapeRegex(x)+'$').join('')+lines[i].slice(end)
+  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),lines.join('\n'))
+ }
 })
