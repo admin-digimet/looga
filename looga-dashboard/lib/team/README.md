@@ -51,3 +51,7 @@ Autorisation explicite : routes team, affectations et fiche individuelle, tests 
 - c57de8a : périmètre historique T02.02–14 vérifié sur SHA historique ; liste exacte des fichiers autorisés T02.16 et garde de non-régression sur HEAD.
 - 9d87673 : les tests de handlers sont exécutés par le workflow Team, qui se déclenche aussi sur les routes autorisées.
 La recette du nouveau HEAD reste à confirmer. Ne pas déclarer SEC01/02 définitivement closes avant la recette applicative ; ne pas assimiler les doubles de base à un audit RLS réel. Pas de changement Supabase, Scan, GeniusPay, Back Office, ni performance. RT01 à RT10 non levées globalement. Aucun raccordement /team-preview vers /team autorisé. RT-LOCAL-CACHE, couverture Chromium exhaustive et maintenance Node restent reportées.
+
+## T02.16 clôture fonctionnelle / T02.17 préparation sans migration
+SHA 0d0ab36eb499ed11dfe6086c2334aebb0ac4316c : 75/75 tests essentiels, HTTP/Chromium et trois builds réussis, Vercel 3/3 (runs 48042306877, 48042306692). T02.16 clôturé fonctionnellement, RLS/sauvegarde non vérifiées.
+T02.17 : voir [contrats et réserves](T02.17-CONTRATS.md) et [propositions SQL non exécutées](T02.17-SQL-PROPOSITIONS.md). 12 scénarios synthétiques de spécification, aucun transport réel. Pas de modification de runtime ni de schéma. RT02 et RT10 ouvertes ; aucune intégration réelle. Contrôle historique T02.16 conservé au SHA de clôture et nouveau périmètre exact de documentation/tests T02.17.

@@ -98,9 +98,17 @@ test('T02.16 exact authorized scope; all other runtime and preview guards unchan
   'looga-dashboard/tests/team-isolation.cjs',
   'looga-dashboard/tests/team-security-live.cjs'
  ]
- const changes=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean)
+ const changes=git('diff','--name-only','--no-renames',baseline,'0d0ab36eb499ed11dfe6086c2334aebb0ac4316c').trim().split('\n').filter(Boolean)
  for(const p of changes)assert.ok(expected.includes(p),'Unauthorized T02.16 change: '+p)
  for(const p of expected.filter(p=>p.includes('/app/')||p.endsWith('team-security-live.cjs')))assert.ok(changes.includes(p),'Missing T02.16 change: '+p)
  assert.equal(read('proxy.ts'),git('show',baseline+':looga-dashboard/proxy.ts'))
  assert.equal(read('lib/team/preview-access.ts'),git('show',baseline+':looga-dashboard/lib/team/preview-access.ts'))
+})
+
+// T02.17 is documentation and isolated specification tests only.
+test('T02.17 exact non-runtime scope and historical T02.16 evidence retained',()=>{
+ const baseline='0d0ab36eb499ed11dfe6086c2334aebb0ac4316c'
+ const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.17-CONTRATS.md","looga-dashboard/lib/team/T02.17-SQL-PROPOSITIONS.md","looga-dashboard/tests/team-contract-draft.cjs","looga-dashboard/tests/team-isolation.cjs"])
+ for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
 })

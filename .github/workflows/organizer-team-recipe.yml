@@ -39,6 +39,8 @@ jobs:
         run: node --test tests/team-isolation.cjs tests/team-model.cjs tests/register-isolation.cjs tests/register-live-contract.cjs tests/command-center-isolation.cjs
       - name: Essential real API handler security (isolated mocks)
         run: node --test tests/team-security-live.cjs
+      - name: T02.17 synthetic contract specification (no database)
+        run: node --test tests/team-contract-draft.cjs
       - name: Type-check
         run: npx --no-install tsc --noEmit --incremental false
       - name: Install isolated Chromium tools
