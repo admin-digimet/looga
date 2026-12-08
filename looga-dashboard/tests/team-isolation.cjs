@@ -131,8 +131,14 @@ test('T02.19 exact local Scan preview scope; no real runtime or gate change',()=
 
 test('T02.20 exact isolated integration scope; historical routes and guards unchanged',()=>{
  const baseline='fdf7d05231e628f5d1a23a8df13b832386df5b64'
- const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
+ const changed=git('diff','--name-only','--no-renames',baseline,'3593a02f7d809ef1d51ee482971866d10b416896').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/AgentIdentity.tsx","looga-dashboard/components/team/IntegrationPreview.tsx","looga-dashboard/components/team/TeamWorkspace.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.20-INTEGRATION.md","looga-dashboard/lib/team/integration-preview.ts","looga-dashboard/tests/team-integration-browser.cjs","looga-dashboard/tests/team-integration-preview.cjs","looga-dashboard/tests/team-isolation.cjs"])
  for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','lib/team/invitation-preview.ts','lib/team/scan-preview.ts','components/team/InvitationPreview.tsx','components/team/ScanPreview.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/page.tsx','app/(dashboard)/team/TeamClient.tsx','app/(dashboard)/team/[id]/page.tsx','lib/events/team-model.ts'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
  for(const p of ['lib/team/integration-preview.ts','components/team/IntegrationPreview.tsx','components/team/AgentIdentity.tsx'])assert.doesNotMatch(read(p),/\bfetch\s*\(|XMLHttpRequest|@supabase|\/api\/|localStorage|sessionStorage|navigator\.sendBeacon/i)
+})
+
+test('Events reset visual follow-up preserves T02.20 and all other runtime',()=>{
+ const baseline='3593a02f7d809ef1d51ee482971866d10b416896'
+ const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,["looga-dashboard/app/(dashboard)/events/events-list.css","looga-dashboard/app/(dashboard)/events/page.tsx","looga-dashboard/tests/events-real-list.cjs","looga-dashboard/tests/team-isolation.cjs"])
 })

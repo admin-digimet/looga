@@ -2,3 +2,6 @@
 
 /* MOB.07.07.02: contextual menu hit areas, including confirmation actions. */
 .real-menu :is(a,button){min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}.real-menu>div{flex-wrap:wrap}.real-menu a{justify-content:flex-start}
+
+/* Reset is an action, not a status filter. */
+.real-statuses .real-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#FFFFFF;border:1px solid #FF5C1A;color:#C4420B;font-weight:600;white-space:nowrap}.real-statuses .real-reset:hover{background:#FFF0E8}.real-statuses .real-reset:focus-visible{outline:2px solid #C4420B;outline-offset:2px}.real-statuses .real-reset svg{flex:none}
