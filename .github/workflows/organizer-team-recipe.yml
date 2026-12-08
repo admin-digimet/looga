@@ -45,6 +45,8 @@ jobs:
         run: node --test tests/team-invitation-preview.cjs
       - name: T02.19 Scan authorization and reconciliation simulation
         run: node --test tests/team-scan-preview.cjs
+      - name: T02.20 asynchronous integration contracts (synthetic only)
+        run: node --test tests/team-integration-preview.cjs
       - name: Type-check
         run: npx --no-install tsc --noEmit --incremental false
       - name: Install isolated Chromium tools
@@ -89,6 +91,7 @@ jobs:
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-browser.cjs
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-invitation-browser.cjs
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-scan-browser.cjs
+              NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-integration-browser.cjs
             fi
             echo "PASS $label HTTP $code"
             kill -- -"$pid" 2>/dev/null || true

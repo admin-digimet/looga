@@ -181,3 +181,7 @@
 .team-preview .tp-scan-invalid, .team-preview .tp-scan-denied {background:#fce8e8;color:#991b1b;border-color:#db9c9c;}
 .team-preview .tp-scan-provisional {background:#eaf0ff;color:#1e40af;border-color:#a9baf0;}
 @media (min-width:900px) {.team-preview .tp-scan-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}}
+
+/* T02.20 integration preview only. */
+.team-preview .tp-int-skeleton {height:36px;background:#eee9e1;border-radius:8px;}
+.team-preview .tp-card code {overflow-wrap:anywhere;}

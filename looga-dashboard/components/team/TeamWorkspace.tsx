@@ -13,6 +13,8 @@ import ActivityWorkspace,{stamp} from './ActivityWorkspace'
 import AssignmentWorkspace from './AssignmentWorkspace'
 import InvitationPreview from './InvitationPreview'
 import ScanPreview from './ScanPreview'
+import IntegrationPreview from './IntegrationPreview'
+import AgentIdentity from './AgentIdentity'
 type Panel='invite'|'filters'|'menu'|'edit'|'assign'|'remove'|'status'|'invitation'|null
 const periods:Period[]=['7','30','90','all']
 const sortOptions=[['recent','Plus récents'],['old','Plus anciens'],['az','Nom A–Z'],['za','Nom Z–A'],['scansDesc','Plus de scans'],['scansAsc','Moins de scans'],['events','Plus d’affectations'],['last','Dernière activité']]
@@ -25,6 +27,7 @@ export default function TeamWorkspace(){
  const [target,setTarget]=useState(''),[eventId,setEventId]=useState(''),[first,setFirst]=useState(''),[last,setLast]=useState(''),[email,setEmail]=useState(''),[step,setStep]=useState(1),[picked,setPicked]=useState<string[]>([]),[ack,setAck]=useState(false),[reason,setReason]=useState(''),[notice,setNotice]=useState<{ok:boolean;text:string}|null>(null),[formError,setFormError]=useState(''),[inviteHistory,setInviteHistory]=useState(false),[assignedOnly,setAssignedOnly]=useState(false),[ready,setReady]=useState(false)
  const [invitationDemo,setInvitationDemo]=useState(false)
  const [scanDemo,setScanDemo]=useState(false)
+ const [integrationDemo,setIntegrationDemo]=useState(false)
  const [offline,setOffline]=useState(0),[session,setSession]=useState(true)
  useEffect(()=>{const sync=()=>{const n=readNavigation(location.search);setTab(n.tab);setDetail(n.id);setDetailTab(n.detailTab)};sync();setReady(true);window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync)},[])
  useEffect(()=>{if(!ready)return;const p=new URLSearchParams(location.search);p.set('tab',tab);if(detail){p.set('agent',detail);p.set('detailTab',detailTab)}else{p.delete('agent');p.delete('detailTab')}history.replaceState(null,'','?'+p.toString())},[ready,tab,detail,detailTab])
@@ -47,7 +50,8 @@ export default function TeamWorkspace(){
  const warnings=eventId?fresh.map(id=>({id,...conflicts(state,id,eventId)})).filter(c=>c.unknown||c.overlap.length):[]
  const statusWarning=selected?selected.active?state.assignments.filter(a=>a.agent===selected.id&&effective(state,a)&&(event(state,a.event)?.status==='live'||coverage(state,a.event)===1)).map(a=>event(state,a.event)?.title||a.event):picked.filter(id=>{const c=conflicts(state,selected.id,id,picked);return c.unknown||c.overlap.length}).map(id=>event(state,id)?.title||id):[]
  const formValid=validIdentity(first,last)&&validEmail(email)
- const renderAgent=(a:Agent)=>{const last=allLogs.find(l=>l.agent===a.id);return <article className="tp-card tp-agent" key={a.id} data-agent={a.id}><div className="tp-row"><span className="tp-avatar" aria-hidden="true">{a.first[0]}{a.last[0]}</span><div className="tp-grow"><button className="tp-link" onClick={()=>openDetail(a.id)}>{name(a)}</button><small>Agent de contrôle</small><span className={a.active?'tp-status tp-active':'tp-status'}>{a.active?'Actif':'Inactif'}</span></div><button className="tp-icon" aria-label={'Actions '+name(a)} onClick={()=>{setTarget(a.id);setPanel('menu')}}>⋯</button></div><div className="tp-agent-metrics"><div><small>Événements affectés</small><strong>{current(state,a.id).length}</strong></div><div><small>Scans</small><strong>{state.scenario==='ET16'?'—':logs.filter(l=>l.agent===a.id).length}</strong></div></div><small>{state.scenario==='ET16'?'Dernier scan : indisponible':last?'Dernier scan : '+stamp(last.at):'Aucun scan enregistré'}</small></article>}
+ const renderAgent=(a:Agent)=>{const last=allLogs.find(l=>l.agent===a.id);return <article className="tp-card tp-agent" key={a.id} data-agent={a.id}><div className="tp-row"><span className="tp-avatar" aria-hidden="true">{a.first[0]}{a.last[0]}</span><div className="tp-grow"><AgentIdentity displayName={name(a)} active={a.active} onOpen={()=>openDetail(a.id)}/></div><button className="tp-icon" aria-label={'Actions '+name(a)} onClick={()=>{setTarget(a.id);setPanel('menu')}}>⋯</button></div><div className="tp-agent-metrics"><div><small>Événements affectés</small><strong>{current(state,a.id).length}</strong></div><div><small>Scans</small><strong>{state.scenario==='ET16'?'—':logs.filter(l=>l.agent===a.id).length}</strong></div></div><small>{state.scenario==='ET16'?'Dernier scan : indisponible':last?'Dernier scan : '+stamp(last.at):'Aucun scan enregistré'}</small></article>}
+ if(integrationDemo)return <IntegrationPreview onBack={()=>setIntegrationDemo(false)}/>
  if(scanDemo)return <ScanPreview onBack={()=>setScanDemo(false)}/>
  if(invitationDemo)return <InvitationPreview onBack={()=>setInvitationDemo(false)}/>
  return <main className="team-preview" aria-labelledby="team-preview-title">
@@ -56,6 +60,7 @@ export default function TeamWorkspace(){
  <h1 id="team-preview-title" className={p?'tp-visually-hidden':''}>Mon équipe</h1>
  {!blocking(state)&&!detail&&<button type="button" className="tp-button" disabled={disabled} onClick={()=>setInvitationDemo(true)}>Parcours invitation et activation</button>}
  {!blocking(state)&&!detail&&<button type="button" className="tp-button" disabled={disabled} onClick={()=>setScanDemo(true)}>Parcours autorisations et synchronisation Scan</button>}
+ {!blocking(state)&&!detail&&<button type="button" className="tp-button" disabled={disabled} onClick={()=>setIntegrationDemo(true)}>Préparation de l’intégration définitive</button>}
  <TeamState state={state} retry={()=>scenario('normal')}/>
  {!blocking(state)&&<>
  {!detail?<><div className="tp-header"><div><p className="team-preview-kicker">GESTION OPÉRATIONNELLE</p><p>Gérez vos agents, leurs affectations et leur activité de contrôle.</p><small>▣ Compatible avec Looga Scan</small></div><button className="tp-button tp-primary" disabled={disabled} onClick={startInvite}>+ Ajouter un agent</button></div>

@@ -61,3 +61,6 @@ T02.17 validé documentaire sur 4046cf54b1c1856433fb2e25d6e153302764e984 (77/77 
 
 ## T02.19 — Scan isolé
 T02.18.01–10 validés sur 7c6e31fafa1b21cfc21c9b3b0ee6a8a3f2054c2c (87/87 tests, HTTP/Chromium, trois builds et Vercel 3/3). T02.18.11–12 restent bloqués. Voir [T02.19](T02.19-SCAN.md). T02.19.01–13 simulation locale dans /team-preview, tests essentiels ; .14–16 bloqués, RT02/RT10 ouvertes. Pas de changement réel ni performance. CI du nouveau SHA à confirmer.
+
+## T02.20 — Préparation de l'intégration
+T02.19.01–13 validés sur fdf7d05231e628f5d1a23a8df13b832386df5b64 : 105/105, Chromium, trois builds et Vercel 3/3. .14–16 bloqués. Voir [T02.20](T02.20-INTEGRATION.md). .01–10 préparation isolée ; .11 documentaire partielle ; .12–15 bloqués. Nouveau fournisseur asynchrone fictif, aucun raccordement réel. CI à confirmer. Toutes réserves maintenues.
