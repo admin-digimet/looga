@@ -1,0 +1,32 @@
+'use client'
+import {useState,useMemo} from 'react'
+import type {State,Period,Result} from '@/lib/team/contracts'
+import {scansFor,statistics,name,agent,event} from '@/lib/team/selectors'
+import {DAY} from '@/lib/team/fixtures'
+const format=(n:number)=>n.toLocaleString('fr-FR')
+export const stamp=(n:number)=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Abidjan'}).format(n)
+const results:Record<Result,string>={valid:'Validé',duplicate:'Doublon',invalid:'Invalide'}
+export default function ActivityWorkspace({state,period,id,compact=false,onMore}:{state:State;period:Period;id?:string;compact?:boolean;onMore?:()=>void}){
+ const [who,setWho]=useState('all'),[ev,setEv]=useState('all'),[result,setResult]=useState('all'),[page,setPage]=useState(1),[expanded,setExpanded]=useState<string|null>(null)
+ const logs=useMemo(()=>scansFor(state,period,id||who,ev),[state,period,id,who,ev])
+ const stats=statistics(logs),journal=logs.filter(l=>result==='all'||l.result===result),pages=Math.max(1,Math.ceil(journal.length/20)),current=Math.min(page,pages)
+ const change=()=>{setPage(1);setExpanded(null)}
+ if(state.scenario==='ET16')return <section className="tp-card"><h2>Statistiques indisponibles</h2><p>— · Impossible de récupérer les scans.</p></section>
+ const days=period==='all'?Math.max(7,Math.ceil((state.now-(logs[logs.length-1]?.at||state.now))/DAY)+1):Number(period)
+ const buckets=Array.from({length:7},(_,i)=>{const lo=state.now-days*DAY+i*days*DAY/7,hi=state.now-days*DAY+(i+1)*days*DAY/7;return statistics(logs.filter(l=>l.at>lo&&l.at<=hi))})
+ const max=Math.max(1,...buckets.map(b=>b.total))
+ const agents=state.agents.filter(a=>a.org===state.org).map(a=>({label:name(a),n:logs.filter(l=>l.agent===a.id).length})).sort((a,b)=>b.n-a.n)
+ const events=state.events.filter(e=>e.org===state.org).map(e=>({label:e.title,n:logs.filter(l=>l.event===e.id).length})).filter(e=>e.n>0).sort((a,b)=>b.n-a.n)
+ return <section className="tp-stack" aria-label="Activité de contrôle">
+  <h2>{id?'Activité individuelle':'Activité de contrôle'}</h2>
+  {!compact&&<div className="tp-controls">{!id&&<label>Agent<select value={who} onChange={e=>{setWho(e.target.value);change()}}><option value="all">Tous les agents</option>{state.agents.filter(a=>a.org===state.org).map(a=><option key={a.id} value={a.id}>{name(a)}</option>)}</select></label>}<label>Événement<select value={ev} onChange={e=>{setEv(e.target.value);change()}}><option value="all">Tous les événements</option>{state.events.filter(e=>e.org===state.org).map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select></label></div>}
+  <div className="tp-kpis">{[['Total scans',stats.total],['Valides',stats.valid],['Doublons',stats.duplicate],['Invalides',stats.invalid]].map(([label,n],i)=><div className="tp-card" key={label}><span className="tp-muted">{label}</span><strong className={'tp-number tp-result-'+i}>{format(Number(n))}</strong></div>)}</div>
+  <div className="tp-card"><h3>Répartition des résultats</h3><strong className="tp-number tp-result-1">{stats.rate===null?'—':(100*stats.rate).toFixed(1).replace('.',',')+' %'}</strong><p>{stats.refused} scans refusés · scans distincts des admissions</p><div className="tp-bar" aria-label="Répartition des scans">{[stats.valid,stats.duplicate,stats.invalid].map((n,i)=><i key={i} style={{width:(stats.total?100*n/stats.total:0)+'%',background:['#166534','#b45309','#b91c1c'][i]}}/>)}</div><p className="tp-muted">Valides : {stats.valid} · Doublons : {stats.duplicate} · Invalides : {stats.invalid}</p></div>
+  {!compact&&<div className="tp-chart-grid"><div className="tp-card"><h3>Évolution des scans</h3><svg className="tp-chart" viewBox="0 0 280 130" role="img" aria-label="Évolution des scans valides et refusés par intervalle">{[25,50,75,100].map(y=><line key={y} x1="4" x2="276" y1={y} y2={y} stroke="#ddd7cc" strokeDasharray="3 3"/>)}{buckets.map((b,i)=><g key={i}><rect x={10+i*38} y={110-b.valid/max*95} width="24" height={b.valid/max*95} fill="#166534"/><rect x={10+i*38} y={110-b.total/max*95} width="24" height={b.refused/max*95} fill="#b45309"/><text x={22+i*38} y="124" textAnchor="middle" fontSize="9">{b.total}</text></g>)}</svg><p className="tp-muted">Du début à la fin de période · verts valides, orange refusés</p></div>{!id&&<div className="tp-card"><h3>Activité par agent</h3>{agents.map(a=><div key={a.label}><div className="tp-row"><span>{a.label}</span><strong>{a.n}</strong></div><div className="tp-bar"><i style={{width:100*a.n/Math.max(1,...agents.map(a=>a.n))+'%'}}/></div></div>)}</div>}<div className="tp-card"><h3>Activité par événement</h3>{events.length?events.map(e=><div key={e.label}><div className="tp-row"><span>{e.label}</span><strong>{e.n}</strong></div><div className="tp-bar"><i style={{width:100*e.n/Math.max(1,stats.total)+'%'}}/></div></div>):<p>Aucun scan enregistré.</p>}</div></div>}
+  <div className="tp-card"><h3>{compact?'Activité récente':'Journal des scans'}</h3>{!compact&&<label>Résultat<select value={result} onChange={e=>{setResult(e.target.value);change()}}><option value="all">Tous les résultats</option><option value="valid">Valides</option><option value="duplicate">Doublons</option><option value="invalid">Invalides</option></select></label>}
+  <p className="tp-muted">{journal.length} opération(s) · lecture seule</p>
+  {journal.slice(compact?0:(current-1)*20,compact?3:current*20).map(l=><div className="tp-log" key={l.id}><button className="tp-log-button" aria-expanded={expanded===l.id} onClick={()=>setExpanded(expanded===l.id?null:l.id)}><span><strong>{agent(state,l.agent)?name(agent(state,l.agent)!):'Agent historique'}</strong><small>{event(state,l.event)?.title||'Événement historique'} · {stamp(l.at)}</small></span><span className={'tp-result-'+(l.result==='valid'?1:l.result==='duplicate'?2:3)}>{results[l.result]}</span><span>⌄</span></button>{expanded===l.id&&<div className="tp-note">Opération : {l.id}<br/>Billet : {l.reference||'Non identifié'}<br/>Résultat : {results[l.result]} · GMT</div>}</div>)}
+  {!journal.length&&<p>Aucun scan correspondant.</p>}
+  {compact?<button className="tp-button" onClick={onMore}>Consulter toute l’activité</button>:<div className="tp-row"><button className="tp-button" disabled={current<=1} onClick={()=>{setPage(current-1);setExpanded(null)}}>Précédent</button><span>Page {current}/{pages}</span><button className="tp-button" disabled={current>=pages} onClick={()=>{setPage(current+1);setExpanded(null)}}>Suivant</button></div>}</div>
+ </section>
+}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { canViewTeamPreview } from '@/lib/team/preview-access'
+import TeamWorkspace from '@/components/team/TeamWorkspace'
 import './team.css'
 
 export const dynamic = 'force-dynamic'
@@ -24,18 +25,5 @@ export default async function TeamPreviewPage() {
     vercelEnv: process.env.VERCEL_ENV,
   }, hostname, host)) notFound()
 
-  return (
-    <main className="team-preview" aria-labelledby="team-preview-title">
-      <header className="team-preview-brand">
-        <p className="team-preview-logo">looga<span>.</span> <small>ORGANIZER</small></p>
-        <p className="team-preview-label">MODE DÉMONSTRATION LOCAL · T02.01</p>
-      </header>
-      <section className="team-preview-panel">
-        <p className="team-preview-kicker">GESTION OPÉRATIONNELLE</p>
-        <h1 id="team-preview-title">Mon équipe</h1>
-        <p>Gérez vos agents, leurs affectations et leur activité de contrôle.</p>
-        <p className="team-preview-note">Fondations techniques uniquement. Aucune donnée réelle, aucune opération métier.</p>
-      </section>
-    </main>
-  )
+  return <TeamWorkspace />
 }
