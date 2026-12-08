@@ -7,7 +7,7 @@ export type Operation={id:string;scope:Scope;ticket:string;quantity:number;at:nu
 export type Receipt={op:Operation;reply:Reply;origin:'online'|'offline';at:number}
 export type Pending={op:Operation;status:'pending'|'retry'|'confirmed'|'rejected';reply?:Reply}
 export type Grant={scope:Scope;issued:number;expires:number;version:number;sessionUntil:number;cache:Ticket[]}
-export type State={now:number;scope:Scope;online:boolean;session:boolean;sessionUntil:number;active:boolean;assigned:boolean;eligible:boolean;orgAllowed:boolean;durable:boolean;cacheValid:boolean;clockValid:boolean;version:number;serial:number;tickets:Ticket[];grant:Grant|null;queue:Pending[];receipts:Receipt[];last:Reply|null;log:{action:string;at:number;id?:string}[]}
+export type State={now:number;scope:Scope;online:boolean;session:boolean;sessionUntil:number;active:boolean;assigned:boolean;eligible:boolean;orgAllowed:boolean;durable:boolean;cacheValid:boolean;clockValid:boolean;version:number;serial:number;tickets:Ticket[];grant:Grant|null;issuedGrants:Omit<Grant,'cache'>[];queue:Pending[];receipts:Receipt[];last:Reply|null;log:{action:string;at:number;id?:string}[]}
 export type Action=
  |{type:'flag';key:'online'|'session'|'active'|'assigned'|'eligible'|'orgAllowed'|'durable'|'cacheValid'|'clockValid';value:boolean}
  |{type:'advance';minutes:number}
@@ -28,7 +28,7 @@ export const initial=():State=>({now:Date.UTC(2026,11,8,20),scope:{...scopeA},on
  {id:'B-006',event:'event-demo',status:'expired',capacity:1,admitted:0},
  {id:'B-007',event:'event-foreign',status:'valid',capacity:1,admitted:0},
  {id:'B-008',event:'event-demo',status:'valid',capacity:0,admitted:0}
-],grant:null,queue:[],receipts:[],last:null,log:[]})
+],grant:null,issuedGrants:[],queue:[],receipts:[],last:null,log:[]})
 const same=(a:Scope,b:Scope)=>a.org===b.org&&a.agent===b.agent&&a.event===b.event&&a.device===b.device
 const reply=(result:Result,message:string,quantity=0):Reply=>({result,message,quantity})
 const show=(s:State,r:Reply)=>({...s,last:r})
@@ -54,14 +54,14 @@ export function commitOperation(s:State,op:Operation,origin:'online'|'offline',f
  if(!s.online)return show(s,reply('error','Serveur indisponible.'))
  if(!same(op.scope,s.scope))return show(s,reply('denied','Opération inaccessible.'))
  const prior=s.receipts.find(r=>r.op.id===op.id)
- if(prior){if(!matches(prior.op,op))return show(audit(s,'id_conflict',op.id),reply('denied','Identifiant d’opération contradictoire.'));return show(s,prior.reply)}
+ if(prior){if(!authorized(s,op.scope))return show(s,reply('denied','Autorisation de reprise refusée.'));if(!matches(prior.op,op))return show(audit(s,'id_conflict',op.id),reply('denied','Identifiant d’opération contradictoire.'));return show(s,prior.reply)}
  const permitted=authorized(s,op.scope)
  if(!permitted&&origin==='online')return show(audit(s,'denied',op.id),reply('denied','Autorisation refusée.'))
  // A previously queued operation is evaluated with current authorization.
  // Rejection is durable, not silently discarded. A scope mismatch never reveals receipts.
  if(origin==='offline'&&(!s.session||s.now>=s.sessionUntil))return show(s,reply('error','Session requise pour la réconciliation.'))
  let r=permitted?decision(s.tickets.find(t=>t.id===op.ticket&&t.event===op.scope.event),op.quantity):reply('denied','Droits révoqués : opération à réconcilier.')
- if(origin==='offline'&&op.grantVersion!==s.version)r=reply('denied','Autorisation modifiée : opération à réconcilier.')
+ if(origin==='offline'&&(!s.issuedGrants.some(g=>same(g.scope,op.scope)&&g.version===op.grantVersion&&op.at>=g.issued&&op.at<g.expires&&op.at<g.sessionUntil)||op.grantVersion!==s.version))r=reply('denied','Autorisation modifiée : opération à réconcilier.')
  if(fault||r.result==='error')return show(s,reply('error','Transaction non confirmée ; réessayer.'))
  const tickets=r.result==='valid'?consume(s.tickets,op.ticket,op.scope.event,r.quantity):s.tickets
  return show(audit({...s,tickets,receipts:[...s.receipts,{op,reply:r,origin,at:s.now}]},'receipt',op.id),r)
@@ -70,7 +70,7 @@ const visibleQueue=(s:State)=>s.queue.filter(q=>same(q.op.scope,s.scope))
 export function metrics(s:State){
  const receipts=s.receipts.filter(r=>r.op.scope.org===s.scope.org&&r.op.scope.agent===s.scope.agent&&r.op.scope.event===s.scope.event)
  const q=visibleQueue(s)
- return {confirmed:receipts.filter(r=>['valid','duplicate','invalid'].includes(r.reply.result)).length,admissions:receipts.reduce((n,r)=>n+r.reply.quantity,0),duplicates:receipts.filter(r=>r.reply.result==='duplicate').length,rejected:q.filter(x=>x.status==='rejected').length,pending:q.filter(x=>x.status==='pending'||x.status==='retry').length,organizerPending:s.online?null:null,unattributed:0}
+ return {confirmed:receipts.filter(r=>['valid','duplicate','invalid'].includes(r.reply.result)).length,admissions:receipts.reduce((n,r)=>n+r.reply.quantity,0),duplicates:receipts.filter(r=>r.reply.result==='duplicate').length,rejected:q.filter(x=>x.status==='rejected').length,pending:q.filter(x=>x.status==='pending'||x.status==='retry').length,organizerPending:null,unattributed:0}
 }
 export function transition(s:State,a:Action):State{
  if(a.type==='flag'){
@@ -88,7 +88,8 @@ export function transition(s:State,a:Action):State{
  }
  if(a.type==='grant'){
   if(!s.online||!authorized(s)||!s.durable||!s.cacheValid||!s.clockValid)return show(s,reply('denied','Autorisation temporaire indisponible.'))
-  return show({...s,grant:{scope:{...s.scope},issued:s.now,expires:Math.min(s.now+TTL,s.sessionUntil),sessionUntil:s.sessionUntil,version:s.version,cache:s.tickets.filter(t=>t.event===s.scope.event).map(t=>({...t}))}},reply('valid','Autorisation de démonstration renouvelée.'))
+  const issued={scope:{...s.scope},issued:s.now,expires:Math.min(s.now+TTL,s.sessionUntil),sessionUntil:s.sessionUntil,version:s.version}
+  return {...s,grant:{...issued,cache:s.tickets.filter(t=>t.event===s.scope.event).map(t=>({...t}))},issuedGrants:[...s.issuedGrants,issued],last:null}
  }
  if(a.type==='scan'){
   const op:Operation={id:'DEMO-'+s.serial,scope:{...s.scope},ticket:a.ticket,quantity:a.quantity,at:s.now,grantVersion:s.online?null:s.grant?.version??null}
@@ -114,7 +115,7 @@ export function transition(s:State,a:Action):State{
   for(const q of candidates.slice(0,limit)){
    next=commitOperation(next,q.op,q.op.grantVersion===null?'online':'offline',a.type==='sync'&&!!a.fault)
    const receipt=next.receipts.find(r=>r.op.id===q.op.id&&matches(r.op,q.op))
-   const acknowledged=!!receipt&&next.last?.result!=='error'
+   const acknowledged=!!receipt&&next.last===receipt.reply
    const status:Pending['status']=!acknowledged?'retry':receipt.reply.result==='valid'||receipt.reply.result==='duplicate'||receipt.reply.result==='invalid'?'confirmed':'rejected'
    next={...next,queue:next.queue.map(x=>x.op.id===q.op.id?{...x,status,reply:acknowledged?receipt.reply:undefined}:x)}
   }
