@@ -34,3 +34,31 @@
 .pro-settings .preferences-cross,.pro-account .preferences-cross{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px;background:white;border:1px solid #e4e1dc;border-radius:12px;color:#a9380b;font-weight:700;text-decoration:none;min-height:44px}
 .pro-settings :is(button,select,a):focus-visible,.pro-account :is(button,select,a):focus-visible{outline:2px solid #a9380b;outline-offset:2px}
 @media(max-width:900px){.pro-settings .preferences-layout,.pro-account .preferences-layout{grid-template-columns:minmax(0,1fr)}.pro-settings .preferences-desktop,.pro-account .preferences-desktop{display:none}.pro-settings .preferences-mobile,.pro-account .preferences-mobile{display:grid;gap:4px}.pro-settings .settings-identity,.pro-account .account-identity{padding:16px}.pro-settings .preferences-completion-head strong{font-size:20px}}
+
+/* CV01–CV24: higher scoped specificity prevents account.css load order overrides. */
+.pro-account.pro-account,.pro-settings.pro-settings{max-width:1120px}
+.pro-settings.pro-settings .settings-identity,.pro-account.pro-account .account-identity{display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:16px 20px;gap:12px}
+.pro-settings .settings-logo,.pro-account .account-avatar{width:64px;height:64px}
+.pro-settings .preferences-header-action,.pro-account .preferences-header-action{margin-left:auto;flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;padding:8px;border:1px solid #666;border-radius:9px;background:transparent;color:white;cursor:pointer}
+.pro-settings .preferences-header-action:disabled,.pro-account .preferences-header-action:disabled{color:#a8a29e;cursor:not-allowed}
+.pro-settings .preferences-layout,.pro-account .preferences-layout{grid-template-columns:240px minmax(0,1fr)}
+.pro-settings .preferences-desktop button,.pro-account .preferences-desktop button{display:flex;align-items:center;gap:9px}
+.preferences-desktop svg,.preferences-cross svg,.preferences-edit svg{flex:none}
+.pro-settings .preferences-completion{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:14px;padding:16px}
+.pro-settings .preferences-progress{height:auto;width:96px;background:transparent;overflow:visible;border-radius:0}
+.pro-settings .preferences-progress svg{display:block;width:100%;height:auto}
+.pro-settings .preferences-completion-content{min-width:0;display:grid;gap:6px}
+.pro-settings .preferences-chips button{border:0;background:#f4f3ef;color:#57534e;font-weight:600;padding:6px 9px;font-size:12px}
+.pro-settings .preferences-chips button[data-state=complete]{background:#ecfdf5;color:#166534}
+.pro-settings .preferences-chips button[data-state=missing]{background:#fff0e8;color:#9a3412}
+.pro-settings .preferences-complete-action{justify-self:start;font-size:13px;padding:8px 12px}
+.pro-settings .preferences-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pro-settings .preferences-edit{display:flex;align-items:center;gap:6px;color:#a9380b;padding:8px 12px}
+.pro-settings .settings-panel,.pro-account.pro-account .account-panel{gap:8px;padding:16px}
+.pro-settings .settings-panel dl>div,.pro-account.pro-account .account-panel dl>div{padding:8px 0}
+.pro-settings .preferences-cross,.pro-account .preferences-cross{justify-content:flex-start;padding:12px;gap:12px;color:#a9380b}
+.preferences-cross-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:#fff0e8;flex:none}
+.preferences-cross-copy{flex:1;min-width:0;display:grid;gap:3px;color:#191919}
+.preferences-cross-copy small{font-size:12px;font-weight:400;color:#57534e}
+@media(max-width:900px){.pro-settings .preferences-layout,.pro-account .preferences-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.pro-settings.pro-settings .settings-identity,.pro-account.pro-account .account-identity{padding:12px;gap:10px}.pro-settings .preferences-completion{grid-template-columns:70px minmax(0,1fr);padding:12px;gap:8px;align-items:start}.pro-settings .preferences-progress{width:70px}.pro-settings .preferences-chips{gap:4px}.pro-settings .preferences-chips button{font-size:11px;text-align:left;max-width:100%}.pro-settings .settings-logo,.pro-account .account-avatar{width:52px;height:52px}.pro-settings .settings-panel,.pro-account.pro-account .account-panel{padding:12px}}

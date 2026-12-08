@@ -22,7 +22,7 @@ async function main(){
   await eventLink.hover()
   assert.equal(await eventLink.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 92, 26)')
   assert.ok(await eventLink.evaluate(el=>el.getBoundingClientRect().height>=44))
-  for(const [label,href] of [['Vue d’ensemble','/'],['Événements','/events'],['Mon équipe','/team'],['Mon portefeuille','/payouts'],['Paramètres','/settings']]){
+  for(const [label,href] of [['Vue d’ensemble','/'],['Événements','/events'],['Mon équipe','/team'],['Mon portefeuille','/payouts']]){
    const link=nav.getByRole('link',{name:label,exact:true})
    assert.equal(await link.getAttribute('href'),href)
    assert.equal(await link.getAttribute('aria-current'),href==='/events'?'page':null)
@@ -255,9 +255,9 @@ async function main(){
  assert.equal(await page.locator('.pro-account').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
  await page.screenshot({path:path.join(out,width+'-account.png'),fullPage:true})
  if(width<768)await mobile.click()
- const personal=rail.getByRole('group',{name:'Compte personnel'})
+ const personal=rail.getByRole('group',{name:'Compte et organisation'})
  const accountLink=personal.getByRole('link',{name:'Mon compte',exact:true})
- const settingsLink=nav.getByRole('link',{name:'Paramètres',exact:true})
+ const settingsLink=personal.getByRole('link',{name:'Paramètres',exact:true})
  assert.equal(await accountLink.getAttribute('aria-current'),'page')
  assert.equal(await settingsLink.getAttribute('aria-current'),null)
  // Check real hover and pointer exit, not just aria-current.
