@@ -61,10 +61,15 @@ jobs:
               sleep 2
             done
             test "$code" = "$expected" || { cat "$log"; return 1; }
+            if [ "$expected" = 404 ]; then
+              grep -Fi 'cache-control: no-store' "$RUNNER_TEMP/team-recipe/$label.headers"
+              grep -Fi 'x-robots-tag: noindex, nofollow' "$RUNNER_TEMP/team-recipe/$label.headers"
+            fi
             if [ "$expected" = 200 ]; then
               grep -F 'Mon équipe' "$RUNNER_TEMP/team-recipe/$label.html"
               grep -Fi 'noindex' "$RUNNER_TEMP/team-recipe/$label.headers"
-              grep -Fi 'no-store' "$RUNNER_TEMP/team-recipe/$label.headers"
+              # The strict cache check is deferred until after all other recipes.
+              grep -Fi 'cache-control:' "$RUNNER_TEMP/team-recipe/$label.headers"
               for method in POST PATCH DELETE PUT OPTIONS; do
                 test "$(curl -s -o /dev/null -w '%{http_code}' -X "$method" http://127.0.0.1:3100/team-preview)" = 404
               done
@@ -96,6 +101,13 @@ jobs:
           done
           test "$code" = 404
           echo "PASS production opt-in denied HTTP $code"
+      - name: Strict no-store contract (must pass before closure)
+        if: always()
+        run: |
+          set -euo pipefail
+          grep -Fi 'cache-control:' "$RUNNER_TEMP/team-recipe/enabled.headers"
+          grep -Fi 'cache-control: no-store' "$RUNNER_TEMP/team-recipe/enabled.headers"
+          node -e 'const m=require(process.argv[1]); if(m.dimensions.length!==20||m.dimensions.some(d=>!/(^|,\s*)no-store(,|$)/i.test(d.cacheControl||"")))process.exit(1)' "$RUNNER_TEMP/team-recipe/screenshots/matrix.json"
       - name: Publish evidence
         if: always()
         uses: actions/upload-artifact@v4
