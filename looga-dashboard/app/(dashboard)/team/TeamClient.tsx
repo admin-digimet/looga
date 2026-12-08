@@ -35,9 +35,9 @@ function AddScannerModal({ onClose, onSuccess }: { onClose: () => void; onSucces
   }
 
   return (
-    <dialog className="modal modal-open">
-      <div className="modal-box">
-        <h3 className="font-heading font-bold text-lg mb-4">Ajouter un scanner</h3>
+    <dialog className="modal modal-open lt-modal" aria-labelledby="lt-modal-title">
+      <div className="modal-box lt-modal-box">
+        <h3 id="lt-modal-title" className="font-heading font-bold text-lg mb-4">Ajouter un agent</h3><p className="lt-muted">Crée un compte de contrôle pour Looga Scan.</p>
 
         {error && (
           <div className="alert alert-error text-sm mb-4">
@@ -90,7 +90,7 @@ function AddScannerModal({ onClose, onSuccess }: { onClose: () => void; onSucces
             <button type="button" className="btn btn-ghost" onClick={onClose}>
               Annuler
             </button>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
+            <button type="submit" className="btn btn-primary lt-primary" disabled={loading}>
               {loading ? <span className="loading loading-spinner loading-sm" /> : 'Créer le compte'}
             </button>
           </div>
@@ -108,6 +108,8 @@ export default function TeamClient() {
   const [toggleError, setToggleError] = useState<string | null>(null)
   const [toggling, setToggling] = useState<string | null>(null)
   const [page, setPage] = useState(1)
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState<'all' | 'active' | 'inactive'>('all')
 
   const fetchStaff = useCallback(async () => {
     setLoading(true)
@@ -141,135 +143,42 @@ export default function TeamClient() {
     }
   }
 
+
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  const activeCount = staff.filter(member => member.is_active).length
+  const filtered = staff.filter(member => normalize(member.name).includes(normalize(query)) && (status === 'all' || member.is_active === (status === 'active')))
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const rows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const reset = () => { setQuery(''); setStatus('all'); setPage(1) }
   return (
-    <div className="p-8 flex flex-col gap-6">
-      {toggleError && (
-        <div className="alert alert-error text-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-          </svg>
-          {toggleError}
-          <button className="btn btn-ghost btn-xs ml-auto" onClick={() => setToggleError(null)}>✕</button>
-        </div>
-      )}
-      <div className="flex justify-end">
-        <button className="btn btn-primary gap-2" onClick={() => setShowModal(true)}>
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          Ajouter un scanner
-        </button>
+    <section className="live-team" aria-label="Gestion de Mon équipe">
+      <div className="lt-hero">
+        <div><span>LOOGA PRO</span><h2>Mon équipe</h2><p>Gère tes agents et leurs accès à Looga Scan.</p></div>
+        <button className="lt-primary" type="button" onClick={() => setShowModal(true)}>+ Ajouter un agent</button>
       </div>
-
-      {loading ? (
-        <div className="card bg-base-200 border border-base-300 overflow-hidden animate-pulse">
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  {['Scanner', 'Date de création', 'Statut', ''].map((h, i) => (
-                    <th key={i}><div className="h-4 w-20 bg-base-300 rounded" /></th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <tr key={i}>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 bg-base-300 rounded-full" />
-                        <div className="h-4 w-32 bg-base-300 rounded" />
-                      </div>
-                    </td>
-                    <td><div className="h-4 w-24 bg-base-300 rounded" /></td>
-                    <td><div className="h-5 w-14 bg-base-300 rounded-full" /></td>
-                    <td><div className="h-6 w-16 bg-base-300 rounded" /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ) : staff.length === 0 ? (
-        <div className="card bg-base-200 border border-base-300">
-          <div className="card-body items-center text-center py-16 gap-3">
-            <div className="text-4xl">👥</div>
-            <h3 className="font-heading font-bold text-lg">Aucun scanner</h3>
-            <p className="text-base-content/60 text-sm max-w-sm">
-              Crée des comptes pour ton équipe. Ils pourront se connecter sur l&apos;app looga-scan pour valider les billets.
-            </p>
-            <button className="btn btn-primary btn-sm mt-2" onClick={() => setShowModal(true)}>
-              Ajouter un scanner
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="card bg-base-200 border border-base-300 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr className="text-xs text-base-content/60 uppercase tracking-wide">
-                  <th>Scanner</th>
-                  <th>Date de création</th>
-                  <th>Statut</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {staff.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((member) => {
-                  const initials = member.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-                  return (
-                    <tr key={member.id} className="hover">
-                      <td>
-                        <div className="flex items-center gap-3">
-                          <div className="avatar placeholder">
-                            <div className="bg-secondary/20 text-secondary rounded-full w-9">
-                              <span className="text-sm font-bold">{initials}</span>
-                            </div>
-                          </div>
-                          <Link href={`/team/${member.id}`} className="font-medium text-sm hover:text-primary transition-colors">
-                            {member.name}
-                          </Link>
-                        </div>
-                      </td>
-                      <td className="text-sm text-base-content/60">
-                        {new Date(member.created_at).toLocaleDateString('fr-FR')}
-                      </td>
-                      <td>
-                        <span className={`badge badge-sm ${member.is_active ? 'badge-success' : 'badge-ghost'}`}>
-                          {member.is_active ? 'Actif' : 'Inactif'}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="flex items-center gap-2">
-                          <Link href={`/team/${member.id}`} className="btn btn-ghost btn-xs">
-                            Voir
-                          </Link>
-                          <button
-                            className={`btn btn-xs ${member.is_active ? 'btn-error btn-outline' : 'btn-success btn-outline'}`}
-                            onClick={() => toggleActive(member.id, member.is_active)}
-                            disabled={toggling === member.id}
-                          >
-                            {toggling === member.id
-                              ? <span className="loading loading-spinner loading-xs" />
-                              : member.is_active ? 'Désactiver' : 'Activer'}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      <Pagination page={page} totalPages={Math.max(1, Math.ceil(staff.length / PAGE_SIZE))} onPageChange={setPage} />
-
-      {showModal && (
-        <AddScannerModal onClose={() => setShowModal(false)} onSuccess={fetchStaff} />
-      )}
-    </div>
+      <div className="lt-kpis" aria-label="Synthèse des comptes chargés">
+        {([['Total agents',staff.length,'Tous les comptes chargés','all'],['Agents actifs',activeCount,'Comptes actifs','active'],['Agents inactifs',staff.length-activeCount,'Comptes inactifs','inactive']] as const).map(([label,value,description,key]) => <button type="button" key={key} className="lt-card lt-kpi" aria-pressed={status===key} onClick={()=>{setStatus(key);setPage(1)}}><span>{label}</span><strong>{loading?'—':value}</strong><small>{description}</small></button>)}
+      </div>
+      {toggleError && <div role="alert" className="lt-error"><span>{toggleError}</span><button type="button" className="lt-button" aria-label="Fermer le message" onClick={()=>setToggleError(null)}>×</button></div>}
+      <section className="lt-card lt-list">
+        <div className="lt-between"><div><h3>Agents</h3><p className="lt-muted">Comptes de contrôle de ton organisation</p></div><span className="lt-muted">{loading?'Chargement…':filtered.length+' agent(s)'}</span></div>
+        <div className="lt-filters"><label><span>Rechercher un agent</span><input value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} placeholder="Nom de l’agent"/></label><label><span>Statut</span><select value={status} onChange={e=>{setStatus(e.target.value as typeof status);setPage(1)}}><option value="all">Tous</option><option value="active">Actifs</option><option value="inactive">Inactifs</option></select></label><button type="button" className="lt-reset" onClick={reset}>↶ Réinitialiser</button></div>
+        {loading ? <div role="status" className="lt-empty"><span className="loading loading-spinner" aria-hidden="true"/> Chargement de ton équipe…</div> : staff.length===0 ? <div className="lt-empty"><h3>Aucun agent</h3><p>Crée des comptes pour ton équipe afin de contrôler les billets avec Looga Scan.</p><button className="lt-primary" type="button" onClick={()=>setShowModal(true)}>Ajouter un agent</button></div> : rows.length===0 ? <div className="lt-empty"><h3>Aucun résultat</h3><button className="lt-reset" onClick={reset}>Effacer les filtres</button></div> : <div className="lt-agents">
+          <div className="lt-agent-head" aria-hidden="true"><span>Agent</span><span>Date de création</span><span>Statut</span><span>Actions</span></div>
+          {rows.map(member=>{
+            const initials=member.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)
+            return <article className="lt-agent" key={member.id}>
+              <div className="lt-person"><span className="lt-avatar" aria-hidden="true">{initials}</span><div><Link className="lt-name" href={`/team/${member.id}`}>{member.name}</Link><small>Agent de contrôle</small></div></div>
+              <div className="lt-date"><small>Créé le</small>{new Date(member.created_at).toLocaleDateString('fr-FR')}</div>
+              <span className={`lt-status ${member.is_active?'lt-active':''}`}>{member.is_active?'Actif':'Inactif'}</span>
+              <div className="lt-actions"><Link href={`/team/${member.id}`} className="lt-button" aria-label={'Voir '+member.name}>Voir</Link><button type="button" className={`lt-button ${member.is_active?'lt-danger':'lt-enable'}`} onClick={()=>toggleActive(member.id,member.is_active)} disabled={toggling===member.id}>{toggling===member.id?'En cours…':member.is_active?'Désactiver':'Activer'}</button></div>
+            </article>
+          })}
+        </div>}
+        <div className="lt-pagination"><Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage}/></div>
+      </section>
+      {showModal && <AddScannerModal onClose={() => setShowModal(false)} onSuccess={fetchStaff} />}
+    </section>
   )
 }

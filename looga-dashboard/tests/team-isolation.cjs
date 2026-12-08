@@ -110,14 +110,14 @@ test('T02.17 exact non-runtime scope and historical T02.16 evidence retained',()
  const baseline='0d0ab36eb499ed11dfe6086c2334aebb0ac4316c'
  const changed=git('diff','--name-only','--no-renames',baseline,'4046cf54b1c1856433fb2e25d6e153302764e984').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.17-CONTRATS.md","looga-dashboard/lib/team/T02.17-SQL-PROPOSITIONS.md","looga-dashboard/tests/team-contract-draft.cjs","looga-dashboard/tests/team-isolation.cjs"])
- for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+ for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(p.startsWith('app/(dashboard)/team/')?git('show','1c6a25f8a71bea4f295d8ce76609fd56016c0c15:looga-dashboard/'+p):read(p),git('show',baseline+':looga-dashboard/'+p))
 })
 
 test('T02.18 exact local preview perimeter; real APIs and gates unchanged',()=>{
  const baseline='4046cf54b1c1856433fb2e25d6e153302764e984'
  const changed=git('diff','--name-only','--no-renames',baseline,'7c6e31fafa1b21cfc21c9b3b0ee6a8a3f2054c2c').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/InvitationPreview.tsx","looga-dashboard/components/team/TeamWorkspace.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.18-INVITATIONS.md","looga-dashboard/lib/team/invitation-preview.ts","looga-dashboard/tests/team-invitation-browser.cjs","looga-dashboard/tests/team-invitation-preview.cjs","looga-dashboard/tests/team-isolation.cjs"])
- for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+ for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(p.startsWith('app/(dashboard)/team/')?git('show','1c6a25f8a71bea4f295d8ce76609fd56016c0c15:looga-dashboard/'+p):read(p),git('show',baseline+':looga-dashboard/'+p))
  for(const p of ['lib/team/invitation-preview.ts','components/team/InvitationPreview.tsx'])assert.doesNotMatch(read(p),/\bfetch\s*\(|XMLHttpRequest|@supabase|\/api\/|localStorage|sessionStorage|navigator\.sendBeacon/i)
 })
 
@@ -125,7 +125,7 @@ test('T02.19 exact local Scan preview scope; no real runtime or gate change',()=
  const baseline='7c6e31fafa1b21cfc21c9b3b0ee6a8a3f2054c2c'
  const changed=git('diff','--name-only','--no-renames',baseline,'fdf7d05231e628f5d1a23a8df13b832386df5b64').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/ScanPreview.tsx","looga-dashboard/components/team/TeamWorkspace.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.19-SCAN.md","looga-dashboard/lib/team/scan-preview.ts","looga-dashboard/tests/team-isolation.cjs","looga-dashboard/tests/team-scan-browser.cjs","looga-dashboard/tests/team-scan-preview.cjs"])
- for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','lib/team/invitation-preview.ts','components/team/InvitationPreview.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+ for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','lib/team/invitation-preview.ts','components/team/InvitationPreview.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(p.startsWith('app/(dashboard)/team/')?git('show','1c6a25f8a71bea4f295d8ce76609fd56016c0c15:looga-dashboard/'+p):read(p),git('show',baseline+':looga-dashboard/'+p))
  for(const p of ['lib/team/scan-preview.ts','components/team/ScanPreview.tsx'])assert.doesNotMatch(read(p),/\bfetch\s*\(|XMLHttpRequest|@supabase|\/api\/|localStorage|sessionStorage|navigator\.sendBeacon/i)
 })
 
@@ -133,7 +133,7 @@ test('T02.20 exact isolated integration scope; historical routes and guards unch
  const baseline='fdf7d05231e628f5d1a23a8df13b832386df5b64'
  const changed=git('diff','--name-only','--no-renames',baseline,'3593a02f7d809ef1d51ee482971866d10b416896').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/AgentIdentity.tsx","looga-dashboard/components/team/IntegrationPreview.tsx","looga-dashboard/components/team/TeamWorkspace.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.20-INTEGRATION.md","looga-dashboard/lib/team/integration-preview.ts","looga-dashboard/tests/team-integration-browser.cjs","looga-dashboard/tests/team-integration-preview.cjs","looga-dashboard/tests/team-isolation.cjs"])
- for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','lib/team/invitation-preview.ts','lib/team/scan-preview.ts','components/team/InvitationPreview.tsx','components/team/ScanPreview.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/page.tsx','app/(dashboard)/team/TeamClient.tsx','app/(dashboard)/team/[id]/page.tsx','lib/events/team-model.ts'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+ for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','lib/team/invitation-preview.ts','lib/team/scan-preview.ts','components/team/InvitationPreview.tsx','components/team/ScanPreview.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/page.tsx','app/(dashboard)/team/TeamClient.tsx','app/(dashboard)/team/[id]/page.tsx','lib/events/team-model.ts'])assert.equal(p.startsWith('app/(dashboard)/team/')?git('show','1c6a25f8a71bea4f295d8ce76609fd56016c0c15:looga-dashboard/'+p):read(p),git('show',baseline+':looga-dashboard/'+p))
  for(const p of ['lib/team/integration-preview.ts','components/team/IntegrationPreview.tsx','components/team/AgentIdentity.tsx'])assert.doesNotMatch(read(p),/\bfetch\s*\(|XMLHttpRequest|@supabase|\/api\/|localStorage|sessionStorage|navigator\.sendBeacon/i)
 })
 
@@ -145,9 +145,9 @@ test('Events reset visual follow-up preserves T02.20 and all other runtime',()=>
 
 test('T02.21 consolidated recipe and two local UI corrections only; real routes and reset preserved',()=>{
  const baseline='8f92000eeb151af34f5331697662b33def5e4114'
- const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
+ const changed=git('diff','--name-only','--no-renames',baseline,'1c6a25f8a71bea4f295d8ce76609fd56016c0c15').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/TeamPanel.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.21-RECETTE.md","looga-dashboard/tests/team-consolidated-browser.cjs","looga-dashboard/tests/team-isolation.cjs"])
- for(const p of ['proxy.ts','app/(dashboard)/events/page.tsx','app/(dashboard)/events/events-list.css','app/(dashboard)/team/page.tsx','app/(dashboard)/team/[id]/page.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','lib/team/preview-access.ts'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+ for(const p of ['proxy.ts','app/(dashboard)/events/page.tsx','app/(dashboard)/events/events-list.css','app/(dashboard)/team/page.tsx','app/(dashboard)/team/[id]/page.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','lib/team/preview-access.ts'])assert.equal(p.startsWith('app/(dashboard)/team/')?git('show','1c6a25f8a71bea4f295d8ce76609fd56016c0c15:looga-dashboard/'+p):read(p),git('show',baseline+':looga-dashboard/'+p))
 })
 
 // T02.21 changes to historical workflows are confined to exact approved file alternatives.
@@ -160,6 +160,17 @@ test('T02.21 historical workflow guards extended only by approved literal paths'
   const lines=git('show',prior+':'+p).split('\n'),i=lines.findIndex(l=>l.includes("if grep -Ev '^")),end=lines[i].indexOf("' \"$RUNNER_TEMP/")
   assert.ok(i>=0&&end>=0)
   lines[i]=lines[i].slice(0,end)+additions.map(x=>'|^'+escapeRegex(x)+'$').join('')+lines[i].slice(end)
-  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),lines.join('\n'))
+  assert.equal(git('show','1c6a25f8a71bea4f295d8ce76609fd56016c0c15:'+p),lines.join('\n'))
  }
+})
+
+test('V05 exact visual-only scope; historical server queries and client mutation handlers unchanged',()=>{
+ const baseline='1c6a25f8a71bea4f295d8ce76609fd56016c0c15',changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(dashboard)/team/TeamClient.tsx","looga-dashboard/app/(dashboard)/team/[id]/page.tsx","looga-dashboard/app/(dashboard)/team/page.tsx","looga-dashboard/app/(dashboard)/team/team-live.css","looga-dashboard/lib/team/VISUAL-INTEGRATION.md","looga-dashboard/tests/team-isolation.cjs","looga-dashboard/tests/team-visual-browser.cjs"])
+ for(const p of ['proxy.ts','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/events/page.tsx','app/(dashboard)/events/events-list.css','lib/team/preview-access.ts'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+ const p='app/(dashboard)/team/TeamClient.tsx',old=git('show',baseline+':looga-dashboard/'+p),now=read(p)
+ for(const [start,end] of [['  async function handleSubmit','  return ('],['  const fetchStaff =','  return (']]){const section=old.slice(old.indexOf(start),old.indexOf(end,old.indexOf(start)));assert.ok(now.includes(section),start+' changed')}
+ const d='app/(dashboard)/team/[id]/page.tsx',oldDetail=git('show',baseline+':looga-dashboard/'+d),newDetail=read(d);assert.ok(newDetail.includes(oldDetail.slice(oldDetail.indexOf('  const { id } = await params'),oldDetail.indexOf('  if (scansError || assignmentsError)'))))
+ for(const p of ['app/(dashboard)/team/TeamClient.tsx','app/(dashboard)/team/[id]/page.tsx'])assert.doesNotMatch(read(p),/mockProvider|InvitationPreview|ScanPreview|IntegrationPreview|team-preview/)
+ const additions=["looga-dashboard/app/(dashboard)/team/TeamClient.tsx","looga-dashboard/app/(dashboard)/team/page.tsx","looga-dashboard/app/(dashboard)/team/team-live.css","looga-dashboard/lib/team/VISUAL-INTEGRATION.md","looga-dashboard/tests/team-visual-browser.cjs"];const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){const lines=git('show',baseline+':'+p).split('\n'),i=lines.findIndex(l=>l.includes("if grep -Ev '^")),end=lines[i].indexOf("' \"$RUNNER_TEMP/");lines[i]=lines[i].slice(0,end)+additions.map(x=>'|^'+escapeRegex(x)+'$').join('')+lines[i].slice(end);assert.equal(fs.readFileSync(path.join(root,p),'utf8'),lines.join('\n'))}
 })

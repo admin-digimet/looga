@@ -10,7 +10,7 @@ on:
       - 'looga-dashboard/proxy.ts'
       - 'looga-dashboard/app/api/team/**'
       - 'looga-dashboard/app/api/events/[id]/assignments/route.ts'
-      - 'looga-dashboard/app/(dashboard)/team/[id]/page.tsx'
+      - 'looga-dashboard/app/(dashboard)/team/**'
       - '.github/workflows/organizer-team-recipe.yml'
   workflow_dispatch:
 permissions:
@@ -137,3 +137,56 @@ jobs:
         with:
           name: organizer-team-essential
           path: ${{ runner.temp }}/team-recipe
+
+  team-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+    defaults:
+      run:
+        working-directory: looga-dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Install isolated Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/team-tools" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/team-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Start existing routes in disposable CI with synthetic adapter
+        run: |
+          mv proxy.ts "$RUNNER_TEMP/visual-proxy.ts"
+          cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+          cp lib/supabase/client.ts lib/supabase/client.production-types.ts
+          cp tests/events-browser-server.txt lib/supabase/server.ts
+          cp tests/events-browser-client.txt lib/supabase/client.ts
+          node <<'NODE'
+          const fs=require('fs'),p='lib/supabase/server.ts';let s=fs.readFileSync(p,'utf8');
+          const marker="table==='events'?[...data.events]";
+          if(!s.includes(marker))throw Error('missing fixture marker');
+          s=s.replace(marker,"table==='staff_accounts'?[{id:'ci-agent-1',organizer_id:'ci-org',name:'Koffi Kouamé',is_active:true,created_at:'2026-12-01T00:00:00Z'}]:table==='event_staff_assignments'?[{staff_id:'ci-agent-1',event_id:'ci-event-1',assigned_at:'2026-12-01T00:00:00Z',events:events[0]}]:table==='events'?[...data.events]");
+          fs.writeFileSync(p,s);
+          NODE
+          npm run dev -- --webpack --hostname 127.0.0.1 --port 3101 > "$RUNNER_TEMP/team-visual.log" 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3101/team > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/team-visual.log"
+          exit 1
+      - name: Real route visual recipe with isolated responses
+        run: NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-visual" node tests/team-visual-browser.cjs
+      - name: Publish visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: team-visual
+          path: |
+            ${{ runner.temp }}/team-visual
+            ${{ runner.temp }}/team-visual.log
