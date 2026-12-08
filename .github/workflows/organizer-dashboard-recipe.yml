@@ -72,3 +72,52 @@ jobs:
             echo "Unexpected change outside dashboard scope"
             exit 1
           fi
+
+  settings-essential:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+    defaults:
+      run:
+        working-directory: looga-dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/settings-tools" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/settings-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Isolated settings functional recipe
+        run: |
+          mv proxy.ts "$RUNNER_TEMP/settings-proxy.ts"
+          cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+          cp lib/supabase/client.ts lib/supabase/client.production-types.ts
+          cp tests/events-browser-server.txt lib/supabase/server.ts
+          cp tests/events-browser-client.txt lib/supabase/client.ts
+          npm run dev -- --webpack --hostname 127.0.0.1 --port 3103 > "$RUNNER_TEMP/settings.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3103/settings > /dev/null; then
+              NODE_PATH="$RUNNER_TEMP/settings-tools/node_modules" SETTINGS_OUTPUT="$RUNNER_TEMP/settings-evidence" node tests/dashboard-settings-browser.cjs
+              exit $?
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/settings.log"
+          exit 1
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-essential
+          path: |
+            ${{ runner.temp }}/settings-evidence
+            ${{ runner.temp }}/settings.log

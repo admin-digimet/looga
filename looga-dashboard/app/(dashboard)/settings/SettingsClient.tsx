@@ -26,7 +26,7 @@ export default function SettingsClient({initialName,initialLogoUrl,organizerId}:
   useEffect(()=>{if(!file){setPreview(null);return}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file])
   function begin(){setName(saved.name);setFile(null);setError('');setSuccess(false);setRemove(false);setEditing(true)}
   function cancel(){setName(saved.name);setFile(null);setError('');setEditing(false);setRemove(false)}
-  function change(index:number){if(saving)return;if(editing&&(name!==saved.name||file)&&!window.confirm('Abandonner les modifications non enregistrées ?'))return;cancel();setSuccess(false);setActive(index)}
+  function change(index:number){if(saving||index===active)return;if(editing&&(name!==saved.name||file||remove)&&!window.confirm('Abandonner les modifications non enregistrées ?'))return;cancel();setSuccess(false);setActive(index)}
   async function save(e:React.FormEvent){
     e.preventDefault();if(saving)return
     const clean=active===0?validateOrganizationName(name):saved.name
@@ -82,6 +82,6 @@ export default function SettingsClient({initialName,initialLogoUrl,organizerId}:
       :active===4?<><dl><Detail label="Statut de vérification">Information indisponible</Detail><Detail label="Coordonnées et identité"><Unavailable/></Detail><Detail label="Justificatifs professionnels"><Unavailable/></Detail><Detail label="Condition de reversement">Statut à confirmer</Detail></dl><Notice>La vérification est requise avant le premier reversement selon les règles retenues. Aucun justificatif ne peut être transmis ici actuellement. Les contrôles financiers existants restent applicables.</Notice></>
       :<><Notice>Notifications essentielles : toujours protégées selon les règles retenues. La configuration réelle des canaux n’est pas disponible.</Notice><dl>{['Billetterie','Événements','Équipe et contrôle d’accès','Activité financière','Actualités Looga','Offres commerciales'].map(s=><Detail key={s} label={s}><Unavailable/></Detail>)}<Detail label="Langue">Français</Detail><Detail label="Fuseau horaire">Africa/Abidjan</Detail><Detail label="Format horaire">24 heures</Detail><Detail label="Devise">FCFA (XOF)</Detail><Detail label="Apparence">Warm Premium</Detail></dl><Notice>Préférences générales en consultation seule.</Notice></>}
     </section></div>
-    <Link href="/account" className="preferences-cross">Gérer mes informations personnelles <span aria-hidden="true">→</span></Link>
+    <Link href="/account" className="preferences-cross" onClick={e=>{if(saving||(editing&&(name!==saved.name||file||remove)&&!window.confirm('Abandonner les modifications non enregistrées ?')))e.preventDefault()}}>Gérer mes informations personnelles <span aria-hidden="true">→</span></Link>
   </>
 }
