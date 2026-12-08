@@ -73,7 +73,7 @@ test('actual proxy: preview gates, existing routes and auth behavior',async()=>{
 test('accelerated changes limited to team; no real providers or routes',()=>{
  const initial='1a5d472be79666093551257a4bd50e1343e80684'
  const changed=git('diff','--name-only','--no-renames',initial,'HEAD').trim().split('\n').filter(Boolean)
- const allowed=/^(?:looga-dashboard\/(?:app\/\(team-preview\)\/team-preview\/(?:page\.tsx|team\.css)|lib\/team\/[a-z-]+\.(?:ts|md)|components\/team\/[A-Za-z]+\.tsx|tests\/team-[a-z-]+\.cjs)|\.github\/workflows\/organizer-team-recipe\.yml)$/
+ const allowed=/^(?:looga-dashboard\/(?:app\/\(team-preview\)\/team-preview\/(?:page\.tsx|team\.css)|lib\/team\/(?:[a-z-]+\.ts|README\.md)|components\/team\/[A-Za-z]+\.tsx|tests\/team-[a-z-]+\.cjs)|\.github\/workflows\/organizer-team-recipe\.yml)$/
  assert.ok(changed.length>0)
  for(const p of changed)assert.match(p,allowed)
  assert.equal(read('lib/team/preview-access.ts'),git('show',initial+':looga-dashboard/lib/team/preview-access.ts'))
