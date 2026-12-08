@@ -54,7 +54,7 @@ function unique<T extends {id:string}>(r:Response<T[]>):Response<T[]>{
  if(!r.ok)return r
  const m=new Map<string,T>()
  for(const x of r.data){const prev=m.get(x.id);if(prev&&JSON.stringify(prev)!==JSON.stringify(x))return fail('invalid');m.set(x.id,x)}
- return {...r,data:[...m.values()]}
+ return {...r,data:Array.from(m.values())}
 }
 const ids=<T extends {id:string}>(r:Response<T[]>)=>new Set(r.ok?r.data.map(x=>x.id):[])
 export function makeProvider(transport:Transport,org:string):AsyncTeamProvider{
@@ -64,8 +64,10 @@ export function makeProvider(transport:Transport,org:string):AsyncTeamProvider{
   async load(){
    const [agents,events]=await Promise.all([list(),read('events').then(w=>unique(rows(w,x=>eventRow(x,org))))])
    const [a,s]=await Promise.all([read('assignments'),read('scans')])
-   const assignments=agents.ok&&events.ok?unique(rows(a,x=>assignmentRow(x,ids(agents),ids(events)))):fail('unavailable')
-   const scans=agents.ok&&events.ok?unique(rows(s,x=>scanRow(x,org,ids(agents),ids(events)))):fail('unavailable')
+   const dependencyComplete=agents.ok&&events.ok&&agents.coverage==='complete'&&events.coverage==='complete'
+   const bounded=(w:Wire):Wire=>dependencyComplete?w:{...w,coverage:'partial'}
+   const assignments=a.status!==200?fail(statusReason(a.status)):agents.ok&&events.ok?unique(rows(bounded(a),x=>assignmentRow(x,ids(agents),ids(events)))):fail('unavailable')
+   const scans=s.status!==200?fail(statusReason(s.status)):agents.ok&&events.ok?unique(rows(bounded(s),x=>scanRow(x,org,ids(agents),ids(events)))):fail('unavailable')
    // A scope/session failure invalidates the entire snapshot, not just one section.
    const rejected=[agents,events,assignments,scans].find(x=>!x.ok&&(x.reason==='session'||x.reason==='denied'))
    if(rejected&&!rejected.ok){const f=fail(rejected.reason);return {agents:f,events:f,assignments:f,scans:f,invitations:f,audit:f}}
@@ -91,7 +93,7 @@ export function eventTeam(s:Snapshot,eventId:string){
 export const tabs=['agents','assignments','activity'] as const
 export type Tab=typeof tabs[number]
 export function intendedRoute(id?:string,tab:Tab='agents'){
- return id?'/team/'+encodeURIComponent(id):'/team?tab='+tab
+ return id&&/^[A-Za-z0-9_-]{1,128}$/.test(id)?'/team/'+id:'/team?tab='+tab
 }
 export function acceptReceipt(operationId:string,w:Wire):CommandResult{
  if(w.status===200&&object(w.body)&&w.body.operationId===operationId&&w.body.confirmed===true)return {state:'confirmed',operationId}
