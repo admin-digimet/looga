@@ -1,0 +1,28 @@
+/* RC04 accelerated real Command Center; scoped to event detail only. */
+.live-command{display:grid;gap:12px;padding:16px 24px;background:#F4F3EF;color:#191919;min-width:0;font-family:var(--font-dm-sans),Arial,sans-serif}
+.live-command :is(h2,h3){font-family:var(--font-syne),Arial,sans-serif;font-weight:700;line-height:1.2;overflow-wrap:anywhere;margin:0}
+.live-command h2{font-size:clamp(24px,3vw,34px)}.live-command h3{font-size:19px}
+.live-command .lc-hero{background:#181818;color:#fff;border-radius:16px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.live-command .lc-hero>div{min-width:0;display:grid;gap:8px}.live-command .lc-hero p{color:#D6D3D1;overflow-wrap:anywhere}
+.live-command .lc-back{color:#FFD5BF;min-height:44px;display:inline-flex;align-items:center;width:fit-content}
+.live-command .lc-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.live-command .lc-primary,.live-command .lc-button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 14px;border-radius:9px;background:white;color:#191919;border:1px solid #D6D3D1;font-size:14px;font-weight:700;max-width:100%;width:fit-content;overflow-wrap:anywhere}
+.live-command .lc-primary{background:#FF5C1A;border-color:#FF5C1A}.live-command .lc-button[aria-pressed=true]{background:#FFF0E8;border-color:#FF5C1A;color:#9A3412}
+.live-command .lc-tabs{display:flex;gap:6px;overflow-x:auto;min-width:0;max-width:100%;padding:2px}
+.live-command .lc-tabs button{flex:1 0 auto;min-height:44px;padding:10px 14px;border-radius:9px;background:white;color:#44403C;font-size:14px;font-weight:600;white-space:nowrap;border:1px solid #E4E1DC}
+.live-command .lc-tabs button[aria-selected=true]{background:#181818;color:white;border-color:#181818}
+.live-command :is(button,a):focus-visible{outline:2px solid #C4420B;outline-offset:2px}
+.live-command .lc-stack{display:grid;gap:12px;min-width:0}.live-command [role=tabpanel]{min-width:0}.live-command [role=tabpanel][hidden]{display:none}
+.live-command .lc-card{background:#fff;border:1px solid #E4E1DC;border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.live-command .lc-card p{font-size:14px;color:#57534E;margin:7px 0}
+.live-command .lc-kpis,.live-command .lc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.live-command .lc-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.live-command .lc-grid div{border-bottom:1px solid #E4E1DC;padding:8px 0}.live-command dt{font-size:13px;color:#57534E}.live-command dd{font-weight:600;margin:4px 0 0}
+.live-command .lc-kpi{display:grid;gap:4px}.live-command .lc-kpi span{font-size:13px;color:#57534E}.live-command .lc-kpi strong{font-size:clamp(20px,2.5vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.live-command .lc-between,.live-command .lc-subtabs{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.live-command .lc-subtabs{justify-content:flex-start}
+.live-command .lc-table-wrap{overflow-x:auto;min-width:0;max-width:100%}.live-command table{width:100%;border-collapse:collapse;font-size:13px}.live-command :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #E4E1DC;overflow-wrap:anywhere;min-width:90px}.live-command th{font-size:12px;color:#57534E}
+.live-command .lc-badge{border-radius:99px;padding:4px 8px;font-weight:600;font-size:12px;display:inline-block}.live-command .lc-green{background:#E5F4E9;color:#166534}.live-command .lc-amber{background:#FFF2D8;color:#92400E}.live-command .lc-red{background:#FCE8E8;color:#991B1B}
+.live-command .lc-empty{padding:24px 10px;text-align:center}.live-command .lc-alert{background:#FFF0E8;color:#9A3412;padding:12px;border-radius:10px}.live-command .lc-description{white-space:pre-wrap}
+.live-command .lc-assignment .card{background:white;border-color:#E4E1DC;color:#191919;border-radius:14px}.live-command .lc-assignment .btn{min-height:44px}
+@media(max-width:800px){.live-command .lc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.live-command{padding:12px;gap:10px}.live-command .lc-hero,.live-command .lc-card{padding:12px}.live-command .lc-hero>.lc-primary{width:100%}.live-command .lc-grid{grid-template-columns:minmax(0,1fr)}.live-command .lc-table-wrap table{min-width:460px}}

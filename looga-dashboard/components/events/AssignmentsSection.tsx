@@ -5,9 +5,10 @@ import type { EventStaffAssignment, StaffAccount } from '@/types'
 
 interface Props {
   eventId: string
+  readOnly?: boolean
 }
 
-export default function AssignmentsSection({ eventId }: Props) {
+export default function AssignmentsSection({ eventId, readOnly = false }: Props) {
   const [assignments, setAssignments] = useState<EventStaffAssignment[]>([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
@@ -89,12 +90,12 @@ export default function AssignmentsSection({ eventId }: Props) {
         <div className="card-body gap-4">
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-bold">Scanners assignés</h3>
-            <button className="btn btn-outline btn-sm gap-1" onClick={openModal}>
+            {!readOnly && <button className="btn btn-outline btn-sm gap-1" onClick={openModal}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
               </svg>
               Assigner
-            </button>
+            </button>}
           </div>
 
           {actionError && (
@@ -129,13 +130,13 @@ export default function AssignmentsSection({ eventId }: Props) {
                       </div>
                       <span className="text-sm font-medium">{staff?.name ?? '—'}</span>
                     </div>
-                    <button
+                    {!readOnly && <button
                       className="btn btn-ghost btn-xs text-error"
                       disabled={removing === a.staff_id}
                       onClick={() => remove(a.staff_id)}
                     >
                       {removing === a.staff_id ? <span className="loading loading-spinner loading-xs" /> : 'Retirer'}
-                    </button>
+                    </button>}
                   </div>
                 )
               })}
@@ -144,7 +145,7 @@ export default function AssignmentsSection({ eventId }: Props) {
         </div>
       </div>
 
-      {showModal && (
+      {!readOnly && showModal && (
         <dialog className="modal modal-open">
           <div className="modal-box">
             <h3 className="font-heading font-bold text-lg mb-4">Assigner un scanner</h3>

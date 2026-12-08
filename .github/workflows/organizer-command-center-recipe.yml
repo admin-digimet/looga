@@ -7,6 +7,8 @@ on:
       - 'looga-dashboard/lib/events/command-center/**'
       - 'looga-dashboard/components/events/command-center/**'
       - 'looga-dashboard/tests/command-center-*.cjs'
+      - 'looga-dashboard/app/(dashboard)/events/[id]/**'
+      - 'looga-dashboard/components/events/AssignmentsSection.tsx'
       - 'looga-dashboard/proxy.ts'
       - '.github/workflows/organizer-command-center-recipe.yml'
   workflow_dispatch:
@@ -104,3 +106,49 @@ jobs:
         with:
           name: organizer-command-center-foundations
           path: ${{ runner.temp }}/cc-recipe
+
+  command-center-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+    defaults:
+      run:
+        working-directory: looga-dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cc-live-tools" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/cc-live-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Start isolated real event route
+        run: |
+          mv proxy.ts "$RUNNER_TEMP/cc-live-proxy.ts"
+          cp lib/supabase/server.ts lib/supabase/server.production-types.ts
+          cp lib/supabase/client.ts lib/supabase/client.production-types.ts
+          cp tests/events-browser-server.txt lib/supabase/server.ts
+          cp tests/events-browser-client.txt lib/supabase/client.ts
+          npm run dev -- --webpack --hostname 127.0.0.1 --port 3102 > "$RUNNER_TEMP/cc-live.log" 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3102/events/ci-event-1 > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/cc-live.log"
+          exit 1
+      - name: Functional real route recipe (synthetic responses only)
+        run: NODE_PATH="$RUNNER_TEMP/cc-live-tools/node_modules" CC_OUTPUT="$RUNNER_TEMP/cc-live" node tests/command-center-live-browser.cjs
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: command-center-live
+          path: |
+            ${{ runner.temp }}/cc-live
+            ${{ runner.temp }}/cc-live.log
