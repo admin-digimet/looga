@@ -36,7 +36,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - name: Isolation and historical protections
-        run: node --test tests/team-isolation.cjs tests/team-model.cjs tests/register-isolation.cjs tests/register-live-contract.cjs tests/command-center-isolation.cjs
+        run: node --test tests/team-isolation.cjs tests/team-model.cjs tests/register-isolation.cjs tests/register-live-contract.cjs tests/command-center-isolation.cjs tests/events-real-list.cjs
       - name: Essential real API handler security (isolated mocks)
         run: node --test tests/team-security-live.cjs
       - name: T02.17 synthetic contract specification (no database)
@@ -51,7 +51,7 @@ jobs:
         run: npx --no-install tsc --noEmit --incremental false
       - name: Install isolated Chromium tools
         run: |
-          npm install --prefix "$RUNNER_TEMP/team-tools" --no-audit --no-fund playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/team-tools" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
           "$RUNNER_TEMP/team-tools/node_modules/.bin/playwright" install --with-deps chromium
       - name: Actual HTTP and Chromium
         run: |
@@ -92,6 +92,7 @@ jobs:
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-invitation-browser.cjs
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-scan-browser.cjs
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-integration-browser.cjs
+              NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-consolidated-browser.cjs
             fi
             echo "PASS $label HTTP $code"
             kill -- -"$pid" 2>/dev/null || true

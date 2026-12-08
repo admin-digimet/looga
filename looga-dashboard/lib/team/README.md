@@ -64,3 +64,6 @@ T02.18.01–10 validés sur 7c6e31fafa1b21cfc21c9b3b0ee6a8a3f2054c2c (87/87 test
 
 ## T02.20 — Préparation de l'intégration
 T02.19.01–13 validés sur fdf7d05231e628f5d1a23a8df13b832386df5b64 : 105/105, Chromium, trois builds et Vercel 3/3. .14–16 bloqués. Voir [T02.20](T02.20-INTEGRATION.md). .01–10 préparation isolée ; .11 documentaire partielle ; .12–15 bloqués. Nouveau fournisseur asynchrone fictif, aucun raccordement réel. CI à confirmer. Toutes réserves maintenues.
+
+## T02.21 — Recette finale, phase A
+T02.20 validé préparatoire sur 3593a02 : 119/119, Chromium, trois builds et Vercel 3/3 ; .03/.11 partiels, .12–15 bloqués. Base 8f92000eeb151af34f5331697662b33def5e4114 avec Reset orange préservé. Voir [recette consolidée et RS01–RS12](T02.21-RECETTE.md). 20 dimensions et axe ; résultats du nouveau SHA à confirmer. .11–16 bloqués. Aucune migration, connexion réelle ou optimisation.
