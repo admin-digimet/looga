@@ -19,15 +19,22 @@ export default async function ScannerDetailPage({ params }: Params) {
   const { id } = await params
   const supabase = await createClient()
 
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) notFound()
+  const { data: organizer, error: organizerError } = await supabase
+    .from('organizers').select('id').eq('user_id', user.id).single()
+  if (organizerError || !organizer) notFound()
+
   const { data: staff } = await supabase
     .from('staff_accounts')
     .select('id, name, is_active, created_at')
     .eq('id', id)
+    .eq('organizer_id', organizer.id)
     .single()
 
   if (!staff) notFound()
 
-  const { data: scans } = await supabase
+  const { data: scans, error: scansError } = await supabase
     .from('ticket_scans')
     .select('status, scanned_at')
     .eq('staff_id', id)
@@ -39,11 +46,20 @@ export default async function ScannerDetailPage({ params }: Params) {
   const invalidScans = scans?.filter((s) => s.status === 'invalid').length ?? 0
   const lastScanAt = scans?.[0]?.scanned_at ?? null
 
-  const { data: assignments } = await supabase
+  const { data: assignments, error: assignmentsError } = await supabase
     .from('event_staff_assignments')
     .select('event_id, assigned_at, events(id, title, event_date, status)')
     .eq('staff_id', id)
     .order('assigned_at', { ascending: false })
+
+  if (scansError || assignmentsError) {
+    return (
+      <>
+        <TopNav title={staff.name} subtitle="Détail scanner" backHref="/team" />
+        <div className="p-8" role="alert">Les données sont momentanément indisponibles. Réessaie plus tard.</div>
+      </>
+    )
+  }
 
   const initials = staff.name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
 
