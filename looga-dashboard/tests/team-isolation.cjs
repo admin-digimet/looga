@@ -1,0 +1,71 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const cp=require('node:child_process')
+const ts=require('typescript')
+const root=path.resolve(__dirname,'../..')
+const read=p=>fs.readFileSync(path.join(root,'looga-dashboard',p),'utf8')
+const git=(...args)=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8'})
+const base='20e354be08b211e014e9446cd5852f69c401f341'
+const imp="import { canViewTeamPreview, isTeamPreviewPath } from './lib/team/preview-access'\n\n"
+const gate="  // T02.01: exact local-only route, before any authentication or business transport.\n  if (isTeamPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewTeamPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_TEAM_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname, request.headers.get('host'))\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
+const load=(p,requireMock)=>{const m={exports:{}};new Function('require','module','exports',ts.transpileModule(read(p),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(requireMock||(()=>assert.fail('Unexpected import')),m,m.exports);return m.exports}
+const team=load('lib/team/preview-access.ts')
+test('exact opt-in, method-independent host guard, deny all other environments',()=>{
+ const ok={nodeEnv:'development',enabled:'1'}
+ for(const h of ['localhost','127.0.0.1','[::1]'])for(const port of ['',':3100'])assert.equal(team.canViewTeamPreview(ok,h,h+port),true)
+ assert.equal(team.canViewTeamPreview(ok,'::1','[::1]:3100'),true)
+ for(const h of [undefined,'','example.invalid','localhost.example.invalid','127.0.0.2','0.0.0.0'])assert.equal(team.canViewTeamPreview(ok,h,'localhost'),false)
+ for(const h of [undefined,null,'','example.invalid','localhost.example.invalid','127.0.0.2','localhost@evil.invalid','evil.invalid@localhost','localhost/path','localhost:abc','localhost,localhost'])assert.equal(team.canViewTeamPreview(ok,'localhost',h),false)
+ for(const env of [{},{nodeEnv:'development'},{...ok,enabled:'0'},{...ok,enabled:'true'},{...ok,nodeEnv:'production'},{...ok,nodeEnv:'test'},{...ok,vercel:'1'},{...ok,vercel:''},{...ok,vercelEnv:'preview'},{...ok,vercelEnv:''}])assert.equal(team.canViewTeamPreview(env,'localhost','localhost'),false)
+ assert.equal(team.isTeamPreviewPath('/team-preview'),true)
+ for(const p of ['/team','/team/id','/team-preview/','/team-preview/child','/team-preview-evil','/TEAM-PREVIEW','/api/team-preview','/register-preview','/command-center-preview'])assert.equal(team.isTeamPreviewPath(p),false)
+})
+test('exact T02.01 scope; proxy byte-identical outside its new gate',()=>{
+ const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/page.tsx","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-live-contract.cjs","looga-dashboard/tests/team-browser.cjs","looga-dashboard/tests/team-isolation.cjs"]
+ assert.deepEqual(git('diff','--name-only','--no-renames',base,'HEAD').trim().split('\n').sort(),expected)
+ const src=read('proxy.ts')
+ assert.equal(src.split(imp).length,2);assert.equal(src.split(gate).length,2)
+ assert.equal(src.replace(imp,'').replace(gate,''),git('show',base+':looga-dashboard/proxy.ts'))
+ assert.ok(src.indexOf('if (isTeamPreviewPath')<src.indexOf('createServerClient('))
+ for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
+  const old=git('show',base+':'+p),marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/app/\\(team-preview\\)/team-preview/(page\\.tsx|team\\.css)$|^looga-dashboard/lib/team/(preview-access\\.ts|README\\.md)$|^looga-dashboard/tests/team-(isolation|browser)\\.cjs$|^\\.github/workflows/organizer-team-recipe\\.yml$"
+  assert.equal(old.split(marker).length,2)
+  assert.equal(fs.readFileSync(path.join(root,p),'utf8'),old.replace(marker,()=>extension+marker))
+ }
+})
+test('static server shell; scope CSS and no transports or data entry',()=>{
+ const p=read('app/(team-preview)/team-preview/page.tsx')
+ assert.match(p,/export const dynamic = 'force-dynamic'/)
+ assert.match(p,/robots: \{ index: false, follow: false \}/)
+ assert.match(p,/if \(!canViewTeamPreview\([\s\S]*?\)\) notFound\(\)/)
+ assert.doesNotMatch(p,/use client|<form|<input|<button|<a\s|fetch\s*\(|supabase|geniuspay|localStorage|sessionStorage/i)
+ const ast=ts.createSourceFile('page.tsx',p,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)
+ assert.equal(ast.parseDiagnostics.length,0)
+ assert.deepEqual(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text),['next','next/headers','next/navigation','@/lib/team/preview-access','./team.css'])
+ const css=read('app/(team-preview)/team-preview/team.css')
+ const parsed=require('postcss').parse(css)
+ parsed.walkAtRules(r=>assert.fail('Unexpected at-rule '+r.name))
+ parsed.walkRules(r=>{for(const s of r.selectors){assert.match(s.trim(),/^\.team-preview(?:\s|$)/);assert.doesNotMatch(s,/[+~()|\\]/)}})
+})
+test('actual proxy: preview gates, existing routes and auth behavior',async()=>{
+ let calls=0
+ class NextResponse{constructor(body,options){this.kind='response';this.status=options.status;this.options=options}static next(options){return {kind:'next',options}}static redirect(url){return {kind:'redirect',url}}}
+ const reg=load('lib/register/preview-access.ts'),cc=load('lib/events/command-center/preview-access.ts')
+ const mod=load('proxy.ts',n=>n==='@supabase/ssr'?{createServerClient:()=>{calls++;return {auth:{getUser:async()=>({data:{user:null}})}}}}:n==='next/server'?{NextResponse}:n==='./lib/register/preview-access'?reg:n==='./lib/events/command-center/preview-access'?cc:n==='./lib/team/preview-access'?team:assert.fail(n))
+ const keys=['NODE_ENV','LOOGA_TEAM_PREVIEW','LOOGA_REGISTER_PREVIEW','LOOGA_COMMAND_CENTER_PREVIEW','VERCEL','VERCEL_ENV'],old=Object.fromEntries(keys.map(k=>[k,process.env[k]]))
+ const req=(pathname,method='GET',hostname='localhost',host=hostname)=>({method,url:'http://'+hostname+pathname,nextUrl:{pathname,hostname},headers:{get:n=>n==='host'?host:null},cookies:{getAll:()=>[]}})
+ try{
+  process.env.NODE_ENV='development';process.env.LOOGA_TEAM_PREVIEW='1';process.env.LOOGA_REGISTER_PREVIEW='1';process.env.LOOGA_COMMAND_CENTER_PREVIEW='1';delete process.env.VERCEL;delete process.env.VERCEL_ENV
+  for(const method of ['GET','HEAD']){const r=await mod.proxy(req('/team-preview',method));assert.equal(r.kind,'next');assert.equal(r.options.headers['Cache-Control'],'no-store');assert.equal(r.options.headers['X-Robots-Tag'],'noindex, nofollow')}
+  for(const method of ['POST','PUT','PATCH','DELETE','OPTIONS'])assert.equal((await mod.proxy(req('/team-preview',method))).status,404)
+  assert.equal((await mod.proxy(req('/team-preview','GET','localhost','example.invalid'))).status,404)
+  for(const p of ['/register-preview','/command-center-preview'])assert.equal((await mod.proxy(req(p))).kind,'next')
+  process.env.VERCEL='1';for(const p of ['/team-preview','/register-preview','/command-center-preview'])assert.equal((await mod.proxy(req(p))).status,404);delete process.env.VERCEL
+  process.env.NODE_ENV='production';assert.equal((await mod.proxy(req('/team-preview'))).status,404)
+  assert.equal(calls,0)
+  for(const p of ['/team','/team/id','/api/team','/payouts','/events','/team-preview-evil'])assert.equal((await mod.proxy(req(p))).kind,'redirect')
+  assert.equal(calls,6)
+ }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}
+})

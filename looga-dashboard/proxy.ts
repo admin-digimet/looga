@@ -4,6 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'
 import { canViewRegisterPreview, isRegisterPreviewPath } from './lib/register/preview-access'
 
+import { canViewTeamPreview, isTeamPreviewPath } from './lib/team/preview-access'
+
 const PUBLIC_ORGANIZER_FONTS = new Set([
   '/fonts/organizer/dm-sans-5.3.0-latin-400-normal.woff2',
   '/fonts/organizer/dm-sans-5.3.0-latin-500-normal.woff2',
@@ -45,6 +47,17 @@ export async function proxy(request: NextRequest) {
       vercel: process.env.VERCEL,
       vercelEnv: process.env.VERCEL_ENV,
     }, request.nextUrl.hostname)
+    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
+    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })
+  }
+  // T02.01: exact local-only route, before any authentication or business transport.
+  if (isTeamPreviewPath(request.nextUrl.pathname)) {
+    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewTeamPreview({
+      nodeEnv: process.env.NODE_ENV,
+      enabled: process.env.LOOGA_TEAM_PREVIEW,
+      vercel: process.env.VERCEL,
+      vercelEnv: process.env.VERCEL_ENV,
+    }, request.nextUrl.hostname, request.headers.get('host'))
     const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
     return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })
   }

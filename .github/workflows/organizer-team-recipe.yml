@@ -1,0 +1,104 @@
+name: Organizer team recipe
+on:
+  push:
+    branches: [feature/pro-event-studio]
+    paths:
+      - 'looga-dashboard/app/(team-preview)/**'
+      - 'looga-dashboard/lib/team/**'
+      - 'looga-dashboard/components/team/**'
+      - 'looga-dashboard/tests/team-*.cjs'
+      - 'looga-dashboard/proxy.ts'
+      - '.github/workflows/organizer-team-recipe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  team-foundations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3100
+    defaults:
+      run:
+        working-directory: looga-dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Isolation and historical protections
+        run: node --test tests/team-isolation.cjs tests/register-isolation.cjs tests/register-live-contract.cjs tests/command-center-isolation.cjs
+      - name: Type-check
+        run: npx --no-install tsc --noEmit --incremental false
+      - name: Install isolated Chromium tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/team-tools" --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
+          "$RUNNER_TEMP/team-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Actual HTTP and Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/team-recipe"
+          run_case() {
+            local label="$1" flag="$2" hosted="$3" expected="$4"
+            local log="$RUNNER_TEMP/team-recipe/$label.log"
+            if [ "$hosted" = yes ]; then
+              setsid env LOOGA_TEAM_PREVIEW="$flag" VERCEL=1 npm run dev -- --webpack --hostname 127.0.0.1 --port 3100 > "$log" 2>&1 &
+            else
+              setsid env -u VERCEL -u VERCEL_ENV LOOGA_TEAM_PREVIEW="$flag" npm run dev -- --webpack --hostname 127.0.0.1 --port 3100 > "$log" 2>&1 &
+            fi
+            local pid=$!
+            trap 'kill -- -"$pid" 2>/dev/null || true' RETURN
+            local code=000
+            for i in $(seq 1 90); do
+              code=$(curl -s --max-time 10 -D "$RUNNER_TEMP/team-recipe/$label.headers" -o "$RUNNER_TEMP/team-recipe/$label.html" -w '%{http_code}' http://127.0.0.1:3100/team-preview || true)
+              if [ "$code" = 200 ] || [ "$code" = 404 ]; then break; fi
+              sleep 2
+            done
+            test "$code" = "$expected" || { cat "$log"; return 1; }
+            if [ "$expected" = 200 ]; then
+              grep -F 'Mon équipe' "$RUNNER_TEMP/team-recipe/$label.html"
+              grep -Fi 'noindex' "$RUNNER_TEMP/team-recipe/$label.headers"
+              grep -Fi 'no-store' "$RUNNER_TEMP/team-recipe/$label.headers"
+              for method in POST PATCH DELETE PUT OPTIONS; do
+                test "$(curl -s -o /dev/null -w '%{http_code}' -X "$method" http://127.0.0.1:3100/team-preview)" = 404
+              done
+              test "$(curl -s -o /dev/null -w '%{http_code}' -I http://127.0.0.1:3100/team-preview)" = 200
+              test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: example.invalid' http://127.0.0.1:3100/team-preview)" = 404
+              NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-browser.cjs
+            fi
+            echo "PASS $label HTTP $code"
+            kill -- -"$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - RETURN
+          }
+          run_case disabled 0 no 404
+          run_case enabled 1 no 200
+          run_case hosted 1 yes 404
+      - name: Production build with opt-in flag
+        run: LOOGA_TEAM_PREVIEW=1 npm run build
+      - name: Production denies preview
+        run: |
+          set -euo pipefail
+          setsid env LOOGA_TEAM_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/team-recipe/production.log" 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/team-preview || true)
+            if [ "$code" = 404 ] || [ "$code" = 200 ]; then break; fi
+            sleep 2
+          done
+          test "$code" = 404
+          echo "PASS production opt-in denied HTTP $code"
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: organizer-team-foundations
+          path: ${{ runner.temp }}/team-recipe

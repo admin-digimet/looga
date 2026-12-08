@@ -13,6 +13,17 @@ const m={exports:{}}
 new Function('module','exports',ts.transpileModule(read('lib/register/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports)
 const {canViewRegisterPreview,isRegisterPreviewPath}=m.exports
 
+// T02.01: remove only the exact independently tested new preview exception.
+const teamImport="import { canViewTeamPreview, isTeamPreviewPath } from './lib/team/preview-access'\n\n"
+const teamGate="  // T02.01: exact local-only route, before any authentication or business transport.\n  if (isTeamPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewTeamPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_TEAM_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname, request.headers.get('host'))\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
+function withoutTeamGate(source){
+ assert.equal(source.split(teamImport).length,2)
+ assert.equal(source.split(teamGate).length,2)
+ return source.replace(teamImport,'').replace(teamGate,'')
+}
+const teamMod={exports:{}}
+new Function('module','exports',ts.transpileModule(read('lib/team/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(teamMod,teamMod.exports)
+
 test('preview requires exact explicit local opt-in; hosted, prod and other hosts fail closed',()=>{
  const ok={nodeEnv:'development',enabled:'1'}
  for(const host of ['localhost','127.0.0.1','[::1]','::1'])assert.equal(canViewRegisterPreview(ok,host),true)
@@ -22,7 +33,7 @@ test('preview requires exact explicit local opt-in; hosted, prod and other hosts
  for(const p of ['/register','/login','/payouts','/wallet-preview','/register-preview/','/register-preview/child','/api/register-preview','/register-preview-evil','/REGISTER-PREVIEW'])assert.equal(isRegisterPreviewPath(p),false)
 })
 test('historical register and font exceptions remain byte-identical after exact CC04.01 addition',()=>{
- const current=read('proxy.ts')
+ const current=withoutTeamGate(read('proxy.ts'))
  const ccImport="import { canViewCommandCenterPreview, isCommandCenterPreviewPath } from './lib/events/command-center/preview-access'\n"
  const ccGate="  // CC04.01: exact local-only route; no authentication or business transport.\n  if (isCommandCenterPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewCommandCenterPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_COMMAND_CENTER_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname)\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
  assert.ok(current.includes(ccImport));assert.ok(current.includes(ccGate))
@@ -113,6 +124,7 @@ test('public font exception admits exactly eight paths for GET/HEAD, preserving 
  const mockRequire=name=>{
   if(name==='@supabase/ssr')return {createServerClient:()=>{calls++;return {auth:{getUser:async()=>({data:{user}})}}}}
   if(name==='next/server')return {NextResponse}
+  if(name==='./lib/team/preview-access')return teamMod.exports
   if(name==='./lib/register/preview-access')return m.exports
   if(name==='./lib/events/command-center/preview-access'){const cc={exports:{}};new Function('module','exports',ts.transpileModule(read('lib/events/command-center/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(cc,cc.exports);return cc.exports}
   throw Error(name)

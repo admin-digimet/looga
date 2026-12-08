@@ -4,9 +4,18 @@ const read=p=>fs.readFileSync(path.join(app,p),'utf8')
 const git=(...args)=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8'})
 const blob=p=>git('show',base+':'+p)
 const pagePath='app/(auth)/register/page.tsx',source=read(pagePath)
+
+// T02.01: remove only the exact independently tested new preview exception.
+const teamImport="import { canViewTeamPreview, isTeamPreviewPath } from './lib/team/preview-access'\n\n"
+const teamGate="  // T02.01: exact local-only route, before any authentication or business transport.\n  if (isTeamPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewTeamPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_TEAM_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname, request.headers.get('host'))\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
+function withoutTeamGate(source){
+ assert.equal(source.split(teamImport).length,2)
+ assert.equal(source.split(teamGate).length,2)
+ return source.replace(teamImport,'').replace(teamGate,'')
+}
 test('IV02-05 exact authorized diff; no change to preview, real APIs, Supabase or Command Center runtime',()=>{
  assert.deepEqual(git('diff','--name-only','--no-renames',base,'a121417b8b298493844f840d1a6d867b43e42484').trim().split('\n').sort(),[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-login-recipe.yml","looga-dashboard/app/(auth)/layout.tsx","looga-dashboard/app/(auth)/register/page.tsx","looga-dashboard/app/(auth)/register/register.css","looga-dashboard/lib/register/README.md","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-live-browser.cjs","looga-dashboard/tests/register-live-contract.cjs"])
- for(const p of ['app/(register)/register-preview/page.tsx','app/(register)/register-preview/ProfileStep.tsx','app/(register)/register-preview/register-preview.css','proxy.ts','lib/register/preview-access.ts','lib/api/auth.ts','lib/supabase/client.ts','app/(login)/login/page.tsx'])assert.equal(read(p),blob('looga-dashboard/'+p))
+ for(const p of ['app/(register)/register-preview/page.tsx','app/(register)/register-preview/ProfileStep.tsx','app/(register)/register-preview/register-preview.css','proxy.ts','lib/register/preview-access.ts','lib/api/auth.ts','lib/supabase/client.ts','app/(login)/login/page.tsx'])assert.equal(p==='proxy.ts'?withoutTeamGate(read(p)):read(p),blob('looga-dashboard/'+p))
  assert.equal(git('show','a121417b8b298493844f840d1a6d867b43e42484:looga-dashboard/app/(command-center)/command-center-preview/page.tsx'),blob('looga-dashboard/app/(command-center)/command-center-preview/page.tsx'))
  for(const p of ['.github/workflows/organizer-events-recipe.yml','.github/workflows/organizer-dashboard-recipe.yml']){
   const marker="|^looga-dashboard/next\\.config\\.ts$'",extension="|^looga-dashboard/app/\\(auth\\)/(layout\\.tsx|register/(page\\.tsx|register\\.css))$|^looga-dashboard/tests/register-live-(contract|browser)\\.cjs$"
@@ -62,5 +71,5 @@ test('local validation and API error preserve behavior without real calls',async
 const cvBase='a121417b8b298493844f840d1a6d867b43e42484'
 test('CV01-06 exact incremental scope; registration page, layout, preview, APIs and all other runtime byte-identical',()=>{
  assert.deepEqual(git('diff','--name-only','--no-renames',cvBase,'99663276bdf991b798ae44964a40b36d598eed35').trim().split('\n').sort(),["looga-dashboard/app/(auth)/register/register.css","looga-dashboard/lib/register/README.md","looga-dashboard/tests/register-live-browser.cjs","looga-dashboard/tests/register-live-contract.cjs"])
- for(const p of [pagePath,'app/(auth)/layout.tsx','app/(register)/register-preview/page.tsx','app/(register)/register-preview/ProfileStep.tsx','app/(register)/register-preview/register-preview.css','proxy.ts','lib/api/auth.ts','lib/supabase/client.ts'])assert.equal(read(p),git('show',cvBase+':looga-dashboard/'+p))
+ for(const p of [pagePath,'app/(auth)/layout.tsx','app/(register)/register-preview/page.tsx','app/(register)/register-preview/ProfileStep.tsx','app/(register)/register-preview/register-preview.css','proxy.ts','lib/api/auth.ts','lib/supabase/client.ts'])assert.equal(p==='proxy.ts'?withoutTeamGate(read(p)):read(p),git('show',cvBase+':looga-dashboard/'+p))
 })
