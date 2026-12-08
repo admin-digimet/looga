@@ -243,8 +243,8 @@
 .cc-preview .ep-team-history article { border:0; border-bottom:1px solid #d9d3c9; border-radius:0; padding:8px 4px; gap:3px; }
 .cc-preview .ep-confirm .ep-action-bar button { flex:1 1 120px; }
 @media (max-width: 767px) {
- .cc-preview .cc-event-art { flex:0 0 64px; width:64px; align-self:start; }
- .cc-preview .cc-event-art>span { font-size:16px; }
+ .cc-preview .cc-event-art { flex:0 0 76px; width:76px; align-self:start; }
+ .cc-preview .cc-event-art>span { font-size:14px; }
  .cc-preview .cc-event-art small { font-size:6px; letter-spacing:0; }
  .cc-preview .cc-event-copy { flex:1 1 145px; }
  .cc-preview .cc-context h2 { font-size:20px; }

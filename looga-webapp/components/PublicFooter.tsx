@@ -50,6 +50,7 @@ export function PublicFooter() {
                 <li><Link href="/aide" className="hover:text-[#FF5C1A]">Centre d&apos;aide</Link></li>
                 <li><Link href="/contact" className="hover:text-[#FF5C1A]">Contact</Link></li>
                 <li><Link href="/mobile" className="hover:text-[#FF5C1A]">Application mobile</Link></li>
+                <li><Link href="/carrieres" className="hover:text-[#FF5C1A]">Carrières</Link></li>
               </ul>
             </div>
             <div>

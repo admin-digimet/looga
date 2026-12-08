@@ -9,7 +9,7 @@
   --color-cream: #EDEAE4;
   --color-cream-2: #F0EDE8;
   --color-ink: #1A1A1A;
-  --color-ink-muted: #6E6B66;
+  --color-ink-muted: #625F5A;
   --color-orange: #FF5C1A;
   --color-violet: #6B3FA0;
   --color-looga-success: #00C864;
@@ -28,6 +28,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* VG14 — keep orange brand surfaces; give white-on-orange action text an accessible foreground. */
-:where(a, button):is([class~="bg-[#FF5C1A]"], [class~="bg-[#ff5c1a]"], [class~="bg-[#ff791f]"], [class~="bg-[#FF791F]"])[class~="text-white"]:not(:disabled) {
+:where(a, button):is([class~="bg-[#FF5C1A]"], [class~="bg-[#ff5c1a]"], [class~="bg-[#ff791f]"], [class~="bg-[#FF791F]"], [class~="bg-[#ff631c]"], [class~="bg-[#ff781f]"], [class~="bg-orange"])[class~="text-white"]:not(:disabled) {
   color: #191919;
 }

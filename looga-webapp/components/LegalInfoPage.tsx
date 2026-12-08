@@ -82,7 +82,7 @@ export function LegalInfoPage({
                   {section.heading}
                 </h2>
               </div>
-              <div className="space-y-3 text-sm leading-7 text-[#d3c7dc] sm:text-base [&_.text-ink]:!text-white [&_.text-ink-muted]:!text-[#d3c7dc] [&_a]:!text-[#ff963f] [&_a]:underline-offset-4 [&_a:hover]:underline [&_strong]:text-white [&_li]:mb-1">
+              <div className="space-y-3 text-sm leading-7 text-[#d3c7dc] sm:text-base [&_.text-ink]:!text-white [&_.text-ink-muted]:!text-[#d3c7dc] [&_a]:text-[#ff963f] [&_a.bg-orange]:!text-[#191919] [&_a]:underline-offset-4 [&_a:hover]:underline [&_strong]:text-white [&_li]:mb-1">
                 {section.body}
               </div>
             </section>

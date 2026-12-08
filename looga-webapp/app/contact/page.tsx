@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const channels = [
   { icon: Mail, title: 'Email', value: 'contact@looga-ci.com', description: 'Réponse sous 24 à 48 h ouvrées.' },
-  { icon: Phone, title: 'Téléphone', value: '+225 00 00 00 00', description: 'Lun – Ven · 9 h – 18 h (GMT).' },
+  { icon: Phone, title: 'Téléphone', value: 'Non communiqué', description: 'Utilisez le formulaire ou notre adresse e-mail.' },
   { icon: MessageSquare, title: 'Réseaux sociaux', value: '@looga.exp', description: 'Instagram, Twitter / X, LinkedIn, TikTok.' },
 ];
 

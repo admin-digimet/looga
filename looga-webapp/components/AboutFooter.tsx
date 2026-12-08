@@ -35,6 +35,7 @@ export function AboutFooter() {
                 <li><Link href="/aide" className="hover:text-[#ff791f]">Centre d&apos;aide</Link></li>
                 <li><Link href="/contact" className="hover:text-[#ff791f]">Contact</Link></li>
                 <li><Link href="/mobile" className="hover:text-[#ff791f]">Application mobile</Link></li>
+                <li><Link href="/carrieres" className="hover:text-[#ff791f]">Carrières</Link></li>
               </ul>
             </div>
             <div>
