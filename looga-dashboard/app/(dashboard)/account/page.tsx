@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import AccountLogout, { AccountAvatar } from './AccountLogout'
+import { AccountWorkspace } from './AccountLogout'
 import { accountContact, accountProviders } from '../../../lib/dashboard/account'
 import './account.css'
+import '../settings/settings.css'
 
 export default async function AccountPage() {
   const supabase = await createClient()
@@ -19,21 +20,6 @@ export default async function AccountPage() {
   return <div className="pro-account">
     <header><h1>Mon compte</h1><p>Gère ton identité personnelle.</p></header>
     {(error || !profile) && <p className="account-error" role="alert">Profil personnel indisponible. Actualise la page pour réessayer.</p>}
-    <section className="account-identity" aria-label="Identité personnelle">
-      <AccountAvatar url={avatar} name={name} />
-      <h2>{name || 'Mon profil'}</h2><p>Organisateur</p>
-    </section>
-    <section className="account-panel" aria-labelledby="account-info">
-      <h2 id="account-info">Informations personnelles</h2>
-      <dl><div><dt>Nom complet</dt><dd>{name || (error ? 'Indisponible' : 'Non renseigné')}</dd></div>
-        {([['Adresse e-mail', email], ['Téléphone', phone]] as const).map(([label, contact]) => <div key={label}><dt>{label}</dt><dd>{contact.value || (error || !profile ? 'Indisponible' : 'Non renseigné')}</dd>{contact.status && <dd className="account-contact-status" data-status={contact.status}>{contact.status}</dd>}</div>)}
-      </dl>
-      <p className="account-note">La modification des informations personnelles n’est pas disponible actuellement.</p>
-    </section>
-    <section className="account-panel" aria-labelledby="account-security">
-      <h2 id="account-security">Sécurité</h2>
-      <dl><div><dt>Fournisseur de connexion</dt><dd>{providers.join(' · ') || 'Information indisponible'}</dd></div></dl>
-    </section>
-    <AccountLogout />
+    <AccountWorkspace name={name} avatar={avatar} email={email} phone={phone} providers={providers} available={!error&&!!profile}/>
   </div>
 }

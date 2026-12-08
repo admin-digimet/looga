@@ -88,6 +88,7 @@ async function main(){
  if(width<768){await mobile.click();await nav.waitFor({state:'visible'})}
  await rail.getByRole('link',{name:'Mon compte',exact:true}).click()
  await page.waitForURL('**/account')
+ const chooseSection=async(scope,label)=>{const select=scope.locator('.preferences-mobile select');if(await select.isVisible())await select.selectOption({label});else await scope.locator('.preferences-desktop').getByRole('button',{name:label,exact:true}).click()}
  await page.getByRole('heading',{name:'Mon compte',exact:true}).waitFor()
  if(width<768){await nav.waitFor({state:'hidden'});await mobile.click();await nav.waitFor({state:'visible'})}
  assert.equal(await rail.locator('a[aria-current="page"]').count(),1)
@@ -244,10 +245,12 @@ async function main(){
  await page.getByRole('heading',{name:'Mon compte',exact:true}).waitFor()
  await page.getByRole('heading',{name:'CI Personnel',exact:true}).waitFor()
  assert.equal(await page.locator('.account-avatar').innerText(),'CP')
+ await chooseSection(page.locator('.pro-account'),'Coordonnées')
  assert.equal(await page.getByText('ci@example.invalid',{exact:true}).count(),1)
  assert.equal(await page.getByText('Vérifié',{exact:true}).count(),1)
  assert.equal(await page.getByText('Non renseigné',{exact:true}).count(),1)
  assert.equal(await page.locator('.pro-account input,.pro-account form').count(),0)
+ await chooseSection(page.locator('.pro-account'),'Gestion du compte')
  assert.equal(await page.locator('.pro-account').getByRole('button',{name:'Se déconnecter',exact:true}).isVisible(),true)
  assert.equal(await page.locator('.pro-account').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
  await page.screenshot({path:path.join(out,width+'-account.png'),fullPage:true})
@@ -299,12 +302,18 @@ async function main(){
  assert.equal(await settings.locator('form').count(),0)
  await settings.getByRole('button',{name:'Modifier',exact:true}).click()
  assert.equal(await nameField.inputValue(),'Organisation CI')
+ await settings.getByRole('button',{name:'Annuler',exact:true}).click()
+ await chooseSection(settings,'Personnalisation')
+ await settings.getByRole('button',{name:'Modifier',exact:true}).click()
  const logoField=settings.getByLabel('Modifier le logo',{exact:true})
  await logoField.setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aP9sAAAAASUVORK5CYII=','base64')})
  await settings.getByAltText('Aperçu du logo').waitFor()
  await logoField.setInputFiles({name:'bad.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')})
  await settings.getByRole('alert').waitFor()
  await settings.getByAltText('Aperçu du logo').waitFor({state:'detached'})
+ await settings.getByRole('button',{name:'Annuler',exact:true}).click()
+ await chooseSection(settings,'Organisation')
+ await settings.getByRole('button',{name:'Modifier',exact:true}).click()
  let patchCount=0
  await page.route('**/api/organizer',async route=>{
   patchCount++
@@ -661,11 +670,17 @@ async function main(){
    await expectFallback('.account-avatar','CP')
    assert.equal(await account.locator('form,input').count(),0)
    assert.equal(await account.getByText(org,{exact:true}).count(),0)
+  
+ const chooseSection=async(scope,label)=>{const select=scope.locator('.preferences-mobile select');if(await select.isVisible())await select.selectOption({label});else await scope.locator('.preferences-desktop').getByRole('button',{name:label,exact:true}).click()}
+
+   await chooseSection(account,'Coordonnées')
    const contacts=account.locator('.account-contact-status')
    assert.deepEqual(await contacts.allTextContents(),scenario==='long'?['Vérifié','Non vérifié']:scenario==='unknown'?['Non vérifié','Vérification indisponible']:['Vérifié'])
+   await chooseSection(account,'Sécurité')
    assert.equal(await account.getByText('E-mail',{exact:true}).count(),1)
    assert.equal(await account.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
    if(scenario==='logout'){
+    await chooseSection(account,'Gestion du compte')
     await cookie('ci-logout-fail','1')
     await account.getByRole('button',{name:'Se déconnecter',exact:true}).click()
     await account.getByText('Déconnexion impossible. Réessaie.',{exact:true}).waitFor()
@@ -689,11 +704,16 @@ async function main(){
     await modify.click();await save.click();await modify.waitFor();assert.equal(patches,0)
     await modify.click();await field.fill('Organisation annulée');await settings.getByRole('button',{name:'Annuler',exact:true}).click()
     await modify.click();assert.equal(await field.inputValue(),org)
+    await settings.getByRole('button',{name:'Annuler',exact:true}).click()
+    await chooseSection(settings,'Personnalisation')
+    await modify.click()
     const file=settings.getByLabel('Modifier le logo',{exact:true})
     await file.setInputFiles({name:'invalid.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')})
     await settings.getByRole('alert').waitFor()
     await file.setInputFiles({name:'too-large.png',mimeType:'image/png',buffer:Buffer.alloc(2*1024*1024+1)})
     await settings.getByRole('alert').waitFor()
+    await settings.getByRole('button',{name:'Annuler',exact:true}).click()
+    await chooseSection(settings,'Organisation');await modify.click()
     await field.fill('Organisation corrigée');await save.click()
     await settings.getByText('Enregistrement impossible.',{exact:true}).waitFor()
     assert.equal(await field.inputValue(),'Organisation corrigée')
