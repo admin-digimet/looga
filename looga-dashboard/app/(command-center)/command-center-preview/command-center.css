@@ -199,7 +199,8 @@
 .cc-preview .cc-event-header { gap:8px; }
 .cc-preview .cc-event-identity { gap:12px; }
 .cc-preview .cc-event-art { flex:0 0 112px; width:112px; }
-.cc-preview .cc-event-art small { font-size:8px; }
+.cc-preview .cc-event-art > span { font-size:26px; line-height:1.1; white-space:nowrap; overflow-wrap:normal; flex:none; }
+.cc-preview .cc-event-art small { font-size:8px; line-height:1.1; white-space:nowrap; overflow-wrap:normal; flex:none; }
 .cc-preview .cc-event-details { gap:6px 14px; margin:6px 0; }
 .cc-preview .cc-event-header>p { margin:0; font-size:13px; }
 .cc-preview .cc-header-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:520px; gap:8px; }
@@ -243,7 +244,7 @@
 .cc-preview .ep-confirm .ep-action-bar button { flex:1 1 120px; }
 @media (max-width: 767px) {
  .cc-preview .cc-event-art { flex:0 0 64px; width:64px; align-self:start; }
- .cc-preview .cc-event-art>span { font-size:20px; }
+ .cc-preview .cc-event-art>span { font-size:16px; }
  .cc-preview .cc-event-art small { font-size:6px; letter-spacing:0; }
  .cc-preview .cc-event-copy { flex:1 1 145px; }
  .cc-preview .cc-context h2 { font-size:20px; }

@@ -237,9 +237,18 @@ test('RC03.02 exact approved scope; all other files including real routes, finan
 
 const rc0303Base='1672ad037acca984cc0cda6a5f2efd5591c098f0'
 test('RC03.03 evidence only: all application files, workflow definitions, runtime guards and financial contracts unchanged',()=>{
- assert.deepEqual(git('diff','--name-only','--no-renames',rc0303Base,'HEAD').split('\n').sort(),["looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ assert.deepEqual(git('diff','--name-only','--no-renames',rc0303Base,'3a2468d71854033685715fe9476c386288129880').split('\n').sort(),["looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
  const script=read('tests/command-center-browser.cjs')
  assert.match(script,/\[320,568\],\[360,640\],\[390,667\],\[667,375\],\[844,390\],\[768,1024\],\[1024,600\],\[1280,720\]/)
  assert.match(script,/assert\.deepEqual\(unexpected,\[\]\)/)
  assert.match(script,/RC0303-matrix\.json/)
+})
+
+const f01Base='3a2468d71854033685715fe9476c386288129880'
+test('RC03.04 F01 exact scope: local logo CSS and evidence only',()=>{
+ assert.deepEqual(git('diff','--name-only','--no-renames',f01Base,'HEAD').split('\n').sort(),["looga-dashboard/app/(command-center)/command-center-preview/command-center.css","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-browser.cjs","looga-dashboard/tests/command-center-isolation.cjs"])
+ const css=read('app/(command-center)/command-center-preview/command-center.css')
+ assert.match(css,/\.cc-event-art > span \{[^}]*white-space:nowrap/)
+ const script=read('tests/command-center-browser.cjs')
+ assert.match(script,/f01LogoFits/);assert.match(script,/f01TabVisible/);assert.match(script,/tabs-open\.png/);assert.match(script,/tabs-closed\.png/)
 })
