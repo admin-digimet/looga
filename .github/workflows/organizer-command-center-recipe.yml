@@ -1,7 +1,7 @@
 name: Organizer command center recipe
 on:
   push:
-    branches: [feature/pro-event-studio]
+    branches: [develop]
     paths:
       - 'looga-dashboard/app/(command-center)/**'
       - 'looga-dashboard/lib/events/command-center/**'

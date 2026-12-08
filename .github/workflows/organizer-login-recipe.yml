@@ -1,7 +1,7 @@
 name: Organizer login recipe
 on:
   push:
-    branches: [feature/organizer-login, feature/pro-event-studio]
+    branches: [develop]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,7 +1,7 @@
 name: Organizer team recipe
 on:
   push:
-    branches: [feature/pro-event-studio]
+    branches: [develop]
     paths:
       - 'looga-dashboard/app/(team-preview)/**'
       - 'looga-dashboard/lib/team/**'

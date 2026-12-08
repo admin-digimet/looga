@@ -1,7 +1,7 @@
 name: Organizer register recipe
 on:
   push:
-    branches: [feature/pro-event-studio]
+    branches: [develop]
     paths:
       - 'looga-dashboard/app/(register)/**'
       - 'looga-dashboard/lib/register/**'

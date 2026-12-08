@@ -1,7 +1,7 @@
 name: Organizer wallet recipe
 on:
   push:
-    branches: [feature/pro-event-studio]
+    branches: [develop]
     paths:
       - 'looga-dashboard/app/(dashboard)/payouts/**'
       - 'looga-dashboard/app/api/wallet/route.ts'
