@@ -123,7 +123,7 @@ export default function AssignmentsSection({ eventId, readOnly = false }: Props)
                 return (
                   <div key={a.id} className="flex items-center justify-between gap-3 py-2 border-b border-base-300 last:border-0">
                     <div className="flex items-center gap-3">
-                      <div className="avatar placeholder">
+                      <div className="avatar placeholder" aria-hidden="true">
                         <div className="bg-secondary/20 text-secondary rounded-full w-8">
                           <span className="text-xs font-bold">{initials}</span>
                         </div>
@@ -146,9 +146,9 @@ export default function AssignmentsSection({ eventId, readOnly = false }: Props)
       </div>
 
       {!readOnly && showModal && (
-        <dialog className="modal modal-open">
+        <dialog className="modal modal-open" aria-labelledby="cc-assign-title">
           <div className="modal-box">
-            <h3 className="font-heading font-bold text-lg mb-4">Assigner un scanner</h3>
+            <h3 id="cc-assign-title" className="font-heading font-bold text-lg mb-4">Assigner un scanner</h3>
             {allStaff.length === 0 ? (
               <p className="text-sm text-base-content/60 text-center py-6">
                 Tous les scanners actifs sont déjà assignés à cet événement.
@@ -160,11 +160,12 @@ export default function AssignmentsSection({ eventId, readOnly = false }: Props)
                   return (
                     <button
                       key={s.id}
+                      aria-label={s.name}
                       className="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 transition-colors text-left"
                       disabled={assigning}
                       onClick={() => assign(s.id)}
                     >
-                      <div className="avatar placeholder">
+                      <div className="avatar placeholder" aria-hidden="true">
                         <div className="bg-secondary/20 text-secondary rounded-full w-9">
                           <span className="text-sm font-bold">{initials}</span>
                         </div>
