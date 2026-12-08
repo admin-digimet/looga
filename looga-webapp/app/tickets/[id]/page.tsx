@@ -47,7 +47,7 @@ export default function ReservationDetailPage() {
           </div>
           <div className="relative mx-4 border-t-2 border-dashed border-[#FF5C1A]/60 before:absolute before:-left-7 before:-top-3 before:h-6 before:w-6 before:rounded-full before:bg-[#160F20] after:absolute after:-right-7 after:-top-3 after:h-6 after:w-6 after:rounded-full after:bg-[#160F20]"/>
           <div className="flex flex-col items-center px-4 py-5">
-            {canShowQr ? <div className="rounded-xl bg-white p-3"><QRCodeCanvas id={`ticket-pdf-qr-${ticket.id}`} value={ticket.qrCode || ticket.ticketNumber} size={220} level="H"/></div> : <div className="rounded-xl bg-white/10 px-6 py-16 text-center text-sm text-[#D2C8DC]">{ticket.status === 'used' ? 'Billet déjà utilisé' : ticket.status === 'cancelled' ? 'Billet annulé' : ticket.status === 'pending' ? 'Réservation en attente' : 'QR indisponible'}</div>}
+            {canShowQr ? <div className="rounded-xl bg-white p-3"><QRCodeCanvas title="QR code du billet" id={`ticket-pdf-qr-${ticket.id}`} value={ticket.qrCode || ticket.ticketNumber} size={220} level="H"/></div> : <div className="rounded-xl bg-white/10 px-6 py-16 text-center text-sm text-[#D2C8DC]">{ticket.status === 'used' ? 'Billet déjà utilisé' : ticket.status === 'cancelled' ? 'Billet annulé' : ticket.status === 'pending' ? 'Réservation en attente' : 'QR indisponible'}</div>}
             <p className="mt-3 max-w-full break-all font-mono text-xs text-[#C4B7D0]">{ticket.ticketNumber || ticket.id}</p>
           </div>
         </div>{group.length > 1 && <button type="button" disabled={index === group.length - 1} onClick={() => setIndex(n => n + 1)} aria-label="Billet suivant" className="rounded-full bg-white/10 p-2 disabled:opacity-30"><ChevronRight/></button>}</div>

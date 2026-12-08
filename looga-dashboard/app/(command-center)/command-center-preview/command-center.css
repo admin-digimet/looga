@@ -263,4 +263,6 @@
 @media (max-width: 359px) {
  .cc-preview .ep-command-kpis strong, .cc-preview .cc-financial-grid dd { font-size:17px; }
  .cc-preview .cc-header-actions { grid-template-columns:1fr; }
+ .cc-preview .cc-event-art { flex-basis:76px; width:76px; }
+ .cc-preview .cc-event-art > span { font-size:14px; }
 }

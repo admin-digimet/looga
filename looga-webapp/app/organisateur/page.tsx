@@ -121,7 +121,7 @@ export default function OrganisateurPage() {
   return (
     <div className="min-h-screen bg-[#13091e] font-sans text-white">
       <PublicHeader />
-      <main>
+      <main className="min-w-0 [overflow-wrap:anywhere]">
         {/* Hero */}
         <section className="relative overflow-hidden">
           <div
@@ -132,7 +132,7 @@ export default function OrganisateurPage() {
             <span className="inline-block px-4 py-1 rounded-full bg-white/15 text-white text-xs font-semibold tracking-wider mb-6">
               ESPACE ORGANISATEUR
             </span>
-            <h1 className="font-heading font-extrabold text-white text-4xl md:text-6xl tracking-tight leading-[1.05] max-w-3xl mb-6">
+            <h1 className="font-heading font-extrabold text-white text-3xl min-[360px]:text-4xl md:text-6xl tracking-tight leading-[1.05] max-w-3xl mb-6">
               Créez votre événement en quelques minutes.
             </h1>
             <p className="text-white/90 text-lg md:text-xl max-w-2xl mb-10">
@@ -161,7 +161,7 @@ export default function OrganisateurPage() {
 
         {/* Comment ça marche — Créer un événement */}
         <section className="max-w-[1400px] mx-auto px-4 md:px-8 py-20">
-          <h2 className="font-heading font-extrabold text-white text-3xl md:text-4xl mb-2">
+          <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
             Simple, rapide, efficace
           </h2>
           <p className="text-[#c9bed1] text-lg mb-12 max-w-2xl">
@@ -219,7 +219,7 @@ export default function OrganisateurPage() {
 
         {/* Atouts (existant gardé) */}
         <section className="max-w-[1400px] mx-auto px-4 md:px-8 pb-20">
-          <h2 className="font-heading font-extrabold text-white text-3xl md:text-4xl mb-2">
+          <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
             Tout ce qu’il vous faut. Rien de plus.
           </h2>
           <p className="text-[#c9bed1] text-lg mb-12">
@@ -253,11 +253,11 @@ export default function OrganisateurPage() {
                 <span className="inline-block px-3 py-1 rounded-full bg-[#ff791f]/10 text-[#ff791f] text-xs font-bold tracking-wider mb-4">
                   TARIFS
                 </span>
-                <h2 className="font-heading font-extrabold text-white text-3xl md:text-4xl mb-4">
+                <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-4">
                   Une commission claire et transparente
                 </h2>
-                <div className="flex items-baseline gap-3 mb-6">
-                  <span className="font-heading font-extrabold text-[#ff791f] text-6xl">8 %</span>
+                <div className="flex flex-wrap items-baseline gap-3 mb-6">
+                  <span className="font-heading font-extrabold text-[#ff791f] text-5xl min-[360px]:text-6xl">8 %</span>
                   <span className="text-[#c9bed1] text-lg">par billet vendu</span>
                 </div>
                 <ul className="space-y-2.5 text-[#c9bed1] mb-8">
@@ -314,7 +314,7 @@ export default function OrganisateurPage() {
           <span className="inline-block px-3 py-1 rounded-full bg-[#ff791f]/10 text-[#ff791f] text-xs font-bold tracking-wider mb-4">
             GUIDES ORGANISATEURS
           </span>
-          <h2 className="font-heading font-extrabold text-white text-3xl md:text-4xl mb-2">
+          <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
             Tout ce qu’il faut pour réussir vos événements
           </h2>
           <p className="text-[#c9bed1] text-lg mb-12 max-w-2xl">
@@ -363,7 +363,7 @@ export default function OrganisateurPage() {
         {/* FAQ */}
         <section className="bg-[#1a1024] py-20">
           <div className="max-w-[900px] mx-auto px-4 md:px-8">
-            <h2 className="font-heading font-extrabold text-white text-3xl md:text-4xl mb-10 text-center">
+            <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-10 text-center">
               Questions fréquentes
             </h2>
             <div className="space-y-4">
@@ -386,7 +386,7 @@ export default function OrganisateurPage() {
         {/* CTA bottom */}
         <section className="max-w-[1400px] mx-auto px-4 md:px-8 pb-24 pt-20">
           <div className="rounded-3xl border border-white/10 bg-[#25152f] text-white p-10 md:p-16 text-center">
-            <h2 className="font-heading font-extrabold text-3xl md:text-4xl mb-4">
+            <h2 className="font-heading font-extrabold text-2xl min-[360px]:text-3xl md:text-4xl mb-4">
               Prêt à organiser votre prochain événement ?
             </h2>
             <p className="text-white/70 text-lg mb-8 max-w-xl mx-auto">

@@ -144,13 +144,13 @@ export default function ParametresPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#130b1e] font-sans text-white">
       <PublicHeader />
-      <main className="mx-auto w-full max-w-[820px] flex-1 px-5 py-10 md:px-8 md:py-14">
+      <main className="mx-auto w-full min-w-0 max-w-[820px] flex-1 px-5 py-10 md:px-8 md:py-14 [overflow-wrap:anywhere]">
         {isLoading || !isAuthenticated || !hydrated ? (
-          <div className="h-44 animate-pulse rounded-[22px] bg-[#24172f]" aria-label="Chargement des paramètres" />
+          <div className="h-44 animate-pulse rounded-[22px] bg-[#24172f]" role="status" aria-label="Chargement des paramètres" />
         ) : (
           <>
             <header className="mb-8">
-              <h1 className="font-heading text-4xl font-extrabold tracking-tight md:text-5xl">Paramètres</h1>
+              <h1 className="font-heading text-[28px] min-[360px]:text-4xl font-extrabold tracking-tight md:text-5xl">Paramètres</h1>
               <p className="mt-3 text-sm text-[#b8a8c9] md:text-base">Personnalise ton expérience Looga.</p>
             </header>
 

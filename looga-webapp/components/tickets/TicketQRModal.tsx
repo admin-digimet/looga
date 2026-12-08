@@ -66,7 +66,7 @@ export function TicketQRModal({ ticket, tickets, onClose }: Props) {
         <div className="px-4 py-4 sm:px-6 sm:py-6 flex flex-col items-center touch-pan-y" onTouchStart={(e) => { startX.current = e.touches[0]?.clientX ?? null; }} onTouchEnd={(e) => { if (startX.current === null) return; const delta = (e.changedTouches[0]?.clientX ?? startX.current) - startX.current; if (Math.abs(delta) > 55) go(index + (delta < 0 ? 1 : -1)); startX.current = null; }}>
           {qrValue ? (
             <div className="bg-white border-4 border-black/5 rounded-2xl p-4 max-w-full">
-              <QRCodeSVG
+              <QRCodeSVG title="QR code du billet"
                 value={qrValue}
                 size={256}
                 level="H"

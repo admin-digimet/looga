@@ -48,7 +48,8 @@ async function visit(p,route,expected,width,height){
   item.geometry=dims
   if(dims.scroll>dims.width+1){
    item.overflow=await p.evaluate(()=>Array.from(document.querySelectorAll('body *')).map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName,cls:typeof el.className==='string'?el.className:'',text:el.textContent?.trim().slice(0,70),right:Math.round(r.right),left:Math.round(r.left),width:Math.round(r.width),scroll:el.scrollWidth,client:el.clientWidth}}).filter(x=>x.width>0&&x.right>document.documentElement.clientWidth+1).sort((a,b)=>b.right-a.right).slice(0,12))
-   console.log('VG_OVERFLOW',route,width,JSON.stringify(item.overflow))
+   item.textOverflow=await p.evaluate(()=>{const w=document.documentElement.clientWidth,walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),out=[];let n;while(n=walker.nextNode()){if(!n.textContent?.trim())continue;const r=document.createRange();r.selectNodeContents(n);for(const b of r.getClientRects())if(b.right>w+1&&b.width>0)out.push({tag:n.parentElement?.tagName,text:n.textContent.trim().slice(0,90),right:Math.round(b.right),cls:n.parentElement?.className})}return out.sort((a,b)=>b.right-a.right).slice(0,12)})
+   console.log('VG_OVERFLOW',route,width,JSON.stringify({elements:item.overflow,text:item.textOverflow}))
   }
   assert.ok(dims.scroll<=dims.width+1,'Horizontal overflow: '+JSON.stringify(dims))
   if(route==='/'){await p.getByPlaceholder('Tu sors où ?').waitFor();if(width<768){await p.getByRole('button',{name:'Ouvrir le menu'}).click();await p.getByRole('navigation',{name:'Navigation mobile'}).waitFor();await p.getByRole('button',{name:'Fermer le menu'}).click()}}
@@ -58,7 +59,7 @@ async function visit(p,route,expected,width,height){
   if(width===390||width===1440){
    await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
    const a=await p.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}))
-   violations.push({route,width,violations:a.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.slice(0,5).map(n=>n.target)}))})
+   violations.push({route,width,violations:a.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.slice(0,5).map(n=>n.target),details:v.nodes.slice(0,5).map(n=>({target:n.target,html:n.html,failure:n.failureSummary}))}))})
   }
   assert.deepEqual(item.errors,[]);item.pass=true
  }catch(err){item.failure=String(err.message||err);console.log('VG FAIL',width,route,item.failure)}
@@ -70,6 +71,7 @@ async function main(){
  finally{await browser.close();fs.writeFileSync(path.join(out,'matrix.json'),JSON.stringify({results,violations,blocked,unexpected},null,2))}
  const byRule={};for(const x of violations)for(const v of x.violations){const k=v.id;byRule[k]??={impact:v.impact,occurrences:0,nodes:0};byRule[k].occurrences++;byRule[k].nodes+=v.count}
  console.log('VG_ACCESSIBILITY',JSON.stringify(byRule))
+ for(const x of violations)if(x.violations.length)console.log('VG_AX_DETAIL',JSON.stringify(x))
  const summary={total:results.length,passed:results.filter(x=>x.pass).length,failed:results.filter(x=>!x.pass).length,accessibilityFindings:violations.reduce((n,x)=>n+x.violations.length,0),unexpectedRequests:[...new Set(unexpected)],externalBlocked:blocked.length}
  console.log('VG_SUMMARY',JSON.stringify(summary))
  assert.equal(results.length,(publicRoutes.length+privateRoutes.length)*3)
