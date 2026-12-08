@@ -24,7 +24,7 @@ test('exact opt-in, method-independent host guard, deny all other environments',
 })
 test('exact T02.01 scope; proxy byte-identical outside its new gate',()=>{
  const expected=[".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml",".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/page.tsx","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/preview-access.ts","looga-dashboard/proxy.ts","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/register-isolation.cjs","looga-dashboard/tests/register-live-contract.cjs","looga-dashboard/tests/team-browser.cjs","looga-dashboard/tests/team-isolation.cjs"]
- assert.deepEqual(git('diff','--name-only','--no-renames',base,'HEAD').trim().split('\n').sort(),expected)
+ assert.deepEqual(git('diff','--name-only','--no-renames',base,'1a5d472be79666093551257a4bd50e1343e80684').trim().split('\n').sort(),expected)
  const src=read('proxy.ts')
  assert.equal(src.split(imp).length,2);assert.equal(src.split(gate).length,2)
  assert.equal(src.replace(imp,'').replace(gate,''),git('show',base+':looga-dashboard/proxy.ts'))
@@ -35,7 +35,7 @@ test('exact T02.01 scope; proxy byte-identical outside its new gate',()=>{
   assert.equal(fs.readFileSync(path.join(root,p),'utf8'),old.replace(marker,()=>extension+marker))
  }
 })
-test('static server shell; scope CSS and no transports or data entry',()=>{
+test('protected server entry; scoped CSS and no business transport',()=>{
  const p=read('app/(team-preview)/team-preview/page.tsx')
  assert.match(p,/export const dynamic = 'force-dynamic'/)
  assert.match(p,/robots: \{ index: false, follow: false \}/)
@@ -43,11 +43,11 @@ test('static server shell; scope CSS and no transports or data entry',()=>{
  assert.doesNotMatch(p,/use client|<form|<input|<button|<a\s|fetch\s*\(|supabase|geniuspay|localStorage|sessionStorage/i)
  const ast=ts.createSourceFile('page.tsx',p,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)
  assert.equal(ast.parseDiagnostics.length,0)
- assert.deepEqual(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text),['next','next/headers','next/navigation','@/lib/team/preview-access','./team.css'])
+ assert.deepEqual(ast.statements.filter(ts.isImportDeclaration).map(n=>n.moduleSpecifier.text),['next','next/headers','next/navigation','@/lib/team/preview-access','@/components/team/TeamWorkspace','./team.css'])
  const css=read('app/(team-preview)/team-preview/team.css')
  const parsed=require('postcss').parse(css)
- parsed.walkAtRules(r=>assert.fail('Unexpected at-rule '+r.name))
- parsed.walkRules(r=>{for(const s of r.selectors){assert.match(s.trim(),/^\.team-preview(?:\s|$)/);assert.doesNotMatch(s,/[+~()|\\]/)}})
+ parsed.walkAtRules(r=>assert.equal(r.name,'media'))
+ parsed.walkRules(r=>{for(const s of r.selectors){assert.match(s.trim(),/^\.team-preview(?:\s|$)/);assert.doesNotMatch(s,/[+~|\\]/)}})
 })
 test('actual proxy: preview gates, existing routes and auth behavior',async()=>{
  let calls=0
@@ -68,4 +68,20 @@ test('actual proxy: preview gates, existing routes and auth behavior',async()=>{
   for(const p of ['/team','/team/id','/api/team','/payouts','/events','/team-preview-evil'])assert.equal((await mod.proxy(req(p))).kind,'redirect')
   assert.equal(calls,6)
  }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}
+})
+
+test('accelerated changes limited to team; no real providers or routes',()=>{
+ const initial='1a5d472be79666093551257a4bd50e1343e80684'
+ const changed=git('diff','--name-only','--no-renames',initial,'HEAD').trim().split('\n').filter(Boolean)
+ const allowed=/^(?:looga-dashboard\/(?:app\/\(team-preview\)\/team-preview\/(?:page\.tsx|team\.css)|lib\/team\/[a-z-]+\.(?:ts|md)|components\/team\/[A-Za-z]+\.tsx|tests\/team-[a-z-]+\.cjs)|\.github\/workflows\/organizer-team-recipe\.yml)$/
+ assert.ok(changed.length>0)
+ for(const p of changed)assert.match(p,allowed)
+ assert.equal(read('lib/team/preview-access.ts'),git('show',initial+':looga-dashboard/lib/team/preview-access.ts'))
+ for(const dir of ['lib/team','components/team'])for(const p of fs.readdirSync(path.join(root,'looga-dashboard',dir)).filter(p=>/\.tsx?$/.test(p))){
+  const src=read(dir+'/'+p)
+  assert.doesNotMatch(src,/\bfetch\s*\(|\bXMLHttpRequest\b|\baxios\b|@supabase|\/api\/|localStorage|sessionStorage|navigator\.sendBeacon/i,p)
+  const ast=ts.createSourceFile(p,src,ts.ScriptTarget.Latest,true,p.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
+  assert.equal(ast.parseDiagnostics.length,0,p)
+  for(const n of ast.statements.filter(ts.isImportDeclaration)){const spec=n.moduleSpecifier.text;assert.ok(spec==='react'||/^\.\/[A-Za-z-]+$/.test(spec)||/^@\/lib\/team\/[a-z-]+$/.test(spec),p+': '+spec)}
+ }
 })
