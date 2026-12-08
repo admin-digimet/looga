@@ -72,7 +72,7 @@ test('actual proxy: preview gates, existing routes and auth behavior',async()=>{
 
 test('accelerated changes limited to team; no real providers or routes',()=>{
  const initial='1a5d472be79666093551257a4bd50e1343e80684'
- const changed=git('diff','--name-only','--no-renames',initial,'HEAD').trim().split('\n').filter(Boolean)
+ const changed=git('diff','--name-only','--no-renames',initial,'18948674877e30c3d04a7d6c8e38647b5ad44ae1').trim().split('\n').filter(Boolean)
  const allowed=/^(?:looga-dashboard\/(?:app\/\(team-preview\)\/team-preview\/(?:page\.tsx|team\.css)|lib\/team\/(?:[a-z-]+\.ts|README\.md)|components\/team\/[A-Za-z]+\.tsx|tests\/team-[a-z-]+\.cjs)|\.github\/workflows\/organizer-team-recipe\.yml)$/
  assert.ok(changed.length>0)
  for(const p of changed)assert.match(p,allowed)
@@ -84,4 +84,23 @@ test('accelerated changes limited to team; no real providers or routes',()=>{
   assert.equal(ast.parseDiagnostics.length,0,p)
   for(const n of ast.statements.filter(ts.isImportDeclaration)){const spec=n.moduleSpecifier.text;assert.ok(spec==='react'||/^\.\/[A-Za-z-]+$/.test(spec)||/^@\/lib\/team\/[a-z-]+$/.test(spec),p+': '+spec)}
  }
+})
+
+test('T02.16 exact authorized scope; all other runtime and preview guards unchanged',()=>{
+ const baseline='18948674877e30c3d04a7d6c8e38647b5ad44ae1'
+ const expected=[
+  '.github/workflows/organizer-team-recipe.yml',
+  'looga-dashboard/app/(dashboard)/team/[id]/page.tsx',
+  'looga-dashboard/app/api/events/[id]/assignments/route.ts',
+  'looga-dashboard/app/api/team/[id]/route.ts',
+  'looga-dashboard/app/api/team/route.ts',
+  'looga-dashboard/lib/team/README.md',
+  'looga-dashboard/tests/team-isolation.cjs',
+  'looga-dashboard/tests/team-security-live.cjs'
+ ]
+ const changes=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean)
+ for(const p of changes)assert.ok(expected.includes(p),'Unauthorized T02.16 change: '+p)
+ for(const p of expected.filter(p=>p.includes('/app/')||p.endsWith('team-security-live.cjs')))assert.ok(changes.includes(p),'Missing T02.16 change: '+p)
+ assert.equal(read('proxy.ts'),git('show',baseline+':looga-dashboard/proxy.ts'))
+ assert.equal(read('lib/team/preview-access.ts'),git('show',baseline+':looga-dashboard/lib/team/preview-access.ts'))
 })
