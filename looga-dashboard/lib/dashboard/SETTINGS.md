@@ -20,3 +20,6 @@ Tests essentiels : modèles, protections historiques, navigateur 320x568/390x844
 
 ### Recette initiale 30a7dc7
 57/57 dashboard (47 historiques + 10 compte/organisation), contrôle TypeScript pur et garde dashboard réussis ; trois statuts Vercel success. Recette ciblée P12 ajoutée sur 3 viewports : navigation des 11 rubriques, affichage, nom/annulation/erreur et retry, sélection/validation de fichier sans upload réel, retrait du lien du logo via PATCH simulé, accès croisés, coordonnées et déconnexion. Le mock de storage ne permet pas de tester le remplacement réel : réserve maintenue. Aucun seuil ou contrôle historique supprimé. Le scope historique RC04 est figé sur son commit de clôture 1a64fb3 pour ne pas confondre nouveaux travaux et modifications du lot passé. Nouvelle garde P12 sur les zones protégées.
+
+### P12.20 — correctif accessibilité
+Recette de07f38 : 57/57 dashboard, 3/3 viewports ciblés, trois builds et trois Vercel success ; Events 189/198 (9 échecs sur aria-prohibited-attr, barre de complétude sans rôle). Ajout du rôle progressbar, bornes, valeur confirmée et texte explicite sur l'incertitude ; assertion Chromium dédiée. Lighthouse historique mobile LCP au-dessus du seuil, sans changement de budget ni optimisation. Relance de la recette requise ; réserve sur le stockage réel et D02/D03 inchangée.

@@ -60,7 +60,7 @@ export default function SettingsClient({initialName,initialLogoUrl,organizerId}:
     <section className="settings-identity" aria-label="Identité professionnelle"><Logo url={saved.logo} name={saved.name}/><div><h2>{saved.name||'Organisation'}</h2><p>Espace organisateur</p></div></section>
     <section className="settings-panel preferences-completion" aria-labelledby="completion-title">
       <div className="preferences-completion-head"><div><h2 id="completion-title">Complétude du profil</h2><p className="preferences-note">Score partiel · données enregistrées et disponibles</p></div><strong>{completion.minimum} %</strong></div>
-      <div className="preferences-progress" aria-label={completion.minimum+' % confirmés'}><span style={{width:completion.minimum+'%'}}/></div>
+      <div className="preferences-progress" role="progressbar" aria-label="Complétude confirmée du profil" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion.minimum} aria-valuetext={completion.minimum+' % confirmés ; score réel à confirmer jusqu’à '+completion.maximum+' %'}><span style={{width:completion.minimum+'%'}}/></div>
       <p className="preferences-note">Score réel à confirmer : {completion.minimum}–{completion.maximum} %. Trois informations restent non raccordées.</p>
       <div className="preferences-chips">{completion.fields.map(f=><button key={f.label} type="button" disabled={saving} onClick={()=>change(f.section)}><span aria-hidden="true">{f.state==='complete'?'✓':f.state==='missing'?'○':'—'}</span> {f.label} · {f.state==='complete'?'Renseigné':f.state==='missing'?'À compléter':'Indisponible'}</button>)}</div>
     </section>

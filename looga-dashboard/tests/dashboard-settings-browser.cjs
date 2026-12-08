@@ -11,7 +11,7 @@ async function main(){fs.mkdirSync(out,{recursive:true});const browser=await chr
   await c.route('**/api/organizer',r=>{assert.equal(r.request().method(),'PATCH');calls.push(r.request().postDataJSON());return r.fulfill({status:fail?500:200,json:fail?{error:'Enregistrement impossible.'}:{ok:true}})})
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept())
   const geometry=async(s)=>assert.ok(await s.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'horizontal overflow '+width)
-  assert.equal((await p.goto(origin+'/settings')).status(),200);const s=p.locator('.pro-settings');await s.getByRole('heading',{name:'Organisation CI',exact:true}).waitFor()
+  assert.equal((await p.goto(origin+'/settings')).status(),200);const s=p.locator('.pro-settings');await s.getByRole('heading',{name:'Organisation CI',exact:true}).waitFor();const progress=s.getByRole('progressbar',{name:'Complétude confirmée du profil'});assert.equal(await progress.getAttribute('aria-valuenow'),'40');assert.equal(await progress.getAttribute('aria-valuemax'),'100')
   for(const label of ['Organisation','Personnalisation','Localisation','Présence en ligne','Vérification','Préférences']){await choose(s,label);await geometry(s);await p.screenshot({path:path.join(out,width+'-org-'+label.replace(/[^a-z]/gi,'')+'.png'),fullPage:true})}
   assert.equal(calls.length,0)
   await choose(s,'Organisation');const modify=s.getByRole('button',{name:'Modifier',exact:true});await modify.click();const name=s.getByLabel('Nom de l’organisation',{exact:true});await name.fill('Nom temporaire');await s.getByRole('button',{name:'Annuler',exact:true}).click();assert.equal(calls.length,0)
