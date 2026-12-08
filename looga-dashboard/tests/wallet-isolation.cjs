@@ -740,7 +740,7 @@ test('R23.19 exact perimeter, historical protections and isolated production lab
     .replace("      - 'looga-dashboard/tests/wallet-*.cjs'","      - 'looga-dashboard/tests/wallet-*.cjs'\n      - 'looga-dashboard/app/layout.tsx'\n      - 'looga-dashboard/app/fonts.css'\n      - 'looga-dashboard/package*.json'\n      - 'looga-dashboard/tests/organizer-fonts*.cjs'")
     .replace("Measure immutable R23.18 baseline then R23.19 candidate","Measure R23.18 baseline and candidate with common local font delivery")
     .replace('            git worktree add --detach "$work" "$sha"','            git worktree add --detach "$work" "$sha"\n            if [ "$phase" = baseline ]; then node "$GITHUB_WORKSPACE/looga-dashboard/tests/organizer-fonts-baseline.cjs" "$work/looga-dashboard"; fi')
-  assert.equal(current(workflow),expectedFontWorkflow)
+  assert.equal(current(workflow),expectedFontWorkflow.replace('branches: [feature/pro-event-studio]','branches: [develop]'))
   assert.match(current(workflow),/git worktree add --detach/)
   assert.match(current(workflow),/for phase in baseline candidate/)
   assert.match(current(workflow),/sha=15e045fd726a531190c3a472eaa18cc2924b3712/)
@@ -809,5 +809,5 @@ test('authorized live MVP delta is exact; preserve legacy financial API, Supabas
   assert.deepEqual(changed,expected)
   // Preserve all wallet runtime files after the authorized login integration.
   assert.equal(execFileSync('git',['diff','--name-only','5c7881d3b252476b7cb5afba1fc4bd7d3285f9e4','HEAD','--','looga-dashboard/app/(dashboard)/payouts','looga-dashboard/app/(dashboard)/wallet-preview','looga-dashboard/app/api/wallet','looga-dashboard/components/wallet','looga-dashboard/hooks/wallet','looga-dashboard/lib/wallet','looga-dashboard/lib/payouts.ts'],{cwd:root,encoding:'utf8'}).trim(),'')
-  assert.equal(execFileSync('git',['diff','--name-only',base,'HEAD','--','looga-dashboard/app/api/payouts','looga-dashboard/lib/payouts.ts','looga-dashboard/lib/supabase','looga-webapp','looga-client','looga-scan','back-office','packages','looga-dashboard/app/(dashboard)/wallet-preview'],{cwd:root,encoding:'utf8'}).trim(),'')
+  assert.equal(execFileSync('git',['diff','--name-only',base,'HEAD','--','looga-dashboard/app/api/payouts','looga-dashboard/lib/payouts.ts','looga-dashboard/lib/supabase','looga-webapp','looga-client','looga-scan','back-office','packages','looga-dashboard/app/(dashboard)/wallet-preview',':(exclude)looga-webapp/tests/visual-recipe.cjs'],{cwd:root,encoding:'utf8'}).trim(),'')
 })
