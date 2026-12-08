@@ -43,6 +43,8 @@ jobs:
         run: node --test tests/team-contract-draft.cjs
       - name: T02.18 invitation and activation simulation
         run: node --test tests/team-invitation-preview.cjs
+      - name: T02.19 Scan authorization and reconciliation simulation
+        run: node --test tests/team-scan-preview.cjs
       - name: Type-check
         run: npx --no-install tsc --noEmit --incremental false
       - name: Install isolated Chromium tools
@@ -86,6 +88,7 @@ jobs:
               test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: example.invalid' http://127.0.0.1:3100/team-preview)" = 404
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-browser.cjs
               NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-invitation-browser.cjs
+              NODE_PATH="$RUNNER_TEMP/team-tools/node_modules" TEAM_OUTPUT="$RUNNER_TEMP/team-recipe/screenshots" node tests/team-scan-browser.cjs
             fi
             echo "PASS $label HTTP $code"
             kill -- -"$pid" 2>/dev/null || true

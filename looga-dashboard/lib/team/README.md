@@ -58,3 +58,6 @@ T02.17 : voir [contrats et réserves](T02.17-CONTRATS.md) et [propositions SQL n
 
 ## T02.18 — invitation et activation isolées
 T02.17 validé documentaire sur 4046cf54b1c1856433fb2e25d6e153302764e984 (77/77 tests CI dont 12 scénarios regroupés, trois builds et Vercel 3/3). Voir [T02.18](T02.18-INVITATIONS.md). T02.18.01–10 : implémentation locale dans /team-preview, sans nouveau chemin public ni transport réel ; .11–12 verrouillés. Aucune migration, API réelle, Scan, GeniusPay, Back Office ou optimisation. Recette du nouveau SHA à confirmer.
+
+## T02.19 — Scan isolé
+T02.18.01–10 validés sur 7c6e31fafa1b21cfc21c9b3b0ee6a8a3f2054c2c (87/87 tests, HTTP/Chromium, trois builds et Vercel 3/3). T02.18.11–12 restent bloqués. Voir [T02.19](T02.19-SCAN.md). T02.19.01–13 simulation locale dans /team-preview, tests essentiels ; .14–16 bloqués, RT02/RT10 ouvertes. Pas de changement réel ni performance. CI du nouveau SHA à confirmer.

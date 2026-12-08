@@ -115,8 +115,16 @@ test('T02.17 exact non-runtime scope and historical T02.16 evidence retained',()
 
 test('T02.18 exact local preview perimeter; real APIs and gates unchanged',()=>{
  const baseline='4046cf54b1c1856433fb2e25d6e153302764e984'
- const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
+ const changed=git('diff','--name-only','--no-renames',baseline,'7c6e31fafa1b21cfc21c9b3b0ee6a8a3f2054c2c').trim().split('\n').filter(Boolean).sort()
  assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/InvitationPreview.tsx","looga-dashboard/components/team/TeamWorkspace.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.18-INVITATIONS.md","looga-dashboard/lib/team/invitation-preview.ts","looga-dashboard/tests/team-invitation-browser.cjs","looga-dashboard/tests/team-invitation-preview.cjs","looga-dashboard/tests/team-isolation.cjs"])
  for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
  for(const p of ['lib/team/invitation-preview.ts','components/team/InvitationPreview.tsx'])assert.doesNotMatch(read(p),/\bfetch\s*\(|XMLHttpRequest|@supabase|\/api\/|localStorage|sessionStorage|navigator\.sendBeacon/i)
+})
+
+test('T02.19 exact local Scan preview scope; no real runtime or gate change',()=>{
+ const baseline='7c6e31fafa1b21cfc21c9b3b0ee6a8a3f2054c2c'
+ const changed=git('diff','--name-only','--no-renames',baseline,'HEAD').trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(changed,[".github/workflows/organizer-team-recipe.yml","looga-dashboard/app/(team-preview)/team-preview/team.css","looga-dashboard/components/team/ScanPreview.tsx","looga-dashboard/components/team/TeamWorkspace.tsx","looga-dashboard/lib/team/README.md","looga-dashboard/lib/team/T02.19-SCAN.md","looga-dashboard/lib/team/scan-preview.ts","looga-dashboard/tests/team-isolation.cjs","looga-dashboard/tests/team-scan-browser.cjs","looga-dashboard/tests/team-scan-preview.cjs"])
+ for(const p of ['proxy.ts','lib/team/preview-access.ts','lib/team/contracts.ts','lib/team/provider.ts','lib/team/invitation-preview.ts','components/team/InvitationPreview.tsx','app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/[id]/page.tsx'])assert.equal(read(p),git('show',baseline+':looga-dashboard/'+p))
+ for(const p of ['lib/team/scan-preview.ts','components/team/ScanPreview.tsx'])assert.doesNotMatch(read(p),/\bfetch\s*\(|XMLHttpRequest|@supabase|\/api\/|localStorage|sessionStorage|navigator\.sendBeacon/i)
 })
