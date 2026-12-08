@@ -57,7 +57,7 @@ async function visit(p,route,expected,width,height){
   if(route==='/carrieres')assert.equal(await p.getByRole('navigation',{name:'Navigation principale',includeHidden:true}).count(),1)
   if(route==='/tickets'){for(const label of ['En attente','Passés','À venir'])await p.getByRole('button',{name:new RegExp(label)}).first().click()}
   if(route==='/tickets/vg-ticket'){await p.locator('canvas').first().waitFor({state:'visible'});await p.getByRole('button',{name:/Afficher le QR code/i}).click();await p.keyboard.press('Escape')}
-  if(route==='/events/vg-event'){const reserve=p.getByRole('button',{name:/réserver|obtenir.*billet/i}).first();await reserve.click();await p.getByRole('dialog',{name:'Choix des billets'}).waitFor();await p.getByRole('button',{name:'Fermer',exact:true}).click()}
+  if(route==='/events/vg-event'){const reserve=p.getByRole('button',{name:/réserver|obtenir.*billet/i}).first();await reserve.click();await p.getByRole('dialog',{name:'Choix des billets'}).waitFor();await p.getByRole('button',{name:'Fermer',exact:true}).click();const faq=p.getByRole('group',{name:'Questions fréquentes'});const questions=faq.getByRole('button');assert.equal(await questions.count(),3);for(const q of await questions.all()){await q.click();assert.equal(await q.getAttribute('aria-expanded'),'true');await q.click();assert.equal(await q.getAttribute('aria-expanded'),'false')}}
   if(width===390||width===1440){
    await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
    const a=await p.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}))

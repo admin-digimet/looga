@@ -171,7 +171,7 @@ export default function EventDetailPage() {
 
               {/* FAQ interactive : ne pas inventer de conditions propres à l'organisateur */}
               <h2 className="text-2xl font-bold text-white mb-4 sm:mb-6">Foire aux questions</h2>
-              <div data-event-reveal className="space-y-3 mb-10 sm:mb-16">
+              <div className="space-y-3 mb-10 sm:mb-16" aria-label="Questions fréquentes" role="group">
                 {[
                   { question: "Comment récupérer mon billet après l'achat ?", answer: 'Une fois ton paiement confirmé, retrouve ton billet directement dans la rubrique « Mes billets » de ton compte Looga. Tu pourras le présenter à l’entrée de l’événement grâce à son QR code.' },
                   { question: 'Puis-je payer avec Orange Money, Wave ou MTN MoMo ?', answer: 'Les moyens de paiement disponibles te sont présentés au moment de la réservation. Choisis simplement l’option qui te convient et suis les instructions pour finaliser ton achat en toute sécurité.' },
@@ -179,7 +179,7 @@ export default function EventDetailPage() {
                 ].map(({ question, answer }, i) => (
                   <div key={question} className="overflow-hidden rounded-xl border border-white/10 bg-[#21172c]">
                     <button type="button" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-[#eee7f4] transition hover:text-[#FF5C1A]">
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-[#eee7f4] transition-colors hover:text-[#FF9B59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#FF9B59]">
                       {question}
                       <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${openFaq === i ? 'rotate-180 text-[#FF5C1A]' : 'text-[#a99ab9]'}`} />
                     </button>
