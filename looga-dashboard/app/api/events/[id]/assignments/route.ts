@@ -19,8 +19,9 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
   const { data, error } = await supabase
     .from('event_staff_assignments')
-    .select('*, staff_accounts(id, name, is_active)')
+    .select('*, staff_accounts!inner(id, name, is_active)')
     .eq('event_id', id)
+    .eq('staff_accounts.organizer_id', organizer.id)
     .order('assigned_at', { ascending: true })
 
   if (error) {
@@ -61,6 +62,12 @@ export async function POST(request: NextRequest, { params }: Params) {
   }
   if (!staff.is_active) return NextResponse.json({ error: 'Scanner inactif' }, { status: 409 })
 
+
+  const { data: existing, error: existingError } = await supabase
+    .from('event_staff_assignments').select('id').eq('event_id', id)
+    .eq('staff_id', staff_id).maybeSingle()
+  if (existingError) return NextResponse.json({ error: 'Affectations indisponibles' }, { status: 503 })
+  if (existing) return NextResponse.json({ error: 'Affectation existante' }, { status: 409 })
 
   const { data, error } = await supabase
     .from('event_staff_assignments')
@@ -107,15 +114,17 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   }
 
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('event_staff_assignments')
     .delete()
     .eq('event_id', id)
     .eq('staff_id', staff_id)
+    .select('id')
 
   if (error) {
     console.error('[assignments:delete] failed')
     return NextResponse.json({ error: 'Impossible de retirer ce scanner.' }, { status: 500 })
   }
+  if (!data?.length) return NextResponse.json({ error: 'Affectation introuvable' }, { status: 404 })
   return NextResponse.json({ ok: true })
 }
