@@ -53,6 +53,8 @@ async function visit(p,route,expected,width,height){
   }
   assert.ok(dims.scroll<=dims.width+1,'Horizontal overflow: '+JSON.stringify(dims))
   if(route==='/'){await p.getByPlaceholder('Tu sors où ?').waitFor();if(width<768){await p.getByRole('button',{name:'Ouvrir le menu'}).click();await p.getByRole('navigation',{name:'Navigation mobile'}).waitFor();await p.getByRole('button',{name:'Fermer le menu'}).click()}}
+  if(route==='/organisateur'){const links=p.locator('a[href="https://vg-organizer.invalid"]');assert.ok(await links.count()>0,'Missing Organizer destination');await links.first().waitFor({state:'visible'})}
+  if(route==='/carrieres')assert.equal(await p.getByRole('navigation',{name:'Navigation principale',includeHidden:true}).count(),1)
   if(route==='/tickets'){for(const label of ['En attente','Passés','À venir'])await p.getByRole('button',{name:new RegExp(label)}).first().click()}
   if(route==='/tickets/vg-ticket'){await p.locator('canvas').first().waitFor({state:'visible'});await p.getByRole('button',{name:/Afficher le QR code/i}).click();await p.keyboard.press('Escape')}
   if(route==='/events/vg-event'){const reserve=p.getByRole('button',{name:/réserver|obtenir.*billet/i}).first();await reserve.click();await p.getByRole('dialog',{name:'Choix des billets'}).waitFor();await p.getByRole('button',{name:'Fermer',exact:true}).click()}
@@ -75,6 +77,6 @@ async function main(){
  const summary={total:results.length,passed:results.filter(x=>x.pass).length,failed:results.filter(x=>!x.pass).length,accessibilityFindings:violations.reduce((n,x)=>n+x.violations.length,0),unexpectedRequests:[...new Set(unexpected)],externalBlocked:blocked.length}
  console.log('VG_SUMMARY',JSON.stringify(summary))
  assert.equal(results.length,(publicRoutes.length+privateRoutes.length)*3)
- assert.equal(summary.failed,0);assert.deepEqual(summary.unexpectedRequests,[])
+ assert.equal(summary.failed,0);assert.deepEqual(summary.unexpectedRequests,[]);assert.equal(violations.filter(x=>x.violations.some(v=>v.impact==='critical'||v.impact==='serious')).length,0,'Serious accessibility findings remain')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

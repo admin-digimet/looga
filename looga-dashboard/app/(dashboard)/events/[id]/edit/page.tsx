@@ -1,3 +1,4 @@
+import '../../new/event-studio.css'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import TopNav from '@/components/layout/TopNav'
@@ -21,9 +22,9 @@ export default async function EditEventPage({ params }: Params) {
   return (
     <>
       <TopNav title="Modifier l'événement" subtitle={event.title} backHref={`/events/${id}`} />
-      <div className="p-8 max-w-3xl">
+      <div className="pro-event-studio w-full min-w-0" style={{ fontFamily: 'var(--font-dm-sans, sans-serif)' }}><div className="studio-editor mx-auto w-full max-w-3xl">
         <EventForm mode="edit" event={event as Event} />
-      </div>
+      </div></div>
     </>
   )
 }
