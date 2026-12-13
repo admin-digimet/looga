@@ -1,3 +1,4 @@
+import { categoryLabel } from "./category-catalog";
 import { formatEventHours, eventHasEnded } from '../event-time';
 import type * as React from "@looga/react-types";
 
@@ -26,7 +27,6 @@ export function getEventCardState(data: EventCardData, now = Date.now()) {
   return { cancelled, postponed, ended, soldOut, price, mixed, fresh, low, earlyBird,
     action: ended ? "Terminé" : cancelled || postponed ? "Voir les détails" : soldOut ? "Épuisé" : "Réserver" };
 }
-const categoryLabels: Record<string,string> = { soirees:"Soirées & clubs", concerts:"Concerts", festival:"Festivals", culture:"Culture", sports:"Sports", workshops:"Ateliers", gastronomie:"Gastronomie", conferences:"Conférences", networking:"Networking", mode:"Mode", famille:"Famille", humour:"Humour", religieux:"Religieux", cinema:"Cinéma", caritatif:"Caritatif", enfants:"Enfants", gaming:"Gaming", tournee:"Tournées", salon:"Salons", theatre:"Théâtre", bien_etre:"Bien-être", auto_moto:"Auto & moto", autre:"Autre" };
 function dateValue(value?: string) {
   if (!value || !/^\d{4}-\d{2}-\d{2}/.test(value)) return null;
   const day = value.slice(0,10);
@@ -52,7 +52,7 @@ export function createEventCard(runtime: Runtime) {
     const s = getEventCardState(data);
     const d = cardDate(data);
     const title = data.title.trim() || (preview ? "Nouvel événement" : "Événement");
-    const category = categoryLabels[data.category] || (data.category === "tout" ? "" : data.category.replace(/_/g," "));
+    const category = data.category === "tout" || !data.category ? "" : categoryLabel(data.category);
     const place = [data.place?.trim(),data.city?.trim()].filter((v,i,a)=>v && a.indexOf(v)===i).join(" · ");
     const status = s.cancelled ? "Annulé" : s.postponed ? "Reporté" : s.ended ? "Terminé" : s.soldOut ? "Complet" : "";
     const link = (p: LinkProps) => renderLink ? renderLink(p) : h("a",p,p.children);
