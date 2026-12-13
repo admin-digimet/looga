@@ -1,3 +1,4 @@
+import { getEventPeriodBounds, getLegacyEventFields } from '../../../../packages/event-time';
 import { apiClient } from './client';
 import { ENDPOINTS } from '@/constants/api';
 import type { Event, EventCategory, PaginatedEvents } from '@/types/event';
@@ -29,8 +30,11 @@ function transformEvent(raw: any): Event {
     name: raw.title ?? raw.name ?? '',
     description: raw.description ?? '',
     category: raw.category ?? 'tout',
-    date: raw.event_date ?? raw.date ?? '',
-    time: raw.event_time ?? raw.time ?? '',
+    startAt: raw.start_at ?? raw.startAt ?? null,
+    endAt: raw.end_at ?? raw.endAt ?? null,
+    timezone: raw.timezone ?? null,
+    date: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_date : null) ?? raw.event_date ?? raw.date ?? '',
+    time: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_time : null) ?? raw.event_time ?? raw.time ?? '',
     location: raw.location_name ?? raw.location ?? '',
     image: raw.image_url ?? raw.image ?? '',
     organizerName: raw.organizer?.name ?? raw.organizerName ?? '',
@@ -53,7 +57,7 @@ export async function getEvents(params: GetEventsParams = {}): Promise<Paginated
 }
 
 const EVENT_SELECT =
-  'id,organizer_id,title,description,category,event_date,event_time,location_name,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
+  'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
 
 function pgrstHeaders(extra?: Record<string, string>) {
   return {
@@ -91,41 +95,14 @@ export interface SearchEventsParams {
   pageSize?: number;
 }
 
-function periodRange(preset: PeriodPreset | undefined): { gte?: string; lt?: string } {
-  if (!preset || preset === 'all') return {};
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const isoDate = (d: Date) => d.toISOString().slice(0, 10);
-  switch (preset) {
-    case 'today': {
-      const tomorrow = new Date(today);
-      tomorrow.setDate(today.getDate() + 1);
-      return { gte: isoDate(today), lt: isoDate(tomorrow) };
-    }
-    case 'weekend': {
-      const friday = new Date(today);
-      const day = today.getDay();
-      const offset = day <= 5 ? 5 - day : 5 + (7 - day);
-      friday.setDate(today.getDate() + offset);
-      const monday = new Date(friday);
-      monday.setDate(friday.getDate() + 3);
-      return { gte: isoDate(friday), lt: isoDate(monday) };
-    }
-    case 'week': {
-      const inAWeek = new Date(today);
-      inAWeek.setDate(today.getDate() + 7);
-      return { gte: isoDate(today), lt: isoDate(inAWeek) };
-    }
-    case 'month': {
-      const inAMonth = new Date(today);
-      inAMonth.setMonth(today.getMonth() + 1);
-      return { gte: isoDate(today), lt: isoDate(inAMonth) };
-    }
-  }
+// Use Abidjan market time for both clients, with a legacy fallback until cutover.
+function periodFilter(preset: PeriodPreset | undefined): string | null {
+  const range=getEventPeriodBounds(preset??'all',new Date().toISOString());
+  if(!range?.gte||!range.lt)return null;
+  const g=range.gte,l=range.lt,gd=g.slice(0,10),gt=g.slice(11,19),ld=l.slice(0,10),lt=l.slice(11,19);
+  return `or(and(start_at.gte.${g},start_at.lt.${l}),and(start_at.is.null,or(event_date.gt.${gd},and(event_date.eq.${gd},event_time.gte.${gt})),or(event_date.lt.${ld},and(event_date.eq.${ld},event_time.lt.${lt}))))`;
 }
 
-// Recherche serveur hybride (parité avec le web) : ilike titre/description/lieu
-// + filtres catégorie / prix / période, pagination via header Range.
 export async function searchEvents(params: SearchEventsParams): Promise<PaginatedEvents> {
   const { q, category, price, period, page = 1, pageSize = 20 } = params;
 
@@ -145,9 +122,8 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   if (price === 'free') search.set('min_price', 'eq.0');
   if (price === 'paid') search.set('min_price', 'gt.0');
 
-  const range = periodRange(period);
-  if (range.gte) search.append('event_date', `gte.${range.gte}`);
-  if (range.lt) search.append('event_date', `lt.${range.lt}`);
+  const temporalFilter=periodFilter(period);
+  if(temporalFilter) search.set('and',`(${temporalFilter})`);
 
   search.set('order', 'event_date.asc');
 
@@ -173,7 +149,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
 export async function getEventById(id: string): Promise<Event> {
   // PostgREST direct : event + organizer + ticket_types en un round-trip.
   // Lecture publique → on n'utilise QUE l'anon key (le user token peut être expiré → 401).
-  const select = 'id,organizer_id,title,description,category,event_date,event_time,location_name,location_address,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
+  const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
   const url = `${SUPABASE_URL}/rest/v1/events?id=eq.${id}&select=${encodeURIComponent(select)}`;
 
   const res = await fetch(url, {

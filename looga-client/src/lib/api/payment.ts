@@ -112,6 +112,9 @@ interface RawTicketRow {
     title?: string;
     event_date?: string;
     event_time?: string;
+    start_at?: string | null;
+    end_at?: string | null;
+    timezone?: string | null;
     location_name?: string;
     image_url?: string;
     category?: string;
@@ -127,6 +130,9 @@ function rowToTicket(row: RawTicketRow): Ticket {
     eventName: row.events?.title ?? '',
     eventDate: row.events?.event_date ?? '',
     eventTime: row.events?.event_time ?? '',
+    eventStartAt: row.events?.start_at ?? null,
+    eventEndAt: row.events?.end_at ?? null,
+    eventTimezone: row.events?.timezone ?? null,
     eventLocation: row.events?.location_name ?? '',
     eventImage: row.events?.image_url ?? '',
     eventCategory: row.events?.category ?? '',
@@ -149,7 +155,7 @@ export async function getTicketByReference(reference: string): Promise<Ticket | 
   const { data, error } = await supabase
     .from('tickets')
     .select(
-      'id, ticket_number, event_id, quantity, total_price, qr_code, status, payment_ref, purchased_at, created_at, events:event_id (title, event_date, event_time, location_name, image_url, category), ticket_types:ticket_type_id (name)'
+      'id, ticket_number, event_id, quantity, total_price, qr_code, status, payment_ref, purchased_at, created_at, events:event_id (title, event_date, event_time, start_at, end_at, timezone, location_name, image_url, category), ticket_types:ticket_type_id (name)'
     )
     .eq('payment_ref', reference)
     .limit(1)

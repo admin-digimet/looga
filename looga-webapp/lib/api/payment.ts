@@ -119,6 +119,9 @@ interface RawTicketRow {
     name?: string;
     event_date?: string;
     event_time?: string;
+    start_at?: string | null;
+    end_at?: string | null;
+    timezone?: string | null;
     location_name?: string;
     image_url?: string;
     category?: string;
@@ -134,6 +137,9 @@ function rowToTicket(row: RawTicketRow): Ticket {
     eventName: row.event?.name ?? row.event?.title ?? '',
     eventDate: row.event?.event_date ?? '',
     eventTime: row.event?.event_time ?? '',
+    eventStartAt: row.event?.start_at ?? null,
+    eventEndAt: row.event?.end_at ?? null,
+    eventTimezone: row.event?.timezone ?? null,
     eventLocation: row.event?.location_name ?? '',
     eventImage: row.event?.image_url ?? '',
     eventCategory: row.event?.category ?? '',

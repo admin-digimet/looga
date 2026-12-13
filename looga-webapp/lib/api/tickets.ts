@@ -19,6 +19,9 @@ interface RawTicketRow {
     name?: string;
     event_date?: string;
     event_time?: string;
+    start_at?: string | null;
+    end_at?: string | null;
+    timezone?: string | null;
     location_name?: string;
     image_url?: string;
     category?: string;
@@ -34,6 +37,9 @@ function transformTicket(raw: RawTicketRow): Ticket {
     eventName: raw.event?.title ?? raw.event?.name ?? '',
     eventDate: raw.event?.event_date ?? '',
     eventTime: raw.event?.event_time ?? '',
+    eventStartAt: raw.event?.start_at ?? null,
+    eventEndAt: raw.event?.end_at ?? null,
+    eventTimezone: raw.event?.timezone ?? null,
     eventLocation: raw.event?.location_name ?? '',
     eventImage: raw.event?.image_url ?? '',
     eventCategory: raw.event?.category ?? '',
@@ -58,7 +64,7 @@ async function authHeaders() {
 }
 
 const TICKETS_SELECT =
-  '*,event:events(id,title,event_date,event_time,location_name,image_url,category),ticket_type:ticket_types(name)';
+  '*,event:events(id,title,event_date,event_time,start_at,end_at,timezone,location_name,image_url,category),ticket_type:ticket_types(name)';
 
 export async function getTickets(): Promise<Ticket[]> {
   const url = `${SUPABASE_URL}/rest/v1/tickets?select=${encodeURIComponent(TICKETS_SELECT)}&order=created_at.desc`;
