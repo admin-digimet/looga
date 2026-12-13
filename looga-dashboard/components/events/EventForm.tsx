@@ -1,5 +1,5 @@
-import { coordinateWrite } from '../../../packages/event-ui/coordinates'
 'use client'
+import { coordinateWrite } from '../../../packages/event-ui/coordinates'
 import EventGalleryEditor from './EventGalleryEditor'
 import type { GalleryPhoto } from '@looga/event-ui'
 import type { ArtistProfile, ProgramActivity } from '@looga/event-ui'
