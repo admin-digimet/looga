@@ -44,6 +44,6 @@ export function AccountWorkspace({name,avatar,email,phone,providers,available}:{
     :active===3?<><dl><Detail label="Conditions générales"><Unavailable/></Detail><Detail label="Politique de confidentialité"><Unavailable/></Detail><Detail label="Mes données personnelles"><Unavailable/></Detail></dl><Notice>Les demandes d’accès et de rectification nécessitent un parcours sécurisé. Aucun document contractuel non vérifié n’est présenté.</Notice></>
     :<><AccountLogout/><dl><Detail label="Demander la fermeture du compte"><Unavailable/></Detail></dl><Notice>La fermeture nécessite un examen de Looga. Elle ne supprime pas automatiquement les événements, billets ou historiques financiers.</Notice></>}
    </section></div>
-   <Link href="/settings" className="preferences-cross" aria-label="Gérer mon organisation"><span className="preferences-cross-icon"><PreferenceIcon name="Organisation"/></span><span className="preferences-cross-copy"><strong>Mon organisation</strong><small>Gère ton identité professionnelle et tes préférences.</small></span><PreferenceIcon name="Flèche"/></Link>
+   <Link href="/settings" className="preferences-cross" aria-label="Mon organisation — Gère ton identité professionnelle et tes préférences."><span className="preferences-cross-icon"><PreferenceIcon name="Organisation"/></span><span className="preferences-cross-copy"><strong>Mon organisation</strong><small>Gère ton identité professionnelle et tes préférences.</small></span><PreferenceIcon name="Flèche"/></Link>
  </>
 }
