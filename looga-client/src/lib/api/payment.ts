@@ -1,6 +1,11 @@
+import { createCheckoutCoordinator } from '../../../../packages/event-time/payment-attempt';
 import { apiClient } from './client';
 import { supabase } from '@/lib/supabase';
-import { ENDPOINTS } from '@/constants/api';
+import { API_BASE_URL, ENDPOINTS } from '@/constants/api';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import { useAuthStore } from '@/lib/store/authStore';
+import { uuid } from 'expo-modules-core';
 import { LOOGA_WEBSITE_URL } from '@/constants/links';
 import type { Ticket } from '@/types/ticket';
 
@@ -33,25 +38,24 @@ function pickCheckoutUrl(raw: RawPaymentInitResponse): string {
  * Initialise un paiement Genius Pay via l'Edge Function Supabase /payment/init.
  * Retourne l'URL de checkout hostée Genius Pay vers laquelle ouvrir l'in-app browser.
  */
+const coordinateCheckout=createCheckoutCoordinator({get:async key=>Platform.OS==='web'?localStorage.getItem(key):SecureStore.getItemAsync(key),set:async(key,value)=>{if(Platform.OS==='web')localStorage.setItem(key,value);else await SecureStore.setItemAsync(key,value);}},()=>uuid.v4());
+
 export async function initPayment(payload: InitPaymentPayload): Promise<InitPaymentResult> {
-  const body = {
-    eventId: payload.eventId,
-    ticketTypeId: payload.ticketTypeId,
-    quantity: payload.quantity,
-    successUrl: `${LOOGA_WEBSITE_URL}/payment/success`,
-    errorUrl: `${LOOGA_WEBSITE_URL}/payment/error`,
-  };
-
-  const { data } = await apiClient.post<RawPaymentInitResponse>(ENDPOINTS.paymentInit, body);
-
-  const checkoutUrl = pickCheckoutUrl(data);
-  const reference = data.reference ?? '';
-
-  if (!checkoutUrl) {
-    throw new Error(data.error ?? data.message ?? 'Réponse de paiement invalide');
-  }
-
-  return { checkoutUrl, reference };
+ const auth=useAuthStore.getState();const userId=auth.user?.id;
+ if(!auth.isAuthenticated||!userId)throw new Error('SESSION_EXPIRED');
+ const isCurrent=()=>{const state=useAuthStore.getState();return state.isAuthenticated&&state.user?.id===userId;};
+ return coordinateCheckout({environment:API_BASE_URL,userId,...payload},{
+  isCurrent,
+  status:async reference=>{const {data}=await apiClient.get<{status?:string}>(ENDPOINTS.paymentStatus(encodeURIComponent(reference)));return data.status??null;},
+  send:async reservationId=>{
+   if(!isCurrent())throw new Error('SESSION_EXPIRED');
+   const body={...payload,reservationId,successUrl:`${LOOGA_WEBSITE_URL}/payment/success`,errorUrl:`${LOOGA_WEBSITE_URL}/payment/error`};
+   const {data}=await apiClient.post<RawPaymentInitResponse>(ENDPOINTS.paymentInit,body);
+   const checkoutUrl=pickCheckoutUrl(data),reference=data.reference??'';
+   if(!checkoutUrl||!reference)throw new Error(data.error??data.message??'Réponse de paiement invalide');
+   return {checkoutUrl,reference};
+  },
+ });
 }
 
 export interface InitFreeTicketResult {

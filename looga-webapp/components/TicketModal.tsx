@@ -56,12 +56,15 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
   };
 
   const getErrorMessage = (err: unknown): string => {
-    const e = err as AxiosError<{ message?: string; error?: { message?: string } }>;
+    const e = err as AxiosError<{ message?: string; error?: string | { message?: string }; reservationId?: string }>;
     const status = e?.response?.status;
     if (status === 401) return 'Session expirée. Reconnecte-toi puis réessaie.';
     if (status === 422) return e.response?.data?.message ?? 'Données invalides.';
-    if (status === 409) return 'Stock épuisé pour ce billet.';
-    if (e?.response?.data?.error?.message) return e.response.data.error.message;
+    if (status === 409 && e.response?.data?.reservationId) return 'Paiement en cours de vérification. Ne recommence pas un nouvel achat.';
+    const detail=e?.response?.data?.error;
+    if(typeof detail==='string')return detail;
+    if(detail?.message)return detail.message;
+    if(status===409)return 'Réservation indisponible.';
     if (e?.response?.data?.message) return e.response.data.message;
     if (!e?.response) return 'Impossible de se connecter. Vérifie ta connexion internet.';
     return 'Une erreur est survenue. Réessaie.';

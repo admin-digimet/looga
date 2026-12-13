@@ -35,7 +35,7 @@ jobs:
       - name: Pure unit tests in UTC and alternative timezone
         run: |
           for zone in UTC America/New_York; do
-            TZ="$zone" EVENT_TIME_BUILD="$RUNNER_TEMP/event-time-build/index.js" node --test packages/event-time/event-time.test.cjs
+            TZ="$zone" EVENT_TIME_BUILD="$RUNNER_TEMP/event-time-build/index.js" node --test packages/event-time/event-time.test.cjs packages/event-time/payment-attempt.test.cjs
           done
       - name: Organizer model tests
         working-directory: looga-dashboard

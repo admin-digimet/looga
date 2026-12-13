@@ -1,6 +1,7 @@
+import { createCheckoutCoordinator } from '../../../packages/event-time/payment-attempt';
 import axios from 'axios';
 import { apiClient } from '@/lib/api/client';
-import { ENDPOINTS, SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
+import { API_BASE_URL, ENDPOINTS, SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Ticket } from '@/types';
 
@@ -36,25 +37,24 @@ function pickCheckoutUrl(raw: RawPaymentInitResponse): string {
   return raw.checkoutUrl ?? raw.checkout_url ?? raw.payment_url ?? '';
 }
 
+const coordinateCheckout=createCheckoutCoordinator({get:async key=>localStorage.getItem(key),set:async(key,value)=>{localStorage.setItem(key,value);}},()=>globalThis.crypto.randomUUID());
+
 export async function initPayment(payload: InitPaymentPayload): Promise<InitPaymentResult> {
-  const body = {
-    eventId: payload.eventId,
-    ticketTypeId: payload.ticketTypeId,
-    quantity: payload.quantity,
-    successUrl: `${SITE_URL}/payment/success`,
-    errorUrl: `${SITE_URL}/payment/error`,
-  };
-
-  const { data } = await apiClient.post<RawPaymentInitResponse>(ENDPOINTS.paymentInit, body);
-
-  const checkoutUrl = pickCheckoutUrl(data);
-  const reference = data.reference ?? '';
-
-  if (!checkoutUrl) {
-    throw new Error(data.error ?? data.message ?? 'Réponse de paiement invalide');
-  }
-
-  return { checkoutUrl, reference };
+ const auth=useAuthStore.getState();const userId=auth.user?.id;
+ if(!auth.isAuthenticated||!userId)throw sessionExpiredError();
+ const isCurrent=()=>{const state=useAuthStore.getState();return state.isAuthenticated&&state.user?.id===userId;};
+ return coordinateCheckout({environment:API_BASE_URL,userId,...payload},{
+  isCurrent,
+  status:async reference=>{const {data}=await apiClient.get<{status?:string}>(ENDPOINTS.paymentStatus(encodeURIComponent(reference)));return data.status??null;},
+  send:async reservationId=>{
+   if(!isCurrent())throw new Error('SESSION_EXPIRED');
+   const body={...payload,reservationId,successUrl:`${SITE_URL}/payment/success`,errorUrl:`${SITE_URL}/payment/error`};
+   const {data}=await apiClient.post<RawPaymentInitResponse>(ENDPOINTS.paymentInit,body);
+   const checkoutUrl=pickCheckoutUrl(data),reference=data.reference??'';
+   if(!checkoutUrl||!reference)throw new Error(data.error??data.message??'Réponse de paiement invalide');
+   return {checkoutUrl,reference};
+  },
+ });
 }
 
 export interface InitFreeTicketResult {

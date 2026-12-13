@@ -115,6 +115,7 @@ jobs:
           looga-webapp/app/events/[id]/page.tsx
           looga-webapp/app/tickets/[id]/page.tsx
           looga-webapp/app/tickets/page.tsx
+          looga-webapp/components/TicketModal.tsx
           looga-webapp/components/tickets/TicketCard.tsx
           looga-webapp/lib/api/events.ts
           looga-webapp/lib/api/payment.ts
@@ -132,6 +133,8 @@ jobs:
           packages/event-time/formatters.ts
           packages/event-time/index.ts
           packages/event-time/lifecycle.ts
+          packages/event-time/payment-attempt.test.cjs
+          packages/event-time/payment-attempt.ts
           packages/event-time/periods.ts
           packages/event-time/ticket.ts
           packages/event-time/types.ts

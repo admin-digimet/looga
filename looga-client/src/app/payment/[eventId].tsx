@@ -188,14 +188,14 @@ export default function PaymentScreen() {
 
       // 4. Gestion du retour
       if (result.type === 'cancel' || result.type === 'dismiss') {
-        setPaymentError('Paiement annulé. Tu peux réessayer.');
+        setPaymentError('Paiement à vérifier. Reprends la même réservation ou consulte tes billets.');
         setIsProcessing(false);
         return;
       }
 
       if (result.type === 'success' && result.url) {
         if (result.url.includes('/payment/error')) {
-          setPaymentError("Le paiement n'a pas abouti. Réessaie ou contacte le support.");
+          setPaymentError("Le paiement reste à vérifier. Consulte tes billets avant tout nouvel achat.");
           setIsProcessing(false);
           return;
         }
@@ -218,7 +218,7 @@ export default function PaymentScreen() {
       }
 
       // 6. Cas inattendu
-      setPaymentError('Réponse inattendue. Réessaie.');
+      setPaymentError('Paiement à vérifier. Évite de recommencer un nouvel achat.');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Une erreur est survenue.';
       setPaymentError(msg);
