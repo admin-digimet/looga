@@ -1,8 +1,9 @@
 import { FlashList } from '@shopify/flash-list';
-import { CalendarDays, Flame, Search, Tag, X } from 'lucide-react-native';
+import { CalendarDays, Flame, Search, Tag, X, MapPin } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,13 +16,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EventCard } from '@/components/events/EventCard';
 import { Colors } from '@/constants/colors';
 import { Fonts, FontSize } from '@/constants/typography';
+import { useQuery } from '@tanstack/react-query';
+import { useVisitorLocation } from '@/hooks/useVisitorLocation';
+import { getNearbyCandidates } from '@/lib/api/events';
+import { nearbyEvents, formatDistance, NEARBY_RADII, DEFAULT_NEARBY_RADIUS, type NearbyRadius } from '../../../../packages/event-ui/nearby';
 import { useSearchEvents } from '@/hooks/useEvents';
 import type { Event, EventCategory } from '@/types/event';
 
 type QuickFilter = 'all' | 'weekend' | 'free';
 
 import { CITIES } from '../../../../packages/event-ui/city-catalog';
-import { STRUCTURED_CITY } from '@/lib/api/events';
 import { CATEGORY_GROUPS } from '../../../../packages/event-ui/category-catalog';
 const CATEGORIES: {key:EventCategory;label:string}[] = [{key:'tout',label:'Tous'},...CATEGORY_GROUPS.map(g=>({key:g.value,label:g.label}))];
 
@@ -36,6 +40,9 @@ const QUICK_FILTERS: {
 ];
 
 export default function ExploreScreen() {
+  const location = useVisitorLocation();
+  const [radius,setRadius] = useState<NearbyRadius>(DEFAULT_NEARBY_RADIUS);
+  const nearby = location.status==='ready' && location.position!==null;
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState<EventCategory>('tout');
@@ -53,17 +60,22 @@ export default function ExploreScreen() {
   const period = quickFilter === 'weekend' ? 'weekend' : 'all';
 
   const { data, isLoading, isError, fetchNextPage, isFetchingNextPage, hasNextPage, refetch } =
-    useSearchEvents({ q: debouncedSearch, category, price, period, cities: STRUCTURED_CITY && city ? [city] : [] });
+    useSearchEvents({ q: debouncedSearch, category, price, period, cities: city ? [city] : [] });
 
-  const events: Event[] = data?.pages.flatMap((page) => page.data) ?? [];
-  const total = data?.pages[0]?.total ?? events.length;
+  const candidates = useQuery({queryKey:['native-nearby-candidates',debouncedSearch,category,price,period,city],queryFn:({signal})=>getNearbyCandidates({q:debouncedSearch,category,price,period,cities:city?[city]:[]},signal),enabled:nearby,gcTime:0,staleTime:0});
+  const ranked = nearby && location.position && candidates.data ? nearbyEvents(candidates.data,location.position,radius).map(({event,distanceKm})=>({...event,distanceKm})) : [];
+  const events: Event[] = nearby ? ranked : data?.pages.flatMap((page) => page.data) ?? [];
+  const total = nearby ? ranked.length : data?.pages[0]?.total ?? events.length;
+  const loading = nearby ? candidates.isPending : isLoading;
+  const failed = nearby ? candidates.isError : isError;
 
   const handleEndReached = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (!nearby && hasNextPage && !isFetchingNextPage) fetchNextPage();
+  }, [nearby, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const renderItem = useCallback(({ item }: { item: Event }) => (
     <View style={styles.cardWrapper}>
+      {item.distanceKm !== undefined && <Text style={styles.distance}>{formatDistance(item.distanceKm)}</Text>}
       <EventCard event={item} />
     </View>
   ), []);
@@ -119,7 +131,13 @@ export default function ExploreScreen() {
             </Text>
           </TouchableOpacity>
         ))}
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:nearby}} style={[styles.quickChip,nearby&&styles.quickChipActive]} onPress={()=>{if(nearby||location.status==='requesting')location.clear();else void location.request();}}>
+          <MapPin size={13} color={nearby?Colors.bg:Colors.textMuted}/><Text style={[styles.quickLabel,nearby&&styles.quickLabelActive]}>{nearby?'Désactiver la proximité':location.status==='requesting'?'Annuler':'À proximité'}</Text>
+        </TouchableOpacity>
       </ScrollView>
+      {location.status==='requesting' && <Text accessibilityLiveRegion="polite" style={styles.resultsCount}>Localisation en cours…</Text>}
+      {(location.status==='denied'||location.status==='unavailable') && <View><Text accessibilityLiveRegion="polite" style={styles.resultsCount}>Position indisponible. Choisis une ville ou réessaie.</Text>{location.status==='denied'&&!location.canAskAgain&&<TouchableOpacity accessibilityRole="button" onPress={()=>{void Linking.openSettings().catch(()=>{});}}><Text style={styles.resultsCount}>Ouvrir les paramètres</Text></TouchableOpacity>}</View>}
+      {nearby && <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersScroll}>{NEARBY_RADII.map(r=><TouchableOpacity key={r} accessibilityRole="button" accessibilityState={{selected:r===radius}} style={[styles.filterChip,r===radius&&styles.filterChipActive]} onPress={()=>setRadius(r)}><Text style={[styles.filterLabel,r===radius&&styles.filterLabelActive]}>{r} km</Text></TouchableOpacity>)}</ScrollView><Text style={styles.resultsCount}>Du plus proche au plus éloigné · à vol d’oiseau</Text></View>}
 
       {/* Catégories (row 2) */}
       <ScrollView
@@ -141,7 +159,7 @@ export default function ExploreScreen() {
         ))}
       </ScrollView>
 
-      {STRUCTURED_CITY && (
+      {(
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersScroll}>
           {['', ...CITIES].map(value => (
             <TouchableOpacity key={value || 'all-cities'} accessibilityRole="button" accessibilityState={{ selected: city === value }} style={[styles.filterChip, city === value && styles.filterChipActive]} onPress={() => setCity(value)} activeOpacity={0.7}>
@@ -152,7 +170,7 @@ export default function ExploreScreen() {
       )}
 
       {/* Compteur résultats */}
-      {!isLoading && events.length > 0 && (
+      {!loading && events.length > 0 && (
         <Text style={styles.resultsCount}>
           {total} événement{total !== 1 ? 's' : ''} trouvé{total !== 1 ? 's' : ''}
         </Text>
@@ -162,17 +180,17 @@ export default function ExploreScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {isLoading ? (
+      {loading ? (
         <View style={styles.flex}>
           {ListHeader}
           <ActivityIndicator color={Colors.orange} size="large" style={{ marginTop: 48 }} />
         </View>
-      ) : isError ? (
+      ) : failed ? (
         <View style={styles.flex}>
           {ListHeader}
           <View style={styles.emptyWrapper}>
             <Text style={styles.emptyText}>Une erreur est survenue.</Text>
-            <TouchableOpacity onPress={() => refetch()} style={styles.retryBtn}>
+            <TouchableOpacity onPress={() => {if(nearby)void candidates.refetch();else void refetch();}} style={styles.retryBtn}>
               <Text style={styles.retryText}>Réessayer</Text>
             </TouchableOpacity>
           </View>
@@ -184,7 +202,7 @@ export default function ExploreScreen() {
           renderItem={renderItem}
           ListHeaderComponent={ListHeader}
           ListFooterComponent={
-            isFetchingNextPage
+            !nearby && isFetchingNextPage
               ? <ActivityIndicator color={Colors.orange} style={styles.footer} />
               : null
           }
@@ -295,6 +313,7 @@ const styles = StyleSheet.create({
   },
 
   listContent: { paddingBottom: 24 },
+  distance: { color: Colors.orange, fontFamily: Fonts.bodyMedium, fontSize: FontSize.sm, paddingBottom: 4 },
   cardWrapper: { paddingHorizontal: 16, paddingTop: 8 },
 
   emptyWrapper: {
