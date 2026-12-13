@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { Calendar, MapPin, CreditCard, Loader2, QrCode, Download, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { formatEventDate } from '@/lib/utils';
+import { ticketHasEnded,formatTicketRange } from '../../../packages/event-time/ticket';
 import { getPaymentStatus } from '@/lib/api/payment';
 import { downloadTicketPdf } from '@/lib/ticketPdf';
 import type { Ticket } from '@/types';
@@ -19,7 +19,7 @@ export function TicketCard({ ticket, tickets }: Props) {
   const [resuming, setResuming] = useState(false);
   const [pdfError, setPdfError] = useState('');
   const qrTickets = group.filter((item) => item.status === 'valid' && Boolean(item.qrCode || item.ticketNumber));
-  const eventPast = ticket.eventDate && new Date(ticket.eventDate).getTime() < new Date().setHours(0, 0, 0, 0);
+  const eventPast = ticketHasEnded(ticket);
   const canQr = ticket.status === 'valid' && qrTickets.length > 0;
   const statusTone = ticket.status === 'valid' ? 'bg-emerald-500/20 text-emerald-200' : ticket.status === 'pending' ? 'bg-amber-500/20 text-amber-200' : ticket.status === 'cancelled' ? 'bg-red-500/20 text-red-200' : 'bg-white/10 text-[#D1C7DB]';
   const totalQuantity = group.length > 1 ? group.length : Math.max(1, ticket.quantity || 1);
@@ -44,7 +44,7 @@ export function TicketCard({ ticket, tickets }: Props) {
             <h3 className="min-w-0 flex-1 font-heading text-base font-extrabold leading-snug line-clamp-2">{ticket.eventName || 'Événement'}</h3>
             <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${statusTone}`}>{eventPast && ticket.status === 'valid' ? 'Non utilisé' : labelFor(ticket.status)}</span>
           </div>
-          {ticket.eventDate && <div className="flex items-start gap-2 text-xs text-[#FF9B59]"><Calendar className="h-4 w-4 shrink-0"/>{formatEventDate(ticket.eventDate, ticket.eventTime)}</div>}
+          {ticket.eventDate && <div className="flex items-start gap-2 text-xs text-[#FF9B59]"><Calendar className="h-4 w-4 shrink-0"/>{formatTicketRange(ticket) ?? 'Date à confirmer'}</div>}
           {ticket.eventLocation && <div className="flex items-start gap-2 text-xs text-[#CFC4D6]"><MapPin className="h-4 w-4 shrink-0"/><span className="line-clamp-2">{ticket.eventLocation}</span></div>}
           <span className="inline-block text-xs text-[#D2C6DD]">{totalQuantity} billet{totalQuantity > 1 ? 's' : ''} <ChevronRight className="inline h-4 w-4 text-[#FF5C1A]"/></span>
         </div>

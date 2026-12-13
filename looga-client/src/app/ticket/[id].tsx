@@ -1,3 +1,5 @@
+import { ticketStart, ticketTemporal } from '../../../../packages/event-time/ticket';
+import { parseInstant, resolveEventEnd } from '../../../../packages/event-time';
 import { useRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -63,20 +65,10 @@ export default function TicketDetailScreen() {
 
   function handleAddToCalendar() {
     if (!ticket) return;
-    const { day } = parseDate(ticket.eventDate, ticket.eventTime);
-    // Format date for Google Calendar (YYYYMMDDTHHmmss)
-    const dateObj = new Date(ticket.eventDate);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const [hh, mm] = (ticket.eventTime ?? '00:00').split(':');
-    const start =
-      `${dateObj.getFullYear()}${pad(dateObj.getMonth() + 1)}${pad(dateObj.getDate())}` +
-      `T${pad(Number(hh))}${pad(Number(mm))}00`;
-    // End = start + 3h
-    const endDate = new Date(dateObj);
-    endDate.setHours(Number(hh) + 3, Number(mm));
-    const end =
-      `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}` +
-      `T${pad(endDate.getHours())}${pad(endDate.getMinutes())}00`;
+    const startMs=ticketStart(ticket), endMs=parseInstant(resolveEventEnd(ticketTemporal(ticket)));
+    if(startMs===null||endMs===null||endMs<=startMs){Alert.alert('Calendrier indisponible','Les horaires complets de cet événement ne sont pas encore confirmés.');return;}
+    const stamp=(n:number)=>new Date(n).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const start=stamp(startMs),end=stamp(endMs);
 
     const url =
       `https://calendar.google.com/calendar/render?action=TEMPLATE` +

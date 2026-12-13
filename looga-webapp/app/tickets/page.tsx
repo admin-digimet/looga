@@ -9,6 +9,7 @@ import { PublicFooter } from '@/components/PublicFooter';
 import { TicketCard } from '@/components/tickets/TicketCard';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useTickets } from '@/hooks/useTickets';
+import { ticketHasEnded,ticketStart } from '../../../packages/event-time/ticket';
 import type { Ticket } from '@/types';
 
 type Tab = 'upcoming' | 'pending' | 'past';
@@ -32,11 +33,7 @@ function groupTickets(tickets: Ticket[]): TicketGroup[] {
 
 
 function isUpcoming(ticket: Ticket): boolean {
-  if (!ticket.eventDate) return false; // date inconnue : ne pas présumer à venir
-  const eventTs = new Date(ticket.eventDate).getTime();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return eventTs >= today.getTime();
+  return !ticketHasEnded(ticket);
 }
 
 export default function TicketsPage() {
@@ -73,8 +70,7 @@ export default function TicketsPage() {
     }
 
     const eventTime = (t: Ticket) => {
-      const ts = new Date(t.eventDate).getTime();
-      return Number.isFinite(ts) ? ts : 0;
+      return ticketStart(t) ?? 0;
     };
     u.sort((a, b) => eventTime(a) - eventTime(b));
     waiting.sort((a, b) => new Date(b.purchasedAt).getTime() - new Date(a.purchasedAt).getTime());

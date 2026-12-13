@@ -1,5 +1,5 @@
 import type { Ticket } from '@/types';
-import { formatEventDate } from '@/lib/utils';
+import { formatTicketRange } from '../../packages/event-time/ticket';
 
 // Client-only PDF: no network or third-party PDF service. The QR uses the
 // existing rendered qrcode.react canvas and is never recreated from fake data.
@@ -20,7 +20,7 @@ export async function downloadTicketPdf(ticket: Ticket, position: number, count:
   const title = ticket.eventName || 'Événement';
   ctx.fillText(title.length > 28 ? title.slice(0, 27) + '…' : title, 115, 360);
   const lines: [string, string][] = [
-    ['DATE', formatEventDate(ticket.eventDate, ticket.eventTime) || 'Non renseignée'],
+    ['DATE', formatTicketRange(ticket) || 'Non renseignée'],
     ['LIEU', ticket.eventLocation || 'Non renseigné'],
     ['CATÉGORIE', ticket.ticketTypeName || 'Billet'],
     ['BILLET', `${String(position).padStart(2, '0')} / ${String(count).padStart(2, '0')}`],

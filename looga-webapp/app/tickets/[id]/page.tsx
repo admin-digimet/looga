@@ -10,7 +10,7 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { useTickets } from '@/hooks/useTickets';
 import { TicketQRModal } from '@/components/tickets/TicketQRModal';
 import { downloadTicketPdf } from '@/lib/ticketPdf';
-import { formatEventDate } from '@/lib/utils';
+import { formatTicketRange } from '../../../../packages/event-time/ticket';
 import type { Ticket } from '@/types';
 
 function displayStatus(status: Ticket['status']) { return ({ valid: 'Valide', used: 'Utilisé', cancelled: 'Annulé', expired: 'Expiré', pending: 'En attente' })[status]; }
@@ -28,7 +28,6 @@ export default function ReservationDetailPage() {
   const ticket = group[index] || group[0];
   const totalQuantity = group.length === 1 ? Math.max(1, ticket?.quantity || 1) : group.length;
   const statusTone = ticket?.status === 'valid' ? 'bg-emerald-500/20 text-emerald-200' : ticket?.status === 'pending' ? 'bg-amber-500/20 text-amber-200' : ticket?.status === 'cancelled' ? 'bg-red-500/20 text-red-200' : 'bg-white/10 text-[#D1C7DB]';
-  const eventPast = ticket?.eventDate && new Date(ticket.eventDate).getTime() < new Date().setHours(0, 0, 0, 0);
   const canShowQr = ticket?.status === 'valid' && Boolean(ticket.qrCode || ticket.ticketNumber);
   const activeQr = group.filter(t => t.status === 'valid' && Boolean(t.qrCode || t.ticketNumber) );
   if (authLoading || !isAuthenticated) return null;
@@ -36,13 +35,13 @@ export default function ReservationDetailPage() {
     <Link href="/tickets" className="inline-flex items-center gap-2 text-sm text-[#FF9B59] mb-6"><ArrowLeft className="h-4 w-4"/>Mes billets</Link>
     {isLoading ? <div className="animate-pulse h-[400px] rounded-3xl bg-white/10"/> : !ticket ? <p>Cette réservation est introuvable.</p> : <>
       <h1 className="font-heading text-2xl font-extrabold mb-2">{ticket.eventName || 'Détail de la réservation'}</h1>
-      <p className="mb-6 text-sm text-[#C8BBD2]">{formatEventDate(ticket.eventDate, ticket.eventTime)} · {totalQuantity} billet{totalQuantity > 1 ? 's' : ''}</p>
+      <p className="mb-6 text-sm text-[#C8BBD2]">{formatTicketRange(ticket) ?? 'Date à confirmer'} · {totalQuantity} billet{totalQuantity > 1 ? 's' : ''}</p>
       <div className="mb-3 flex items-center justify-between"><h2 className="font-heading font-bold">Mes billets</h2>{group.length > 1 && <span className="text-sm text-[#FF9B59]">{index + 1} / {group.length}</span>}</div>
       <div className="flex gap-3 items-center justify-center">{group.length > 1 && <button type="button" disabled={index === 0} onClick={() => setIndex(n => n - 1)} aria-label="Billet précédent" className="rounded-full bg-white/10 p-2 disabled:opacity-30"><ChevronLeft/></button>}
         <div className={`min-w-0 flex-1 overflow-hidden rounded-[22px] border border-[#5A3A5D] bg-[#24162F] ${group.length === 1 ? 'max-w-[420px]' : ''}`}>
           <div className="relative h-40 bg-gradient-to-br from-[#FF5C1A] to-[#452261]">{ticket.eventImage && <img src={ticket.eventImage} alt="" className="h-full w-full object-cover"/>}<div className="absolute inset-0 bg-gradient-to-t from-[#24162F] to-transparent"/><h3 className="absolute bottom-3 left-4 font-heading text-xl font-extrabold">{ticket.eventName}</h3></div>
           <div className="space-y-3 px-4 py-4"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-bold uppercase tracking-wide text-[#FF9B59]">{ticket.ticketTypeName || 'Billet'}</span><span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusTone}`}>{displayStatus(ticket.status)}</span></div>
-            <div className="flex gap-2 text-sm"><Calendar className="h-4 w-4 text-[#FF5C1A]"/>{formatEventDate(ticket.eventDate, ticket.eventTime)}</div>{ticket.eventLocation && <div className="flex gap-2 text-sm"><MapPin className="h-4 w-4 text-[#FF5C1A]"/>{ticket.eventLocation}</div>}
+            <div className="flex gap-2 text-sm"><Calendar className="h-4 w-4 text-[#FF5C1A]"/>{formatTicketRange(ticket) ?? 'Date à confirmer'}</div>{ticket.eventLocation && <div className="flex gap-2 text-sm"><MapPin className="h-4 w-4 text-[#FF5C1A]"/>{ticket.eventLocation}</div>}
             <p className="text-xs text-[#CBBFD5]">Billet {String(index + 1).padStart(2,'0')}/{String(group.length).padStart(2,'0')}</p>
           </div>
           <div className="relative mx-4 border-t-2 border-dashed border-[#FF5C1A]/60 before:absolute before:-left-7 before:-top-3 before:h-6 before:w-6 before:rounded-full before:bg-[#160F20] after:absolute after:-right-7 after:-top-3 after:h-6 after:w-6 after:rounded-full after:bg-[#160F20]"/>

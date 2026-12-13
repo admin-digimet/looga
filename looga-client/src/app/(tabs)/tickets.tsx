@@ -10,16 +10,13 @@ import { Fonts, FontSize } from '@/constants/typography';
 import { useTickets } from '@/hooks/useTickets';
 import { useTicketStore } from '@/lib/store/ticketStore';
 import { useAuthStore } from '@/lib/store/authStore';
+import { ticketHasEnded,ticketStart } from '../../../../packages/event-time/ticket';
 import type { LocalTicket } from '@/types/ticket';
 
 type Filter = 'upcoming' | 'past';
 
-const TODAY = new Date();
-TODAY.setHours(0, 0, 0, 0);
-
 function isUpcoming(ticket: LocalTicket): boolean {
-  const date = new Date(ticket.eventDate);
-  return date >= TODAY && ticket.status === 'valid';
+  return ticket.status === 'valid' && !ticketHasEnded(ticket);
 }
 
 export default function TicketsScreen() {
@@ -32,10 +29,10 @@ export default function TicketsScreen() {
     const real = filter === 'upcoming'
       ? tickets
           .filter(isUpcoming)
-          .sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime())
+          .sort((a, b) => (ticketStart(a) ?? 0) - (ticketStart(b) ?? 0))
       : tickets
           .filter((t) => !isUpcoming(t))
-          .sort((a, b) => new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime());
+          .sort((a, b) => (ticketStart(b) ?? 0) - (ticketStart(a) ?? 0));
     return real;
   }, [tickets, filter]);
 
