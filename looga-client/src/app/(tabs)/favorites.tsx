@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventCard } from '@/components/events/EventCard';
@@ -10,7 +10,7 @@ import { useSavedStore } from '@/lib/store/savedStore';
 import type { Event } from '@/types/event';
 
 export default function FavoritesScreen() {
-  const { savedEvents } = useSavedStore();
+  const { savedEvents, savedIds, ready, pending, status, detailsFailed, sync } = useSavedStore();
 
   const renderItem = useCallback(({ item }: { item: Event }) => (
     <View style={styles.cardWrapper}>
@@ -22,12 +22,14 @@ export default function FavoritesScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>Favoris</Text>
-        {savedEvents.length > 0 && (
-          <Text style={styles.count}>{savedEvents.length} événement{savedEvents.length > 1 ? 's' : ''}</Text>
+        {savedIds.length > 0 && (
+          <Text style={styles.count}>{savedIds.length} événement{savedIds.length > 1 ? 's' : ''}</Text>
         )}
       </View>
 
-      <FlashList
+      {pending > 0 && <Text style={styles.count}>{pending} modification(s) en attente de synchronisation.</Text>}
+      {(status === 'error' || detailsFailed) && <TouchableOpacity accessibilityRole="button" onPress={()=>void sync()}><Text style={styles.count}>Synchronisation ou chargement indisponible. Réessayer</Text></TouchableOpacity>}
+      {!ready ? <ActivityIndicator accessibilityLabel="Chargement des favoris"/> : <FlashList
         data={savedEvents}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
@@ -42,7 +44,7 @@ export default function FavoritesScreen() {
             </Text>
           </View>
         }
-      />
+      />}
     </SafeAreaView>
   );
 }
