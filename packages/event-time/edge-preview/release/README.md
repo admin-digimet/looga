@@ -17,3 +17,6 @@
 
 ## Limites
 L'archive Edge test n'est pas une version de production déverrouillée. La date de fin obligatoire à la publication, la concurrence réelle, les achats multi-appareils, la résolution des réservations sans résultat prestataire, la vérification du téléphone physique, et la recette signée GeniusPay restent à traiter. Lighthouse et performance Portefeuille sont en échec dans les recettes historiques; optimisation reportée. Aucune migration principale exécutée dans ce lot.
+
+## Répétition éphémère
+Workflow `DF07 consolidated migration rehearsal` : PostgreSQL 17.6, schéma public extrait en lecture seule, rôles/Auth simulés et deux comptes fictifs. Contrôle du verrou, rollback intégral, application sur base locale CI et concurrence réelle avec deux sessions se chevauchant. Aucun accès Supabase ou GeniusPay depuis CI. Ce n'est pas une reproduction complète de l'infrastructure Auth, Storage ou cron Supabase.

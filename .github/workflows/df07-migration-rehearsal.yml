@@ -1,0 +1,65 @@
+name: DF07 consolidated migration rehearsal
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'packages/event-time/edge-preview/release/**'
+      - '.github/workflows/df07-migration-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_PASSWORD: synthetic-local-only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconstruct schema, prove guard and rollback, apply only in ephemeral database
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          cd packages/event-time/edge-preview/release
+          psql_ci() { docker exec -i "$PG_CONTAINER" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
+          psql_ci < rehearsal-baseline.sql
+          if psql_ci < migration-candidate.sql > /tmp/df07-guard.log 2>&1; then
+            echo 'Unapproved migration unexpectedly succeeded'; exit 1
+          fi
+          grep -q 'DF07 release gates not approved' /tmp/df07-guard.log
+          { echo "SET looga.df07_release_approved='yes';"; sed 's/^COMMIT;$/ROLLBACK;/' migration-candidate.sql; } | psql_ci
+          psql_ci -Atc "SELECT CASE WHEN (SELECT count(*) FROM pg_policies WHERE schemaname='public')=36 AND NOT EXISTS(SELECT 1 FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname LIKE 'df07_%') AND (SELECT count(*) FROM auth.users)=2 THEN 'rollback_ok' ELSE 'rollback_bad' END" | grep -qx rollback_ok
+          { echo "SET looga.df07_release_approved='yes';"; cat migration-candidate.sql; } | psql_ci
+          psql_ci < rehearsal-verify.sql
+      - name: Prove actual overlapping transactions cannot oversell
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          cd packages/event-time/edge-preview/release
+          psql_ci() { docker exec -i "$PG_CONTAINER" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
+          psql_ci < rehearsal-session-a.sql > /tmp/df07-a.log 2>&1 &
+          a=$!
+          # Wait for the first transaction's advisory marker, while its row lock is held.
+          for attempt in $(seq 1 100); do
+            if [ "$(psql_ci -Atc "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=70701 AND granted")" = 1 ]; then break; fi
+            sleep 0.1
+          done
+          test "$(psql_ci -Atc "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=70701 AND granted")" = 1
+          psql_ci < rehearsal-session-b.sql > /tmp/df07-b.log 2>&1 &
+          b=$!
+          wait "$a"
+          wait "$b"
+          cat /tmp/df07-a.log /tmp/df07-b.log
+          psql_ci < rehearsal-concurrency-verify.sql
