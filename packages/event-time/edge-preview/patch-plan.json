@@ -1,0 +1,131 @@
+{
+  "status": "offline-candidate-not-deployed",
+  "metadata": {
+    "events": {
+      "version": 4,
+      "archiveSha256": "976e4be657bd267bf4f6d974ea75d09ac1c6f4ae4d6285cbaf759ec6d69bd8a0"
+    },
+    "tickets": {
+      "version": 4,
+      "archiveSha256": "4cd678335ca23bfca860fe3b71e3dffe6fc8b8f11077aa845493279807b2eddd"
+    },
+    "scan": {
+      "version": 4,
+      "archiveSha256": "09537ca0cd77f069a953fbc09e2a1541ca15d237cf5b1736f43b6a914b8f970d"
+    },
+    "payment": {
+      "version": 8,
+      "archiveSha256": "2a7ab5dc7047bf570011e88360bc1ff555972ac1199b735fed6ac269786aac1b"
+    }
+  },
+  "changes": {
+    "events": [
+      {
+        "before": ".gte(\"event_date\", new Date().toISOString().split(\"T\")[0])",
+        "after": ".or(`end_at.gt.${new Date().toISOString()},and(end_at.is.null,event_date.gte.${new Date().toISOString().slice(0,10)})`)",
+        "count": 1
+      },
+      {
+        "before": ".order(\"event_date\", { ascending: true })",
+        "after": ".order(\"start_at\", { ascending: true, nullsFirst: false }).order(\"event_date\", { ascending: true }).order(\"event_time\", { ascending: true }).order(\"id\", { ascending: true })",
+        "count": 1
+      },
+      {
+        "before": "      const body = await req.json();\n      const {\n        title,\n        description,\n        category,\n        event_date,\n        event_time,",
+        "after": "      const body = await req.json().catch(() => null);\n      if (!body || typeof body !== \"object\" || Array.isArray(body)) return respond({error:\"Événement invalide.\"},422);\n      const temporal = normalizeEventWrite(body);\n      if (!temporal.ok) return respond({error:temporal.error},422);\n      const {\n        title,\n        description,\n        category,",
+        "count": 1
+      },
+      {
+        "before": "if (!title || !category || !event_date || !event_time || !location_name)",
+        "after": "if (!title || !category || !location_name)",
+        "count": 1
+      },
+      {
+        "before": "Champs requis : title, category, event_date, event_time, location_name",
+        "after": "Champs requis : title, category, location_name et dates valides",
+        "count": 1
+      },
+      {
+        "before": "          event_date,\n          event_time,\n          location_name,",
+        "after": "          ...temporal.fields,\n          location_name,",
+        "count": 1
+      },
+      {
+        "before": "      const { data: event } = await admin\n        .from(\"events\")\n        .select(\"id\")\n        .eq(\"id\", eventId)\n        .eq(\"organizer_id\", organizer.id)",
+        "after": "      const { data: event } = await admin\n        .from(\"events\")\n        .select(\"id,event_date,event_time,start_at,end_at,timezone,updated_at\")\n        .eq(\"id\", eventId)\n        .eq(\"organizer_id\", organizer.id)",
+        "count": 1
+      },
+      {
+        "before": "      const body = await req.json();\n      const {\n        title, description, category, event_date,\n        event_time, location_name, location_address,",
+        "after": "      const body = await req.json().catch(() => null);\n      if (!body || typeof body !== \"object\" || Array.isArray(body)) return respond({error:\"Événement invalide.\"},422);\n      const temporal = normalizeEventWrite(body,event);\n      if (!temporal.ok) return respond({error:temporal.error},422);\n      const {\n        title, description, category,\n        location_name, location_address,",
+        "count": 1
+      },
+      {
+        "before": "          ...(event_date && { event_date }),\n          ...(event_time && { event_time }),",
+        "after": "          ...temporal.fields,",
+        "count": 1
+      },
+      {
+        "before": "          updated_at: new Date().toISOString(),\n        })\n        .eq(\"id\", eventId)\n        .select()",
+        "after": "          updated_at: new Date().toISOString(),\n        })\n        .eq(\"id\", eventId)\n        .eq(\"organizer_id\", organizer.id)\n        .eq(\"updated_at\", event.updated_at)\n        .select()",
+        "count": 1
+      },
+      {
+        "before": ".order(\"event_date\", { ascending: false });",
+        "after": ".order(\"start_at\", { ascending: false, nullsFirst: false }).order(\"event_date\", { ascending: false }).order(\"event_time\", { ascending: false }).order(\"id\", { ascending: false });",
+        "count": 1
+      }
+    ],
+    "tickets": [
+      {
+        "before": "events(id, title, event_date, status)",
+        "after": "events(id, title, event_date, start_at, end_at, timezone, status)",
+        "count": 1
+      },
+      {
+        "before": "      if (ticketType.events?.status !== \"published\") {\n        return respond({ error: \"Cet événement n'est pas disponible\" }, 400);\n      }",
+        "after": "      if (ticketType.events?.status !== \"published\") {\n        return respond({ error: \"Cet événement n'est pas disponible\" }, 400);\n      }\n      const eventEnd = ticketType.events?.end_at;\n      if (eventEnd != null && (!Number.isFinite(Date.parse(eventEnd)) || Date.now() >= Date.parse(eventEnd))) {\n        return respond({ error: \"Cet événement est terminé ou ses horaires sont invalides\" }, 409);\n      }",
+        "count": 1
+      },
+      {
+        "before": "event_date, event_time,",
+        "after": "event_date, event_time, start_at, end_at, timezone,",
+        "count": 4
+      }
+    ],
+    "scan": [
+      {
+        "before": "event_date, event_time,",
+        "after": "event_date, event_time, start_at, end_at, timezone,",
+        "count": 1
+      },
+      {
+        "before": ".gte(\"event_date\", new Date().toISOString().split(\"T\")[0])",
+        "after": ".or(`end_at.gt.${new Date().toISOString()},and(end_at.is.null,event_date.gte.${new Date().toISOString().slice(0,10)})`)",
+        "count": 1
+      },
+      {
+        "before": ".order(\"event_date\", { ascending: true });",
+        "after": ".order(\"start_at\", { ascending: true, nullsFirst: false }).order(\"event_date\", { ascending: true }).order(\"event_time\", { ascending: true }).order(\"id\", { ascending: true });",
+        "count": 1
+      }
+    ],
+    "payment": [
+      {
+        "before": "events(id, title, event_date, status)",
+        "after": "events(id, title, event_date, start_at, end_at, timezone, status)",
+        "count": 1
+      },
+      {
+        "before": "      if (ticketType.events?.status !== \"published\") {\n        return respond({ error: \"Cet événement n'est pas disponible\" }, 400);\n      }",
+        "after": "      if (ticketType.events?.status !== \"published\") {\n        return respond({ error: \"Cet événement n'est pas disponible\" }, 400);\n      }\n      const eventEnd = ticketType.events?.end_at;\n      if (eventEnd != null && (!Number.isFinite(Date.parse(eventEnd)) || Date.now() >= Date.parse(eventEnd))) {\n        return respond({ error: \"Cet événement est terminé ou ses horaires sont invalides\" }, 409);\n      }",
+        "count": 1
+      },
+      {
+        "before": "event_date, event_time, location_name",
+        "after": "event_date, event_time, start_at, end_at, timezone, location_name",
+        "count": 1
+      }
+    ]
+  }
+}
