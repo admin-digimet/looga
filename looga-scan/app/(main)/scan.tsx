@@ -1,3 +1,4 @@
+import { eventHasEnded } from '../../../packages/event-time';
 import { useCallback, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
@@ -51,6 +52,7 @@ export default function ScanScreen() {
   const handleOfflineScan = useCallback(
     (data: string) => {
       if (!activeEvent) return;
+      if(eventHasEnded({end_at:activeEvent.endAt})){setScanResult({status:'invalid'});triggerFeedback('invalid');return;}
 
       const result = lookupTicketOffline(data, activeEvent.id);
       setScanResult(result);
@@ -88,6 +90,7 @@ export default function ScanScreen() {
     ({ data }: { data: string }) => {
       if (isScanning.current || !activeEvent) return;
       isScanning.current = true;
+      if(eventHasEnded({end_at:activeEvent.endAt})){setScanResult({status:'invalid'});triggerFeedback('invalid');return;}
 
       verifyScan.mutate(data, {
         onSuccess: (result) => {

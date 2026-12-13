@@ -1,5 +1,5 @@
 export const COUNTRY = 'Côte d’Ivoire'
-export const CITIES = ['Abengourou','Abidjan','Aboisso','Adiaké','Adzopé','Agboville','Agnibilékrou','Akoupé','Alépé','Anyama','Arrah','Bangolo','Béoumi','Biankouma','Bingerville','Bocanda','Bondoukou','Bongouanou','Bonoua','Bouaflé','Bouaké','Bouna','Boundiali','Dabakala','Dabou','Daloa','Danané','Daoukro','Dimbokro','Divo','Duékoué','Ferkessédougou','Fresco','Gagnoa','Grand-Bassam','Grand-Lahou','Guiglo','Issia','Jacqueville','Katiola','Korhogo','Kouassi-Kouassikro','Lakota','Man','Mankono','Minignan','Niakaramandougou','Odienné','Oumé','Prikro','Sakassou','San-Pédro','Sassandra','Séguéla','Sinfra','Sipilou','Soubré','Tabou','Tanda','Tengréla','Tiassalé','Tiapoum','Touba','Toulepleu','Toumodi','Vavoua','Yamoussoukro','Zuénoula'].sort((a,b)=>a.localeCompare(b,'fr'))
+export const CITIES = ['Abidjan','Assinie','Grand-Bassam']
 export const cityKey=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase().trim()
 export function splitExistingLocation(address:string){
  const parts=address.split(',').map(p=>p.trim()).filter(Boolean)

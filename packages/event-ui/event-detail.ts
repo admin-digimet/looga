@@ -29,7 +29,7 @@ export function createEventDetail(runtime:Runtime) {
     const organizer=data.organizer?.trim();
     const place=[data.place?.trim(),data.city?.trim()].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" · ");
     const hasImage=!!data.image&&failed!==data.image;
-    const status=state.cancelled?"Événement annulé":state.postponed?"Événement reporté":state.soldOut?"Événement complet":"";
+    const status=state.cancelled?"Événement annulé":state.postponed?"Événement reporté":state.ended?"Événement terminé":state.soldOut?"Événement complet":"";
     const action=(name:string,label:string,callback?:()=>void,pressed?:boolean)=>h("button",{type:"button",className:"looga-detail-icon-button","aria-label":label,"aria-pressed":pressed,disabled:!!preview||!callback,onClick:callback},icon(name,pressed));
     return h("header",{className:"looga-detail-header"},
       h("div",{className:"looga-detail-actions"},
@@ -70,9 +70,9 @@ export function createEventDetail(runtime:Runtime) {
   }
   function EventBookingPanel({data,preview,onBook,mobile}:BookingProps) {
     const s=getEventCardState(data);
-    const unavailable=s.cancelled||s.postponed||s.soldOut||!data.tickets.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
+    const unavailable=s.cancelled||s.postponed||s.ended||s.soldOut||!data.tickets.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
     const price=s.soldOut?"Billets épuisés":s.mixed?"Gratuit et payant":s.price===null?(preview?"Tarif à renseigner":"Tarif à venir"):s.price===0?"Gratuit":new Intl.NumberFormat("fr-FR").format(s.price)+" FCFA";
-    const action=s.cancelled?"Annulé":s.postponed?"Reporté":s.soldOut?"Épuisé":unavailable?"Indisponible":"Réserver";
+    const action=s.cancelled?"Annulé":s.postponed?"Reporté":s.ended?"Terminé":s.soldOut?"Épuisé":unavailable?"Indisponible":"Réserver";
     return h(mobile?"div":"aside",{className:mobile?"looga-booking-mobile looga-detail-booking":"looga-booking-desktop looga-detail-booking looga-ui-card"},
       h("div",{className:"looga-detail-booking-price"},!s.mixed&&!s.soldOut&&s.price!==null&&s.price>0?h("small",null,"Dès"):null,h("strong",null,price)),
       !mobile?h("p",{className:"looga-detail-booking-meta"},cardDate(data).label,data.place?" · "+data.place:""):null,

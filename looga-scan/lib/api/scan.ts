@@ -103,10 +103,11 @@ export const scanApi = {
     }
 
     // Valide → marquer comme utilisé + insérer scan
-    await supabase
+    const {data:updated,error:updateError}=await supabase
       .from('tickets')
       .update({ status: 'used' })
-      .eq('id', ticketData.id)
+      .eq('id', ticketData.id).eq('status','valid').select('id').maybeSingle()
+    if(updateError || !updated) return {status:'invalid'}
 
     const { error: insertValidErr } = await supabase.from('ticket_scans').insert({
       event_id: eventId,
@@ -116,7 +117,7 @@ export const scanApi = {
       scanner_name: scannerName ?? 'Scanner',
       scanned_at: new Date().toISOString(),
     })
-    if (__DEV__ && insertValidErr) console.log('[SCAN] insert valid scan error:', insertValidErr.message)
+    if (insertValidErr) return {status:'invalid'}
 
     return {
       status: 'valid',
@@ -206,6 +207,6 @@ export const scanApi = {
       })
     )
     const { error } = await supabase.from('ticket_scans').insert(rows)
-    if (__DEV__ && error) console.log('[SYNC] error:', error.message)
+    if (error) throw error
   },
 }

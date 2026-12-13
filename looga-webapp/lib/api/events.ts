@@ -1,4 +1,4 @@
-import { getEventPeriodBounds, getLegacyEventFields } from '../../../packages/event-time';
+import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHasEnded } from '../../../packages/event-time';
 import { apiClient } from '@/lib/api/client';
 import { ENDPOINTS, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
 import type { Event, EventCategory, PaginatedEvents } from '@/types';
@@ -65,7 +65,7 @@ export async function getEvents(params: GetEventsParams = {}): Promise<Paginated
   const { data } = await apiClient.get<any>(ENDPOINTS.events, { params });
   const raw = Array.isArray(data) ? data : (data.data ?? []);
   return {
-    data: raw.map(transformEvent),
+    data: raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})),
     nextPage: data.nextPage ?? data.next_page ?? null,
     total: data.total ?? raw.length,
   };
@@ -80,7 +80,7 @@ export async function getSimilarEvents(params: {
   const select =
     'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
 
-  let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&id=neq.${excludeId}&select=${encodeURIComponent(select)}&order=event_date.asc&limit=${limit}`;
+  let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&id=neq.${excludeId}&select=${encodeURIComponent(select)}&order=event_date.asc&limit=${limit}&and=${encodeURIComponent('('+publicActiveFilter()+')')}`;
   if (category) url += `&category=eq.${category}`;
 
   const res = await fetch(url, {
@@ -94,7 +94,7 @@ export async function getSimilarEvents(params: {
     throw new Error(`Le chargement des événements similaires a échoué (HTTP ${res.status}).`);
   }
   const raw = await res.json();
-  return Array.isArray(raw) ? raw.map(transformEvent) : [];
+  return Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
 }
 
 export type PricePreset = 'all' | 'free' | 'paid';
@@ -157,7 +157,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
     `location_name.ilike.*${keyword}*`,
   ] : [];
 
-  const andGroups: string[] = [];
+  const andGroups: string[] = [publicActiveFilter()];
   if (cityTerms.length && keywordTerms.length) {
     andGroups.push(`or(${cityTerms.join(',')})`, `or(${keywordTerms.join(',')})`);
   } else if (cityTerms.length || keywordTerms.length) {
@@ -201,7 +201,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const contentRange = res.headers.get('Content-Range') ?? '';
   const total = Number(contentRange.split('/')[1] ?? 0) || 0;
   const raw = await res.json();
-  const data: Event[] = Array.isArray(raw) ? raw.map(transformEvent) : [];
+  const data: Event[] = Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
   const nextPage = to + 1 < total ? page + 1 : null;
 
   return { data, nextPage, total };

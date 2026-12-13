@@ -1,4 +1,4 @@
-import { getEventPeriodBounds, getLegacyEventFields } from '../../../../packages/event-time';
+import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHasEnded } from '../../../../packages/event-time';
 import { apiClient } from './client';
 import { ENDPOINTS } from '@/constants/api';
 import type { Event, EventCategory, PaginatedEvents } from '@/types/event';
@@ -50,7 +50,7 @@ export async function getEvents(params: GetEventsParams = {}): Promise<Paginated
   const { data } = await apiClient.get<any>(ENDPOINTS.events, { params });
   const raw = Array.isArray(data) ? data : (data.data ?? []);
   return {
-    data: raw.map(transformEvent),
+    data: raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})),
     nextPage: data.nextPage ?? data.next_page ?? null,
     total: data.total ?? raw.length,
   };
@@ -74,13 +74,13 @@ export async function getSimilarEvents(params: {
   limit?: number;
 }): Promise<Event[]> {
   const { category, excludeId, limit = 6 } = params;
-  let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&id=neq.${excludeId}&select=${encodeURIComponent(EVENT_SELECT)}&order=event_date.asc&limit=${limit}`;
+  let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&id=neq.${excludeId}&select=${encodeURIComponent(EVENT_SELECT)}&order=event_date.asc&limit=${limit}&and=${encodeURIComponent('('+publicActiveFilter()+')')}`;
   if (category) url += `&category=eq.${category}`;
 
   const res = await fetch(url, { headers: pgrstHeaders() });
   if (!res.ok) return [];
   const raw = await res.json();
-  return Array.isArray(raw) ? raw.map(transformEvent) : [];
+  return Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
 }
 
 export type PricePreset = 'all' | 'free' | 'paid';
@@ -123,7 +123,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   if (price === 'paid') search.set('min_price', 'gt.0');
 
   const temporalFilter=periodFilter(period);
-  if(temporalFilter) search.set('and',`(${temporalFilter})`);
+  search.set('and',`(${[publicActiveFilter(),temporalFilter].filter(Boolean).join(',')})`);
 
   search.set('order', 'event_date.asc');
 
@@ -140,7 +140,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const contentRange = res.headers.get('Content-Range') ?? '';
   const total = Number(contentRange.split('/')[1] ?? 0) || 0;
   const raw = await res.json();
-  const data: Event[] = Array.isArray(raw) ? raw.map(transformEvent) : [];
+  const data: Event[] = Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
   const nextPage = to + 1 < total ? page + 1 : null;
 
   return { data, nextPage, total };

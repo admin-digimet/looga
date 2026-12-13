@@ -1,4 +1,4 @@
-import { formatEventEnd, formatEventHours } from '../../../../packages/event-time';
+import { formatEventEnd, formatEventHours, eventHasEnded } from '../../../../packages/event-time';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -390,7 +390,7 @@ export default function EventDetailScreen() {
 
         <View style={styles.buyButtonWrapper}>
           <Button
-            label={event.isSoldOut ? 'Sold out' : 'Réservez'}
+            label={eventHasEnded({end_at:event.endAt})?'Événement terminé':event.isSoldOut ? 'Sold out' : 'Réservez'}
             onPress={() => {
               if (!isAuthenticated) {
                 router.push({
@@ -401,7 +401,7 @@ export default function EventDetailScreen() {
                 router.push(`/payment/${event.id}`);
               }
             }}
-            disabled={event.isSoldOut}
+            disabled={event.isSoldOut || eventHasEnded({end_at:event.endAt})}
           />
         </View>
       </View>

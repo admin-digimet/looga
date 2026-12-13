@@ -35,6 +35,8 @@ jobs:
           psql_ci -Atc "SELECT count(*) FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname LIKE 'df07_%'" | grep -qx 0
           psql_ci < migration-temporal.sql
           psql_ci < verify.sql
+          psql_ci < cv10-end-guard.sql
+          psql_ci < cv10-verify.sql
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

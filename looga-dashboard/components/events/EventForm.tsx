@@ -83,9 +83,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [initialLocation] = useState(() => event ? splitExistingLocation(event.location_address ?? '') : {city:'Abidjan',address:''})
   const [city, setCity] = useState(initialLocation.city)
   const [country] = useState(COUNTRY)
-  const [citySearch,setCitySearch] = useState('')
   const [locationChanged,setLocationChanged] = useState(false)
-  const visibleCities = CITIES.filter(c => c === city || cityKey(c).includes(cityKey(citySearch)))
   const [dragging, setDragging] = useState(false)
   const [cropping, setCropping] = useState(false)
   const cropVersion = useRef(0)
@@ -651,10 +649,9 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </label>
             <label className="form-control">
               <div className="label"><span className="label-text font-medium">Ville *</span></div>
-              <input type="search" aria-label="Rechercher une ville" placeholder="Rechercher une ville…" className="input input-bordered w-full mb-2" value={citySearch} onChange={e=>setCitySearch(e.target.value)} />
-              <select aria-label="Ville" className="select select-bordered w-full" value={city} onChange={e=>{setCity(e.target.value);setCitySearch('');setLocationChanged(true);setLocationError(null)}} required={mode === 'create' || locationChanged}>
+              <select aria-label="Ville" className="select select-bordered w-full" value={city} onChange={e=>{setCity(e.target.value);setLocationChanged(true);setLocationError(null)}} required={mode === 'create' || locationChanged}>
                 <option value="">{mode === 'edit' && !initialLocation.city ? 'Adresse existante — choisir une ville pour modifier' : 'Choisir une ville'}</option>
-                {visibleCities.map(c=><option key={c} value={c}>{c}</option>)}
+                {CITIES.map(c=><option key={c} value={c}>{c}</option>)}
               </select>
             </label>
             <label className="form-control md:col-span-2">
