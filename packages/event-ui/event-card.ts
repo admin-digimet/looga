@@ -1,8 +1,9 @@
+import { formatEventHours } from '../event-time';
 import type * as React from "@looga/react-types";
 
 export type CardTicket = { price: number; stock: number; active?: boolean; soldOut?: boolean; stockTotal?: number; earlyBird?: boolean };
 export type EventCardData = {
-  title: string; category: string; image?: string; date?: string; time?: string;
+  title: string; category: string; image?: string; date?: string; time?: string; startAt?:string|null; endAt?:string|null; timezone?:string|null;
   place?: string; city?: string; organizer?: string; status?: string; rescheduledDate?: string;
   tickets: CardTicket[]; minPrice?: number; pricePublished?: boolean; isSoldOut?: boolean;
   publishedAt?: string; sponsored?: boolean; dayCount?: number; recurring?: boolean;
@@ -36,7 +37,8 @@ export function cardDate(data: EventCardData) {
   if (!d) return { day:"", month:"", label:data.status === "postponed" ? "Nouvelle date à confirmer" : "" };
   const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR",{...options,timeZone:"UTC"}).format(d);
   const label = format({weekday:"short",day:"numeric",month:"short"});
-  const time = data.status !== "postponed" && data.time && /^\d{2}:\d{2}/.test(data.time) ? " · "+data.time.slice(0,5).replace(":","h") : "";
+  const hours = data.status !== "postponed" ? formatEventHours({start_at:data.startAt,end_at:data.endAt,timezone:data.timezone,event_date:data.date?.slice(0,10),event_time:data.time}) : "";
+  const time = hours ? " · "+hours : "";
   return {day:format({day:"2-digit"}),month:format({month:"short"}).replace(".","").toUpperCase(),label:label.charAt(0).toUpperCase()+label.slice(1)+time};
 }
 type Runtime = Pick<typeof React,"createElement"|"useState">;

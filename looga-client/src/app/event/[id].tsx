@@ -1,4 +1,4 @@
-import { formatEventEnd } from '../../../../packages/event-time';
+import { formatEventEnd, formatEventHours } from '../../../../packages/event-time';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -192,7 +192,7 @@ export default function EventDetailScreen() {
               Changer les icônes : importer depuis lucide-react-native      */}
           <View style={styles.infoGrid}>
             <InfoChip Icon={CalendarDays} label={formatDate(event.date)} />
-            <InfoChip Icon={Clock} label={event.time} />
+            <InfoChip Icon={Clock} label={formatEventHours({start_at:event.startAt,end_at:event.endAt,timezone:event.timezone,event_date:event.date,event_time:event.time}) || 'Horaires à confirmer'} />
               {event.endAt && <InfoChip Icon={CalendarDays} label={'Fin : '+(formatEventEnd({end_at:event.endAt,timezone:event.timezone})??'À confirmer')} />}
             <InfoChip Icon={MapPin} label={event.location} />
             {event.duration && <InfoChip Icon={Timer} label={event.duration} />}
