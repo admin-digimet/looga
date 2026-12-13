@@ -4,7 +4,7 @@ import type { GalleryPhoto } from '@looga/event-ui'
 import type { ArtistProfile, ProgramActivity } from '@looga/event-ui'
 import EventScheduleEditor from './EventScheduleEditor'
 import { hasScheduleExtras, type ScheduleData } from '@looga/event-ui'
-import { CITIES, COUNTRY, cityKey, splitExistingLocation } from '@/lib/events/cities'
+import { CITIES, COUNTRY, cityKey, normalizeCity, splitExistingLocation } from '@/lib/events/cities'
 import { CATEGORY_GROUPS as CATEGORIES, categoryGroup, categoryValue, categoryLabel } from '../../../packages/event-ui/category-catalog'
 
 import { useState, useRef, useEffect } from 'react'
@@ -56,7 +56,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [schedule,setSchedule]=useState<ScheduleData>({})
   const pendingSchedule=hasScheduleExtras(schedule)
   const [ticketError, setTicketError] = useState<string | null>(null)
-  const [initialLocation] = useState(() => event ? splitExistingLocation(event.location_address ?? '') : {city:'Abidjan',address:''})
+  const [initialLocation] = useState(() => event ? {...splitExistingLocation(event.location_address ?? ''), city: normalizeCity(event.city) || splitExistingLocation(event.location_address ?? '').city} : {city:'Abidjan',address:''})
   const [city, setCity] = useState(initialLocation.city)
   const [country] = useState(COUNTRY)
   const [locationChanged,setLocationChanged] = useState(false)
@@ -427,7 +427,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     }
 
     const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
-    const submitForm = { ...legacyForm, start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && form.location_url === (event?.location_url ?? '') ? form.location_url : form.location_url.trim() || googleLink }
+    const submitForm = { ...legacyForm, ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && form.location_url === (event?.location_url ?? '') ? form.location_url : form.location_url.trim() || googleLink }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
