@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useRef, useState, useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import Link from 'next/link'
 import EventLivePreview, { type LivePreviewProps } from './EventLivePreview'
 
@@ -15,7 +15,6 @@ const groups = [
   ] },
   { title: 'La billetterie', items: [
     { label: 'Types de billets', id: 'studio-tickets', short: 'TB' },
-    { label: 'Revenus et commissions', id: 'studio-revenue', short: 'RC' },
   ] },
   { title: 'Mise en ligne', items: [
     { label: 'Prévisualisation', id: 'studio-preview', short: 'AP' },
@@ -46,6 +45,12 @@ function snapshot() {
 function serverSnapshot() { return defaultPrefs }
 
 type Props = {
+  mode: 'create' | 'edit'
+  status: string
+  dirty: boolean
+  startAt?: string | null
+  endAt?: string | null
+  timezone?: string | null
   children: ReactNode
   title: string
   category: string
@@ -62,25 +67,61 @@ type Props = {
   tickets: LivePreviewProps['tickets']
 }
 
-export default function EventStudioWorkspace({ children, title, category, image, photos, date, time, location, description, about, schedule, artists, activities, tickets }: Props) {
+export default function EventStudioWorkspace({ mode, status, dirty, startAt, endAt, timezone, children, title, category, image, photos, date, time, location, description, about, schedule, artists, activities, tickets }: Props) {
   const stored = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
-  const [rawCollapsed, rawPreview, rawWidth] = stored.split('|')
+  const [rawCollapsed, , rawWidth] = stored.split('|')
   const collapsed = rawCollapsed === 'true'
-  const preview = rawPreview === 'open' || rawPreview === 'closed' ? rawPreview : 'auto'
+  const [preview,setPreview] = useState<'open'|'closed'>('closed')
   const width = Math.min(460, Math.max(320, Number(rawWidth) || 360))
   const [active, setActive] = useState('studio-info')
   const sectionsDialog = useRef<HTMLDialogElement>(null)
+  const editorRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const contextRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    let frame=0
+    const update=()=>{
+      cancelAnimationFrame(frame)
+      frame=requestAnimationFrame(()=>{
+        const root=editorRef.current
+        if(!root)return
+        const nodes=groups.flatMap(g=>g.items).filter(i=>i.id!=='studio-preview').map(i=>root.querySelector<HTMLElement>('#'+i.id)).filter((n): n is HTMLElement=>!!n)
+        if(!nodes.length)return
+        const header=contextRef.current?.getBoundingClientRect()
+        const threshold=Math.max(90,header&&header.top>=0?header.bottom+16:90)
+        let current=nodes[0]
+        for(const node of nodes){if(node.getBoundingClientRect().top<=threshold)current=node;else break}
+        const last=nodes[nodes.length-1]
+        if(last.getBoundingClientRect().bottom<=window.innerHeight && last.getBoundingClientRect().top<window.innerHeight && nodes[0].getBoundingClientRect().top<threshold)current=last
+        setActive(current.id)
+      })
+    }
+    window.addEventListener('scroll',update,true);window.addEventListener('resize',update)
+    const resize=new ResizeObserver(update);if(editorRef.current)resize.observe(editorRef.current)
+    const mutations=new MutationObserver(update);if(editorRef.current)mutations.observe(editorRef.current,{childList:true,subtree:true})
+    update()
+    return()=>{cancelAnimationFrame(frame);resize.disconnect();mutations.disconnect();window.removeEventListener('scroll',update,true);window.removeEventListener('resize',update)}
+  },[])
+  useEffect(()=>{
+    const nav=navRef.current,item=nav?.querySelector<HTMLElement>('[aria-current="location"]');if(!nav||!item||!nav.clientHeight)return
+    const a=item.getBoundingClientRect(),b=nav.getBoundingClientRect()
+    if(a.top<b.top)nav.scrollTop-=b.top-a.top+8
+    else if(a.bottom>b.bottom)nav.scrollTop+=a.bottom-b.bottom+8
+    if(a.left<b.left)nav.scrollLeft-=b.left-a.left+8
+    else if(a.right>b.right)nav.scrollLeft+=a.right-b.right+8
+  },[active])
   const activeLabel = groups.flatMap(group => group.items).find(item => item.id === active)?.label ?? 'Sections'
 
   function saveLayout(nextCollapsed = collapsed, nextPreview = preview as 'auto' | 'open' | 'closed', nextWidth = width) {
-    const next = [nextCollapsed, nextPreview, nextWidth].join('|')
+    setPreview(nextPreview === 'open' ? 'open' : 'closed')
+    const next = [nextCollapsed, 'closed', nextWidth].join('|')
     fallbackPrefs = next
     try { window.localStorage.setItem(preferenceKey, next) } catch { /* in-memory fallback */ }
     window.dispatchEvent(new Event('looga-workspace-layout'))
   }
 
   function navigate(id: string) {
-    setActive(id)
+    if (id !== 'studio-preview') setActive(id)
     if (sectionsDialog.current?.open) sectionsDialog.current.close()
     if (id === 'studio-preview' && window.matchMedia('(max-width: 767px)').matches) {
       document.getElementById('studio-mobile-preview-trigger')?.click()
@@ -96,8 +137,8 @@ export default function EventStudioWorkspace({ children, title, category, image,
 
   return (
     <div className="studio-container">
-      <header className="studio-context sticky top-0 z-10 bg-white border border-[#E4E1DC] rounded-xl p-4 mb-4">
-        <Link href="/events" className="text-xs text-[#57534E] hover:underline">← Mes événements</Link>
+      <header ref={contextRef} className="studio-context sticky top-0 z-10 bg-white border border-[#E4E1DC] rounded-xl p-4 mb-4">
+        <Link href="/events" onClick={e=>{if(dirty&&!window.confirm("Quitter sans enregistrer les modifications ?"))e.preventDefault()}} className="text-xs text-[#57534E] hover:underline">← Mes événements</Link>
         <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {image ? (
@@ -105,22 +146,22 @@ export default function EventStudioWorkspace({ children, title, category, image,
               <img src={image} alt="" className="size-12 rounded-lg object-cover shrink-0" />
             ) : <div className="size-12 rounded-lg bg-[#F4F3EF] grid place-items-center shrink-0"><StudioIcon name="VM" /></div>}
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold break-words">{title.trim() || 'Nouvel événement'}</h1>
-              <p className="text-xs text-[#57534E]">Événement en création · non enregistré</p>
+              <h1 className="text-2xl font-bold break-words">{title.trim() || (mode==='edit'?'Modifier l’événement':'Nouvel événement')}</h1>
+              <p className="text-xs text-[#57534E]">{mode==='create'?'Événement en création · non enregistré':`Modification · ${status==='published'?'Publié':status==='cancelled'?'Annulé':'Brouillon'}${dirty?' · Modifications non enregistrées':''}`}</p>
             </div>
           </div>
           <div className="studio-context-actions flex flex-wrap gap-2">
             <button type="button" className="btn btn-outline" onClick={() => navigate('studio-preview')}><StudioIcon name="AP" /> Aperçu</button>
-            <button type="button" className="btn btn-primary" onClick={() => navigate('studio-publication')}>Enregistrement / publication</button>
+            <button type="button" className="btn btn-primary" onClick={() => navigate('studio-publication')}>{mode==='edit'?'Enregistrer les modifications':'Enregistrement / publication'}</button>
           </div>
         </div>
       </header>
       <div className="studio-mobile-toolbar" aria-label="Navigation mobile">
         <button type="button" className="studio-mobile-sections btn btn-outline" onClick={() => sectionsDialog.current?.showModal()} aria-haspopup="dialog"><span className="studio-mobile-label"><small>Sections</small><strong>{activeLabel}</strong></span><span aria-hidden="true">⌄</span></button>
         <button type="button" className="btn btn-outline" onClick={() => navigate('studio-preview')} aria-label="Ouvrir l’aperçu"><StudioIcon name="AP" /></button>
-        <button type="button" className="btn btn-primary" onClick={() => navigate('studio-publication')}>Publication</button>
+        <button type="button" className="btn btn-primary" onClick={() => navigate('studio-publication')}>{mode==='edit'?'Enregistrer':'Publication'}</button>
       </div>
-      <dialog ref={sectionsDialog} className="studio-sections-sheet" aria-label="Sections de création">
+      <dialog ref={sectionsDialog} className="studio-sections-sheet" aria-label="Sections de l’événement">
         <div className="studio-sheet-header"><h2>Sections</h2><button type="button" className="btn btn-ghost" onClick={() => sectionsDialog.current?.close()} aria-label="Fermer les sections">×</button></div>
         {groups.map(group => <div key={group.title} className="studio-sheet-group">
           <p className="studio-nav-heading">{group.title}</p>
@@ -135,7 +176,7 @@ export default function EventStudioWorkspace({ children, title, category, image,
         <button type="button" className="btn btn-ghost" onClick={() => saveLayout(false, 'auto', 360)}>Réinitialiser</button>
       </div>
       <div className="studio-workspace" data-collapsed={collapsed} data-preview={preview}>
-        <nav id="studio-navigation" aria-label="Sections de création" className="studio-navigation">
+        <nav ref={navRef} id="studio-navigation" aria-label="Sections de l’événement" className="studio-navigation">
           {groups.map(group => (
             <div className="studio-nav-group" key={group.title}>
               <p className="studio-nav-heading">{group.title}</p>
@@ -150,13 +191,13 @@ export default function EventStudioWorkspace({ children, title, category, image,
             </div>
           ))}
         </nav>
-        <div className="studio-editor">{children}</div>
+        <div ref={editorRef} className="studio-editor">{children}</div>
         <aside id="studio-preview" className="studio-preview" aria-label="Prévisualisation indicative" style={{ '--studio-preview-size': width + 'px' } as React.CSSProperties}>
           <div className="studio-preview-heading">
             <h2>Aperçu</h2>
             <button type="button" aria-label="Masquer l’aperçu" onClick={() => saveLayout(collapsed, 'closed')}>×</button>
           </div>
-          <EventLivePreview title={title} category={category} image={image} photos={photos} date={date} time={time} location={location} description={description} about={about} schedule={schedule} artists={artists} activities={activities} tickets={tickets} />
+          <EventLivePreview title={title} category={category} image={image} photos={photos} date={date} time={time} startAt={startAt} endAt={endAt} timezone={timezone} location={location} description={description} about={about} schedule={schedule} artists={artists} activities={activities} tickets={tickets} />
           <label className="studio-preview-resize">Largeur : {width} px
             <input type="range" min={320} max={460} step={10} value={width} onChange={e => saveLayout(collapsed, preview, Number(e.target.value))} />
           </label>

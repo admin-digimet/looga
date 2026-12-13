@@ -1,8 +1,9 @@
+import { formatEventHours, eventHasEnded } from '../event-time';
 import type * as React from "@looga/react-types";
 
 export type CardTicket = { price: number; stock: number; active?: boolean; soldOut?: boolean; stockTotal?: number; earlyBird?: boolean };
 export type EventCardData = {
-  title: string; category: string; image?: string; date?: string; time?: string;
+  title: string; category: string; image?: string; date?: string; time?: string; startAt?:string|null; endAt?:string|null; timezone?:string|null;
   place?: string; city?: string; organizer?: string; status?: string; rescheduledDate?: string;
   tickets: CardTicket[]; minPrice?: number; pricePublished?: boolean; isSoldOut?: boolean;
   publishedAt?: string; sponsored?: boolean; dayCount?: number; recurring?: boolean;
@@ -10,6 +11,7 @@ export type EventCardData = {
 };
 export function getEventCardState(data: EventCardData, now = Date.now()) {
   const cancelled = data.status === "cancelled";
+  const ended = data.status === "past" || eventHasEnded({end_at:data.endAt},now);
   const postponed = data.status === "postponed";
   const available = data.tickets.filter(t => t.active !== false && !t.soldOut && t.stock > 0 && Number.isFinite(t.price) && t.price >= 0);
   const soldOut = !cancelled && !postponed && (!!data.isSoldOut || (data.tickets.length > 0 && !available.length));
@@ -21,8 +23,8 @@ export function getEventCardState(data: EventCardData, now = Date.now()) {
   const fresh = Number.isFinite(published) && now >= published && now - published < 72*60*60*1000;
   const low = available.length > 0 && available.every(t => typeof t.stockTotal === "number" && t.stockTotal > 0 && t.stock <= t.stockTotal * .1);
   const earlyBird = available.some(t => t.earlyBird === true);
-  return { cancelled, postponed, soldOut, price, mixed, fresh, low, earlyBird,
-    action: cancelled || postponed ? "Voir les détails" : soldOut ? "Épuisé" : "Réserver" };
+  return { cancelled, postponed, ended, soldOut, price, mixed, fresh, low, earlyBird,
+    action: ended ? "Terminé" : cancelled || postponed ? "Voir les détails" : soldOut ? "Épuisé" : "Réserver" };
 }
 const categoryLabels: Record<string,string> = { soirees:"Soirées & clubs", concerts:"Concerts", festival:"Festivals", culture:"Culture", sports:"Sports", workshops:"Ateliers", gastronomie:"Gastronomie", conferences:"Conférences", networking:"Networking", mode:"Mode", famille:"Famille", humour:"Humour", religieux:"Religieux", cinema:"Cinéma", caritatif:"Caritatif", enfants:"Enfants", gaming:"Gaming", tournee:"Tournées", salon:"Salons", theatre:"Théâtre", bien_etre:"Bien-être", auto_moto:"Auto & moto", autre:"Autre" };
 function dateValue(value?: string) {
@@ -36,7 +38,8 @@ export function cardDate(data: EventCardData) {
   if (!d) return { day:"", month:"", label:data.status === "postponed" ? "Nouvelle date à confirmer" : "" };
   const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR",{...options,timeZone:"UTC"}).format(d);
   const label = format({weekday:"short",day:"numeric",month:"short"});
-  const time = data.status !== "postponed" && data.time && /^\d{2}:\d{2}/.test(data.time) ? " · "+data.time.slice(0,5).replace(":","h") : "";
+  const hours = data.status !== "postponed" ? formatEventHours({start_at:data.startAt,end_at:data.endAt,timezone:data.timezone,event_date:data.date?.slice(0,10),event_time:data.time}) : "";
+  const time = hours ? " · "+hours : "";
   return {day:format({day:"2-digit"}),month:format({month:"short"}).replace(".","").toUpperCase(),label:label.charAt(0).toUpperCase()+label.slice(1)+time};
 }
 type Runtime = Pick<typeof React,"createElement"|"useState">;
@@ -51,7 +54,7 @@ export function createEventCard(runtime: Runtime) {
     const title = data.title.trim() || (preview ? "Nouvel événement" : "Événement");
     const category = categoryLabels[data.category] || (data.category === "tout" ? "" : data.category.replace(/_/g," "));
     const place = [data.place?.trim(),data.city?.trim()].filter((v,i,a)=>v && a.indexOf(v)===i).join(" · ");
-    const status = s.cancelled ? "Annulé" : s.postponed ? "Reporté" : s.soldOut ? "Complet" : "";
+    const status = s.cancelled ? "Annulé" : s.postponed ? "Reporté" : s.ended ? "Terminé" : s.soldOut ? "Complet" : "";
     const link = (p: LinkProps) => renderLink ? renderLink(p) : h("a",p,p.children);
     const price = s.soldOut ? "Billets épuisés" : s.mixed ? "Gratuit et payant" : s.price === null ? (preview ? "Tarif à renseigner" : "Tarif à venir") : s.price === 0 ? "Gratuit" : new Intl.NumberFormat("fr-FR").format(s.price)+" FCFA";
     const paid = !s.soldOut && !s.mixed && s.price !== null && s.price > 0;
@@ -73,7 +76,7 @@ export function createEventCard(runtime: Runtime) {
         data.headliner?.name?h("div",{className:"looga-card-headliner"},h("span",{className:"looga-card-avatar","aria-hidden":true},data.headliner.name.split(/\s+/).slice(0,2).map(n=>n[0]).join("")),h("span",null,data.headliner.name)):null,
         h("div",{className:"looga-card-footer"},
           h("div",{className:"looga-card-price"},paid?h("span",null,"Dès"):null,h("strong",null,price),!status && s.earlyBird?h("span",{className:"looga-card-early"},"Early Bird"):null),
-          preview || s.soldOut || !href ? h("button",{type:"button",className:"looga-card-cta",disabled:true},s.action) : link({href:s.cancelled||s.postponed?href:bookingHref||href,className:"looga-card-cta","aria-label":s.action+" — "+title,children:s.action})
+          preview || s.ended || s.soldOut || !href ? h("button",{type:"button",className:"looga-card-cta",disabled:true},s.action) : link({href:s.cancelled||s.postponed?href:bookingHref||href,className:"looga-card-cta","aria-label":s.action+" — "+title,children:s.action})
         )));
   }
   function EventCardSkeletonView() {

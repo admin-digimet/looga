@@ -26,6 +26,7 @@ export function useSimilarEvents(excludeId: string, category?: EventCategory) {
     queryKey: ['similarEvents', excludeId, category],
     queryFn: () => eventsApi.getSimilarEvents({ excludeId, category, limit: 6 }),
     staleTime: STALE_TIME,
+    refetchInterval: 15_000,
     enabled: !!excludeId,
   });
 }
@@ -39,6 +40,7 @@ export function useSearchEvents(params: eventsApi.SearchEventsParams) {
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.nextPage,
     staleTime: STALE_TIME,
+    refetchInterval: 15_000,
     refetchOnMount: true,
     retry: 1,
   });

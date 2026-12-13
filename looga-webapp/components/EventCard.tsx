@@ -6,7 +6,7 @@ import { useSavedStore } from '@/lib/store/savedStore';
 import type { Event } from '@/types';
 const { EventCardView } = createEventCard(React);
 function toCardData(event: Event): EventCardData {
-  return { title:event.name, category:event.category, image:event.image, date:event.date, time:event.time,
+  return { title:event.name, category:event.category, image:event.image, date:event.date, time:event.time,startAt:event.startAt,endAt:event.endAt,timezone:event.timezone,
     place:event.location, organizer:event.organizer?.name || event.organizerName, status:event.status,
     rescheduledDate:event.rescheduledDate, tickets:event.ticketTypes, minPrice:event.minPrice,
     pricePublished:event.pricePublished, isSoldOut:event.isSoldOut, publishedAt:event.publishedAt, sponsored:event.isSponsored };

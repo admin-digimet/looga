@@ -1,3 +1,4 @@
+import { eventHasEnded } from '../../../../packages/event-time';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -130,6 +131,7 @@ export default function PaymentScreen() {
 
   async function handleConfirmFree() {
     if (!selectedType || !event) return;
+    if(eventHasEnded({end_at:event.endAt})){setPaymentError('Cet événement est terminé. Les réservations sont fermées.');return;}
     setPaymentError('');
     setIsProcessing(true);
     try {
@@ -165,6 +167,7 @@ export default function PaymentScreen() {
 
   async function handleConfirmPaid() {
     if (!selectedType || !event) return;
+    if(eventHasEnded({end_at:event.endAt})){setPaymentError('Cet événement est terminé. Consulte tes billets pour vérifier un paiement déjà engagé.');return;}
     setPaymentError('');
     setIsProcessing(true);
 

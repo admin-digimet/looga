@@ -1,7 +1,7 @@
 name: Event temporal essential recipe
 on:
   push:
-    branches: [develop]
+    branches: [develop, integration/df07-cv10-develop]
     paths:
       - 'packages/event-time/**'
       - 'packages/event-ui/event-schedule.ts'
@@ -41,7 +41,7 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-time/edge-preview/release/sandbox/sandbox.test.cjs
       - name: Organizer model tests
         working-directory: looga-dashboard
-        run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs tests/df07-payment-mock.cjs
+        run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs tests/df07-payment-mock.cjs tests/cv01-cv08.cjs
 
   app-typechecks:
     runs-on: ubuntu-latest

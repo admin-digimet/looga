@@ -1,3 +1,4 @@
+import { eventHasEnded } from '../../../packages/event-time'
 import { supabase } from '@/lib/supabase/client'
 import type { ScanEvent } from '@/types/scan'
 
@@ -64,7 +65,7 @@ export const eventsApi = {
     const events: ScanEvent[] = (data ?? [])
       .map((a) => a.events as any)
       .filter(Boolean)
-      .filter((e: any) => ['published', 'active'].includes(e.status))
+      .filter((e: any) => ['published', 'active'].includes(e.status) && !eventHasEnded(e))
       .map((e: any): ScanEvent => ({
         id: e.id,
         name: e.title,

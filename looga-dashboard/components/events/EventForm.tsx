@@ -4,14 +4,12 @@ import type { GalleryPhoto } from '@looga/event-ui'
 import type { ArtistProfile, ProgramActivity } from '@looga/event-ui'
 import EventScheduleEditor from './EventScheduleEditor'
 import { hasScheduleExtras, type ScheduleData } from '@looga/event-ui'
-import EventAboutEditor from './EventAboutEditor'
-import { hasEventAbout, type EventAboutData } from '@looga/event-ui'
+import { CITIES, COUNTRY, cityKey, splitExistingLocation } from '@/lib/events/cities'
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
 import EventLineupPlanner from './EventLineupPlanner'
-import EventRevenueSimulator from './EventRevenueSimulator'
 import { validateEventDateTime, validateTicketTypes } from '@/lib/api/validateEvent'
 import { DEFAULT_TIMEZONE, getLegacyEventFields, toEventTimestamp, validateEventDuration } from '../../../packages/event-time'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
@@ -79,13 +77,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [pendingPlanning, setPendingPlanning] = useState(false)
   const [artists,setArtists]=useState<ArtistProfile[]>([])
   const [activities,setActivities]=useState<ProgramActivity[]>([])
-  const [about,setAbout] = useState<EventAboutData>({})
-  const pendingAbout = hasEventAbout(about)
   const [schedule,setSchedule]=useState<ScheduleData>({})
   const pendingSchedule=hasScheduleExtras(schedule)
   const [ticketError, setTicketError] = useState<string | null>(null)
-  const [city, setCity] = useState('')
-  const [country, setCountry] = useState('Côte d’Ivoire')
+  const [initialLocation] = useState(() => event ? splitExistingLocation(event.location_address ?? '') : {city:'Abidjan',address:''})
+  const [city, setCity] = useState(initialLocation.city)
+  const [country] = useState(COUNTRY)
+  const [locationChanged,setLocationChanged] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [cropping, setCropping] = useState(false)
   const cropVersion = useRef(0)
@@ -102,7 +100,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     end_date: existingEnd?.event_date ?? '',
     end_time: existingEnd?.event_time.slice(0,5) ?? '',
     location_name: event?.location_name ?? '',
-    location_address: event?.location_address ?? '',
+    location_address: initialLocation.address,
     location_url: event?.location_url ?? '',
     image_url: event?.image_url ?? '',
     status: (event?.status ?? 'draft') as EventStatus,
@@ -118,6 +116,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       advantages: t.advantages ?? '',
     })) ?? [{ ...emptyTicketType }],
   )
+
+  const initialTickets = useRef(JSON.stringify(ticketTypes))
+  const issuedTypeIds = new Set((event?.ticket_types ?? []).filter(t=>t.stock_remaining<t.stock_total).map(t=>t.id))
+  const protectedTicket = (index:number) => {const id=ticketTypes[index]?.id;return Boolean(id && issuedTypeIds.has(id))}
+  const ticketsChanged = JSON.stringify(ticketTypes) !== initialTickets.current
+  const initialForm = useRef(JSON.stringify(form))
+  const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || locationChanged || Boolean(imageFile) || pendingPlanning || pendingSchedule || pendingGallery)
 
   type LocalDraft = { form: typeof form; tickets: typeof ticketTypes; city: string; country: string; hadImage: boolean; hadPlanning: boolean }
   const [recovery, setRecovery] = useState<LocalDraft | null>(null)
@@ -156,20 +161,19 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   }, [draftKey, recoveryReady, form, ticketTypes, city, country, imageFile, pendingPlanning])
 
   useEffect(() => {
-    if (mode !== 'create') return
     function warn(e: BeforeUnloadEvent) {
-      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingAbout || pendingSchedule || pendingGallery || submitLock.current || (!draftKey && form.title.trim()))) { e.preventDefault(); e.returnValue = '' }
+      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingSchedule || pendingGallery || submitLock.current || (mode === 'create' && !draftKey && form.title.trim()) || editDirty)) { e.preventDefault(); e.returnValue = '' }
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [mode, imageFile, pendingPlanning, pendingAbout, pendingSchedule, pendingGallery, draftKey, form.title])
+  }, [mode, imageFile, pendingPlanning, pendingSchedule, pendingGallery, draftKey, form.title, editDirty])
 
   function restoreDraft() {
     if (!recovery) return
     setForm({...recovery.form, image_url:'', status:'draft'})
     setTicketTypes(recovery.tickets.map(t=>({name:t.name,price:t.price,stock_total:t.stock_total,description:t.description,advantages:t.advantages})))
-    setCity(recovery.city)
-    setCountry(recovery.country)
+    setCity(CITIES.find(c => cityKey(c) === cityKey(recovery.city)) ?? '')
+    if (cityKey(recovery.country) !== cityKey(COUNTRY)) setWarning('Vérifie la ville et le pays du brouillon récupéré.')
     if (recovery.hadImage || recovery.hadPlanning) setWarning('Saisies récupérées. Réimporte l’image et reconstitue la programmation locale si nécessaire.')
     setRecovery(null)
     setRecoveryReady(true)
@@ -183,7 +187,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   }
 
   function selectImage(file: File) {
-    if (mode === 'create') {
+    {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
         setMediaError('Choisis une image JPEG, PNG ou WebP.')
         return
@@ -250,6 +254,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   function handleFieldChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target
     if (['event_date','event_time','end_date','end_time'].includes(name)) setDateError(null)
+    if (name === 'location_address') setLocationChanged(true)
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
@@ -257,13 +262,14 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const endAt = form.end_date && form.end_time ? toEventTimestamp(form.end_date, form.end_time, eventZone) : null
   const hasEndInput = Boolean(form.end_date || form.end_time)
   const temporalError = !startAt ? 'Renseigne une date de début valide.' : hasEndInput && !endAt ? 'Renseigne une date et une heure de fin valides.' : !validateEventDuration(startAt,endAt) ? 'La fin doit être postérieure au début.' : null
-  const fullAddress = [form.location_address.trim(), city.trim(), country.trim()].filter(Boolean).join(', ')
+  const fullAddress = mode === 'edit' && !locationChanged ? (event?.location_address ?? '') : [form.location_address.trim(), city.trim(), country.trim()].filter(Boolean).join(', ')
   const mapQuery = [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
   const googleLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)
   const wazeLink = 'https://www.waze.com/ul?q=' + encodeURIComponent(mapQuery) + '&navigate=yes'
-  const locationReady = Boolean(form.location_name.trim() && city.trim() && country.trim())
+  const locationReady = Boolean(form.location_name.trim() && (CITIES.includes(city) || (mode === 'edit' && !locationChanged)))
 
   function handleTicketChange(index: number, field: keyof CreateTicketTypePayload, value: string | number) {
+    if (protectedTicket(index) && (field==='price'||field==='stock_total')) return
     setTicketError(null)
     setTicketTypes((prev) => prev.map((t, i) => i === index ? { ...t, [field]: value } : t))
   }
@@ -295,7 +301,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   }
 
   function removeTicketType(index: number) {
-    if (mode === 'create' && !window.confirm('Retirer ce type de billet ?')) return
+    if (protectedTicket(index)) return
+    if (!window.confirm('Retirer ce type de billet ?')) return
     setTicketError(null)
     setTicketTypes((prev) => {
       const next = [...prev]
@@ -312,7 +319,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     { label: 'Billetterie', id: 'studio-tickets', ready: !validateTicketTypes(ticketTypes, true) },
   ]
   const completedChecks = publicationChecks.filter(check => check.ready).length
-  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingAbout && !pendingSchedule && !pendingGallery
+  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingSchedule && !pendingGallery
   const busy = loading || uploading || cropping
 
   function validLocationLink(value: string) {
@@ -334,20 +341,15 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     setError(null)
     setWarning(null)
 
-    if (mode === 'create' && pendingGallery) {
+    if (pendingGallery) {
       setError('Les photos supplémentaires sont en aperçu local uniquement. Efface-les avant de sauvegarder ou publier.')
       return
     }
-    if (mode === 'create' && pendingSchedule) {
+    if (pendingSchedule) {
       setError('Le calendrier et les indications avancées sont en aperçu local. Efface-les avant de sauvegarder ou publier.')
       return
     }
-    if (mode === 'create' && pendingAbout) {
-      setError('Les informations complémentaires sont en aperçu local uniquement. Efface-les avant de sauvegarder ou publier.')
-      document.getElementById('studio-info')?.scrollIntoView({block:'start'})
-      return
-    }
-    if (mode === 'create' && pendingPlanning) {
+    if (pendingPlanning) {
       setError('Les artistes et activités de la maquette locale ne peuvent pas encore être enregistrés. Efface la maquette avant de continuer.')
       document.getElementById('studio-lineup')?.scrollIntoView({ block: 'start' })
       return
@@ -374,13 +376,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       return
     }
 
-    if (mode === 'create' && !locationReady) {
+    if (!locationReady) {
       setLocationError('Renseigne le nom du lieu, la ville et le pays.')
       document.getElementById('studio-location')?.scrollIntoView({ block: 'start' })
       return
     }
 
-    if (mode === 'create' && form.location_url.trim()) {
+    if (form.location_url.trim() && (mode === 'create' || form.location_url !== event?.location_url)) {
       try {
         const url = new URL(form.location_url)
         if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid URL')
@@ -395,8 +397,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       return
     }
 
-    if (mode === 'create') {
-      const invalidTickets = validateTicketTypes(ticketTypes, true)
+    if (mode === 'create' || ticketsChanged) {
+      const invalidTickets = validateTicketTypes(ticketTypes, mode === 'create')
       if (invalidTickets) {
         setTicketError(invalidTickets)
         document.getElementById('studio-tickets')?.scrollIntoView({ block: 'start' })
@@ -449,7 +451,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     }
 
     const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
-    const submitForm = { ...legacyForm, start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, ...(mode === 'create' ? { location_name: form.location_name.trim(), location_address: fullAddress, location_url: form.location_url.trim() || googleLink } : {}) }
+    const submitForm = { ...legacyForm, start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && form.location_url === (event?.location_url ?? '') ? form.location_url : form.location_url.trim() || googleLink }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
@@ -458,7 +460,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(mode === 'create' ? payload : { ...submitForm, ticket_types: ticketTypes }),
+      body: JSON.stringify(mode === 'create' ? payload : { ...submitForm, ...(ticketsChanged ? {ticket_types:ticketTypes} : {}) }),
     })
 
     const data = await res.json().catch(() => null)
@@ -519,8 +521,6 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
         </div>
       )}
 
-      {mode === 'create' ? (
-        <>
       <section id="studio-info" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Informations générales</h2>
@@ -555,7 +555,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <textarea
                 name="description"
                 placeholder="Décris ton événement..."
-                required className="textarea textarea-bordered w-full min-h-40 resize-y"
+                required={mode==='create'||form.status==='published'} className="textarea textarea-bordered w-full min-h-40 resize-y"
                 value={form.description}
                 onChange={handleFieldChange}
               />
@@ -563,7 +563,6 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </label>
           </div>
         </div>
-        <div className="px-4 pb-4"><EventAboutEditor data={about} onChange={setAbout}/></div>
       </section>
       <section id="studio-media" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
@@ -646,11 +645,14 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="form-control">
               <div className="label"><span className="label-text font-medium">Pays *</span></div>
-              <input type="text" className="input input-bordered w-full" value={country} onChange={e => { setCountry(e.target.value); setLocationError(null) }} required />
+              <select className="select select-bordered w-full" value={country} aria-label="Pays" onChange={() => {}}><option value={COUNTRY}>{COUNTRY}</option></select>
             </label>
             <label className="form-control">
               <div className="label"><span className="label-text font-medium">Ville *</span></div>
-              <input type="text" placeholder="Abidjan" className="input input-bordered w-full" value={city} onChange={e => { setCity(e.target.value); setLocationError(null) }} required />
+              <select aria-label="Ville" className="select select-bordered w-full" value={city} onChange={e=>{setCity(e.target.value);setLocationChanged(true);setLocationError(null)}} required={mode === 'create' || locationChanged}>
+                <option value="">{mode === 'edit' && !initialLocation.city ? 'Adresse existante — choisir une ville pour modifier' : 'Choisir une ville'}</option>
+                {CITIES.map(c=><option key={c} value={c}>{c}</option>)}
+              </select>
             </label>
             <label className="form-control md:col-span-2">
               <div className="label"><span className="label-text font-medium">Nom du lieu *</span></div>
@@ -678,166 +680,12 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <p className="text-xs text-[#57534E] mt-2">Liens de recherche générés à partir de la saisie, sans vérification automatique des coordonnées.</p>
             </> : <p className="text-xs text-[#57534E] mt-1">Renseigne le lieu, la ville et le pays pour générer les liens.</p>}
           </div>
-          <div className="space-y-3 rounded-xl border border-[#E4E1DC] bg-white p-4"><p className="font-semibold">Comment y accéder ? · aperçu local</p><p className="text-xs">Non enregistré. Indique une adresse complète vérifiée et les repères d’accès.</p><label className="form-control gap-1">Adresse vérifiée pour la carte<input className="input input-bordered" value={schedule.verifiedAddress||''} onChange={e=>setSchedule(v=>({...v,verifiedAddress:e.target.value}))}/></label><label className="form-control gap-1">Entrée, repères, taxi, parking, transports, PMR<textarea className="textarea textarea-bordered" maxLength={1000} value={schedule.access||''} onChange={e=>setSchedule(v=>({...v,access:e.target.value}))}/></label><button type="button" className="btn btn-ghost" onClick={()=>setSchedule(v=>({...v,access:undefined,verifiedAddress:undefined}))}>Effacer les indications locales</button></div>
         </div>
       </section>
-        </>
-      ) : (
-        <>
-      {/* Infos générales */}
-      <div className="card bg-base-200 border border-base-300">
-        <div className="card-body gap-4">
-          <h2 className="font-heading font-bold text-lg">Informations générales</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="form-control md:col-span-2">
-              <div className="label"><span className="label-text font-medium">Titre de l&apos;événement *</span></div>
-              <input
-                name="title"
-                type="text"
-                placeholder="Afrobeat Night — Magic City"
-                className="input input-bordered w-full"
-                value={form.title}
-                onChange={handleFieldChange}
-                required
-              />
-            </label>
-
-            <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Catégorie *</span></div>
-              <select name="category" className="select select-bordered" value={form.category} onChange={handleFieldChange}>
-                {CATEGORIES.map((c) => (
-                  <option key={c.value} value={c.value}>{c.label}</option>
-                ))}
-              </select>
-            </label>
-
-            <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Statut</span></div>
-              <select name="status" className="select select-bordered" value={form.status} onChange={handleFieldChange}>
-                <option value="published">Publié (visible sur l&apos;app)</option>
-                <option value="draft">Brouillon (non visible)</option>
-                <option value="cancelled">Annulé</option>
-              </select>
-            </label>
-
-            <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Date *</span></div>
-              <input
-                name="event_date"
-                type="date"
-                className="input input-bordered"
-                value={form.event_date}
-                onChange={handleFieldChange}
-                required
-              />
-            </label>
-
-            <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Heure *</span></div>
-              <input
-                name="event_time"
-                type="time"
-                className="input input-bordered"
-                value={form.event_time}
-                onChange={handleFieldChange}
-                required
-              />
-            </label>
-
-            <label className="form-control"><div className="label"><span className="label-text font-medium">Date de fin</span></div><input name="end_date" type="date" className="input input-bordered w-full" value={form.end_date} onChange={handleFieldChange} aria-invalid={!!dateError}/></label>
-            <label className="form-control"><div className="label"><span className="label-text font-medium">Heure de fin</span></div><input name="end_time" type="time" className="input input-bordered w-full" value={form.end_time} onChange={handleFieldChange} aria-invalid={!!dateError}/></label>
-{dateError && <p role="alert" className="text-sm text-error">{dateError}</p>}
-<label className="form-control">
-              <div className="label"><span className="label-text font-medium">Lieu *</span></div>
-              <input
-                name="location_name"
-                type="text"
-                placeholder="Magic City Club"
-                className="input input-bordered"
-                value={form.location_name}
-                onChange={handleFieldChange}
-                required
-              />
-            </label>
-
-            <label className="form-control">
-              <div className="label"><span className="label-text font-medium">Adresse</span></div>
-              <input
-                name="location_address"
-                type="text"
-                placeholder="Marcory, Abidjan"
-                className="input input-bordered"
-                value={form.location_address}
-                onChange={handleFieldChange}
-              />
-            </label>
-
-            <label className="form-control md:col-span-2">
-              <div className="label">
-                <span className="label-text font-medium">Lien Maps (Google Maps / Waze)</span>
-                <span className="label-text-alt text-base-content/50">Optionnel — les participants pourront l&apos;ouvrir depuis l&apos;app</span>
-              </div>
-              <input
-                name="location_url"
-                type="url"
-                placeholder="https://maps.google.com/?q=..."
-                className="input input-bordered w-full"
-                value={form.location_url}
-                onChange={handleFieldChange}
-              />
-            </label>
-
-            <label className="form-control md:col-span-2">
-              <div className="label">
-                <span className="label-text font-medium">Image de l&apos;événement</span>
-                <span className="label-text-alt text-base-content/50">JPEG, PNG ou WebP · 5 Mo max</span>
-              </div>
-              <div className="flex flex-col gap-3">
-                {imagePreview && (
-                  <div className="relative w-full h-48 rounded-xl overflow-hidden border border-base-300 bg-base-300">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imagePreview} alt="Aperçu" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => { setImagePreview(''); setImageFile(null); if (fileInputRef.current) fileInputRef.current.value = '' }}
-                      className="absolute top-2 right-2 btn btn-xs btn-circle btn-ghost bg-black/50 text-white hover:bg-black/70"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="file-input file-input-bordered w-full"
-                  onChange={handleImageChange}
-                />
-              </div>
-            </label>
-
-            <label className="form-control md:col-span-2">
-              <div className="label"><span className="label-text font-medium">Description</span></div>
-              <textarea
-                name="description"
-                placeholder="Décris ton événement..."
-                className="textarea textarea-bordered w-full h-24 resize-none"
-                value={form.description}
-                onChange={handleFieldChange}
-              />
-            </label>
-          </div>
-        </div>
-      </div>
-
-        </>
-      )}
-
-      {mode === 'create' && <EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} onArtistsChange={setArtists} dates={(schedule.days||[]).map(d=>d.date)} onActivitiesChange={setActivities} />}
+      <EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} onArtistsChange={setArtists} dates={(schedule.days||[]).map(d=>d.date)} onActivitiesChange={setActivities} />
 
       {/* Types de billets */}
-      <div id={mode === 'create' ? 'studio-tickets' : undefined} className="card bg-base-200 border border-base-300">
+      <div id="studio-tickets" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-heading font-bold text-lg">Types de billets</h2>
@@ -858,8 +706,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <div><p className="text-xs text-[#57534E]">Catégories</p><p className="text-xl font-semibold">{ticketTypes.length}</p></div>
               <div><p className="text-xs text-[#57534E]">Quantité totale configurée</p><p className="text-xl font-semibold">{ticketTypes.reduce((sum,t) => sum + (Number.isSafeInteger(t.stock_total) && t.stock_total > 0 ? t.stock_total : 0),0).toLocaleString('fr-FR')}</p></div>
             </div>
-            {ticketError && <p role="alert" className="text-sm text-error">{ticketError}</p>}
           </>}
+          {ticketError && <p role="alert" className="text-sm text-error">{ticketError}</p>}
           <div className="flex flex-col gap-4">
             {ticketTypes.map((ticket, idx) => (
               <div key={(ticket as { id?: string }).id ?? `new-${idx}`} className="bg-base-100 rounded-xl p-4 border border-base-300">
@@ -874,12 +722,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                     type="button"
                     onClick={() => removeTicketType(idx)}
                     className="btn btn-ghost btn-xs text-error"
-                    disabled={ticketTypes.length <= 1}
-                    title={ticketTypes.length <= 1 ? 'Au moins 1 type de billet requis' : 'Supprimer ce type de billet'}
+                    disabled={ticketTypes.length <= 1 || protectedTicket(idx)}
+                    title={protectedTicket(idx) ? 'Billets déjà attribués : suppression protégée' : ticketTypes.length <= 1 ? 'Au moins 1 type de billet requis' : 'Supprimer ce type de billet'}
                   >
                     Supprimer
                   </button>
                 </div>
+                {protectedTicket(idx) && <p className="text-xs text-[#57534E] mb-2">Des places ont déjà été attribuées : prix, stock et suppression protégés dans ce formulaire.</p>}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <label className="form-control md:col-span-2">
                     <div className="label"><span className="label-text text-xs font-medium">Nom *</span></div>
@@ -906,6 +755,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                       placeholder="0 = gratuit, sinon montant"
                       className="input input-bordered input-sm"
                       value={ticket.price}
+                      disabled={protectedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'price', Number(e.target.value))}
                       required
                     />
@@ -920,6 +770,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                       placeholder="100"
                       className="input input-bordered input-sm"
                       value={ticket.stock_total}
+                      disabled={protectedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'stock_total', Number(e.target.value))}
                       required
                     />
@@ -953,7 +804,6 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
 
       {mode === 'create' && <p className="text-xs text-[#78716C]">Les périodes de vente, accès par journée, billets privés, limites par commande et ordre d’affichage public nécessitent une évolution du stockage et du parcours d’achat. Early Bird est actuellement un nom de catégorie, sans fermeture programmée.</p>}
 
-      {mode === 'create' && <EventRevenueSimulator tickets={ticketTypes} />}
 
       {/* Actions */}
       {mode === 'create' ? (
@@ -973,7 +823,6 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </ul>
             {pendingGallery && <p role="alert" className="text-sm text-error">Efface les photos supplémentaires de démonstration avant de sauvegarder ou publier.</p>}
             {pendingSchedule && <p role="alert" className="text-sm text-error">Efface le calendrier et les indications avancées de démonstration avant de sauvegarder ou publier.</p>}
-             {pendingAbout && <p role="alert" className="text-sm text-error">Efface les informations complémentaires de démonstration avant de sauvegarder ou publier.</p>}
              {pendingPlanning && <p role="alert" className="text-sm text-error">Les éléments de programmation locale ne peuvent pas encore être enregistrés. Retire-les avant de sauvegarder ou publier.</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Brouillon</p><p className="text-xs text-[#57534E]">Non visible sur Looga. Le stockage actuel exige encore les informations de base, la date, le lieu et la billetterie.</p></div>
@@ -982,7 +831,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => router.back()}>Annuler</button>
-              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingAbout || pendingSchedule || pendingGallery}>Enregistrer en brouillon</button>
+              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingSchedule || pendingGallery}>Enregistrer en brouillon</button>
               <button type="submit" value="published" className="btn btn-primary" disabled={busy || !online || !canPublish}>Publier maintenant</button>
             </div>
             {busy && <p role="status" className="text-sm">{uploading?'Téléversement de l’image…':cropping?'Recadrage…':'Enregistrement en cours…'}</p>}
@@ -990,28 +839,35 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
           </div>
         </section>
       ) : (
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={() => router.back()} className="btn btn-ghost">Annuler</button>
-          <button type="submit" className="btn btn-primary min-w-32" disabled={busy}>{loading || uploading ? 'Enregistrement…' : 'Enregistrer'}</button>
-        </div>
+        <section id="studio-publication" className="card bg-base-200 border border-base-300"><div className="card-body gap-4">
+          <h2 className="font-heading font-bold text-lg">Enregistrement et publication</h2>
+          <label className="form-control"><span className="label-text font-medium">Statut</span><select name="status" className="select select-bordered w-full" value={form.status} onChange={handleFieldChange}><option value="published">Publié (visible sur l’app)</option><option value="draft">Brouillon (non visible)</option><option value="cancelled">Annulé</option>{form.status==='past'&&<option value="past">Terminé</option>}</select></label>
+          {pendingGallery || pendingPlanning || pendingSchedule ? <p role="alert" className="text-sm text-error">Retire les éléments d’aperçu local non enregistrables avant de sauvegarder.</p>:null}
+          <div className="flex flex-wrap justify-end gap-3">
+          <button type="button" onClick={() => {if(!editDirty || window.confirm('Quitter sans enregistrer les modifications ?')) router.back()}} className="btn btn-ghost">Annuler</button>
+          <button type="submit" className="btn btn-primary" disabled={busy || !online || pendingGallery || pendingPlanning || pendingSchedule}>{busy?'Enregistrement…':'Enregistrer les modifications'}</button>
+          </div></div></section>
       )}
       </>}
     </form>
   )
 
-  if (mode === 'edit') return editor
-
   return (
     <EventStudioWorkspace
+      mode={mode}
+      status={form.status}
+      dirty={editDirty}
       title={form.title}
       category={CATEGORIES.find(c => c.value === form.category)?.label ?? ''}
       image={imagePreview}
       photos={photos}
       date={form.event_date}
       time={form.event_time}
-      location={[form.location_name.trim(), city.trim(), country.trim()].filter(Boolean).join(' · ')}
+      startAt={startAt}
+      endAt={endAt}
+      timezone={eventZone}
+      location={[form.location_name.trim(), fullAddress].filter(Boolean).join(' · ')}
       description={form.description}
-      about={about}
       schedule={schedule}
       artists={artists}
       activities={activities}

@@ -1,3 +1,4 @@
+import { formatEventHours } from '../../../../packages/event-time';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -17,6 +18,7 @@ interface EventCardProps {
 export function EventCard({ event }: EventCardProps) {
   const { isSaved, toggle } = useSavedStore();
   const saved = isSaved(event.id);
+  const hours=formatEventHours({start_at:event.startAt,end_at:event.endAt,timezone:event.timezone,event_date:event.date,event_time:event.time});
 
   function handleShare() {
     Share.share({ message: `${event.name} — ${event.location}` });
@@ -70,7 +72,7 @@ export function EventCard({ event }: EventCardProps) {
 
         {/* Date · lieu */}
         <Text style={styles.meta} numberOfLines={1}>
-          {formatDate(event.date)} · {event.location}
+          {formatDate(event.date)}{hours ? ' · '+hours : ''} · {event.location}
         </Text>
 
         {/* Preuve sociale */}

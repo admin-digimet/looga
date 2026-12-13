@@ -9,7 +9,9 @@ export const scanApi = {
     const { data,error } = await supabase.rpc('validate_ticket_scan', {
       p_qr_code:qrCode,p_event_id:eventId,p_staff_id:user.id,p_scanner_name:scannerName ?? 'Scanner',
     })
-    if(error) throw new Error(error.code==='42501'?'Accès événement interdit':'Validation du billet indisponible')
+    // A server refusal must not trigger an offline admission fallback.
+    if(error && ['23514','42501','22023','P0002'].includes(error.code)) return {status:'invalid'}
+    if(error) throw new Error('Validation du billet indisponible')
     if(!data || !['valid','already_used','invalid'].includes(data.status)) throw new Error('Réponse de scan invalide')
     return {status:data.status,ticketId:data.ticket_id,ticketNumber:data.ticket_number,attendeeName:data.attendee_name,ticketType:data.ticket_type,firstScanAt:data.first_scan_at,firstScannerName:data.first_scanner}
   },
@@ -77,7 +79,8 @@ export const scanApi = {
     // The server validates each QR again; never trust a local validity flag.
     // Failed requests throw so the persistent queue is retained for retry.
     for(const scan of [...scans].sort((a,b)=>Date.parse(a.scannedAt)-Date.parse(b.scannedAt))){
-      await scanApi.verify(scan.qrValue,scan.eventId,scan.scannerName)
+      const result=await scanApi.verify(scan.qrValue,scan.eventId,scan.scannerName)
+      if(result.status==='invalid') throw new Error('Scan refusé : rapprochement manuel requis. File conservée.')
     }
   },
 }
