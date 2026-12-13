@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../../../packages/event-ui/category-catalog';
 import { formatEventEnd, formatEventHours, eventHasEnded } from '../../../../packages/event-time';
 import { useState } from 'react';
 import {
@@ -53,32 +54,6 @@ function parseCoords(url?: string): { latitude: number; longitude: number } | nu
   return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  concerts:    'Concerts & Musique',
-  soirees:     'Soirées & Fêtes',
-  culture:     'Culture & Arts',
-  sports:      'Sports & Fitness',
-  workshops:   'Ateliers & Formation',
-  gastronomie: 'Gastronomie & Food',
-  conferences: 'Conférences & Séminaires',
-  networking:  'Networking & Business',
-  mode:        'Mode & Lifestyle',
-  famille:     'Famille & Loisirs',
-  humour:      'Humour & Stand-up',
-  religieux:   'Religieux & Spirituel',
-  cinema:      'Cinéma & Séries',
-  caritatif:   'Caritatif & Solidaire',
-  enfants:     'Enfants & Jeunesse',
-  gaming:      'Gaming & E-sport',
-  tournee:     'Caravane & Tournée',
-  salon:       'Salon & Exposition',
-  theatre:     'Théâtre & Spectacle',
-  bien_etre:   'Bien-être & Yoga',
-  festival:    'Festival & Carnaval',
-  auto_moto:   'Auto-Moto & Course',
-  autre:       'Événement',
-  tout:        'Événement',
-};
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -172,7 +147,7 @@ export default function EventDetailScreen() {
           {/* Badge catégorie */}
           <View style={styles.badge}>
             <Text style={styles.badgeText}>
-              {CATEGORY_LABELS[event.category] ?? 'Événement'}
+              {categoryLabel(event.category)}
             </Text>
           </View>
 
