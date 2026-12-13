@@ -809,5 +809,58 @@ test('authorized live MVP delta is exact; preserve legacy financial API, Supabas
   assert.deepEqual(changed,expected)
   // Preserve all wallet runtime files after the authorized login integration.
   assert.equal(execFileSync('git',['diff','--name-only','5c7881d3b252476b7cb5afba1fc4bd7d3285f9e4','HEAD','--','looga-dashboard/app/(dashboard)/payouts','looga-dashboard/app/(dashboard)/wallet-preview','looga-dashboard/app/api/wallet','looga-dashboard/components/wallet','looga-dashboard/hooks/wallet','looga-dashboard/lib/wallet','looga-dashboard/lib/payouts.ts'],{cwd:root,encoding:'utf8'}).trim(),'')
-  assert.equal(execFileSync('git',['diff','--name-only',base,'HEAD','--','looga-dashboard/app/api/payouts','looga-dashboard/lib/payouts.ts','looga-dashboard/lib/supabase','looga-webapp','looga-client','looga-scan','back-office','packages','looga-dashboard/app/(dashboard)/wallet-preview',':(exclude)looga-webapp/tests/visual-recipe.cjs',':(literal,exclude)looga-webapp/components/profile/ProfileScreen.tsx',':(literal,exclude)looga-webapp/app/parametres/page.tsx',':(literal,exclude)looga-webapp/app/organisateur/page.tsx',':(literal,exclude)looga-webapp/components/PublicFooter.tsx',':(literal,exclude)looga-webapp/components/AboutFooter.tsx',':(literal,exclude)looga-webapp/app/tickets/[id]/page.tsx',':(literal,exclude)looga-webapp/components/tickets/TicketQRModal.tsx',':(literal,exclude)looga-webapp/app/globals.css',':(literal,exclude)looga-webapp/app/events/[id]/page.tsx',':(literal,exclude)looga-webapp/app/a-propos/page.tsx',':(literal,exclude)looga-webapp/components/LegalInfoPage.tsx',':(literal,exclude)looga-webapp/components/tickets/TicketCard.tsx',':(literal,exclude)looga-webapp/components/InfoPage.tsx',':(literal,exclude)looga-webapp/app/contact/page.tsx',':(literal,exclude)looga-dashboard/app/(dashboard)/events/[id]/edit/page.tsx'],{cwd:root,encoding:'utf8'}).trim(),'')
+  assert.equal(execFileSync('git',['diff','--name-only',base,'d692af64cd21ef98934194ceec625ab122ef9594','--','looga-dashboard/app/api/payouts','looga-dashboard/lib/payouts.ts','looga-dashboard/lib/supabase','looga-webapp','looga-client','looga-scan','back-office','packages','looga-dashboard/app/(dashboard)/wallet-preview',':(exclude)looga-webapp/tests/visual-recipe.cjs',':(literal,exclude)looga-webapp/components/profile/ProfileScreen.tsx',':(literal,exclude)looga-webapp/app/parametres/page.tsx',':(literal,exclude)looga-webapp/app/organisateur/page.tsx',':(literal,exclude)looga-webapp/components/PublicFooter.tsx',':(literal,exclude)looga-webapp/components/AboutFooter.tsx',':(literal,exclude)looga-webapp/app/tickets/[id]/page.tsx',':(literal,exclude)looga-webapp/components/tickets/TicketQRModal.tsx',':(literal,exclude)looga-webapp/app/globals.css',':(literal,exclude)looga-webapp/app/events/[id]/page.tsx',':(literal,exclude)looga-webapp/app/a-propos/page.tsx',':(literal,exclude)looga-webapp/components/LegalInfoPage.tsx',':(literal,exclude)looga-webapp/components/tickets/TicketCard.tsx',':(literal,exclude)looga-webapp/components/InfoPage.tsx',':(literal,exclude)looga-webapp/app/contact/page.tsx',':(literal,exclude)looga-dashboard/app/(dashboard)/events/[id]/edit/page.tsx'],{cwd:root,encoding:'utf8'}).trim(),'')
+})
+
+
+// DF07 authorizes a separate, audited event-time/security perimeter; keep the historical wallet audit intact.
+test('DF07 authorized cross-app delta and continued financial isolation',()=>{
+ const before='d692af64cd21ef98934194ceec625ab122ef9594'
+ const approved=[
+  "back-office/app/(admin)/events/EventsTable.tsx",
+  "back-office/app/api/admin/events/route.ts",
+  "back-office/types/index.ts",
+  "looga-client/metro.config.js",
+  "looga-client/src/app/(tabs)/tickets.tsx",
+  "looga-client/src/app/event/[id].tsx",
+  "looga-client/src/app/payment/[eventId].tsx",
+  "looga-client/src/app/ticket/[id].tsx",
+  "looga-client/src/lib/api/events.ts",
+  "looga-client/src/lib/api/payment.ts",
+  "looga-client/src/types/event.ts",
+  "looga-client/src/types/ticket.ts",
+  "looga-scan/components/events/EventSelectCard.tsx",
+  "looga-scan/lib/api/events.ts",
+  "looga-scan/lib/api/scan.ts",
+  "looga-scan/metro.config.js",
+  "looga-scan/types/scan.ts",
+  "looga-webapp/app/events/[id]/page.tsx",
+  "looga-webapp/app/tickets/[id]/page.tsx",
+  "looga-webapp/app/tickets/page.tsx",
+  "looga-webapp/components/tickets/TicketCard.tsx",
+  "looga-webapp/lib/api/events.ts",
+  "looga-webapp/lib/api/payment.ts",
+  "looga-webapp/lib/api/tickets.ts",
+  "looga-webapp/lib/ticketPdf.ts",
+  "looga-webapp/types/index.ts",
+  "packages/event-time/README.md",
+  "packages/event-time/conversion.ts",
+  "packages/event-time/edge-preview/DF07.15-CUTOVER.md",
+  "packages/event-time/edge-preview/README.md",
+  "packages/event-time/edge-preview/SEC-DF07.md",
+  "packages/event-time/edge-preview/patch-plan.json",
+  "packages/event-time/edge-preview/prepare-edge.cjs",
+  "packages/event-time/event-time.test.cjs",
+  "packages/event-time/formatters.ts",
+  "packages/event-time/index.ts",
+  "packages/event-time/lifecycle.ts",
+  "packages/event-time/periods.ts",
+  "packages/event-time/ticket.ts",
+  "packages/event-time/types.ts",
+  "packages/event-time/validation.ts",
+  "packages/event-ui/event-schedule.ts"
+].sort()
+ const diff=(...paths)=>execFileSync('git',['diff','--name-only',before,'HEAD','--',...paths],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(diff('looga-webapp','looga-client','looga-scan','back-office','packages'),approved)
+ assert.deepEqual(diff('looga-dashboard/app/api/payouts','looga-dashboard/lib/payouts.ts','looga-dashboard/lib/supabase','looga-dashboard/app/(dashboard)/wallet-preview','looga-dashboard/app/(dashboard)/payouts','looga-dashboard/app/api/wallet','looga-dashboard/components/wallet','looga-dashboard/hooks/wallet','looga-dashboard/lib/wallet'),[])
 })
