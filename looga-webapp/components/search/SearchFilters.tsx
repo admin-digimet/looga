@@ -9,7 +9,7 @@ import type { PricePreset, PeriodPreset } from '@/lib/api/events';
 // Chaque sélection envoie les identifiants historiques à l'API de recherche.
 export const CATEGORY_GROUPS: { label: string; keys: EventCategory[] }[] = SHARED_GROUPS.map(g=>({label:g.label,keys:[...g.keys]}));
 
-const POPULAR_CITIES = ['Abidjan', 'Grand-Bassam', 'Assinie'];
+import { CITIES as POPULAR_CITIES } from '../../../packages/event-ui/city-catalog';
 
 const PERIOD_OPTIONS: { key: PeriodPreset; label: string }[] = [
   { key: 'all',     label: 'À tout moment' },
