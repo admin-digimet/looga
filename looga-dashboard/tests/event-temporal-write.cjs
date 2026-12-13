@@ -8,3 +8,6 @@ test('canonical create and overnight end',()=>{const r=normalizeEventWrite({star
 test('legacy update moves start and preserves end',()=>{const r=normalizeEventWrite({event_time:'23:00'},{...old,start_at:'2026-12-19T22:00:00Z',end_at:'2026-12-20T05:00:00Z'});assert.equal(r.ok,true);assert.equal(r.fields.start_at,'2026-12-19T23:00:00.000Z')})
 test('negative duration and mismatched dual fields rejected',()=>{assert.equal(normalizeEventWrite({...old,end_at:'2026-12-19T21:00:00Z'}).ok,false);assert.equal(normalizeEventWrite({...old,start_at:'2026-12-19T23:00:00Z'}).ok,false)})
 test('invalid zone and null canonical start rejected',()=>{assert.equal(normalizeEventWrite({...old,timezone:'Bad/Zone'}).ok,false);assert.equal(normalizeEventWrite({...old,start_at:null}).ok,false)})
+
+test('dual input rejects seconds mismatch',()=>assert.equal(normalizeEventWrite({...old,event_time:'22:00:01',start_at:'2026-12-19T22:00:00Z'}).ok,false));
+test('end-only edit preserves current start',()=>{const r=normalizeEventWrite({end_at:'2026-12-20T06:00:00Z'},{...old,start_at:'2026-12-19T22:00:00Z'});assert.equal(r.ok,true);assert.equal(r.fields.start_at,'2026-12-19T22:00:00.000Z');assert.equal(r.fields.end_at,'2026-12-20T06:00:00.000Z')});

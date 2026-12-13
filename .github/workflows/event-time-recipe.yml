@@ -1,0 +1,41 @@
+name: Event temporal essential recipe
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'packages/event-time/**'
+      - 'packages/event-ui/event-schedule.ts'
+      - 'looga-dashboard/lib/api/eventTemporalWrite.ts'
+      - 'looga-dashboard/tests/event-temporal-write.cjs'
+      - 'looga-dashboard/tests/events-real-list.cjs'
+      - 'looga-dashboard/app/api/events/**'
+      - 'looga-dashboard/components/events/EventForm.tsx'
+      - '.github/workflows/event-time-recipe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  temporal-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated TypeScript compiler
+        run: npm install --prefix "$RUNNER_TEMP/event-time-deps" --ignore-scripts --no-audit --no-fund typescript@5.9.3
+      - name: Strict compile of shared module and write adapter
+        run: |
+          "$RUNNER_TEMP/event-time-deps/node_modules/.bin/tsc" --strict --target ES2017 --lib ESNext,DOM --module commonjs --outDir "$RUNNER_TEMP/event-time-build" packages/event-time/*.ts
+          "$RUNNER_TEMP/event-time-deps/node_modules/.bin/tsc" --strict --target ES2017 --lib ESNext,DOM --module commonjs --noEmit looga-dashboard/lib/api/eventTemporalWrite.ts
+      - name: Pure unit tests in UTC and alternative timezone
+        run: |
+          for zone in UTC America/New_York; do
+            TZ="$zone" EVENT_TIME_BUILD="$RUNNER_TEMP/event-time-build/index.js" node --test packages/event-time/event-time.test.cjs
+          done
+      - name: Organizer model tests
+        working-directory: looga-dashboard
+        run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs
