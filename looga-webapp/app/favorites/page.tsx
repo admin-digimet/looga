@@ -16,6 +16,7 @@ export default function FavoritesPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
   const hydrated = useSavedStore(s => s.ready);
   const syncStatus = useSavedStore(s => s.status);
+  const recoveryCount = useSavedStore(s => s.recoveryCount);
   const pending = useSavedStore(s => s.pending);
   const scopeKey = useSavedStore(s => s.scopeKey);
   const [events, setEvents] = useState<Event[]>([]);
@@ -59,6 +60,7 @@ export default function FavoritesPage() {
           <p className="text-[#b6a8c2]">Retrouve les événements que tu as enregistrés.</p>
         </div>
 
+        {hydrated && recoveryCount > 0 && <section className="mb-6 rounded-xl border border-[#ff791f]/40 bg-[#25142f] p-4 space-y-3"><h2 className="font-bold">Retrouve tes favoris</h2><p>{recoveryCount} événement(s) enregistré(s) sur cet appareil peuvent être récupérés dans ton espace actuel.</p><div className="flex flex-wrap gap-3"><button type="button" className="rounded-xl bg-[#ff791f] px-4 py-2 font-bold text-[#150b1e]" onClick={()=>useSavedStore.getState().recoverLocal()}>Récupérer mes favoris</button><button type="button" className="underline" onClick={()=>useSavedStore.getState().dismissRecovery()}>Non, merci</button></div></section>}
         {syncStatus === 'error' && <div role="alert" className="mb-4">Synchronisation indisponible. <button type="button" className="underline" onClick={()=>void useSavedStore.getState().sync()}>Réessayer</button></div>}
         {pending > 0 && <p role="status" className="mb-4 text-sm text-white/70">{pending} modification(s) en attente de synchronisation.</p>}
         {(!hydrated || loading) ? (
