@@ -1,5 +1,6 @@
 'use client';
 
+import {SecretVenue} from '@/components/SecretVenue';
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, galleryPhotos, visibleProgram, getEventCardState, type EventDetailData } from '@looga/event-ui';
@@ -160,7 +161,7 @@ export default function EventDetailPage() {
               <EventAbout data={{description:event.description}}/>
 
               <EventSchedule title={event.name} date={event.date} time={event.time} startAt={event.startAt} endAt={event.endAt} timezone={event.timezone} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate}/>
-              <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>
+              {event.secretLocation ? <SecretVenue id={event.id}/> : <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>}
 
               <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>
               <EventProgram activities={event.program||[]} artists={event.artists||[]} onOverlayChange={setProgramOverlay}/>

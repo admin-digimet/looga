@@ -89,6 +89,7 @@ export interface Event {
   rescheduledDate?: string;
   isSponsored?: boolean;
   pricePublished?: boolean;
+  secretLocation?: boolean;
   locationUrl?: string;
   images?: string[];
   otherShows?: OtherShow[];

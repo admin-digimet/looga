@@ -7,7 +7,7 @@ import { ENDPOINTS, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
 import type { Event, EventCategory, PaginatedEvents } from '@/types';
 
 const STRUCTURED_CITY = process.env.NEXT_PUBLIC_LOOGA_STRUCTURED_CITY === 'true';
-const withCity = (select: string) => STRUCTURED_CITY ? `city,${select}` : select;
+const withCity = (select: string) => `is_location_secret,city,${select}`;
 
 interface GetEventsParams {
   page?: number;
@@ -41,9 +41,10 @@ function transformEvent(raw: any): Event {
     timezone: raw.timezone ?? null,
     date: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_date : null) ?? raw.event_date ?? raw.date ?? '',
     time: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_time : null) ?? raw.event_time ?? raw.time ?? '',
-    location: raw.location_name ?? raw.location ?? '',
-    ...(parseCoordinates(raw.latitude, raw.longitude) ?? {latitude:null, longitude:null}),
-    city: normalizeCity(raw.city) || splitExistingLocation(typeof raw.location_address === 'string' ? raw.location_address : '').city || null,
+    secretLocation: raw.is_location_secret === true,
+    location: raw.is_location_secret ? ['Lieu secret',normalizeCity(raw.city)].filter(Boolean).join(' · ') : raw.location_name ?? raw.location ?? '',
+    ...((!raw.is_location_secret ? parseCoordinates(raw.latitude, raw.longitude) : null) ?? {latitude:null, longitude:null}),
+    city: normalizeCity(raw.city) || (!raw.is_location_secret && splitExistingLocation(typeof raw.location_address === 'string' ? raw.location_address : '').city) || null,
     image: raw.image_url ?? raw.image ?? '',
     organizerName: rawOrganizer?.name ?? raw.organizer_name ?? raw.organizerName ?? '',
     organizer: rawOrganizer
@@ -66,7 +67,7 @@ function transformEvent(raw: any): Event {
     rescheduledDate: raw.rescheduled_date ?? raw.rescheduledDate ?? undefined,
     isSponsored: raw.is_sponsored ?? raw.isSponsored ?? false,
     pricePublished: raw.price_published ?? raw.pricePublished ?? (raw.min_price != null || raw.minPrice != null || (raw.ticket_types ?? raw.ticketTypes ?? []).length > 0),
-    locationUrl: raw.location_url ?? raw.locationUrl ?? '',
+    locationUrl: raw.is_location_secret ? '' : raw.location_url ?? raw.locationUrl ?? '',
   };
 }
 
@@ -144,7 +145,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const search = new URLSearchParams();
   search.set('status', 'eq.published');
   search.set('select', withCity(select));
-  if (params.locatedOnly) { search.set('latitude','not.is.null'); search.set('longitude','not.is.null'); }
+  if (params.locatedOnly) { search.set('is_location_secret','eq.false'); search.set('latitude','not.is.null'); search.set('longitude','not.is.null'); }
 
   if (categories && categories.length > 0) {
     const list = categories.map((c) => `"${c}"`).join(',');
@@ -167,6 +168,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
     .map(safePattern)
     .filter(Boolean)
     .flatMap((city) => [`location_name.ilike.*${city}*`,`location_address.ilike.*${city}*`]);
+  if (selectedCities.length) cityTerms.push(...canonicalCities.map(city=>`city.eq.${city}`));
   const keyword = q ? safePattern(q) : '';
   const keywordTerms = keyword ? [
     `title.ilike.*${keyword}*`,
@@ -229,7 +231,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
 export async function getEventById(id: string): Promise<Event> {
   // PostgREST direct : event + organizer + ticket_types en un round-trip.
   // Lecture publique → on n'utilise QUE l'anon key (le user token peut être expiré → 401).
-  const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
+  const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,location_url,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
   const url = `${SUPABASE_URL}/rest/v1/events?id=eq.${id}&select=${encodeURIComponent(withCity(select))}`;
 
   const res = await fetch(url, {
@@ -254,7 +256,7 @@ export async function getNearbyCandidates(params: SearchEventsParams, signal?: A
   while (page !== null) {
     if (signal?.aborted) throw new DOMException('Recherche annulée','AbortError');
     const result = await searchEvents({...params,sort:'date_asc',locatedOnly:true,page,pageSize:100,signal});
-    for (const event of result.data) rows.set(event.id,event);
+    for (const event of result.data) if (!event.secretLocation) rows.set(event.id,event);
     page = result.nextPage;
   }
   if (signal?.aborted) throw new DOMException('Recherche annulée','AbortError');

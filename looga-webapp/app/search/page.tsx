@@ -1,4 +1,5 @@
 'use client';
+import {EventMap} from '@/components/search/EventMap';
 import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
 
@@ -39,6 +40,7 @@ function SearchPageContent() {
 
   const location = useVisitorLocation();
   const [radius,setRadius] = useState<NearbyRadius>(DEFAULT_NEARBY_RADIUS);
+  const [mapOpen,setMapOpen] = useState(false);
   const [nearbyLimit,setNearbyLimit] = useState(18);
   const nearby = location.status === 'ready' && location.position !== null;
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -105,8 +107,8 @@ function SearchPageContent() {
   const { data, isLoading, isError, isFetchNextPageError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useSearchEvents(searchParams);
 
-  const candidates = useQuery({queryKey:['nearby-candidates',q,categories,cities,period,price],queryFn:({signal})=>getNearbyCandidates({q,categories,cities,period,price},signal),enabled:nearby,gcTime:0,staleTime:0});
-  const ranked = nearby && location.position && candidates.data ? nearbyEvents(candidates.data,location.position,radius).map(({event,distanceKm})=>({...event,distanceKm})) : [];
+  const candidates = useQuery({queryKey:['nearby-candidates',q,categories,cities,period,price],queryFn:({signal})=>getNearbyCandidates({q,categories,cities,period,price},signal),enabled:nearby || mapOpen,gcTime:0,staleTime:0});
+  const ranked = useMemo(()=>nearby && location.position && candidates.data ? nearbyEvents(candidates.data,location.position,radius).map(({event,distanceKm})=>({...event,distanceKm})) : [],[nearby,location.position,candidates.data,radius]);
   useEffect(()=>setNearbyLimit(18),[q,params,radius,nearby]);
   const events = nearby ? ranked.slice(0,nearbyLimit) : data?.pages.flatMap((p) => p.data) ?? [];
   const total = nearby ? ranked.length : data?.pages[0]?.total ?? 0;
@@ -156,6 +158,9 @@ function SearchPageContent() {
         </div>
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="hidden lg:block"><SearchFilters categories={categories} cities={cities} period={period} price={price} onChange={updateUrl} onReset={handleReset} /></div>
+          <button type="button" className="rounded-full border px-4 py-2 mb-3" aria-expanded={mapOpen} onClick={()=>setMapOpen(v=>!v)}>{mapOpen?'Masquer la carte':'Afficher la carte'}</button>
+          {mapOpen && (candidates.isError ? <p>Carte indisponible.</p> : candidates.isPending ? <p>Chargement de la carte…</p> :
+            (nearby ? ranked : candidates.data).length ? <EventMap events={nearby ? ranked : candidates.data}/> : <p>Aucun événement avec une position publique.</p>)}
           <SearchResults events={events} total={total} nearby={nearby} isLoading={nearby ? candidates.isPending : isLoading} isError={nearby ? candidates.isError : isError} isFetchNextPageError={!nearby && isFetchNextPageError} hasNextPage={nearby ? nearbyLimit < ranked.length : !!hasNextPage} isFetchingNextPage={!nearby && isFetchingNextPage} sort={sort} onSortChange={(s) => updateUrl({ sort: s })} onLoadMore={()=>{if(nearby)setNearbyLimit(n=>n+18);else void fetchNextPage();}} onResetFilters={handleReset} activeFiltersCount={activeFiltersCount} />
         </div>
       </main>
