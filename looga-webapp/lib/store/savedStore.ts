@@ -8,7 +8,7 @@ const guestKey=favoriteScopeKey({kind:'guest'});
 function recoveryIds(){return [...new Set([...legacyFavoriteIds(localStorage.getItem('looga_saved_events')),...visibleFavoriteIds(read(guestKey))])];}
 interface SavedState {
  recoveryCount:number;
- recoverLocal:()=>boolean;
+ recoverLocal:()=>Promise<boolean>;
  dismissRecovery:()=>void;
  saved:string[];
  ready:boolean;
@@ -31,6 +31,12 @@ function read(key:string):FavoriteSnapshot{
 }
 function active(id:string){const s=scope();return s?.kind==='account'&&s.id===id;}
 function write(key:string,s:FavoriteSnapshot){localStorage.setItem(key,JSON.stringify(s));}
+// One exclusive browser lock for every read-modify-write and remote drain in this scope.
+async function locked<T>(key:string,work:()=>T|Promise<T>):Promise<T>{
+ if(typeof navigator==='undefined'||!navigator.locks)throw Error('Favorite storage locking unavailable');
+ return navigator.locks.request(key+':exclusive',{mode:'exclusive'},work);
+}
+function sameScope(key:string){const s=scope();return !!s&&favoriteScopeKey(s)===key&&useSavedStore.getState().scopeKey===key;}
 function publish(key:string,s:FavoriteSnapshot){
  if(useSavedStore.getState().scopeKey===key)useSavedStore.setState({saved:visibleFavoriteIds(s),pending:s.pending.length});
 }
@@ -42,19 +48,19 @@ const coordinator=createFavoriteSync(favoritesApi,{
 export const useSavedStore=create<SavedState>((set,get)=>({
  recoveryCount:0,saved:[],ready:false,scopeKey:null,pending:0,status:'local',
  dismissRecovery(){set({recoveryCount:0});},
- recoverLocal(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return false;
- try{const ids=recoveryIds();const next=recoverFavorites(read(key),ids,s);write(key,next);publish(key,next);set({recoveryCount:0});void get().sync();return true;}catch{set({status:'error'});return false;}
+ async recoverLocal(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return false;
+ try{await locked(key,()=>{if(!sameScope(key))throw Error('Inactive scope');const ids=recoveryIds();const next=recoverFavorites(read(key),ids,s);write(key,next);publish(key,next);set({recoveryCount:0});});void get().sync();return true;}catch{if(sameScope(key))set({status:'error'});return false;}
  },
- toggle(id){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
- try{const current=read(key),next=setFavorite(current,id,!visibleFavoriteIds(current).includes(id.toLowerCase()),s);write(key,next);publish(key,next);void get().sync();}catch{set({status:'error'});}
+ async toggle(id){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
+ try{await locked(key,()=>{if(!sameScope(key))throw Error('Inactive scope');const current=read(key),next=setFavorite(current,id,!visibleFavoriteIds(current).includes(id.toLowerCase()),s);write(key,next);publish(key,next);});void get().sync();}catch{if(sameScope(key))set({status:'error'});}
  },
  isSaved:id=>get().saved.includes(id),
- clear(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
- try{let next=read(key);for(const id of visibleFavoriteIds(next))next=setFavorite(next,id,false,s);write(key,next);publish(key,next);void get().sync();}catch{set({status:'error'});}
+ async clear(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
+ try{await locked(key,()=>{if(!sameScope(key))throw Error('Inactive scope');let next=read(key);for(const id of visibleFavoriteIds(next))next=setFavorite(next,id,false,s);write(key,next);publish(key,next);});void get().sync();}catch{if(sameScope(key))set({status:'error'});}
  },
  async sync(){const s=scope(),key=get().scopeKey;if(!favoritesRemoteEnabled||s?.kind!=='account'||!key||favoriteScopeKey(s)!==key)return;
  set({status:'syncing'});
- try{await coordinator.sync(s.id);if(active(s.id)&&get().scopeKey===key){set({status:'synced'});if(read(key).pending.length)void get().sync();}}catch{if(active(s.id)&&get().scopeKey===key)set({status:'error'});}
+ try{await locked(key,async()=>{if(!sameScope(key))throw Error('Inactive scope');await coordinator.sync(s.id);});if(active(s.id)&&get().scopeKey===key){set({status:'synced'});if(read(key).pending.length)void get().sync();}}catch{if(active(s.id)&&get().scopeKey===key)set({status:'error'});}
  }
 }));
 function refreshScope(){
@@ -62,7 +68,7 @@ function refreshScope(){
  try{key=s?favoriteScopeKey(s):null;}catch{}
  if(useSavedStore.getState().scopeKey===key&&useSavedStore.getState().ready)return;
  coordinator.cancel();
- useSavedStore.setState({saved:[],scopeKey:key,ready:false,pending:0,status:'local'});
+ useSavedStore.setState({saved:[],scopeKey:key,ready:false,pending:0,recoveryCount:0,status:'local'});
  if(!key)return;
  try{const data=read(key);publish(key,data);useSavedStore.setState({ready:true,recoveryCount:recoveryIds().filter(id=>!visibleFavoriteIds(read(key)).includes(id)).length});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'});}
 }
