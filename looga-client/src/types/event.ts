@@ -60,6 +60,9 @@ export interface Event {
   time: string;
   location: string;
   city?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  distanceKm?: number;
   image: string;
   organizerName: string;
   ticketTypes: TicketType[];
