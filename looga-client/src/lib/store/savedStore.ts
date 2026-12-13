@@ -16,7 +16,7 @@ interface SavedState {
  dismissRecovery:()=>void;
  savedEvents:Event[]; savedIds:string[]; ready:boolean; scopeKey:string|null; pending:number;
  status:'local'|'syncing'|'synced'|'error'; detailsFailed:boolean;
- toggle:(event:Event)=>void; isSaved:(id:string)=>boolean; loadSaved:()=>void; sync:()=>Promise<void>;
+ remove:(id:string)=>void; toggle:(event:Event)=>void; isSaved:(id:string)=>boolean; loadSaved:()=>void; sync:()=>Promise<void>;
 }
 function scope():FavoriteScope|null{
  const a=useAuthStore.getState();if(a.isLoading)return null;
@@ -55,7 +55,7 @@ async function refreshDetails(key:string){
  const results=await Promise.allSettled(ids.map(id=>getEventById(id)));
  if(request!==generation||useSavedStore.getState().scopeKey!==key)return;
  const old=new Map(cache(key).map(e=>[e.id,e]));
- const events=results.flatMap((v,i)=>v.status==='fulfilled'&&v.value.id===ids[i]?[v.value]:old.has(ids[i])?[old.get(ids[i])!]:[]);
+ const events=results.flatMap((v,i)=>v.status==='fulfilled'&&v.value.id===ids[i]?[v.value]:v.status==='rejected'&&connected===false&&old.has(ids[i])?[old.get(ids[i])!]:[]);
  const current=new Set(useSavedStore.getState().savedIds);
  try{storage.set(key+':events',JSON.stringify(events.filter(e=>current.has(e.id))));publish(key,read(key));useSavedStore.setState({detailsFailed:results.some(v=>v.status==='rejected')});}catch{useSavedStore.setState({detailsFailed:true})}
 }
@@ -70,6 +70,9 @@ export const useSavedStore=create<SavedState>((set,get)=>({
  try{const ids=recoveryIds();const next=recoverFavorites(read(key),ids,s);write(key,next);publish(key,next);set({recoveryCount:0});void get().sync();return true;}catch{set({status:'error'});return false;}
  },
  loadSaved(){refreshScope();},
+ remove(id){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
+ try{const next=setFavorite(read(key),id,false,s);write(key,next);storage.set(key+':events',JSON.stringify(cache(key).filter(e=>e.id!==id)));publish(key,next);void get().sync();}catch{set({status:'error'});}
+ },
  toggle(event){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
  try{const snapshot=read(key),present=!visibleFavoriteIds(snapshot).includes(event.id.toLowerCase()),next=setFavorite(snapshot,event.id,present,s);const details=cache(key).filter(e=>e.id!==event.id);if(present)details.push(event);write(key,next);storage.set(key+':events',JSON.stringify(details));publish(key,next);void get().sync();}catch{set({status:'error'});}
  },
