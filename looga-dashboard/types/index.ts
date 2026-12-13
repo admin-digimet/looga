@@ -81,6 +81,8 @@ export interface Event {
   location_name: string
   city?: string | null
   location_address: string | null
+  latitude?: number | null
+  longitude?: number | null
   location_url: string | null
   image_url: string | null
   status: EventStatus
@@ -161,6 +163,8 @@ export interface CreateEventPayload {
   location_name: string
   city?: string
   location_address?: string
+  latitude?: number | null
+  longitude?: number | null
   location_url?: string
   image_url?: string
   status: EventStatus
