@@ -1,0 +1,40 @@
+name: DF07 test Edge smoke
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/df07-edge-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test-only HTTP routes; no credentials or payment calls
+        env:
+          TEST_URL: https://qkmfnrwqjmecpkgbjfjk.supabase.co/functions/v1
+        run: |
+          node --input-type=module <<'JS'
+          const base=process.env.TEST_URL;
+          if(base!=='https://qkmfnrwqjmecpkgbjfjk.supabase.co/functions/v1') throw Error('Not test');
+          async function check(method,path,status,validate){
+            const response=await fetch(base+path,{method,signal:AbortSignal.timeout(15000),...(method==='POST'||method==='PUT'?{headers:{'Content-Type':'application/json'},body:'{}'}:{})});
+            const raw=await response.text();
+            if(response.status!==status)throw Error(method+' '+path+' expected '+status+' got '+response.status);
+            if(validate&&!validate(JSON.parse(raw)))throw Error(method+' '+path+' invalid response shape');
+            console.log(method+' '+path+' '+response.status+' PASS');
+          }
+          await check('GET','/events/categories',200,x=>Array.isArray(x)&&x.length>0);
+          await check('GET','/events',200,x=>Array.isArray(x.data));
+          await check('POST','/events',401);
+          await check('PUT','/events/00000000-0000-4000-8000-000000000001',401);
+          await check('GET','/events/organizer/mine',401);
+          await check('GET','/tickets',401);
+          await check('POST','/tickets/purchase',401);
+          await check('GET','/scan/events',401);
+          await check('POST','/scan/validate',401);
+          await check('POST','/payment/init',401);
+          await check('GET','/payment/status/df07-nonexistent',401);
+          await check('POST','/payment/webhook',503);
+          JS
