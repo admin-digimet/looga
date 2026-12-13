@@ -13,6 +13,15 @@ export function useVisitorLocation() {
     setPosition(null);
     setStatus('idle');
   }, []);
+  useEffect(() => {
+    const onHidden = () => { if (document.visibilityState === 'hidden') clear(); };
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('pagehide', clear);
+    return () => {
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', clear);
+    };
+  }, [clear]);
   const request = useCallback(() => {
     const id = ++requestId.current;
     setPosition(null);
@@ -25,6 +34,7 @@ export function useVisitorLocation() {
       navigator.geolocation.getCurrentPosition(
         ({coords}) => {
           if (id !== requestId.current) return;
+          if (document.visibilityState === 'hidden') { clear(); return; }
           const point = parseCoordinates(coords.latitude, coords.longitude);
           setPosition(point);
           setStatus(point ? 'ready' : 'unavailable');
@@ -39,6 +49,6 @@ export function useVisitorLocation() {
     } catch {
       if (id === requestId.current) setStatus('unavailable');
     }
-  }, []);
+  }, [clear]);
   return {position,status,request,clear};
 }
