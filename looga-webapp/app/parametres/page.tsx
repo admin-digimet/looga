@@ -16,7 +16,7 @@ import { useAuthStore } from '@/lib/store/authStore';
 type NotificationChannel = 'push' | 'email' | 'whatsapp';
 type NotificationGroup = 'discoveries' | 'reminders';
 type NotificationSettings = Record<NotificationGroup, Record<NotificationChannel, boolean>>;
-type PreferencePanel = 'language' | 'city' | 'interests' | 'calendar' | null;
+type PreferencePanel = 'language' | 'calendar' | null;
 type SecurityPanel = 'connection' | 'data' | 'delete' | null;
 
 const SETTINGS_KEY = 'looga_settings_v1';
@@ -25,11 +25,6 @@ const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   discoveries: { push: true, email: true, whatsapp: false },
   reminders: { push: true, email: true, whatsapp: true },
 };
-const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Korhogo'];
-const INTERESTS = [
-  'Concerts & musique', 'Soirées & nightlife', 'Festivals', 'Sport',
-  'Art & culture', 'Food & gastronomie', 'Business & networking', 'Humour & spectacles',
-];
 
 function Switch({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
   return (
@@ -51,8 +46,6 @@ export default function ParametresPage() {
   const { isAuthenticated, isLoading } = useAuthStore();
   const [notifications, setNotifications] = useState<NotificationSettings>(DEFAULT_NOTIFICATIONS);
   const [language, setLanguage] = useState('Français');
-  const [city, setCity] = useState('Abidjan');
-  const [interests, setInterests] = useState<string[]>([]);
   const [preferencePanel, setPreferencePanel] = useState<PreferencePanel>(null);
   const [securityPanel, setSecurityPanel] = useState<SecurityPanel>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -79,8 +72,6 @@ export default function ParametresPage() {
           });
         }
         if (parsed.language === 'Français' || parsed.language === 'English') setLanguage(parsed.language);
-        if (typeof parsed.city === 'string' && CITIES.includes(parsed.city)) setCity(parsed.city);
-        if (Array.isArray(parsed.interests)) setInterests(parsed.interests.filter((value): value is string => typeof value === 'string' && INTERESTS.includes(value)));
       } else {
         const oldEmail = localStorage.getItem(LEGACY_EMAIL_KEY);
         if (oldEmail !== null) {
@@ -97,14 +88,15 @@ export default function ParametresPage() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ notifications, language, city, interests }));
+      const previous = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...previous, notifications, language }));
       // Compatibilité avec l'ancien réglage e-mail de Looga.
       localStorage.setItem(LEGACY_EMAIL_KEY, String(notifications.discoveries.email));
       setSaved(true);
     } catch {
       setSaved(false);
     }
-  }, [hydrated, notifications, language, city, interests]);
+  }, [hydrated, notifications, language]);
 
   useEffect(() => {
     if (!saved) return;
@@ -119,9 +111,6 @@ export default function ParametresPage() {
     }));
   }
 
-  function toggleInterest(value: string) {
-    setInterests(prev => prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value]);
-  }
 
   const channelItems = [
     { id: 'push' as const, label: 'Notifications push', Icon: BellRing },
@@ -131,8 +120,6 @@ export default function ParametresPage() {
 
   const preferenceItems = [
     { id: 'language' as const, title: 'Langue', subtitle: language, Icon: Globe },
-    { id: 'city' as const, title: 'Ma ville', subtitle: city, Icon: MapPin },
-    { id: 'interests' as const, title: "Mes centres d'intérêt", subtitle: `${interests.length} catégorie(s) sélectionnée(s)`, Icon: Heart },
     { id: 'calendar' as const, title: 'Calendrier', subtitle: 'Ajout manuel après réservation', Icon: CalendarDays },
   ];
 
@@ -210,27 +197,6 @@ export default function ParametresPage() {
                                 <option value="Français">Français</option><option value="English">English</option>
                               </select>
                               <p className="mt-2 text-xs text-[#b8a8c9]">Le changement de langue de toute l'interface nécessite l'intégration des traductions.</p>
-                            </>
-                          )}
-                          {id === 'city' && (
-                            <>
-                              <label htmlFor="looga-city" className="sr-only">Ville préférée</label>
-                              <select id="looga-city" value={city} onChange={e => setCity(e.target.value)} className="w-full rounded-xl border border-[#65516c] bg-[#24172f] p-3 text-sm text-white focus:outline-[#ff791f]">
-                                {CITIES.map(value => <option key={value} value={value}>{value}</option>)}
-                              </select>
-                              <p className="mt-2 text-xs text-[#b8a8c9]">Ta ville sera prioritaire dans les recommandations après connexion de ce réglage au catalogue. Les autres villes resteront accessibles.</p>
-                            </>
-                          )}
-                          {id === 'interests' && (
-                            <>
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                {INTERESTS.map(value => (
-                                  <button key={value} type="button" aria-pressed={interests.includes(value)} onClick={() => toggleInterest(value)} className={`rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff791f] ${interests.includes(value) ? 'border-[#ff791f] bg-[#51334a]' : 'border-[#49354f] bg-[#24172f] hover:border-[#85658b]'}`}>
-                                    {interests.includes(value) ? '✓ ' : ''}{value}
-                                  </button>
-                                ))}
-                              </div>
-                              <p className="mt-2 text-xs text-[#b8a8c9]">Choix facultatifs, modifiables à tout moment. Leur utilisation pour les recommandations sera intégrée ultérieurement.</p>
                             </>
                           )}
                           {id === 'calendar' && (
