@@ -4,7 +4,13 @@ on:
     branches: [develop, integration/df07-cv10-develop]
     paths:
       - 'packages/event-time/**'
-      - 'packages/event-ui/event-schedule.ts'
+      - 'packages/event-ui/**'
+      - 'looga-client/src/hooks/useVisitorLocation.ts'
+      - 'looga-client/src/app/(tabs)/explore.tsx'
+      - 'looga-client/src/lib/api/events.ts'
+      - 'looga-webapp/hooks/useVisitorLocation.ts'
+      - 'looga-webapp/app/search/page.tsx'
+      - 'looga-webapp/lib/api/events.ts'
       - 'looga-dashboard/lib/api/eventTemporalWrite.ts'
       - 'looga-dashboard/tests/event-temporal-write.cjs'
       - 'looga-dashboard/tests/df07-payment-mock.cjs'
@@ -37,6 +43,10 @@ jobs:
           for zone in UTC America/New_York; do
             TZ="$zone" EVENT_TIME_BUILD="$RUNNER_TEMP/event-time-build/index.js" node --test packages/event-time/event-time.test.cjs packages/event-time/payment-attempt.test.cjs
           done
+      - name: Shared proximity unit tests and strict compile
+        run: |
+          "$RUNNER_TEMP/event-time-deps/node_modules/.bin/tsc" --strict --target ES2017 --lib ESNext,DOM --module commonjs --noEmit packages/event-ui/coordinates.ts packages/event-ui/nearby.ts
+          NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-ui/nearby.test.cjs
       - name: Sandbox-only payment contract tests
         run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-time/edge-preview/release/sandbox/sandbox.test.cjs
       - name: Organizer model tests
