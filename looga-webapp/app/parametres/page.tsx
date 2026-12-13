@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
+import { RecommendationPreferences } from '@/components/profile/RecommendationPreferences';
 import { useAuthStore } from '@/lib/store/authStore';
 
 type NotificationChannel = 'push' | 'email' | 'whatsapp';
@@ -242,6 +243,7 @@ export default function ParametresPage() {
                 </div>
               </section>
 
+              <RecommendationPreferences />
               <section aria-labelledby="security-title" className="rounded-[22px] border border-[#45314e] bg-[#24172f] p-4 md:p-6">
                 <h2 id="security-title" className="mb-4 flex items-center gap-3 text-lg font-bold">
                   <Shield className="h-5 w-5 text-[#ff791f]" aria-hidden="true" /> Confidentialité et sécurité
