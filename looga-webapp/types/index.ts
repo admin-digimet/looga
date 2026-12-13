@@ -59,6 +59,9 @@ export interface EventOrganizer {
 }
 
 export interface Event {
+  startAt?: string | null;
+  endAt?: string | null;
+  timezone?: string | null;
   id: string;
   name: string;
   description: string;
@@ -134,6 +137,9 @@ export type TicketStatus = 'pending' | 'valid' | 'used' | 'expired' | 'cancelled
 export type PaymentMethod = 'mtn_momo' | 'orange_money' | 'wave' | 'card';
 
 export interface Ticket {
+  eventStartAt?: string | null;
+  eventEndAt?: string | null;
+  eventTimezone?: string | null;
   id: string;
   ticketNumber: string;
   eventId: string;

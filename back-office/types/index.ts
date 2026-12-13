@@ -63,6 +63,9 @@ export interface TicketType {
 }
 
 export interface Event {
+  start_at?: string | null
+  end_at?: string | null
+  timezone?: string | null
   id: string
   organizer_id: string
   title: string

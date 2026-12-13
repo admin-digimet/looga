@@ -1,6 +1,9 @@
 export type TicketStatus = 'pending' | 'valid' | 'used' | 'expired' | 'cancelled';
 
 export interface Ticket {
+  eventStartAt?: string | null;
+  eventEndAt?: string | null;
+  eventTimezone?: string | null;
   id: string;
   ticketNumber: string;
   eventId: string;
@@ -19,6 +22,9 @@ export interface Ticket {
 }
 
 export interface LocalTicket {
+  eventStartAt?: string | null;
+  eventEndAt?: string | null;
+  eventTimezone?: string | null;
   id: string;
   ticketNumber: string;
   eventId?: string;

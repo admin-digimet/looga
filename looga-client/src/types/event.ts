@@ -49,6 +49,9 @@ export interface OtherShow {
 }
 
 export interface Event {
+  startAt?: string | null;
+  endAt?: string | null;
+  timezone?: string | null;
   id: string;
   name: string;
   description: string;
