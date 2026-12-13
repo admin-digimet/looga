@@ -1,3 +1,4 @@
+import { categoryLabel } from "./category-catalog";
 import type * as React from "@looga/react-types";
 import { cardDate, getEventCardState, type EventCardData } from "./event-card";
 type Runtime = Pick<typeof React,"createElement"|"useState"|"useEffect"|"useRef">;
@@ -40,7 +41,7 @@ export function createEventDetail(runtime:Runtime) {
         hasImage&&onExpand?h("button",{type:"button",className:"looga-detail-expand looga-detail-icon-button",onClick:onExpand,"aria-label":"Agrandir le visuel"},icon("expand")):null),
       status?h("div",{className:"looga-detail-status","data-tone":state.cancelled?"error":state.postponed?"warning":"info"},h("strong",null,status),state.postponed?h("p",null,date.label||"Nouvelle date à confirmer"):null):null,
       h("div",{className:"looga-detail-heading"},
-        data.category&&data.category!=="tout"?h("p",{className:"looga-detail-category"},data.category.replace(/_/g," ")):null,
+        data.category&&data.category!=="tout"?h("p",{className:"looga-detail-category"},categoryLabel(data.category)):null,
         h("h1",null,title),data.tagline?h("p",{className:"looga-detail-tagline"},data.tagline):null,
         organizer?h("div",{className:"looga-detail-organizer"},data.organizerLogo&&logoFailed!==data.organizerLogo?h("img",{src:data.organizerLogo,alt:"",onError:()=>setLogoFailed(data.organizerLogo||null)}):h("span",{className:"looga-detail-organizer-avatar","aria-hidden":true},organizer.split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase()),h("div",{className:"looga-detail-organizer-text"},h("p",null,"Organisé par"),h("strong",null,organizer),data.organizerDescription?h("p",null,data.organizerDescription):null,data.organizerWebsite&&/^https?:\/\//i.test(data.organizerWebsite)?h("a",{href:data.organizerWebsite,target:"_blank",rel:"noopener noreferrer"},"Site web"):null)):null,
         h("div",{className:"looga-detail-meta"},
