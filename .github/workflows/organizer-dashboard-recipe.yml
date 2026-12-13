@@ -129,6 +129,19 @@ jobs:
           packages/event-time/edge-preview/SEC-DF07.md
           packages/event-time/edge-preview/patch-plan.json
           packages/event-time/edge-preview/prepare-edge.cjs
+          packages/event-time/edge-preview/release/README.md
+          packages/event-time/edge-preview/release/edge-principal/events.json
+          packages/event-time/edge-preview/release/edge-principal/payment.json
+          packages/event-time/edge-preview/release/edge-principal/scan.json
+          packages/event-time/edge-preview/release/edge-principal/tickets.json
+          packages/event-time/edge-preview/release/edge-test/events.json
+          packages/event-time/edge-preview/release/edge-test/payment.json
+          packages/event-time/edge-preview/release/edge-test/scan.json
+          packages/event-time/edge-preview/release/edge-test/tickets.json
+          packages/event-time/edge-preview/release/manifest.json
+          packages/event-time/edge-preview/release/migration-candidate.sql
+          packages/event-time/edge-preview/release/original-functions.sql
+          packages/event-time/edge-preview/release/preflight-readonly.sql
           packages/event-time/event-time.test.cjs
           packages/event-time/formatters.ts
           packages/event-time/index.ts

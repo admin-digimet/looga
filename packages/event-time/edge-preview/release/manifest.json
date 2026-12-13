@@ -1,0 +1,255 @@
+{
+  "status": "BLOCKED_NOT_DEPLOYED",
+  "source_commit": "d195bf407894f5bc29787095f2c37a89472f489c",
+  "project_ids": {
+    "principal": "pqecuknwvwgdjjemfyjk",
+    "test": "qkmfnrwqjmecpkgbjfjk"
+  },
+  "principal": {
+    "counts": {
+      "holds": 0,
+      "staff": 3,
+      "events": 0,
+      "tickets": 0,
+      "accounts": 75,
+      "payments": 0,
+      "profiles": 75,
+      "organizers": 10
+    },
+    "policy_hash": "2040b8357853718473b11ccb2ac49aed",
+    "functions": [
+      {
+        "name": "create_free_ticket",
+        "hash": "58873f247cc2f3b4a3159608f6042a21",
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "expire_stale_pending_tickets",
+        "hash": "803f0359a76d17a32241e5a14ed0f45e",
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "validate_ticket_scan",
+        "hash": "87d0f5fef41ad33c5a5fd6d84dc07292",
+        "acl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      }
+    ],
+    "edge": [
+      {
+        "name": "events",
+        "version": 4,
+        "archive_sha256": "976e4be657bd267bf4f6d974ea75d09ac1c6f4ae4d6285cbaf759ec6d69bd8a0",
+        "verify_jwt": false,
+        "files": 3,
+        "path": "packages/event-time/edge-preview/release/edge-principal/events.json",
+        "entrypoint_path": "/tmp/user_fn_pqecuknwvwgdjjemfyjk_d9707ddc-07b9-4cce-9a65-3394b27cebed_1/source/supabase/functions/events/index.ts"
+      },
+      {
+        "name": "tickets",
+        "version": 4,
+        "archive_sha256": "4cd678335ca23bfca860fe3b71e3dffe6fc8b8f11077aa845493279807b2eddd",
+        "verify_jwt": false,
+        "files": 3,
+        "path": "packages/event-time/edge-preview/release/edge-principal/tickets.json",
+        "entrypoint_path": "/tmp/user_fn_pqecuknwvwgdjjemfyjk_db39e080-46a9-4325-8832-f3d2ee2ac9bd_1/source/supabase/functions/tickets/index.ts"
+      },
+      {
+        "name": "scan",
+        "version": 4,
+        "archive_sha256": "09537ca0cd77f069a953fbc09e2a1541ca15d237cf5b1736f43b6a914b8f970d",
+        "verify_jwt": false,
+        "files": 3,
+        "path": "packages/event-time/edge-preview/release/edge-principal/scan.json",
+        "entrypoint_path": "/tmp/user_fn_pqecuknwvwgdjjemfyjk_ddba425b-7841-4273-9d3e-3d8b3af51a51_1/source/supabase/functions/scan/index.ts"
+      },
+      {
+        "name": "payment",
+        "version": 8,
+        "archive_sha256": "2a7ab5dc7047bf570011e88360bc1ff555972ac1199b735fed6ac269786aac1b",
+        "verify_jwt": false,
+        "files": 3,
+        "path": "packages/event-time/edge-preview/release/edge-principal/payment.json",
+        "entrypoint_path": "/tmp/user_fn_pqecuknwvwgdjjemfyjk_b57c2a21-313a-4962-9ff7-eaa5b970b7e9_8/source/index.ts"
+      }
+    ]
+  },
+  "test": {
+    "counts": {
+      "holds": 0,
+      "staff": 0,
+      "events": 2,
+      "tickets": 1,
+      "accounts": 1,
+      "payments": 0,
+      "profiles": 1,
+      "organizers": 1
+    },
+    "policy_hash": "34bbd21e1aee4bff448a1c9baf1a659f",
+    "functions": [
+      {
+        "name": "create_free_ticket",
+        "hash": "0b9562624caea4c9cca3b7c41949bf0f",
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "df07_begin_checkout",
+        "hash": "144b51e751382be45e9031df41271760",
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "df07_can_scan_event",
+        "hash": "de0a04f559914505b91917037d18861c",
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "name": "df07_link_checkout",
+        "hash": "d9521041c29413ac030ab00e43bb9c1e",
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "df07_reconcile_signed_payment",
+        "hash": "46da9230801295f8d78a7dbbf0100719",
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "df07_reserve_paid_ticket",
+        "hash": "78388184c00f37e1707e6dec53e6bf20",
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "df07_settle_payment",
+        "hash": "64d9e17e3c2e66b38b36969e466de234",
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "df07_sync_event_times",
+        "hash": "a5eef46712abb192e9557a4139d3cf8a",
+        "acl": [
+          "postgres=X/postgres"
+        ]
+      },
+      {
+        "name": "expire_stale_pending_tickets",
+        "hash": "b12a5013216205546858745daefc93be",
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "validate_ticket_scan",
+        "hash": "46f414522b9190131284b94603d5fa9e",
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      }
+    ],
+    "edge": [
+      {
+        "name": "events",
+        "version": 2,
+        "archive_sha256": "6c528354169ce2e992e050862736023f82235f69aeebcd24530bc939e8a37aab",
+        "verify_jwt": false,
+        "files": 11,
+        "path": "packages/event-time/edge-preview/release/edge-test/events.json",
+        "entrypoint_path": "/tmp/user_fn_qkmfnrwqjmecpkgbjfjk_85586571-6cdd-405c-bd97-800fc1853b86_2/source/functions/events/index.ts"
+      },
+      {
+        "name": "tickets",
+        "version": 2,
+        "archive_sha256": "8da2c0c34bf9b7d4397d73cb9856cd25982414aa932e0e318a696f6fbaf76e20",
+        "verify_jwt": false,
+        "files": 3,
+        "path": "packages/event-time/edge-preview/release/edge-test/tickets.json",
+        "entrypoint_path": "/tmp/user_fn_qkmfnrwqjmecpkgbjfjk_d083377c-1ba8-45f1-95ec-d89699574283_2/source/functions/tickets/index.ts"
+      },
+      {
+        "name": "scan",
+        "version": 2,
+        "archive_sha256": "a3d135f99638785a96080187d36b460645a18cff5bd1fe5c6ac781d1e7b664b7",
+        "verify_jwt": false,
+        "files": 3,
+        "path": "packages/event-time/edge-preview/release/edge-test/scan.json",
+        "entrypoint_path": "/tmp/user_fn_qkmfnrwqjmecpkgbjfjk_9842d8f9-a023-45ed-b8fe-4388f0f1f279_2/source/functions/scan/index.ts"
+      },
+      {
+        "name": "payment",
+        "version": 4,
+        "archive_sha256": "26df800762c33d8364543541f19870c55ed823ddd1e814e1f236a6d94fc9518c",
+        "verify_jwt": false,
+        "files": 3,
+        "path": "packages/event-time/edge-preview/release/edge-test/payment.json",
+        "entrypoint_path": "/tmp/user_fn_qkmfnrwqjmecpkgbjfjk_1ef27860-ba39-44ea-8157-de152a34a9c9_4/source/functions/payment/index.ts"
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX df07_payment_reference_uidx ON public.payments USING btree (genius_reference) WHERE (genius_reference IS NOT NULL)",
+      "CREATE UNIQUE INDEX df07_payment_ticket_uidx ON public.payments USING btree (ticket_id)",
+      "CREATE INDEX df07_pending_ticket_type_idx ON public.tickets USING btree (ticket_type_id) WHERE (status = 'pending'::text)",
+      "CREATE UNIQUE INDEX df07_ticket_reservation_uidx ON public.tickets USING btree (reservation_id) WHERE (reservation_id IS NOT NULL)"
+    ],
+    "policies": [
+      "df07_assignment_delete_owner",
+      "df07_assignment_insert_owner",
+      "df07_scan_read_scope",
+      "df07_ticket_read_scope"
+    ]
+  },
+  "ci": {
+    "run": 49139066559,
+    "tests_passed": 71,
+    "typechecks": 5,
+    "web_builds_run": 49139066629,
+    "web_builds_passed": 3
+  },
+  "gates": [
+    "real independent concurrent transactions",
+    "provider sandbox signed webhook and checkout contract",
+    "uncertain payment without signed outcome: controlled merchant reconciliation",
+    "mobile Scan RPC build installed and tested",
+    "mobile Client persistence and cross-device checkout",
+    "final consolidated migration rehearsal and drift checks",
+    "release coordination; do not remove payment test locks automatically"
+  ]
+}
