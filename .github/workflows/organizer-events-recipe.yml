@@ -102,6 +102,7 @@ jobs:
           looga-dashboard/lib/events/real-list.ts
           looga-dashboard/tests/dashboard-organization.cjs
           looga-dashboard/tests/event-temporal-write.cjs
+          looga-dashboard/tests/df07-payment-mock.cjs
           looga-dashboard/tests/events-real-list.cjs
           looga-dashboard/tests/wallet-isolation.cjs
           looga-dashboard/types/index.ts

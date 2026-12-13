@@ -7,6 +7,7 @@ on:
       - 'packages/event-ui/event-schedule.ts'
       - 'looga-dashboard/lib/api/eventTemporalWrite.ts'
       - 'looga-dashboard/tests/event-temporal-write.cjs'
+      - 'looga-dashboard/tests/df07-payment-mock.cjs'
       - 'looga-dashboard/tests/events-real-list.cjs'
       - 'looga-dashboard/app/api/events/**'
       - 'looga-dashboard/components/events/EventForm.tsx'
@@ -38,7 +39,7 @@ jobs:
           done
       - name: Organizer model tests
         working-directory: looga-dashboard
-        run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs
+        run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs tests/df07-payment-mock.cjs
 
   app-typechecks:
     runs-on: ubuntu-latest
