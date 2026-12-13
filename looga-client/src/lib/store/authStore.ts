@@ -27,7 +27,15 @@ async function storeDelete(key: string) {
   await SecureStore.deleteItemAsync(key);
 }
 
+import {requestFavoriteRefresh, type FavoriteSession} from '../../../../packages/event-ui/favorite-session';
+let authMutation: Promise<unknown> = Promise.resolve();
+function withAuthMutation<T>(work: () => Promise<T>): Promise<T> {
+  const next = authMutation.then(work, work);
+  authMutation = next.catch(() => {});
+  return next;
+}
 interface AuthState {
+  refreshFavoriteSession: (captured: FavoriteSession) => Promise<boolean>;
   token: string | null;
   refreshToken: string | null;
   user: User | null;
@@ -38,28 +46,49 @@ interface AuthState {
   loadToken: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
   refreshToken: null,
   user: null,
   isAuthenticated: false,
   isLoading: true,
 
-  login: async (token, user, refreshToken) => {
+  refreshFavoriteSession: async (captured) => {
+    const matches = () => {
+      const a = get();
+      return !a.isLoading && a.isAuthenticated && a.user?.id === captured.accountId && a.token === captured.token && a.refreshToken === captured.refreshToken;
+    };
+    if (!matches()) return false;
+    try {
+      const next = await requestFavoriteRefresh(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '', captured);
+      if (!matches()) return false;
+      // Serialize persistence through the same auth mutation queue as login/logout.
+      return await withAuthMutation(async () => {
+        if (!matches()) return false;
+        await storeSet(TOKEN_KEY, next.access_token);
+        await storeSet(REFRESH_KEY, next.refresh_token);
+        if (!matches()) return false;
+        set({ token: next.access_token, refreshToken: next.refresh_token });
+        return true;
+      });
+    } catch { return false; }
+  },
+
+  login: async (token, user, refreshToken) => withAuthMutation(async () => {
     await storeSet(TOKEN_KEY, token);
     if (refreshToken) {
       await storeSet(REFRESH_KEY, refreshToken);
-    }
+    } else { await storeDelete(REFRESH_KEY); }
     storage.set(USER_KEY, JSON.stringify(user));
     set({ token, refreshToken: refreshToken ?? null, user, isAuthenticated: true });
-  },
+  }),
 
-  logout: async () => {
+  logout: async () => withAuthMutation(async () => {
     await storeDelete(TOKEN_KEY);
     await storeDelete(REFRESH_KEY);
     storage.delete(USER_KEY);
     set({ token: null, refreshToken: null, user: null, isAuthenticated: false });
-  },
+  }),
 
   loadToken: async () => {
     try {
