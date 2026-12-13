@@ -79,6 +79,7 @@ jobs:
           cat > "$RUNNER_TEMP/df07-approved" <<'DF07_SCOPE'
           .github/workflows/df07-edge-smoke.yml
           .github/workflows/event-time-recipe.yml
+          .github/workflows/organizer-dashboard-recipe.yml
           .github/workflows/organizer-events-recipe.yml
           back-office/app/(admin)/events/EventsTable.tsx
           back-office/app/api/admin/events/route.ts
