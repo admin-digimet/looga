@@ -10,6 +10,7 @@ import { EventCard } from '@/components/EventCard';
 import { getEventById } from '@/lib/api/events';
 import { useSavedStore } from '@/lib/store/savedStore';
 import type { Event } from '@/types';
+import {favoriteHistory,type FavoritePeriod} from '../../../packages/event-ui/favorite-history';
 
 export default function FavoritesPage() {
   const saved = useSavedStore((state) => state.saved);
@@ -19,7 +20,8 @@ export default function FavoritesPage() {
   const recoveryCount = useSavedStore(s => s.recoveryCount);
   const pending = useSavedStore(s => s.pending);
   const scopeKey = useSavedStore(s => s.scopeKey);
-  const [events, setEvents] = useState<Event[]>([]);
+  const [record, setRecord] = useState<{key:string|null;events:Event[]}>({key:null,events:[]});
+  const [period,setPeriod]=useState<FavoritePeriod>('active');
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -28,7 +30,7 @@ export default function FavoritesPage() {
   useEffect(() => {
     if (!hydrated) return;
     if (saved.length === 0) {
-      setEvents([]);
+      setRecord({key:scopeKey,events:[]});
       setFailed(false);
       setLoading(false);
       return;
@@ -38,14 +40,15 @@ export default function FavoritesPage() {
     setFailed(false);
     Promise.allSettled(saved.map((id) => getEventById(id))).then((results) => {
       if (!active) return;
-      setEvents(results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : []));
+      setRecord({key:scopeKey,events:results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : [])});
       setFailed(results.some((result) => result.status === 'rejected'));
       setLoading(false);
     });
     return () => { active = false; };
   }, [hydrated, saved, retry, scopeKey]);
 
-  const visibleEvents = events.filter((event) => saved.includes(event.id));
+  const rows=favoriteHistory(saved,record.key===scopeKey?record.events:[],new Date().toISOString());
+  const visibleRows=rows.filter(row=>row.period===period);
 
   return (
     <div className="min-h-screen bg-[#13091e] text-white flex flex-col">
@@ -63,6 +66,7 @@ export default function FavoritesPage() {
         {hydrated && recoveryCount > 0 && <section className="mb-6 rounded-xl border border-[#ff791f]/40 bg-[#25142f] p-4 space-y-3"><h2 className="font-bold">Retrouve tes favoris</h2><p>{recoveryCount} événement(s) enregistré(s) sur cet appareil peuvent être récupérés dans ton espace actuel.</p><div className="flex flex-wrap gap-3"><button type="button" className="rounded-xl bg-[#ff791f] px-4 py-2 font-bold text-[#150b1e]" onClick={()=>useSavedStore.getState().recoverLocal()}>Récupérer mes favoris</button><button type="button" className="underline" onClick={()=>useSavedStore.getState().dismissRecovery()}>Non, merci</button></div></section>}
         {syncStatus === 'error' && <div role="alert" className="mb-4">Synchronisation indisponible. <button type="button" className="underline" onClick={()=>void useSavedStore.getState().sync()}>Réessayer</button></div>}
         {pending > 0 && <p role="status" className="mb-4 text-sm text-white/70">{pending} modification(s) en attente de synchronisation.</p>}
+        <div className="mb-6 flex flex-wrap gap-2" aria-label="Filtrer les favoris">{([{id:'active',label:'À venir / En cours'},{id:'history',label:'Passés'},{id:'unavailable',label:'Indisponibles'}] as const).map(tab=><button type="button" key={tab.id} aria-pressed={period===tab.id} onClick={()=>setPeriod(tab.id)} className={`rounded-full border px-4 py-2 text-sm ${period===tab.id?'border-[#ff791f] text-[#ff791f]':'border-[#4b3158]'}`}>{tab.label} ({rows.filter(r=>r.period===tab.id).length})</button>)}</div>
         {(!hydrated || loading) ? (
           <div className="flex items-center gap-3 py-12 text-white/70" role="status"><Loader2 className="w-5 h-5 animate-spin" /> Chargement des favoris…</div>
         ) : (
@@ -73,14 +77,14 @@ export default function FavoritesPage() {
                 <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 text-[#ff791f] font-semibold underline">Réessayer</button>
               </div>
             )}
-            {visibleEvents.length > 0 ? (
+            {visibleRows.length > 0 ? (
               <div className="looga-card-grid">
-                {visibleEvents.map(event => <EventCard key={event.id} event={event}/>)}
+                {visibleRows.map(row=>row.event&&row.period==='active'?<EventCard key={row.id} event={row.event}/>:<article key={row.id} className="rounded-xl border border-[#4b3158] bg-[#25142f] p-4"><h3 className="font-bold">{row.event?.name??'Événement indisponible'}</h3><p className="text-sm text-white/70">{row.event?row.event.status==='cancelled'?'Annulé':'Terminé':'Informations actuellement inaccessibles.'}</p><button type="button" className="mt-3 text-[#ff791f] underline" onClick={()=>{if(useSavedStore.getState().saved.includes(row.id))useSavedStore.getState().toggle(row.id)}}>Retirer des favoris</button></article>)}
               </div>
             ) : !failed ? (
               <div className="rounded-2xl border border-[#4b3158] bg-[#25142f] py-16 px-5 text-center">
                 <Heart className="w-11 h-11 mx-auto mb-4 text-[#ff791f]" aria-hidden="true" />
-                <h2 className="font-heading text-xl font-bold mb-2">Aucun favori pour le moment</h2>
+                <h2 className="font-heading text-xl font-bold mb-2">Aucun favori dans cette rubrique</h2>
                 <p className="text-[#c4b7ce] mb-6">Enregistre les événements qui te plaisent en cliquant sur le cœur.</p>
                 <Link href="/search" className="inline-flex rounded-xl bg-[#ff791f] px-6 py-3 font-bold text-[#150b1e]">Explorer les événements</Link>
               </div>
