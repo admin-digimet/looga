@@ -1,5 +1,6 @@
 import {create} from 'zustand';
 import {AppState} from 'react-native';
+import * as Network from 'expo-network';
 import {storage} from './mmkv';
 import {useAuthStore} from './authStore';
 import {favoritesApi,favoritesRemoteEnabled} from '../api/favorites';
@@ -27,6 +28,22 @@ function write(key:string,s:FavoriteSnapshot){storage.set(key,JSON.stringify(s))
 function active(id:string){const s=scope();return s?.kind==='account'&&s.id===id}
 function cache(key:string):Event[]{try{const v=JSON.parse(storage.getString(key+':events')??'[]');return Array.isArray(v)?v.filter((e:Event)=>e&&typeof e.id==='string'):[]}catch{return []}}
 let generation=0;
+let connected:boolean|null=null;
+let retryTimer:ReturnType<typeof setTimeout>|null=null;
+let retries=0;
+const retryDelays=[2000,5000,15000,30000];
+function cancelRetry(){if(retryTimer!==null)clearTimeout(retryTimer);retryTimer=null;}
+function resetRetry(){cancelRetry();retries=0;}
+function scheduleRetry(key:string){
+ if(retryTimer!==null||retries>=retryDelays.length||connected===false||AppState.currentState!=='active')return;
+ retryTimer=setTimeout(()=>{retryTimer=null;if(useSavedStore.getState().scopeKey===key&&AppState.currentState==='active'&&connected!==false)void useSavedStore.getState().sync();},retryDelays[retries++]);
+}
+function onNetwork(state:Network.NetworkState){
+ const next=state.isConnected===false||state.isInternetReachable===false?false:state.isConnected===true?true:null;
+ const previous=connected;connected=next;
+ if(next===false){cancelRetry();coordinator.cancel();return;}
+ if(next===true&&previous!==true&&AppState.currentState==='active'){resetRetry();void useSavedStore.getState().sync();}
+}
 function publish(key:string,s:FavoriteSnapshot){
  if(useSavedStore.getState().scopeKey!==key)return;
  const ids=visibleFavoriteIds(s),byId=new Map(cache(key).map(e=>[e.id,e]));
@@ -58,18 +75,21 @@ export const useSavedStore=create<SavedState>((set,get)=>({
  },
  isSaved:id=>get().savedIds.includes(id.toLowerCase()),
  async sync(){const s=scope(),key=get().scopeKey;if(!key||!s||favoriteScopeKey(s)!==key)return;
+ if(connected===false||AppState.currentState==='background'||AppState.currentState==='inactive')return;
  if(!favoritesRemoteEnabled||s.kind!=='account'){void refreshDetails(key);return}
  set({status:'syncing'});
- try{await coordinator.sync(s.id);if(active(s.id)&&get().scopeKey===key){set({status:'synced'});void refreshDetails(key);if(read(key).pending.length)void get().sync();}}catch{if(active(s.id)&&get().scopeKey===key)set({status:'error'});}
+ try{await coordinator.sync(s.id);if(active(s.id)&&get().scopeKey===key){resetRetry();set({status:'synced'});void refreshDetails(key);if(read(key).pending.length)void get().sync();}}catch{if(active(s.id)&&get().scopeKey===key){set({status:'error'});scheduleRetry(key);}}
  }
 }));
 function refreshScope(){
  const s=scope();let key:string|null=null;try{key=s?favoriteScopeKey(s):null}catch{}
  if(useSavedStore.getState().scopeKey===key&&useSavedStore.getState().ready)return;
- generation++;coordinator.cancel();useSavedStore.setState({savedEvents:[],savedIds:[],ready:false,scopeKey:key,pending:0,status:'local',detailsFailed:false});
+ generation++;resetRetry();coordinator.cancel();useSavedStore.setState({savedEvents:[],savedIds:[],ready:false,scopeKey:key,pending:0,recoveryCount:0,status:'local',detailsFailed:false});
  if(!key)return;
  try{publish(key,read(key));useSavedStore.setState({ready:true,recoveryCount:recoveryIds().filter(id=>!visibleFavoriteIds(read(key)).includes(id)).length});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'})}
 }
 useAuthStore.subscribe(refreshScope);
-AppState.addEventListener('change',state=>{if(state==='active')void useSavedStore.getState().sync()});
+Network.addNetworkStateListener(onNetwork);
+AppState.addEventListener('change',state=>{if(state==='active'){resetRetry();void Network.getNetworkStateAsync().then(onNetwork).catch(()=>{connected=null;}).finally(()=>void useSavedStore.getState().sync());}else{cancelRetry();coordinator.cancel();}});
+void Network.getNetworkStateAsync().then(onNetwork).catch(()=>{});
 refreshScope();
