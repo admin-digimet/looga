@@ -1,5 +1,6 @@
 import type { Ticket } from '@/types';
-import { formatTicketRange } from '../../packages/event-time/ticket';
+import { ticketTemporal } from '../../packages/event-time/ticket';
+import { formatEventStart,formatEventEnd } from '../../packages/event-time';
 
 // Client-only PDF: no network or third-party PDF service. The QR uses the
 // existing rendered qrcode.react canvas and is never recreated from fake data.
@@ -20,7 +21,8 @@ export async function downloadTicketPdf(ticket: Ticket, position: number, count:
   const title = ticket.eventName || 'Événement';
   ctx.fillText(title.length > 28 ? title.slice(0, 27) + '…' : title, 115, 360);
   const lines: [string, string][] = [
-    ['DATE', formatTicketRange(ticket) || 'Non renseignée'],
+    ['DÉBUT', formatEventStart(ticketTemporal(ticket)) || 'Non renseigné'],
+    ['FIN', formatEventEnd(ticketTemporal(ticket)) || 'À confirmer'],
     ['LIEU', ticket.eventLocation || 'Non renseigné'],
     ['CATÉGORIE', ticket.ticketTypeName || 'Billet'],
     ['BILLET', `${String(position).padStart(2, '0')} / ${String(count).padStart(2, '0')}`],
@@ -32,7 +34,7 @@ export async function downloadTicketPdf(ticket: Ticket, position: number, count:
     ctx.font = 'bold 23px Arial, sans-serif'; ctx.fillStyle = orange; ctx.fillText(label, 115, y);
     ctx.font = '30px Arial, sans-serif'; ctx.fillStyle = '#FFFFFF';
     ctx.fillText(value.length > 45 ? value.slice(0, 44) + '…' : value, 115, y + 42);
-    y += 117;
+    y += 100;
   }
   ctx.setLineDash([13, 12]); ctx.strokeStyle = '#FF905F'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(115, 1185); ctx.lineTo(1125, 1185); ctx.stroke(); ctx.setLineDash([]);

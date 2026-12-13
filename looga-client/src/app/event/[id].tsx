@@ -1,3 +1,4 @@
+import { formatEventEnd } from '../../../../packages/event-time';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -192,6 +193,7 @@ export default function EventDetailScreen() {
           <View style={styles.infoGrid}>
             <InfoChip Icon={CalendarDays} label={formatDate(event.date)} />
             <InfoChip Icon={Clock} label={event.time} />
+              {event.endAt && <InfoChip Icon={CalendarDays} label={'Fin : '+(formatEventEnd({end_at:event.endAt,timezone:event.timezone})??'À confirmer')} />}
             <InfoChip Icon={MapPin} label={event.location} />
             {event.duration && <InfoChip Icon={Timer} label={event.duration} />}
           </View>

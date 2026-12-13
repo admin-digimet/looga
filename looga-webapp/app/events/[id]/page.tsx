@@ -159,7 +159,7 @@ export default function EventDetailPage() {
           content={<>
               <EventAbout data={{description:event.description}}/>
 
-              <EventSchedule title={event.name} date={event.date} time={event.time} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate}/>
+              <EventSchedule title={event.name} date={event.date} time={event.time} startAt={event.startAt} endAt={event.endAt} timezone={event.timezone} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate}/>
               <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>
 
               <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>
