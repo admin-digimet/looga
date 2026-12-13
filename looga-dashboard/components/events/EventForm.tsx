@@ -649,10 +649,15 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </label>
             <label className="form-control">
               <div className="label"><span className="label-text font-medium">Ville *</span></div>
-              <select aria-label="Ville" className="select select-bordered w-full" value={city} onChange={e=>{setCity(e.target.value);setLocationChanged(true);setLocationError(null)}} required={mode === 'create' || locationChanged}>
-                <option value="">{mode === 'edit' && !initialLocation.city ? 'Adresse existante — choisir une ville pour modifier' : 'Choisir une ville'}</option>
-                {CITIES.map(c=><option key={c} value={c}>{c}</option>)}
-              </select>
+              <span style={{position:'relative',display:'block',width:'100%'}}>
+                <select aria-label="Ville" className="select select-bordered w-full" style={{appearance:'none',backgroundImage:'none',paddingRight:38,cursor:'pointer'}} value={city} onChange={e=>{setCity(e.target.value);setLocationChanged(true);setLocationError(null)}} required={mode === 'create' || locationChanged}>
+                  <option value="">{mode === 'edit' && !initialLocation.city ? 'Adresse existante — choisir une ville pour modifier' : 'Choisir une ville'}</option>
+                  {CITIES.map(c=><option key={c} value={c}>{c}</option>)}
+                </select>
+                <svg data-city-chevron="" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78716C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',pointerEvents:'none'}}>
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </span>
             </label>
             <label className="form-control md:col-span-2">
               <div className="label"><span className="label-text font-medium">Nom du lieu *</span></div>
