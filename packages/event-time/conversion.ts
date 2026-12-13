@@ -18,7 +18,10 @@ export function localParts(ms: number, zone: string): {date:string;time:string} 
   } catch { return null; }
 }
 export function toEventTimestamp(date: string, time: string, zone = DEFAULT_TIMEZONE): string | null {
-  const target = wall(date,time);
+  const match = /^(\d{2}:\d{2}(?::\d{2})?)(?:\.(\d{1,3}))?$/.exec(time);
+  if (!match || (match[2] && match[1].length !== 8)) return null;
+  const fraction = Number((match[2] ?? '').padEnd(3,'0'));
+  const target = wall(date,match[1]);
   if (target===null || !validateTimezone(zone)) return null;
   const candidates = new Set<number>();
   for (let h=-36;h<=36;h+=6) {
@@ -29,7 +32,7 @@ export function toEventTimestamp(date: string, time: string, zone = DEFAULT_TIME
     const candidate=target-(w-sample), actual=localParts(candidate,zone);
     if (actual && wall(actual.date,actual.time)===target) candidates.add(candidate);
   }
-  return candidates.size===1 ? new Date([...candidates][0]).toISOString() : null;
+  return candidates.size===1 ? new Date([...candidates][0]+fraction).toISOString() : null;
 }
 export function parseInstant(value: unknown): number | null {
   if (typeof value!=='string') return null;
@@ -46,5 +49,7 @@ export function resolveEventEnd(event: EventTemporalData): string | null {
 }
 export function getLegacyEventFields(start: string, zone=DEFAULT_TIMEZONE): {event_date:string;event_time:string} | null {
   const n=parseInstant(start), p=n===null?null:localParts(n,zone);
-  return p?{event_date:p.date,event_time:p.time}:null;
+  if(n===null||!p)return null;
+  const ms=new Date(n).getUTCMilliseconds();
+  return {event_date:p.date,event_time:p.time+(ms?'.'+String(ms).padStart(3,'0').replace(/0+$/,''):'')};
 }

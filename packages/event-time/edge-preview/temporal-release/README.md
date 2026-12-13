@@ -1,0 +1,6 @@
+# DF07 — Livraison temporelle isolée
+Base 12316187da6a89348f51d71f9bc80f21e1d78f34; corrections de précision temporelle reprises depuis develop 39e2f80579e3eadb4e5b2a2d6f1c28766e4c6ed3. Le développement financier et la sécurité avancée restent conservés sur develop et looga-test, et ne sont pas inclus dans ce candidat. Ne pas fusionner automatiquement ni livrer les anciens clients Scan sur une base aux nouveaux droits sans vérifier la compatibilité.
+
+Périmètre A : colonnes start_at/end_at/timezone déjà présentes sur le principal, trigger de synchronisation, Edge events V2, affichage et formulaires temporels. Ne change pas les droits, RLS, stock, webhooks, paiements ni reversements. La fin obligatoire lors de la publication est déjà demandée par le formulaire Organizer; la contrainte serveur de publication et les clients historiques restent à vérifier avant la clôture.
+Périmètre B différé et non déclaré validé : garde temporelle des achats payants/gratuits, routes tickets/scan/payment, restrictions de sécurité et recette financière. Ne pas republier les anciens bundles vulnérables pour contourner les réserves. Le principal conserve ses versions actuelles hors events jusqu'à décision de livraison coordonnée.
+Migration candidate non exécutée. Ne pas basculer avant recette dédiée. Les deux verrous sandbox restent actifs. Aucun appel GeniusPay.
