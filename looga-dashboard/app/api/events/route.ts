@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { validateEventCreate } from '@/lib/api/validateEvent'
+import { normalizeEventWrite } from '@/lib/api/eventTemporalWrite'
 import type { CreateEventPayload } from '@/types'
 
 // GET /api/events — liste des événements de l'organisateur
@@ -49,7 +50,11 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
 
-  const body: CreateEventPayload = await request.json()
+  const raw = await request.json().catch(() => null)
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return NextResponse.json({ error: 'Événement invalide.' }, { status: 422 })
+  const temporal = normalizeEventWrite(raw)
+  if (!temporal.ok) return NextResponse.json({ error: temporal.error }, { status: 422 })
+  const body: CreateEventPayload = { ...raw, ...temporal.fields }
 
   const validationError = validateEventCreate(body)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })
@@ -84,8 +89,7 @@ export async function POST(request: NextRequest) {
       title: body.title,
       description: body.description,
       category: body.category,
-      event_date: body.event_date,
-      event_time: body.event_time,
+      ...temporal.fields,
       location_name: body.location_name,
       location_address: body.location_address,
       location_url: body.location_url,

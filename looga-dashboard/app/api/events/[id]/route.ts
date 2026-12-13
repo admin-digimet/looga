@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { validateTicketTypes } from '@/lib/api/validateEvent'
+import { normalizeEventWrite } from '@/lib/api/eventTemporalWrite'
 import { userOwnsEvent } from '@/lib/api/ownership'
 
 type Params = { params: Promise<{ id: string }> }
@@ -36,17 +37,26 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Accès refusé à cet événement' }, { status: 403 })
   }
 
-  const body = await request.json()
-
+  const body = await request.json().catch(() => null)
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ error: 'Événement invalide.' }, { status: 422 })
   const { ticket_types, ...eventFields } = body
+  const allowed = ['title','description','category','event_date','event_time','start_at','end_at','timezone','location_name','location_address','location_url','latitude','longitude','image_url','status']
+  if (Object.keys(eventFields).some(key => !allowed.includes(key))) return NextResponse.json({ error: 'Champ de modification non autorisé.' }, { status: 422 })
+  const { data: current, error: currentError } = await admin.from('events')
+    .select('event_date,event_time,start_at,end_at,timezone,updated_at')
+    .eq('id', id).single()
+  if (currentError || !current) return NextResponse.json({ error: 'Impossible de charger les dates de l’événement.' }, { status: 409 })
+  const temporal = normalizeEventWrite(eventFields, current)
+  if (!temporal.ok) return NextResponse.json({ error: temporal.error }, { status: 422 })
 
   const validationError = validateTicketTypes(ticket_types, false)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })
 
   const { data, error } = await admin
     .from('events')
-    .update({ ...eventFields, updated_at: new Date().toISOString() })
+    .update({ ...eventFields, ...temporal.fields, updated_at: new Date().toISOString() })
     .eq('id', id)
+    .eq('updated_at', current.updated_at)
     .select()
     .single()
 
