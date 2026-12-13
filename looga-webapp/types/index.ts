@@ -73,6 +73,7 @@ export interface Event {
   latitude?: number | null;
   longitude?: number | null;
   distanceKm?: number;
+  viewsCount?: number | null;
   image: string;
   organizerName: string;
   organizer?: EventOrganizer | null;
