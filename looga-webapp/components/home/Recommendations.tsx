@@ -1,0 +1,19 @@
+'use client';
+import Link from 'next/link';
+import {useQuery} from '@tanstack/react-query';
+import {EventCard} from '@/components/EventCard';
+import {getRecommendationCandidates} from '@/lib/api/events';
+import {useRecommendationPreferences} from '@/hooks/useRecommendationPreferences';
+import {publicRecommendations} from '../../../packages/event-ui/public-recommendations';
+
+export function Recommendations(){
+ const {preferences,ready}=useRecommendationPreferences();
+ const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0);
+ const query=useQuery({queryKey:['public-recommendation-candidates'],queryFn:({signal})=>getRecommendationCandidates(signal),staleTime:30000,refetchOnMount:'always'});
+ const events=publicRecommendations(query.data??[],new Date().toISOString(),{enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]}).slice(0,10).map(x=>x.event);
+ if(!events.length&&!query.isPending&&!query.isError)return null;
+ return <section aria-labelledby="home-recommendations-title" className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
+ <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 id="home-recommendations-title" className="font-heading text-2xl md:text-3xl font-extrabold">{personalized?'Pour toi':'À découvrir'}</h2><p className="mt-2 text-sm text-white/70">{personalized?'Des sorties selon tes préférences.':'Des événements à découvrir en ce moment.'}</p></div>{ready&&<Link href="/parametres#recommendation-title" className="text-sm font-semibold text-[#FF791F] underline">Mes préférences</Link>}</div>
+ {query.isPending?<p role="status" className="text-sm text-white/70">Chargement des recommandations…</p>:query.isError?<div role="status" className="text-sm text-white/70">Recommandations indisponibles. <button type="button" onClick={()=>void query.refetch()} className="underline">Réessayer</button></div>:<div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3">{events.map(event=><div key={event.id} className="w-[76%] max-w-[300px] sm:w-[280px] shrink-0 snap-start"><EventCard event={event}/></div>)}</div>}
+ </section>
+}
