@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { Search, MapPin, CalendarDays, Tag, ArrowRight, Ticket, RotateCcw } from 'lucide-react';
+import { Recommendations } from '@/components/home/Recommendations';
 import { EventCard } from '@/components/EventCard';
 import { EventCardSkeleton } from '@/components/EventCardSkeleton';
 import * as eventsApi from '@/lib/api/events';
@@ -93,6 +94,7 @@ export default function HomePage() {
             </Link>)}
           </div>
         </section>
+        <Recommendations />
         <section id={EVENTS_SECTION_ID} className="scroll-mt-20 mx-auto max-w-[1400px] px-5 md:px-9 pb-8 md:pb-20">
           <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
             <h2 className="font-heading text-2xl md:text-3xl font-extrabold">ÇA SE PASSE <span className="text-[#FF5C1A]">ICI.</span></h2>
