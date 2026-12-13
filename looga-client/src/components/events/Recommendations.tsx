@@ -1,0 +1,24 @@
+import {useCallback} from 'react';
+import {ScrollView,View,Text,TouchableOpacity,StyleSheet,ActivityIndicator} from 'react-native';
+import {router,useFocusEffect} from 'expo-router';
+import {useQuery} from '@tanstack/react-query';
+import {Sparkles} from 'lucide-react-native';
+import {FeaturedCard} from '@/components/events/FeaturedCard';
+import {Colors} from '@/constants/colors';
+import {Fonts} from '@/constants/typography';
+import {useRecommendationPreferences} from '@/hooks/useRecommendationPreferences';
+import {getRecommendationCandidates} from '@/lib/api/events';
+import {publicRecommendations} from '../../../../packages/event-ui/public-recommendations';
+export function Recommendations(){
+ const {preferences,ready}=useRecommendationPreferences();
+ const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0);
+ const query=useQuery({queryKey:['public-recommendation-candidates'],queryFn:({signal})=>getRecommendationCandidates(signal),staleTime:30000});
+ const refetch=query.refetch;
+ useFocusEffect(useCallback(()=>{void refetch();},[refetch]));
+ const events=publicRecommendations(query.data??[],new Date().toISOString(),{enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]}).slice(0,10).map(x=>x.event);
+ if(!events.length&&!query.isPending&&!query.isError)return null;
+ return <View style={styles.section}><View style={styles.header}><Sparkles size={18} color={Colors.orange}/><View style={{flex:1}}><Text style={styles.title}>{personalized?'Pour toi':'À découvrir'}</Text><Text style={styles.subtitle}>{personalized?'Des sorties selon tes préférences.':'Des événements à découvrir en ce moment.'}</Text></View>{ready&&<TouchableOpacity accessibilityRole="button" onPress={()=>router.push('/recommendation-preferences')}><Text style={styles.link}>Mes préférences</Text></TouchableOpacity>}</View>
+ {query.isPending?<ActivityIndicator color={Colors.orange}/>:query.isError?<TouchableOpacity accessibilityRole="button" onPress={()=>void refetch()} style={{paddingHorizontal:16}}><Text style={styles.subtitle}>Recommandations indisponibles. Réessayer</Text></TouchableOpacity>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>{events.map(event=><FeaturedCard key={event.id} event={event}/>)}</ScrollView>}
+ </View>;
+}
+const styles=StyleSheet.create({section:{marginBottom:16},header:{flexDirection:'row',alignItems:'flex-start',gap:8,paddingHorizontal:16,paddingBottom:12},title:{fontFamily:Fonts.headingBold,fontSize:18,color:Colors.text},subtitle:{fontFamily:Fonts.body,fontSize:12,color:Colors.textMuted},link:{fontFamily:Fonts.bodySemiBold,fontSize:12,color:Colors.orange},scroll:{paddingLeft:16,paddingRight:4,paddingBottom:8}});
