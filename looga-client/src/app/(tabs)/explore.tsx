@@ -20,6 +20,8 @@ import type { Event, EventCategory } from '@/types/event';
 
 type QuickFilter = 'all' | 'weekend' | 'free';
 
+import { CITIES } from '../../../../packages/event-ui/city-catalog';
+import { STRUCTURED_CITY } from '@/lib/api/events';
 import { CATEGORY_GROUPS } from '../../../../packages/event-ui/category-catalog';
 const CATEGORIES: {key:EventCategory;label:string}[] = [{key:'tout',label:'Tous'},...CATEGORY_GROUPS.map(g=>({key:g.value,label:g.label}))];
 
@@ -37,6 +39,7 @@ export default function ExploreScreen() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState<EventCategory>('tout');
+  const [city, setCity] = useState('');
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('all');
 
   // Debounce : on n'interroge le serveur qu'après 350 ms de pause de frappe.
@@ -50,7 +53,7 @@ export default function ExploreScreen() {
   const period = quickFilter === 'weekend' ? 'weekend' : 'all';
 
   const { data, isLoading, isError, fetchNextPage, isFetchingNextPage, hasNextPage, refetch } =
-    useSearchEvents({ q: debouncedSearch, category, price, period });
+    useSearchEvents({ q: debouncedSearch, category, price, period, cities: STRUCTURED_CITY && city ? [city] : [] });
 
   const events: Event[] = data?.pages.flatMap((page) => page.data) ?? [];
   const total = data?.pages[0]?.total ?? events.length;
@@ -137,6 +140,16 @@ export default function ExploreScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
+
+      {STRUCTURED_CITY && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersScroll}>
+          {['', ...CITIES].map(value => (
+            <TouchableOpacity key={value || 'all-cities'} accessibilityRole="button" accessibilityState={{ selected: city === value }} style={[styles.filterChip, city === value && styles.filterChipActive]} onPress={() => setCity(value)} activeOpacity={0.7}>
+              <Text style={[styles.filterLabel, city === value && styles.filterLabelActive]}>{value || 'Toutes les villes'}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
 
       {/* Compteur résultats */}
       {!isLoading && events.length > 0 && (
