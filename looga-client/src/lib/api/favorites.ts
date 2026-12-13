@@ -35,3 +35,23 @@ export const favoritesApi:FavoriteSyncAdapter={
  if(!res.ok)throw Error('Favorite write failed');
  }
 };
+
+import type {PurchaseSignalRow} from '../../../../packages/event-ui/purchase-affinity';
+/** Read-only, minimal ticket projection, no payment or QR code fields. */
+export async function getPurchaseSignals(id:string,signal:AbortSignal):Promise<PurchaseSignalRow[]>{
+ const rows:PurchaseSignalRow[]=[];let offset=0;
+ while(true){
+ if(!active(id)||signal.aborted)throw Error('Inactive account');
+ const token=await freshToken(id,signal);
+ if(!active(id)||signal.aborted)throw Error('Inactive account');
+ const params=new URLSearchParams({select:'event_id,status,event:events(category)',user_id:'eq.'+id,status:'in.(valid,used)',order:'id.asc',limit:'100',offset:String(offset)});
+ const res=await fetch(SUPABASE_URL+'/rest/v1/tickets?'+params,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,Prefer:'count=exact'},signal});
+ if(!res.ok)throw Error('Purchase signals unavailable');
+ const page=await res.json() as PurchaseSignalRow[];
+ const total=Number(res.headers.get('Content-Range')?.split('/')[1]);
+ if(!Array.isArray(page)||!Number.isSafeInteger(total)||total<0||!active(id)||signal.aborted)throw Error('Incomplete purchase signals');
+ rows.push(...page);offset+=page.length;
+ if(offset>=total)return rows;
+ if(!page.length)throw Error('Incomplete purchase signals');
+ }
+}
