@@ -5,6 +5,13 @@ on:
     paths:
       - 'packages/event-time/**'
       - 'packages/event-ui/**'
+      - 'looga-webapp/lib/store/savedStore.ts'
+      - 'looga-webapp/lib/store/authStore.ts'
+      - 'looga-webapp/lib/api/favorites.ts'
+      - 'looga-client/src/lib/store/savedStore.ts'
+      - 'looga-client/src/lib/store/authStore.ts'
+      - 'looga-client/src/lib/api/favorites.ts'
+      - 'looga-client/package-lock.json'
       - 'looga-client/src/hooks/useVisitorLocation.ts'
       - 'looga-client/src/app/(tabs)/explore.tsx'
       - 'looga-client/src/lib/api/events.ts'
@@ -45,7 +52,7 @@ jobs:
           done
       - name: Shared proximity unit tests and strict compile
         run: |
-          "$RUNNER_TEMP/event-time-deps/node_modules/.bin/tsc" --strict --target ES2017 --lib ESNext,DOM --module commonjs --noEmit packages/event-ui/coordinates.ts packages/event-ui/nearby.ts packages/event-ui/recommendations.ts packages/event-ui/recommendation-profile.ts packages/event-ui/recommendation-diversity.ts packages/event-ui/visitor-preferences.ts packages/event-ui/public-recommendations.ts packages/event-ui/favorites-sync.ts
+          "$RUNNER_TEMP/event-time-deps/node_modules/.bin/tsc" --strict --target ES2017 --lib ESNext,DOM --module commonjs --noEmit packages/event-ui/coordinates.ts packages/event-ui/nearby.ts packages/event-ui/recommendations.ts packages/event-ui/recommendation-profile.ts packages/event-ui/recommendation-diversity.ts packages/event-ui/visitor-preferences.ts packages/event-ui/public-recommendations.ts packages/event-ui/favorites-sync.ts packages/event-ui/favorite-session.ts packages/event-ui/favorite-affinity.ts packages/event-ui/favorites-migration.ts
           NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-ui/nearby.test.cjs packages/event-ui/recommendations.test.cjs packages/event-ui/favorites-sync.test.cjs
       - name: Sandbox-only payment contract tests
         run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-time/edge-preview/release/sandbox/sandbox.test.cjs
