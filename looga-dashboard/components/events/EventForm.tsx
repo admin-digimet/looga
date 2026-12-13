@@ -5,6 +5,7 @@ import type { ArtistProfile, ProgramActivity } from '@looga/event-ui'
 import EventScheduleEditor from './EventScheduleEditor'
 import { hasScheduleExtras, type ScheduleData } from '@looga/event-ui'
 import { CITIES, COUNTRY, cityKey, splitExistingLocation } from '@/lib/events/cities'
+import { CATEGORY_GROUPS as CATEGORIES, categoryGroup, categoryValue, categoryLabel } from '../../../packages/event-ui/category-catalog'
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -14,31 +15,6 @@ import { validateEventDateTime, validateTicketTypes } from '@/lib/api/validateEv
 import { DEFAULT_TIMEZONE, getLegacyEventFields, toEventTimestamp, validateEventDuration } from '../../../packages/event-time'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
 
-const CATEGORIES: { value: EventCategory; label: string }[] = [
-  { value: 'concerts',     label: 'Concerts & Musique' },
-  { value: 'soirees',      label: 'Soirées & Fêtes' },
-  { value: 'culture',      label: 'Culture & Arts' },
-  { value: 'sports',       label: 'Sports & Fitness' },
-  { value: 'workshops',    label: 'Ateliers & Formation' },
-  { value: 'gastronomie',  label: 'Gastronomie & Food' },
-  { value: 'conferences',  label: 'Conférences & Séminaires' },
-  { value: 'networking',   label: 'Networking & Business' },
-  { value: 'mode',         label: 'Mode & Lifestyle' },
-  { value: 'famille',      label: 'Famille & Loisirs' },
-  { value: 'humour',       label: 'Humour & Stand-up' },
-  { value: 'religieux',    label: 'Religieux & Spirituel' },
-  { value: 'cinema',       label: 'Cinéma & Séries' },
-  { value: 'caritatif',    label: 'Caritatif & Solidaire' },
-  { value: 'enfants',      label: 'Enfants & Jeunesse' },
-  { value: 'gaming',       label: 'Gaming & E-sport' },
-  { value: 'tournee',      label: 'Caravane & Tournée' },
-  { value: 'salon',        label: 'Salon & Exposition' },
-  { value: 'theatre',      label: 'Théâtre & Spectacle' },
-  { value: 'bien_etre',    label: 'Bien-être & Yoga' },
-  { value: 'festival',     label: 'Festival & Carnaval' },
-  { value: 'auto_moto',    label: 'Auto-Moto & Course' },
-  { value: 'autre',        label: 'Autre' },
-]
 
 interface EventFormProps {
   event?: Event
@@ -143,7 +119,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
         const data = JSON.parse(raw)
         const f = data?.form
         const fields = ['title','description','category','event_date','event_time','location_name','location_address','location_url','image_url','status']
-        if (!f || !fields.every(k => typeof f[k] === 'string') || !CATEGORIES.some(c=>c.value===f.category) || !Array.isArray(data.tickets) || !data.tickets.every((t: CreateTicketTypePayload) => t && typeof t.name==='string' && typeof t.price==='number' && typeof t.stock_total==='number' && (t.description===undefined || typeof t.description==='string') && (t.advantages===undefined || typeof t.advantages==='string')) || typeof data.city!=='string' || typeof data.country!=='string') throw new Error('Brouillon invalide')
+        if (!f || !fields.every(k => typeof f[k] === 'string') || !categoryGroup(f.category) || !Array.isArray(data.tickets) || !data.tickets.every((t: CreateTicketTypePayload) => t && typeof t.name==='string' && typeof t.price==='number' && typeof t.stock_total==='number' && (t.description===undefined || typeof t.description==='string') && (t.advantages===undefined || typeof t.advantages==='string')) || typeof data.city!=='string' || typeof data.country!=='string') throw new Error('Brouillon invalide')
         setRecovery({...data, form:{...f, end_date:typeof f.end_date==='string'?f.end_date:'', end_time:typeof f.end_time==='string'?f.end_time:''}} as LocalDraft)
         setLocalStatus('Brouillon local disponible.')
         return
@@ -543,7 +519,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
 
             <label className="form-control md:col-span-2">
               <div className="label"><span className="label-text font-medium">Catégorie *</span></div>
-              <select name="category" required className="select select-bordered w-full" value={form.category} onChange={handleFieldChange}>
+              <select name="category" required className="select select-bordered w-full" value={categoryValue(form.category)} onChange={handleFieldChange}>
+                {!categoryGroup(form.category) && <option value="">Choisir une catégorie</option>}
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
@@ -863,7 +840,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       status={form.status}
       dirty={editDirty}
       title={form.title}
-      category={CATEGORIES.find(c => c.value === form.category)?.label ?? ''}
+      category={categoryLabel(form.category)}
       image={imagePreview}
       photos={photos}
       date={form.event_date}

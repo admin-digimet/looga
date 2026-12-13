@@ -2,19 +2,12 @@
 
 import { X, RotateCcw } from 'lucide-react';
 import type { EventCategory } from '@/types';
+import { CATEGORY_GROUPS as SHARED_GROUPS } from '../../../packages/event-ui/category-catalog';
 import type { PricePreset, PeriodPreset } from '@/lib/api/events';
 
 // Regroupement d'affichage uniquement : les catégories historiques restent dans la base.
 // Chaque sélection envoie les identifiants historiques à l'API de recherche.
-export const CATEGORY_GROUPS: { label: string; keys: EventCategory[] }[] = [
-  { label: 'Soirées & Clubs', keys: ['soirees'] },
-  { label: 'Concerts & Live', keys: ['concerts', 'tournee', 'theatre', 'humour'] },
-  { label: 'Festivals & Open Air', keys: ['festival', 'culture', 'sports', 'auto_moto'] },
-  { label: 'Lifestyle & Expériences', keys: [
-    'workshops', 'gastronomie', 'conferences', 'networking', 'mode', 'famille',
-    'religieux', 'cinema', 'caritatif', 'enfants', 'gaming', 'salon', 'bien_etre', 'autre',
-  ] },
-];
+export const CATEGORY_GROUPS: { label: string; keys: EventCategory[] }[] = SHARED_GROUPS.map(g=>({label:g.label,keys:[...g.keys]}));
 
 const POPULAR_CITIES = ['Abidjan', 'Grand-Bassam', 'Assinie'];
 
@@ -52,7 +45,7 @@ export function SearchFilters({
   onClose,
 }: Props) {
   const toggleCategoryGroup = (keys: EventCategory[]) => {
-    const active = keys.some((key) => categories.includes(key));
+    const active = keys.every((key) => categories.includes(key));
     const next = active
       ? categories.filter((key) => !keys.includes(key))
       : Array.from(new Set([...categories, ...keys]));

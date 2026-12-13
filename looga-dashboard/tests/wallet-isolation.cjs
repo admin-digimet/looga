@@ -842,6 +842,7 @@ test('DF07 authorized cross-app delta and continued financial isolation',()=>{
   "looga-webapp/app/tickets/page.tsx",
   "looga-webapp/components/EventCard.tsx",
   "looga-webapp/components/TicketModal.tsx",
+  "looga-webapp/components/search/SearchFilters.tsx",
   "looga-webapp/components/tickets/TicketCard.tsx",
   "looga-webapp/lib/api/events.ts",
   "looga-webapp/lib/api/payment.ts",
@@ -898,6 +899,7 @@ test('DF07 authorized cross-app delta and continued financial isolation',()=>{
   "packages/event-time/ticket.ts",
   "packages/event-time/types.ts",
   "packages/event-time/validation.ts",
+  "packages/event-ui/category-catalog.ts",
   "packages/event-ui/event-card.ts",
   "packages/event-ui/event-detail.ts",
   "packages/event-ui/event-schedule.ts"
