@@ -1,3 +1,4 @@
+import { normalizeCity, splitExistingLocation } from '@/lib/events/cities'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { validateEventCreate } from '@/lib/api/validateEvent'
@@ -56,6 +57,9 @@ export async function POST(request: NextRequest) {
   if (!temporal.ok) return NextResponse.json({ error: temporal.error }, { status: 422 })
   const body: CreateEventPayload = { ...raw, ...temporal.fields }
 
+  const city = normalizeCity(body.city ?? splitExistingLocation(body.location_address ?? '').city)
+  const structuredCity = process.env.LOOGA_STRUCTURED_CITY === 'true'
+  if ((body.city !== undefined || structuredCity) && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
   const validationError = validateEventCreate(body)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })
 
@@ -90,6 +94,7 @@ export async function POST(request: NextRequest) {
       description: body.description,
       category: body.category,
       ...temporal.fields,
+      ...(structuredCity ? { city } : {}),
       location_name: body.location_name,
       location_address: body.location_address,
       location_url: body.location_url,
