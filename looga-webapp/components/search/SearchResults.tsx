@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDistance } from '../../../packages/event-ui/nearby';
 import { SearchX, Loader2 } from 'lucide-react';
 import { EventCard } from '@/components/EventCard';
 import { EventCardSkeleton } from '@/components/EventCardSkeleton';
@@ -27,6 +28,7 @@ interface Props {
   onResetFilters: () => void;
   onOpenFilters?: () => void; // pour mobile drawer
   activeFiltersCount: number;
+  nearby?: boolean;
 }
 
 export function SearchResults({
@@ -43,6 +45,7 @@ export function SearchResults({
   onResetFilters,
   onOpenFilters,
   activeFiltersCount,
+  nearby = false,
 }: Props) {
   return (
     <div className="flex-1 min-w-0">
@@ -70,7 +73,7 @@ export function SearchResults({
           </p>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-sm">
+        {nearby ? <span className="text-sm text-white/70">Du plus proche au plus éloigné</span> : <label className="inline-flex items-center gap-2 text-sm">
           <span className="text-white/60">Trier par</span>
           <select
             value={sort}
@@ -81,7 +84,7 @@ export function SearchResults({
               <option key={s.key} value={s.key}>{s.label}</option>
             ))}
           </select>
-        </label>
+        </label>}
       </div>
 
       {/* Body */}
@@ -124,7 +127,7 @@ export function SearchResults({
       ) : (
         <>
           <div className="looga-card-grid">
-            {events.map(event => <EventCard key={event.id} event={event}/>)}
+            {events.map(event => nearby ? <div key={event.id} className="min-w-0"><p className="mb-1 text-sm font-semibold text-white">{formatDistance(event.distanceKm ?? NaN)}</p><EventCard event={event}/></div> : <EventCard key={event.id} event={event}/>)}
           </div>
           <div className="mt-8 flex flex-col items-center gap-3">
             {(hasNextPage || isFetchNextPageError) && (
