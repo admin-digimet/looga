@@ -19,7 +19,9 @@ function lsDel(key: string) {
   localStorage.removeItem(key);
 }
 
+import {requestFavoriteRefresh, type FavoriteSession} from '../../../packages/event-ui/favorite-session';
 interface AuthState {
+  refreshFavoriteSession: (captured: FavoriteSession) => Promise<boolean>;
   token: string | null;
   refreshToken: string | null;
   user: User | null;
@@ -39,9 +41,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
   isLoading: true,
 
+  refreshFavoriteSession: async (captured) => {
+    const matches = () => {
+      const a = get();
+      return !a.isLoading && a.isAuthenticated && a.user?.id === captured.accountId && a.token === captured.token && a.refreshToken === captured.refreshToken;
+    };
+    if (!matches()) return false;
+    try {
+      const next = await requestFavoriteRefresh(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '', captured);
+      if (!matches()) return false;
+      if (lsGet(TOKEN_KEY) !== captured.token || lsGet(REFRESH_KEY) !== captured.refreshToken) return false;
+      lsSet(TOKEN_KEY, next.access_token);
+      lsSet(REFRESH_KEY, next.refresh_token);
+      set({ token: next.access_token, refreshToken: next.refresh_token });
+      return true;
+    } catch { return false; }
+  },
+
   login: async (token, user, refreshToken) => {
     lsSet(TOKEN_KEY, token);
-    if (refreshToken) lsSet(REFRESH_KEY, refreshToken);
+    if (refreshToken) lsSet(REFRESH_KEY, refreshToken); else lsDel(REFRESH_KEY);
     lsSet(USER_KEY, JSON.stringify(user));
     set({ token, refreshToken: refreshToken ?? null, user, isAuthenticated: true });
   },
