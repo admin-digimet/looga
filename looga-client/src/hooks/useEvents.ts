@@ -34,7 +34,7 @@ export function useSimilarEvents(excludeId: string, category?: EventCategory) {
 // Recherche serveur hybride (explore) — q déjà debouncé côté écran.
 export function useSearchEvents(params: eventsApi.SearchEventsParams) {
   return useInfiniteQuery({
-    queryKey: ['searchEvents', params.q ?? '', params.category ?? 'tout', params.price ?? 'all', params.period ?? 'all'],
+    queryKey: ['searchEvents', params.q ?? '', params.category ?? 'tout', params.price ?? 'all', params.period ?? 'all', [...new Set(params.cities ?? [])].sort()],
     queryFn: ({ pageParam = 1 }) =>
       eventsApi.searchEvents({ ...params, page: pageParam as number }),
     initialPageParam: 1,
