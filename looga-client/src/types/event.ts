@@ -63,6 +63,9 @@ export interface Event {
   latitude?: number | null;
   longitude?: number | null;
   distanceKm?: number;
+  viewsCount?: number | null;
+  publishedAt?: string;
+  status?: string;
   image: string;
   organizerName: string;
   ticketTypes: TicketType[];
