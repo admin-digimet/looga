@@ -59,6 +59,7 @@ export interface Event {
   date: string;
   time: string;
   location: string;
+  city?: string | null;
   image: string;
   organizerName: string;
   ticketTypes: TicketType[];
