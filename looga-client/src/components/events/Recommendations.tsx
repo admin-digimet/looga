@@ -9,13 +9,16 @@ import {Fonts} from '@/constants/typography';
 import {useRecommendationPreferences} from '@/hooks/useRecommendationPreferences';
 import {getRecommendationCandidates} from '@/lib/api/events';
 import {publicRecommendations} from '../../../../packages/event-ui/public-recommendations';
+import {diversifyRecommendations} from '../../../../packages/event-ui/recommendation-diversity';
 export function Recommendations(){
  const {preferences,ready}=useRecommendationPreferences();
  const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0);
  const query=useQuery({queryKey:['public-recommendation-candidates'],queryFn:({signal})=>getRecommendationCandidates(signal),staleTime:30000});
  const refetch=query.refetch;
  useFocusEffect(useCallback(()=>{void refetch();},[refetch]));
- const events=publicRecommendations(query.data??[],new Date().toISOString(),{enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]}).slice(0,10).map(x=>x.event);
+ const asOf=new Date().toISOString();
+ const profile={enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]};
+ const events=diversifyRecommendations(publicRecommendations(query.data??[],asOf,profile),profile,asOf).map(x=>x.event);
  if(!events.length&&!query.isPending&&!query.isError)return null;
  return <View style={styles.section}><View style={styles.header}><Sparkles size={18} color={Colors.orange}/><View style={{flex:1}}><Text style={styles.title}>{personalized?'Pour toi':'À découvrir'}</Text><Text style={styles.subtitle}>{personalized?'Des sorties selon tes préférences.':'Des événements à découvrir en ce moment.'}</Text></View>{ready&&<TouchableOpacity accessibilityRole="button" onPress={()=>router.push('/recommendation-preferences')}><Text style={styles.link}>Mes préférences</Text></TouchableOpacity>}</View>
  {query.isPending?<ActivityIndicator color={Colors.orange}/>:query.isError?<TouchableOpacity accessibilityRole="button" onPress={()=>void refetch()} style={{paddingHorizontal:16}}><Text style={styles.subtitle}>Recommandations indisponibles. Réessayer</Text></TouchableOpacity>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>{events.map(event=><FeaturedCard key={event.id} event={event}/>)}</ScrollView>}
