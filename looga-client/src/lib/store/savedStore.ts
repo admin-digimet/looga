@@ -6,7 +6,13 @@ import {favoritesApi,favoritesRemoteEnabled} from '../api/favorites';
 import {getEventById} from '../api/events';
 import type {Event} from '@/types/event';
 import {createFavoriteSync,decodeFavorites,favoriteScopeKey,setFavorite,visibleFavoriteIds,type FavoriteScope,type FavoriteSnapshot} from '../../../../packages/event-ui/favorites-sync';
+import {legacyFavoriteIds,recoverFavorites} from '../../../../packages/event-ui/favorites-migration';
+const guestKey=favoriteScopeKey({kind:'guest'});
+function recoveryIds(){return [...new Set([...legacyFavoriteIds(storage.getString('looga_saved_events')),...visibleFavoriteIds(read(guestKey))])];}
 interface SavedState {
+ recoveryCount:number;
+ recoverLocal:()=>boolean;
+ dismissRecovery:()=>void;
  savedEvents:Event[]; savedIds:string[]; ready:boolean; scopeKey:string|null; pending:number;
  status:'local'|'syncing'|'synced'|'error'; detailsFailed:boolean;
  toggle:(event:Event)=>void; isSaved:(id:string)=>boolean; loadSaved:()=>void; sync:()=>Promise<void>;
@@ -41,7 +47,11 @@ const coordinator=createFavoriteSync(favoritesApi,{
  update(id,fn){if(!active(id))throw Error('Inactive account');const key=favoriteScopeKey({kind:'account',id}),next=fn(read(key));write(key,next);publish(key,next);}
 });
 export const useSavedStore=create<SavedState>((set,get)=>({
- savedEvents:[],savedIds:[],ready:false,scopeKey:null,pending:0,status:'local',detailsFailed:false,
+ recoveryCount:0,savedEvents:[],savedIds:[],ready:false,scopeKey:null,pending:0,status:'local',detailsFailed:false,
+ dismissRecovery(){set({recoveryCount:0});},
+ recoverLocal(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return false;
+ try{const ids=recoveryIds();const next=recoverFavorites(read(key),ids,s);write(key,next);publish(key,next);set({recoveryCount:0});void get().sync();return true;}catch{set({status:'error'});return false;}
+ },
  loadSaved(){refreshScope();},
  toggle(event){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
  try{const snapshot=read(key),present=!visibleFavoriteIds(snapshot).includes(event.id.toLowerCase()),next=setFavorite(snapshot,event.id,present,s);const details=cache(key).filter(e=>e.id!==event.id);if(present)details.push(event);write(key,next);storage.set(key+':events',JSON.stringify(details));publish(key,next);void get().sync();}catch{set({status:'error'});}
@@ -58,7 +68,7 @@ function refreshScope(){
  if(useSavedStore.getState().scopeKey===key&&useSavedStore.getState().ready)return;
  generation++;coordinator.cancel();useSavedStore.setState({savedEvents:[],savedIds:[],ready:false,scopeKey:key,pending:0,status:'local',detailsFailed:false});
  if(!key)return;
- try{publish(key,read(key));useSavedStore.setState({ready:true});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'})}
+ try{publish(key,read(key));useSavedStore.setState({ready:true,recoveryCount:recoveryIds().filter(id=>!visibleFavoriteIds(read(key)).includes(id)).length});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'})}
 }
 useAuthStore.subscribe(refreshScope);
 AppState.addEventListener('change',state=>{if(state==='active')void useSavedStore.getState().sync()});
