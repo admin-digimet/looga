@@ -79,6 +79,7 @@ export interface Event {
   event_date: string
   event_time: string
   location_name: string
+  city?: string | null
   location_address: string | null
   location_url: string | null
   image_url: string | null
@@ -158,6 +159,7 @@ export interface CreateEventPayload {
   event_date: string
   event_time: string
   location_name: string
+  city?: string
   location_address?: string
   location_url?: string
   image_url?: string
