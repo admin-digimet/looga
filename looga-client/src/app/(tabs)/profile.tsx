@@ -20,6 +20,7 @@ import {
   LogOut,
   Pencil,
   ShieldCheck,
+  SlidersHorizontal,
   Ticket,
   Users,
   type LucideIcon,
@@ -155,6 +156,12 @@ export default function AccountScreen() {
         {/* ── PRÉFÉRENCES ── */}
         <Text style={styles.sectionTitle}>Préférences</Text>
         <View style={styles.menuSection}>
+          <MenuItem
+            Icon={SlidersHorizontal}
+            label="Mes recommandations"
+            onPress={() => router.push('/recommendation-preferences')}
+          />
+          <View style={styles.divider} />
           <MenuItem
             Icon={Bell}
             label="Notifications"
