@@ -1,3 +1,4 @@
+import { coordinateWrite } from '../../../packages/event-ui/coordinates'
 'use client'
 import EventGalleryEditor from './EventGalleryEditor'
 import type { GalleryPhoto } from '@looga/event-ui'
@@ -59,6 +60,10 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [initialLocation] = useState(() => event ? {...splitExistingLocation(event.location_address ?? ''), city: normalizeCity(event.city) || splitExistingLocation(event.location_address ?? '').city} : {city:'Abidjan',address:''})
   const [city, setCity] = useState(initialLocation.city)
   const [country] = useState(COUNTRY)
+  const [latitude,setLatitude] = useState(event?.latitude == null ? '' : String(event.latitude))
+  const [longitude,setLongitude] = useState(event?.longitude == null ? '' : String(event.longitude))
+  const coordinatesChanged = latitude !== (event?.latitude == null ? '' : String(event.latitude)) || longitude !== (event?.longitude == null ? '' : String(event.longitude))
+  const coordinateResult = coordinateWrite(latitude.trim() === '' ? null : latitude, longitude.trim() === '' ? null : longitude)
   const [locationChanged,setLocationChanged] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [cropping, setCropping] = useState(false)
@@ -98,7 +103,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const protectedTicket = (index:number) => {const id=ticketTypes[index]?.id;return Boolean(id && issuedTypeIds.has(id))}
   const ticketsChanged = JSON.stringify(ticketTypes) !== initialTickets.current
   const initialForm = useRef(JSON.stringify(form))
-  const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || locationChanged || Boolean(imageFile) || pendingPlanning || pendingSchedule || pendingGallery)
+  const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || locationChanged || coordinatesChanged || Boolean(imageFile) || pendingPlanning || pendingSchedule || pendingGallery)
 
   type LocalDraft = { form: typeof form; tickets: typeof ticketTypes; city: string; country: string; hadImage: boolean; hadPlanning: boolean }
   const [recovery, setRecovery] = useState<LocalDraft | null>(null)
@@ -352,6 +357,11 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       return
     }
 
+    if (!coordinateResult.ok && (mode === 'create' || coordinatesChanged)) {
+      setLocationError('Renseigne deux coordonnées GPS valides, ou laisse les deux champs vides.')
+      document.getElementById('studio-location')?.scrollIntoView({ block: 'start' })
+      return
+    }
     if (!locationReady) {
       setLocationError('Renseigne le nom du lieu, la ville et le pays.')
       document.getElementById('studio-location')?.scrollIntoView({ block: 'start' })
@@ -427,7 +437,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     }
 
     const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
-    const submitForm = { ...legacyForm, ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && form.location_url === (event?.location_url ?? '') ? form.location_url : form.location_url.trim() || googleLink }
+    const submitForm = { ...legacyForm, ...(coordinateResult.ok && (mode === 'create' || coordinatesChanged) ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && form.location_url === (event?.location_url ?? '') ? form.location_url : form.location_url.trim() || googleLink }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
@@ -650,6 +660,11 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <p className="text-xs text-[#78716C] mt-1">Si ce champ reste vide, Looga enregistrera automatiquement le lien Google Maps de recherche du lieu.</p>
             </label>
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="form-control"><span className="label-text">Latitude (facultatif)</span><input aria-label="Latitude" className="input input-bordered w-full" inputMode="decimal" value={latitude} onChange={e=>{setLatitude(e.target.value);setLocationError(null)}} placeholder="5.345317" /></label>
+            <label className="form-control"><span className="label-text">Longitude (facultatif)</span><input aria-label="Longitude" className="input input-bordered w-full" inputMode="decimal" value={longitude} onChange={e=>{setLongitude(e.target.value);setLocationError(null)}} placeholder="-4.024429" /></label>
+          </div>
+          <p className="text-sm opacity-70">Copie les coordonnées exactes du lieu depuis ton application de cartographie. Utilise un point décimal.</p>
           {locationError && <p role="alert" className="text-sm text-error">{locationError}</p>}
           <div className="rounded-lg bg-[#F4F3EF] p-3">
             <p className="font-medium">Vérification du lieu</p>
