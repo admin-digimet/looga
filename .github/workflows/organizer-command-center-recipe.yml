@@ -5,6 +5,8 @@ on:
     paths:
       - 'looga-dashboard/app/(command-center)/**'
       - 'looga-dashboard/lib/events/command-center/**'
+      - 'looga-dashboard/lib/events/command-center/live-sales.ts'
+      - 'looga-dashboard/tests/live-sales.cjs'
       - 'looga-dashboard/components/events/command-center/**'
       - 'looga-dashboard/tests/command-center-*.cjs'
       - 'looga-dashboard/app/(dashboard)/events/[id]/**'
@@ -39,7 +41,7 @@ jobs:
       - name: Historical E14 model regression
         run: node --test tests/events-*.cjs
       - name: Shared Command Center contracts and calculations
-        run: node --test tests/command-center-metrics.cjs
+        run: node --test tests/command-center-metrics.cjs tests/live-sales.cjs
       - name: Type-check recovered components and full project
         run: npx --no-install tsc --noEmit --incremental false
       - name: Type-check gate
