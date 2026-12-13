@@ -15,12 +15,20 @@ function decode(raw:string|null):Attempt|null {
 }
 export function createCheckoutCoordinator(storage:AttemptStorage,newId:()=>string){
  const running=new Map<string,Promise<CheckoutResult>>();
- return function checkout(scope:CheckoutScope,options:{isCurrent:()=>boolean;status:(reference:string)=>Promise<string|null>;send:(reservationId:string)=>Promise<CheckoutResult>}):Promise<CheckoutResult>{
+ return function checkout(scope:CheckoutScope,options:{isCurrent:()=>boolean;status:(reference:string)=>Promise<string|null>;recover?:(reservationId:string)=>Promise<{status:string;reference?:string|null;checkoutUrl?:string|null}|null>;send:(reservationId:string)=>Promise<CheckoutResult>}):Promise<CheckoutResult>{
   const key=attemptKey(scope); const existing=running.get(key);if(existing)return existing;
   const task=(async()=>{
    if(!options.isCurrent())throw Error('SESSION_EXPIRED');
    let attempt=decode(await storage.get(key));
-   if(attempt?.reference){const status=await options.status(attempt.reference).catch(()=>null);if(status==='success'||status==='failed')attempt=null;}
+   if(attempt&&!attempt.reference&&options.recover){
+    const recovered=await options.recover(attempt.id).catch(()=>null);
+    if(!options.isCurrent())throw Error('SESSION_EXPIRED');
+    if(recovered?.reference){
+      attempt={id:attempt.id,reference:recovered.reference};await storage.set(key,JSON.stringify(attempt));
+      if(recovered.status==='success'||recovered.status==='failed')throw Error(recovered.status==='success'?'Paiement déjà confirmé. Consulte tes billets avant tout nouvel achat.':'Échec confirmé. Tu peux effectuer un nouvel achat.');
+      if(recovered.status==='pending'&&recovered.checkoutUrl?.startsWith('https://'))return {reference:recovered.reference,checkoutUrl:recovered.checkoutUrl};
+    }
+   }else if(attempt?.reference){const status=await options.status(attempt.reference).catch(()=>null);if(status==='success'||status==='failed')attempt=null;}
    if(!options.isCurrent())throw Error('SESSION_EXPIRED');
    if(!attempt){const id=newId();if(!uuid.test(id))throw Error('Identifiant de réservation invalide.');attempt={id};await storage.set(key,JSON.stringify(attempt));}
    if(!options.isCurrent())throw Error('SESSION_EXPIRED');

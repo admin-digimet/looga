@@ -47,6 +47,10 @@ export async function initPayment(payload: InitPaymentPayload): Promise<InitPaym
  return coordinateCheckout({environment:API_BASE_URL,userId,...payload},{
   isCurrent,
   status:async reference=>{const {data}=await apiClient.get<{status?:string}>(ENDPOINTS.paymentStatus(encodeURIComponent(reference)));return data.status??null;},
+  recover:async reservationId=>{
+   const {data}=await apiClient.get<{status:string;reference?:string|null;checkoutUrl?:string|null}>('/payment/reservation/'+encodeURIComponent(reservationId));
+   return data;
+  },
   send:async reservationId=>{
    if(!isCurrent())throw new Error('SESSION_EXPIRED');
    const body={...payload,reservationId,successUrl:`${LOOGA_WEBSITE_URL}/payment/success`,errorUrl:`${LOOGA_WEBSITE_URL}/payment/error`};
