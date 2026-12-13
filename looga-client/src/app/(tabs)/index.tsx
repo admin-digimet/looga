@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Recommendations } from '@/components/events/Recommendations';
 import { FeaturedCard } from '@/components/events/FeaturedCard';
 import { EventCard } from '@/components/events/EventCard';
 import { EventCardSkeleton } from '@/components/events/EventCardSkeleton';
@@ -205,6 +206,8 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
       )}
+
+      <Recommendations />
 
       {/* Section 1 — À ne pas rater */}
       {mustSee.length > 0 && (
