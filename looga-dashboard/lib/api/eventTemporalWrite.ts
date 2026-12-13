@@ -16,7 +16,7 @@ export function normalizeEventWrite(input: Fields, current: Fields = {}): Result
     if (start && legacyChanged) {
       const legacy = getLegacyEventFields(start,zone)
       if ((has(input,'event_date') && input.event_date !== legacy?.event_date) ||
-          (has(input,'event_time') && (typeof input.event_time !== 'string' || !legacy || (input.event_time.length === 5 ? input.event_time + ':00' : input.event_time) !== legacy.event_time))) return fail('Les dates de début sont incohérentes.')
+          (has(input,'event_time') && (typeof input.event_time !== 'string' || !legacy || (input.event_time.length === 5 ? input.event_time + ':00' : input.event_time.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '')) !== legacy.event_time))) return fail('Les dates de début sont incohérentes.')
     }
   } else if (legacyChanged || current.start_at == null) {
     start = typeof date === 'string' && typeof time === 'string' ? toEventTimestamp(date,time,zone) : null
