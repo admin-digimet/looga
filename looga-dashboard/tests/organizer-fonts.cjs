@@ -54,6 +54,10 @@ test('two pinned OFL packages; all previous lock entries intact',()=>{
  assert.equal(pkg.scripts.predev,'node scripts/prepare-organizer-fonts.cjs')
  assert.equal(pkg.scripts.prebuild,'node scripts/prepare-organizer-fonts.cjs')
  delete pkg.scripts.predev;delete pkg.scripts.prebuild
+ assert.equal(pkg.dependencies.leaflet,'1.9.4')
+ assert.equal(lock.packages[''].dependencies.leaflet,'1.9.4')
+ assert.deepEqual(lock.packages['node_modules/leaflet'],{"version":"1.9.4","resolved":"https://registry.npmjs.org/leaflet/-/leaflet-1.9.4.tgz","integrity":"sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==","license":"BSD-2-Clause"})
+ delete pkg.dependencies.leaflet;delete lock.packages[''].dependencies.leaflet;delete lock.packages['node_modules/leaflet']
  assert.deepEqual(pkg,JSON.parse(historical('package.json')))
  assert.deepEqual(lock,JSON.parse(historical('package-lock.json')))
 })

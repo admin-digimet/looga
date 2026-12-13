@@ -66,6 +66,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const coordinatesChanged = latitude !== (event?.latitude == null ? '' : String(event.latitude)) || longitude !== (event?.longitude == null ? '' : String(event.longitude))
   const coordinateResult = coordinateWrite(latitude.trim() === '' ? null : latitude, longitude.trim() === '' ? null : longitude)
   const [locationChanged,setLocationChanged] = useState(false)
+  const [locationRevision,setLocationRevision] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [cropping, setCropping] = useState(false)
   const cropVersion = useRef(0)
@@ -152,7 +153,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
 
   function restoreDraft() {
     if (!recovery) return
-    setForm({...recovery.form, image_url:'', status:'draft'})
+    setLocationRevision(n=>n+1);setLatitude('');setLongitude('');
+    setForm({...recovery.form, location_url:'', image_url:'', status:'draft'})
     setTicketTypes(recovery.tickets.map(t=>({name:t.name,price:t.price,stock_total:t.stock_total,description:t.description,advantages:t.advantages})))
     setCity(CITIES.find(c => cityKey(c) === cityKey(recovery.city)) ?? '')
     if (cityKey(recovery.country) !== cityKey(COUNTRY)) setWarning('Vérifie la ville et le pays du brouillon récupéré.')
@@ -236,7 +238,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   function handleFieldChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target
     if (['event_date','event_time','end_date','end_time'].includes(name)) setDateError(null)
-    if (name === 'location_address' || name === 'location_name') { setLocationChanged(true); setLatitude(''); setLongitude(''); setForm(prev=>({...prev,location_url:''})); }
+    if (name === 'location_address' || name === 'location_name') { setLocationRevision(n=>n+1); setLocationChanged(true); setLatitude(''); setLongitude(''); setForm(prev=>({...prev,location_url:''})); }
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
@@ -656,7 +658,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <textarea name="location_address" maxLength={500} rows={3} placeholder="Quartier, rue, repère, entrée..." className="textarea textarea-bordered w-full" value={form.location_address} onChange={handleFieldChange} />
             </label>
           </div>
-          <LocationPicker city={city} latitude={latitude} longitude={longitude} onConfirm={(lat,lng)=>{setLatitude(String(lat));setLongitude(String(lng));setLocationError(null)}} onClear={()=>{setLatitude('');setLongitude('');setForm(prev=>({...prev,location_url:''}))}} />
+          <LocationPicker key={locationRevision} city={city} latitude={latitude} longitude={longitude} onConfirm={(lat,lng)=>{setLatitude(String(lat));setLongitude(String(lng));setLocationError(null)}} onClear={()=>{setLatitude('');setLongitude('');setForm(prev=>({...prev,location_url:''}))}} />
           {locationError && <p role="alert" className="text-sm text-error">{locationError}</p>}
           <div className="rounded-lg bg-[#F4F3EF] p-3">
             <p className="font-medium">Vérification du lieu</p>
