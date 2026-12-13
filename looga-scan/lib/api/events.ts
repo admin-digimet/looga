@@ -25,6 +25,7 @@ export const eventsApi = {
       .from('staff_accounts')
       .select('id')
       .eq('user_id', user.id)
+      .eq('is_active', true)
       .single()
 
     if (staffError || !staff) {
