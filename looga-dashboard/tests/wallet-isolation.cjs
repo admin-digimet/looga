@@ -928,8 +928,6 @@ test('DF07 authorized cross-app delta and continued financial isolation',()=>{
   "packages/event-ui/favorite-affinity.ts",
   "packages/event-ui/favorite-history.ts",
   "packages/event-ui/purchase-affinity.ts",
-  "packages/event-ui/favorite-history.ts",
-  "packages/event-ui/purchase-affinity.ts",
   "packages/event-ui/favorites-migration.ts",
   "packages/event-ui/favorites-sync.test.cjs",
   "packages/event-ui/favorites-sync.ts",
