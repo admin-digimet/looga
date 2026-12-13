@@ -78,6 +78,7 @@ export interface Event {
   category: EventCategory
   event_date: string
   event_time: string
+  is_location_secret?: boolean
   location_name: string
   city?: string | null
   location_address: string | null
@@ -160,6 +161,7 @@ export interface CreateEventPayload {
   category: EventCategory
   event_date: string
   event_time: string
+  is_location_secret?: boolean
   location_name: string
   city?: string
   location_address?: string

@@ -17,6 +17,17 @@ export default async function EditEventPage({ params }: Params) {
     .single()
 
   if (!event) notFound()
+  const {data:{user}} = await supabase.auth.getUser()
+  if (!user) notFound()
+  const {data:owner} = await supabase.from('organizers').select('id')
+    .eq('id',event.organizer_id).eq('user_id',user.id).single()
+  if (!owner) notFound()
+  if (event.is_location_secret) {
+    const {data:venue} = await supabase.from('event_private_locations')
+      .select('location_name,location_address,location_url,latitude,longitude').eq('event_id',id).single()
+    if (!venue) notFound()
+    Object.assign(event,venue)
+  }
 
   return (
     <div className="pro-event-studio w-full min-w-0" style={{ fontFamily: 'var(--font-dm-sans, sans-serif)' }}>

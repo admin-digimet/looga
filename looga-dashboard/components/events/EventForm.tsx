@@ -58,6 +58,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [schedule,setSchedule]=useState<ScheduleData>({})
   const pendingSchedule=hasScheduleExtras(schedule)
   const [ticketError, setTicketError] = useState<string | null>(null)
+  const [secret,setSecret] = useState(event?.is_location_secret === true)
   const [initialLocation] = useState(() => event ? {...splitExistingLocation(event.location_address ?? ''), city: normalizeCity(event.city) || splitExistingLocation(event.location_address ?? '').city} : {city:'Abidjan',address:''})
   const [city, setCity] = useState(initialLocation.city)
   const [country] = useState(COUNTRY)
@@ -138,8 +139,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   useEffect(() => {
     if (!draftKey || !recoveryReady || savedOnServer.current) return
     try {
-      localStorage.setItem(draftKey, JSON.stringify({ form: {...form, image_url:'', status:'draft'}, tickets:ticketTypes, city, country, hadImage:Boolean(imageFile), hadPlanning:pendingPlanning }))
-      setLocalStatus('Saisies sauvegardées sur cet appareil.')
+      localStorage.setItem(draftKey, JSON.stringify({ form: {...form, location_name:'', location_address:'', location_url:'', image_url:'', status:'draft'}, tickets:ticketTypes, city, country, hadImage:Boolean(imageFile), hadPlanning:pendingPlanning }))
+      setLocalStatus('Saisies hors lieu précis sauvegardées sur cet appareil.')
     } catch { setLocalStatus('Sauvegarde locale impossible : stockage indisponible ou plein.') }
   }, [draftKey, recoveryReady, form, ticketTypes, city, country, imageFile, pendingPlanning])
 
@@ -250,7 +251,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const mapQuery = latitude && longitude ? `${latitude},${longitude}` : [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
   const googleLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)
   const wazeLink = 'https://www.waze.com/ul?q=' + encodeURIComponent(mapQuery) + '&navigate=yes'
-  const locationReady = Boolean(form.location_name.trim() && (CITIES.includes(city) || (mode === 'edit' && !locationChanged)))
+  const locationReady = Boolean(form.location_name.trim() && (CITIES.includes(city) || (mode === 'edit' && !locationChanged && !coordinatesChanged && secret === !!event?.is_location_secret)))
 
   function handleTicketChange(index: number, field: keyof CreateTicketTypePayload, value: string | number) {
     if (protectedTicket(index) && (field==='price'||field==='stock_total')) return
@@ -440,16 +441,21 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     }
 
     const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
-    const submitForm = { ...legacyForm, ...(coordinateResult.ok && (mode === 'create' || coordinatesChanged) ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && !coordinatesChanged && form.location_url === (event?.location_url ?? '') ? form.location_url || googleLink : googleLink }
+    const submitForm = { ...legacyForm, is_location_secret:secret, expected_updated_at:event?.updated_at, ...(coordinateResult.ok ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && !coordinatesChanged && form.location_url === (event?.location_url ?? '') ? form.location_url || googleLink : googleLink }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
+    const patch: Record<string, unknown> = {...submitForm}
+    if (mode === 'edit' && !locationChanged && !coordinatesChanged && secret === !!event?.is_location_secret) {
+      for (const field of ['city','location_name','location_address','location_url','latitude','longitude','is_location_secret'])
+        delete patch[field]
+    }
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
     const method = mode === 'create' ? 'POST' : 'PATCH'
 
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(mode === 'create' ? payload : { ...submitForm, ...(ticketsChanged ? {ticket_types:ticketTypes} : {}) }),
+      body: JSON.stringify(mode === 'create' ? payload : { ...patch, ...(ticketsChanged ? {ticket_types:ticketTypes} : {}) }),
     })
 
     const data = await res.json().catch(() => null)
@@ -631,6 +637,12 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       <section id="studio-location" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Localisation</h2>
+          <label className="flex items-center gap-3 font-semibold">
+            <input type="checkbox" role="switch" className="toggle toggle-primary" checked={secret}
+              disabled={!!event && event.status !== 'draft' && !event.is_location_secret}
+              onChange={e=>setSecret(e.target.checked)} /> Lieu secret
+          </label>
+          <p className="text-sm">{secret ? 'Seule la ville sera publique. Le lieu sera révélé aux détenteurs de billets et exclu de la proximité. Ne saisis pas l’adresse dans la description.' : event?.is_location_secret ? 'Attention, enregistrer rendra le lieu public.' : 'Le lieu est public. Le mode secret doit être activé avant publication.'}</p>
           <p className="text-sm text-[#57534E]">Indique où les participants doivent se rendre. Vérifie le lieu sur une carte avant de publier.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="form-control">

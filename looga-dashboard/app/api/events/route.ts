@@ -1,3 +1,4 @@
+import { writeLocation } from '@/lib/api/location'
 import { coordinateWrite } from '../../../../packages/event-ui/coordinates'
 import { normalizeCity, splitExistingLocation } from '@/lib/events/cities'
 import { NextResponse, type NextRequest } from 'next/server'
@@ -59,8 +60,7 @@ export async function POST(request: NextRequest) {
   const body: CreateEventPayload = { ...raw, ...temporal.fields }
 
   const city = normalizeCity(body.city !== undefined ? body.city : splitExistingLocation(typeof body.location_address === 'string' ? body.location_address : '').city)
-  const structuredCity = process.env.LOOGA_STRUCTURED_CITY === 'true'
-  if ((body.city !== undefined || structuredCity) && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
+  if (!city || (raw.is_location_secret !== undefined && typeof raw.is_location_secret !== 'boolean')) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
   const coordinates = coordinateWrite(body.latitude === undefined ? null : body.latitude, body.longitude === undefined ? null : body.longitude)
   if (!coordinates.ok) return NextResponse.json({ error: 'Coordonnées GPS invalides.' }, { status: 422 })
   const validationError = validateEventCreate(body)
@@ -97,13 +97,9 @@ export async function POST(request: NextRequest) {
       description: body.description,
       category: body.category,
       ...temporal.fields,
-      ...(structuredCity ? { city } : {}),
-      ...coordinates.fields,
-      location_name: body.location_name,
-      location_address: body.location_address,
-      location_url: body.location_url,
+      city, location_name: 'Lieu tenu secret',
       image_url: body.image_url,
-      status: body.status ?? 'published',
+      status: 'draft',
       min_price: minPrice,
     })
     .select()
@@ -115,6 +111,14 @@ export async function POST(request: NextRequest) {
       { error: "Impossible de créer l'événement. Vérifie les informations saisies et réessaie." },
       { status: 500 },
     )
+  }
+
+  const failure = await writeLocation(admin,user.id,event,city,{
+    ...body,...coordinates.fields,is_location_secret:body.is_location_secret ?? false,
+  })
+  if (failure) {
+    await admin.from('events').delete().eq('id',event.id).eq('status','draft').eq('updated_at',event.updated_at)
+    return NextResponse.json({error:'Enregistrement du lieu impossible.'},{status:failure})
   }
 
   // Insérer les types de billets
@@ -139,5 +143,9 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  return NextResponse.json(event, { status: 201 })
+  const {data: saved,error} = await admin.from('events')
+    .update({status:body.status ?? 'published'}).eq('id',event.id).eq('status','draft')
+    .eq('is_location_secret',body.is_location_secret ?? false).select().single()
+  if (error) return NextResponse.json({error:'Publication impossible. Vérifie le brouillon.'},{status:409})
+  return NextResponse.json(saved, { status: 201 })
 }

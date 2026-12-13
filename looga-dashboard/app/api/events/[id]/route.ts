@@ -1,3 +1,4 @@
+import { writeLocation } from '@/lib/api/location'
 import { coordinateWrite } from '../../../../../packages/event-ui/coordinates'
 import { normalizeCity, splitExistingLocation } from '@/lib/events/cities'
 import { NextResponse, type NextRequest } from 'next/server'
@@ -41,14 +42,13 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
   const body = await request.json().catch(() => null)
   if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ error: 'Événement invalide.' }, { status: 422 })
-  const { ticket_types, city: requestedCity, ...eventFields } = body
-  const structuredCity = process.env.LOOGA_STRUCTURED_CITY === 'true'
+  const { ticket_types, expected_updated_at, is_location_secret, city: requestedCity, ...eventFields } = body
   const city = normalizeCity(requestedCity !== undefined ? requestedCity : (typeof eventFields.location_address === 'string' ? splitExistingLocation(eventFields.location_address).city : ''))
   if (requestedCity !== undefined && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
   const allowed = ['title','description','category','event_date','event_time','start_at','end_at','timezone','location_name','location_address','location_url','latitude','longitude','image_url','status']
   if (Object.keys(eventFields).some(key => !allowed.includes(key))) return NextResponse.json({ error: 'Champ de modification non autorisé.' }, { status: 422 })
   const { data: current, error: currentError } = await admin.from('events')
-    .select('event_date,event_time,start_at,end_at,timezone,updated_at')
+    .select('event_date,event_time,start_at,end_at,timezone,updated_at,is_location_secret,status')
     .eq('id', id).single()
   if (currentError || !current) return NextResponse.json({ error: 'Impossible de charger les dates de l’événement.' }, { status: 409 })
   if ('latitude' in eventFields || 'longitude' in eventFields) {
@@ -62,11 +62,27 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const validationError = validateTicketTypes(ticket_types, false)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })
 
+  const keys = ['location_name','location_address','location_url','latitude','longitude']
+  let version = current.updated_at
+  if (expected_updated_at !== undefined && expected_updated_at !== version)
+    return NextResponse.json({error:'Événement modifié. Recharge la page.'},{status:409})
+  if (is_location_secret !== undefined || requestedCity !== undefined || keys.some(k=>k in eventFields)) {
+    if (!city || typeof is_location_secret !== 'boolean' || expected_updated_at !== version ||
+        !keys.every(k=>k in eventFields) || (is_location_secret && !current.is_location_secret && current.status !== 'draft'))
+      return NextResponse.json({error:'Lieu incomplet ou modifié. Recharge la page.'},{status:409})
+    const failure = await writeLocation(admin,user.id,{id,updated_at:version},city,{...eventFields,is_location_secret})
+    if (failure) return NextResponse.json({error:'Modification du lieu impossible.'},{status:failure})
+    for (const key of keys) delete eventFields[key]
+    const {data: saved} = await admin.from('events').select('updated_at').eq('id',id)
+      .eq('is_location_secret',is_location_secret).single()
+    if (!saved) return NextResponse.json({error:'Lieu modifié. Recharge la page.'},{status:409})
+    version = saved.updated_at
+  }
   const { data, error } = await admin
     .from('events')
-    .update({ ...eventFields, ...(structuredCity && city ? { city } : {}), ...temporal.fields, updated_at: new Date().toISOString() })
+    .update({ ...eventFields, ...temporal.fields, updated_at: new Date().toISOString() })
     .eq('id', id)
-    .eq('updated_at', current.updated_at)
+    .eq('updated_at', version)
     .select()
     .single()
 
