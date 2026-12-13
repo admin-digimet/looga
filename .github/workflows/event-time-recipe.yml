@@ -45,7 +45,7 @@ jobs:
           done
       - name: Shared proximity unit tests and strict compile
         run: |
-          "$RUNNER_TEMP/event-time-deps/node_modules/.bin/tsc" --strict --target ES2017 --lib ESNext,DOM --module commonjs --noEmit packages/event-ui/coordinates.ts packages/event-ui/nearby.ts packages/event-ui/recommendations.ts packages/event-ui/recommendation-profile.ts
+          "$RUNNER_TEMP/event-time-deps/node_modules/.bin/tsc" --strict --target ES2017 --lib ESNext,DOM --module commonjs --noEmit packages/event-ui/coordinates.ts packages/event-ui/nearby.ts packages/event-ui/recommendations.ts packages/event-ui/recommendation-profile.ts packages/event-ui/recommendation-diversity.ts packages/event-ui/visitor-preferences.ts packages/event-ui/public-recommendations.ts
           NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-ui/nearby.test.cjs packages/event-ui/recommendations.test.cjs
       - name: Sandbox-only payment contract tests
         run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-time/edge-preview/release/sandbox/sandbox.test.cjs
