@@ -14,7 +14,7 @@ type Props={title:string;date:string;time:string;place:string;startAt?:string|nu
 export function createEventSchedule(r:Runtime){const h=r.createElement;
  function EventSchedule({title,date,time,place,status,rescheduledDate,extras={},preview,startAt,endAt,timezone}:Props){
  const [all,setAll]=r.useState(false),[selected,setSelected]=r.useState("");
- const zone=timezone??DEFAULT_TIMEZONE, actualStart=parseInstant(startAt), actualEnd=parseInstant(endAt), canonical=actualStart!==null, validEnd=actualEnd!==null&&actualStart!==null&&actualEnd>actualStart;
+ const zone=timezone??DEFAULT_TIMEZONE, actualStart=parseInstant(startAt), actualEnd=parseInstant(endAt), canonical=actualStart!==null&&(!preview||!hasScheduleExtras(extras)), validEnd=actualEnd!==null&&actualStart!==null&&actualEnd>actualStart;
  const actualLocal=canonical?getLegacyEventFields(startAt!,zone):null;
  const first:ScheduleDay={date:(actualLocal?.event_date??date).slice(0,10),start:(actualLocal?.event_time??time).slice(0,5),doors:extras.doors,end:extras.end,nextDay:extras.nextDay};
  const days=(extras.kind==="multi"||extras.kind==="recurring"?[first,...(extras.days||[])]:[first]).filter(validDay).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));

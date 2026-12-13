@@ -4,7 +4,7 @@ import { Check, ChevronRight, MapPin, Calendar, Users } from 'lucide-react-nativ
 
 import { Colors } from '@/constants/colors';
 import { Fonts, FontSize } from '@/constants/typography';
-import { getEventLifecycle,formatEventRange } from '../../../packages/event-time';
+import { getEventLifecycle,formatEventRange,formatEventHours } from '../../../packages/event-time';
 import type { ScanEvent } from '@/types/scan';
 
 interface EventSelectCardProps {
@@ -60,7 +60,7 @@ export function EventSelectCard({ event, onPress, isActive }: EventSelectCardPro
 
         <View style={styles.metaRow}>
           <Calendar size={12} color={Colors.textMuted} />
-          <Text style={styles.metaText}>{formatEventRange(temporal) ?? event.date ?? 'Date à confirmer'}</Text>
+          <Text style={styles.metaText}>{formatEventRange(temporal) ?? event.date ?? 'Date à confirmer'}{formatEventHours(temporal)?' · '+formatEventHours(temporal):''}</Text>
         </View>
 
         <View style={styles.metaRow}>

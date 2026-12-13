@@ -120,6 +120,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   )
 
   const initialTickets = useRef(JSON.stringify(ticketTypes))
+  const issuedTypeIds = new Set((event?.ticket_types ?? []).filter(t=>t.stock_remaining<t.stock_total).map(t=>t.id))
+  const protectedTicket = (index:number) => {const id=ticketTypes[index]?.id;return Boolean(id && issuedTypeIds.has(id))}
   const ticketsChanged = JSON.stringify(ticketTypes) !== initialTickets.current
   const initialForm = useRef(JSON.stringify(form))
   const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || locationChanged || Boolean(imageFile) || pendingPlanning || pendingSchedule || pendingGallery)
@@ -266,9 +268,10 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const mapQuery = [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
   const googleLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)
   const wazeLink = 'https://www.waze.com/ul?q=' + encodeURIComponent(mapQuery) + '&navigate=yes'
-  const locationReady = Boolean(form.location_name.trim() && (CITIES.includes(city) || (mode === 'edit' && !locationChanged && Boolean(event?.location_address))))
+  const locationReady = Boolean(form.location_name.trim() && (CITIES.includes(city) || (mode === 'edit' && !locationChanged)))
 
   function handleTicketChange(index: number, field: keyof CreateTicketTypePayload, value: string | number) {
+    if (protectedTicket(index) && (field==='price'||field==='stock_total')) return
     setTicketError(null)
     setTicketTypes((prev) => prev.map((t, i) => i === index ? { ...t, [field]: value } : t))
   }
@@ -300,6 +303,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   }
 
   function removeTicketType(index: number) {
+    if (protectedTicket(index)) return
     if (!window.confirm('Retirer ce type de billet ?')) return
     setTicketError(null)
     setTicketTypes((prev) => {
@@ -553,7 +557,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <textarea
                 name="description"
                 placeholder="Décris ton événement..."
-                required className="textarea textarea-bordered w-full min-h-40 resize-y"
+                required={mode==='create'||form.status==='published'} className="textarea textarea-bordered w-full min-h-40 resize-y"
                 value={form.description}
                 onChange={handleFieldChange}
               />
@@ -681,7 +685,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
           </div>
         </div>
       </section>
-      {<EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} onArtistsChange={setArtists} dates={(schedule.days||[]).map(d=>d.date)} onActivitiesChange={setActivities} />}
+      <EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} onArtistsChange={setArtists} dates={(schedule.days||[]).map(d=>d.date)} onActivitiesChange={setActivities} />
 
       {/* Types de billets */}
       <div id="studio-tickets" className="card bg-base-200 border border-base-300">
@@ -705,8 +709,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <div><p className="text-xs text-[#57534E]">Catégories</p><p className="text-xl font-semibold">{ticketTypes.length}</p></div>
               <div><p className="text-xs text-[#57534E]">Quantité totale configurée</p><p className="text-xl font-semibold">{ticketTypes.reduce((sum,t) => sum + (Number.isSafeInteger(t.stock_total) && t.stock_total > 0 ? t.stock_total : 0),0).toLocaleString('fr-FR')}</p></div>
             </div>
-            {ticketError && <p role="alert" className="text-sm text-error">{ticketError}</p>}
           </>}
+          {ticketError && <p role="alert" className="text-sm text-error">{ticketError}</p>}
           <div className="flex flex-col gap-4">
             {ticketTypes.map((ticket, idx) => (
               <div key={(ticket as { id?: string }).id ?? `new-${idx}`} className="bg-base-100 rounded-xl p-4 border border-base-300">
@@ -721,12 +725,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                     type="button"
                     onClick={() => removeTicketType(idx)}
                     className="btn btn-ghost btn-xs text-error"
-                    disabled={ticketTypes.length <= 1}
-                    title={ticketTypes.length <= 1 ? 'Au moins 1 type de billet requis' : 'Supprimer ce type de billet'}
+                    disabled={ticketTypes.length <= 1 || protectedTicket(idx)}
+                    title={protectedTicket(idx) ? 'Billets déjà attribués : suppression protégée' : ticketTypes.length <= 1 ? 'Au moins 1 type de billet requis' : 'Supprimer ce type de billet'}
                   >
                     Supprimer
                   </button>
                 </div>
+                {protectedTicket(idx) && <p className="text-xs text-[#57534E] mb-2">Des places ont déjà été attribuées : prix, stock et suppression protégés dans ce formulaire.</p>}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <label className="form-control md:col-span-2">
                     <div className="label"><span className="label-text text-xs font-medium">Nom *</span></div>
@@ -753,6 +758,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                       placeholder="0 = gratuit, sinon montant"
                       className="input input-bordered input-sm"
                       value={ticket.price}
+                      disabled={protectedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'price', Number(e.target.value))}
                       required
                     />
@@ -767,6 +773,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                       placeholder="100"
                       className="input input-bordered input-sm"
                       value={ticket.stock_total}
+                      disabled={protectedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'stock_total', Number(e.target.value))}
                       required
                     />
@@ -837,7 +844,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       ) : (
         <section id="studio-publication" className="card bg-base-200 border border-base-300"><div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Enregistrement et publication</h2>
-          <label className="form-control"><span className="label-text font-medium">Statut</span><select name="status" className="select select-bordered w-full" value={form.status} onChange={handleFieldChange}><option value="published">Publié (visible sur l’app)</option><option value="draft">Brouillon (non visible)</option><option value="cancelled">Annulé</option></select></label>
+          <label className="form-control"><span className="label-text font-medium">Statut</span><select name="status" className="select select-bordered w-full" value={form.status} onChange={handleFieldChange}><option value="published">Publié (visible sur l’app)</option><option value="draft">Brouillon (non visible)</option><option value="cancelled">Annulé</option>{form.status==='past'&&<option value="past">Terminé</option>}</select></label>
           {pendingGallery || pendingPlanning || pendingSchedule ? <p role="alert" className="text-sm text-error">Retire les éléments d’aperçu local non enregistrables avant de sauvegarder.</p>:null}
           <div className="flex flex-wrap justify-end gap-3">
           <button type="button" onClick={() => {if(!editDirty || window.confirm('Quitter sans enregistrer les modifications ?')) router.back()}} className="btn btn-ghost">Annuler</button>

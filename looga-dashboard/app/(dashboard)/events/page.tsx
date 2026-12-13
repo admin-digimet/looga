@@ -1,3 +1,4 @@
+import { formatEventHours } from '../../../../packages/event-time'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -18,7 +19,7 @@ function Card({event,featured,now}:{event:Event;featured:boolean;now:number}){
  return <article className={'real-event-card'+(featured?' real-featured':'')}>
   <div className="real-event-head">
    {event.image_url? /* eslint-disable-next-line @next/next/no-img-element */ <img src={event.image_url} alt="" className="real-poster"/>:<div className="real-poster real-placeholder" aria-hidden="true">◇</div>}
-   <div className="real-identity"><div className="real-state"><span>{label}</span>{days!==null&&<span className="real-days">J−{days}</span>}</div><h3>{event.title}</h3><p>{start===null?event.event_date+' · '+event.event_time:new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Abidjan'}).format(start)}</p><p>{event.location_name}</p></div>
+   <div className="real-identity"><div className="real-state"><span>{label}</span>{days!==null&&<span className="real-days">J−{days}</span>}</div><h3>{event.title}</h3><p>{start===null?event.event_date:new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeZone:event.timezone??'Africa/Abidjan'}).format(start)}{formatEventHours(event)?' · '+formatEventHours(event):''}</p><p>{event.location_name}</p></div>
   </div>
   <div className="real-card-body">
    <div className="real-metrics">{m?<div><span>Places déduites du stock</span><strong>{number(m.allocated)} <small>/ {number(m.capacity)}</small></strong></div>:<div><span>Stock</span><strong>Non disponible</strong></div>}<div><span>Prix minimum</span><strong>{event.min_price>0?money(event.min_price):'Gratuit'}</strong></div></div>

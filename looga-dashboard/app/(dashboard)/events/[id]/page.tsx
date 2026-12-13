@@ -1,4 +1,4 @@
-import { formatEventStart, formatEventEnd, getEventLifecycle } from '../../../../../packages/event-time'
+import { formatEventStart, formatEventEnd, formatEventHours, getEventLifecycle } from '../../../../../packages/event-time'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
@@ -57,7 +57,7 @@ export default async function EventDetailPage({params}:Params){
  const participantPanel=<section className="lc-card lc-stack"><h3>Réservations confirmées</h3><p>{reservations===null?'':(participants.count===null?'':number(participants.count)+' réservation(s) confirmée(s) · ')+ '100 premières réservations au maximum. Les acheteurs ne représentent pas nécessairement les participants individuels.'}</p>{reservations===null?<Unavailable/>:reservations.length===0?<Empty>Aucune réservation confirmée.</Empty>:<div className="lc-table-wrap"><table><thead><tr><th>Référence</th><th>Acheteur</th><th>Catégorie</th><th>Places</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{reservations.map(t=><tr key={t.id}><td>{t.ticket_number??'—'}</td><td>{relation(t.profiles)?.name??'—'}</td><td>{categories.find(c=>c.id===t.ticket_type_id)?.name??'—'}</td><td>{number(t.quantity)}</td><td>{money(t.total_price)}</td><td>{t.status==='used'?'Utilisé':'Valide'}</td></tr>)}</tbody></table></div>}</section>
  const entries=<section className="lc-card lc-stack"><h3>Journal des contrôles</h3><p>{number(totalScans)} scan(s) enregistré(s) · 20 derniers affichés. Le taux d’admission n’est pas calculé à partir du nombre de scans.</p><ScanRows scans={scans}/></section>
  return <><TopNav title={ev.title} subtitle="Command Center" backHref="/events"/><section className="live-command" aria-label="Command Center">
- <header className="lc-hero"><div><Link className="lc-back" href="/events">← Mes événements</Link><div className="lc-tags"><EventStatusBadge status={ev.status}/><span>{ev.category}</span></div><h2>{ev.title}</h2><p>{formatEventStart(ev)||'Début à définir'} · {ev.location_name||'Lieu à définir'}</p>{readOnly&&<p>Consultation seule</p>}</div>{!readOnly&&<Link className="lc-primary" href={`/events/${id}/edit`}>Modifier l’événement</Link>}</header>
+ <header className="lc-hero"><div><Link className="lc-back" href="/events">← Mes événements</Link><div className="lc-tags"><EventStatusBadge status={ev.status}/><span>{ev.category}</span></div><h2>{ev.title}</h2><p>{ev.event_date||'Date à définir'}{formatEventHours(ev)?' · '+formatEventHours(ev):''} · {ev.location_name||'Lieu à définir'}</p>{readOnly&&<p>Consultation seule</p>}</div>{!readOnly&&<Link className="lc-primary" href={`/events/${id}/edit`}>Modifier l’événement</Link>}</header>
  <LiveCommandTabs overview={overview} information={information} ticketing={ticketing} participants={participantPanel} entries={entries} team={<div className="lc-assignment"><AssignmentsSection eventId={id} readOnly={readOnly}/></div>}/>
  </section></>
 }

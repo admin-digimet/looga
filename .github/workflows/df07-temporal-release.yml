@@ -46,7 +46,7 @@ jobs:
             TZ="$zone" EVENT_TIME_BUILD="$RUNNER_TEMP/df07-build/index.js" node --test packages/event-time/event-time.test.cjs
           done
           cd looga-dashboard
-          NODE_PATH="$RUNNER_TEMP/df07-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs
+          NODE_PATH="$RUNNER_TEMP/df07-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs tests/cv01-cv08.cjs
 
   apps:
     runs-on: ubuntu-latest

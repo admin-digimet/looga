@@ -6,7 +6,7 @@ import { Trash2, Ban, RefreshCw, Search } from 'lucide-react'
 import { deleteAdminEvent, updateAdminEventStatus, getAdminEvents, getAllAdminEvents } from '@/lib/api/admin'
 import Pagination from '@/components/Pagination'
 import { ExportCsvButton } from '@/components/ExportCsvButton'
-import { formatEventStart,formatEventEnd,getEventLifecycle } from '../../../../packages/event-time'
+import { formatEventStart,formatEventEnd,formatEventHours,getEventLifecycle } from '../../../../packages/event-time'
 import { csvDate, type CsvColumn } from '@/lib/csv'
 import type { AdminEventListItem } from '@/types'
 
@@ -219,7 +219,7 @@ export function EventsTable({ events: initialEvents }: { events?: AdminEventList
                       <p className="text-xs text-base-content/40">{event.location_name}</p>
                     </td>
                     <td className="text-base-content/70">{event.organizer_name ?? '—'}</td>
-                    <td className="whitespace-nowrap"><div>{formatEventStart(event) ?? 'Début à définir'}</div><div className="text-xs opacity-70">Fin : {formatEventEnd(event) ?? 'À définir'}</div><div className="text-xs opacity-70">{{draft:'Brouillon',cancelled:'Annulé',upcoming:'À venir',live:'En cours',past:'Terminé',unknown:'Horaires à confirmer'}[getEventLifecycle(event,new Date().toISOString())]}</div></td>
+                    <td className="whitespace-nowrap"><div>{formatEventStart(event) ?? 'Début à définir'}</div><div className="text-xs opacity-70">Fin : {formatEventEnd(event) ?? 'À définir'}</div>{formatEventHours(event)&&<div className="text-xs font-medium">{formatEventHours(event)}</div>}<div className="text-xs opacity-70">{{draft:'Brouillon',cancelled:'Annulé',upcoming:'À venir',live:'En cours',past:'Terminé',unknown:'Horaires à confirmer'}[getEventLifecycle(event,new Date().toISOString())]}</div></td>
                     <td>{CATEGORY_LABELS[event.category] ?? event.category}</td>
                     <td>
                       <span className={`badge badge-sm ${statusInfo.className}`}>
