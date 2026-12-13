@@ -10,7 +10,7 @@ import { useSavedStore } from '@/lib/store/savedStore';
 import type { Event } from '@/types/event';
 
 export default function FavoritesScreen() {
-  const { savedEvents, savedIds, ready, pending, status, detailsFailed, sync } = useSavedStore();
+  const { savedEvents, savedIds, ready, pending, status, detailsFailed, sync, recoveryCount, recoverLocal, dismissRecovery } = useSavedStore();
 
   const renderItem = useCallback(({ item }: { item: Event }) => (
     <View style={styles.cardWrapper}>
@@ -27,6 +27,7 @@ export default function FavoritesScreen() {
         )}
       </View>
 
+      {ready && recoveryCount > 0 && <View style={{padding:16,gap:8}}><Text style={styles.emptyText}>Retrouve tes favoris</Text><Text style={styles.emptyHint}>{recoveryCount} événement(s) enregistré(s) sur cet appareil peuvent être récupérés dans ton espace actuel.</Text><TouchableOpacity accessibilityRole="button" onPress={()=>recoverLocal()}><Text style={[styles.emptyText,{color:'#ff791f'}]}>Récupérer mes favoris</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" onPress={dismissRecovery}><Text style={styles.emptyHint}>Non, merci</Text></TouchableOpacity></View>}
       {pending > 0 && <Text style={styles.count}>{pending} modification(s) en attente de synchronisation.</Text>}
       {(status === 'error' || detailsFailed) && <TouchableOpacity accessibilityRole="button" onPress={()=>void sync()}><Text style={styles.count}>Synchronisation ou chargement indisponible. Réessayer</Text></TouchableOpacity>}
       {!ready ? <ActivityIndicator accessibilityLabel="Chargement des favoris"/> : <FlashList
