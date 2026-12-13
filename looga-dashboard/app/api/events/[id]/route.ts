@@ -1,3 +1,4 @@
+import { coordinateWrite } from '../../../../../packages/event-ui/coordinates'
 import { normalizeCity, splitExistingLocation } from '@/lib/events/cities'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
@@ -50,6 +51,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     .select('event_date,event_time,start_at,end_at,timezone,updated_at')
     .eq('id', id).single()
   if (currentError || !current) return NextResponse.json({ error: 'Impossible de charger les dates de l’événement.' }, { status: 409 })
+  if ('latitude' in eventFields || 'longitude' in eventFields) {
+    const coordinates = coordinateWrite(eventFields.latitude, eventFields.longitude)
+    if (!coordinates.ok) return NextResponse.json({ error: 'Coordonnées GPS invalides.' }, { status: 422 })
+    Object.assign(eventFields, coordinates.fields)
+  }
   const temporal = normalizeEventWrite(eventFields, current)
   if (!temporal.ok) return NextResponse.json({ error: temporal.error }, { status: 422 })
 
