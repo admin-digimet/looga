@@ -36,6 +36,7 @@ export interface Attendee {
 }
 
 export interface ScanEvent {
+  time?: string;
   startAt?: string | null;
   endAt?: string | null;
   timezone?: string | null;

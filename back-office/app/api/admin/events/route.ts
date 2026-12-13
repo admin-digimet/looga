@@ -11,6 +11,9 @@ interface EventRow {
   category: string
   event_date: string
   event_time: string
+  start_at: string | null
+  end_at: string | null
+  timezone: string
   location_name: string
   location_address: string | null
   image_url: string | null
@@ -35,7 +38,7 @@ export async function GET(req: Request) {
     let query = admin
       .from('events')
       .select(
-        'id, organizer_id, title, description, category, event_date, event_time, location_name, location_address, image_url, status, is_sold_out, min_price, views_count, created_at, updated_at, organizers!organizer_id(name)',
+        'id, organizer_id, title, description, category, event_date, event_time, start_at, end_at, timezone, location_name, location_address, image_url, status, is_sold_out, min_price, views_count, created_at, updated_at, organizers!organizer_id(name)',
         { count: 'exact' },
       )
       .order('created_at', { ascending: false })
@@ -75,6 +78,9 @@ export async function GET(req: Request) {
       category: e.category,
       event_date: e.event_date,
       event_time: e.event_time,
+      start_at: e.start_at,
+      end_at: e.end_at,
+      timezone: e.timezone,
       location_name: e.location_name,
       location_address: e.location_address,
       image_url: e.image_url,

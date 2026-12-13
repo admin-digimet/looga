@@ -4,6 +4,7 @@ import { Check, ChevronRight, MapPin, Calendar, Users } from 'lucide-react-nativ
 
 import { Colors } from '@/constants/colors';
 import { Fonts, FontSize } from '@/constants/typography';
+import { getEventLifecycle,formatEventRange } from '../../../packages/event-time';
 import type { ScanEvent } from '@/types/scan';
 
 interface EventSelectCardProps {
@@ -12,33 +13,12 @@ interface EventSelectCardProps {
   isActive?: boolean;
 }
 
-function formatDate(iso: string) {
-  const d = new Date(iso);
-  return d.toLocaleDateString('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-}
-
-function getEventStatus(dateStr: string): 'live' | 'upcoming' | 'past' {
-  const eventDate = new Date(dateStr);
-  const now = new Date();
-  const diffHours = (eventDate.getTime() - now.getTime()) / (1000 * 60 * 60);
-
-  // Si l'événement est dans les 12h passées ou les 4h à venir → Live
-  if (diffHours > -12 && diffHours < 4) return 'live';
-  // Si dans le futur → Bientôt
-  if (diffHours >= 4) return 'upcoming';
-  // Sinon → passé
-  return 'past';
-}
-
 export function EventSelectCard({ event, onPress, isActive }: EventSelectCardProps) {
   const progress = event.ticketsSold > 0
     ? Math.round((event.checkedIn / event.ticketsSold) * 100)
     : 0;
-  const eventStatus = getEventStatus(event.date);
+  const temporal={event_date:event.date,event_time:event.time,start_at:event.startAt,end_at:event.endAt,timezone:event.timezone,status:'published'};
+  const eventStatus=getEventLifecycle(temporal,new Date().toISOString());
 
   return (
     <TouchableOpacity
@@ -80,7 +60,7 @@ export function EventSelectCard({ event, onPress, isActive }: EventSelectCardPro
 
         <View style={styles.metaRow}>
           <Calendar size={12} color={Colors.textMuted} />
-          <Text style={styles.metaText}>{formatDate(event.date)}</Text>
+          <Text style={styles.metaText}>{formatEventRange(temporal) ?? event.date ?? 'Date à confirmer'}</Text>
         </View>
 
         <View style={styles.metaRow}>
