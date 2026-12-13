@@ -13,6 +13,7 @@ import EventStudioWorkspace from './EventStudioWorkspace'
 import EventLineupPlanner from './EventLineupPlanner'
 import EventRevenueSimulator from './EventRevenueSimulator'
 import { validateEventDateTime, validateTicketTypes } from '@/lib/api/validateEvent'
+import { DEFAULT_TIMEZONE, getLegacyEventFields, toEventTimestamp, validateEventDuration } from '../../../packages/event-time'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
 
 const CATEGORIES: { value: EventCategory; label: string }[] = [
@@ -90,12 +91,16 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const cropVersion = useRef(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const eventZone = event?.timezone ?? DEFAULT_TIMEZONE
+  const existingEnd = event?.end_at ? getLegacyEventFields(event.end_at, eventZone) : null
   const [form, setForm] = useState({
     title: event?.title ?? '',
     description: event?.description ?? '',
     category: (event?.category ?? 'concerts') as EventCategory,
     event_date: event?.event_date ?? '',
-    event_time: event?.event_time ?? '',
+    event_time: event?.event_time?.slice(0,5) ?? '',
+    end_date: existingEnd?.event_date ?? '',
+    end_time: existingEnd?.event_time.slice(0,5) ?? '',
     location_name: event?.location_name ?? '',
     location_address: event?.location_address ?? '',
     location_url: event?.location_url ?? '',
@@ -134,7 +139,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
         const f = data?.form
         const fields = ['title','description','category','event_date','event_time','location_name','location_address','location_url','image_url','status']
         if (!f || !fields.every(k => typeof f[k] === 'string') || !CATEGORIES.some(c=>c.value===f.category) || !Array.isArray(data.tickets) || !data.tickets.every((t: CreateTicketTypePayload) => t && typeof t.name==='string' && typeof t.price==='number' && typeof t.stock_total==='number' && (t.description===undefined || typeof t.description==='string') && (t.advantages===undefined || typeof t.advantages==='string')) || typeof data.city!=='string' || typeof data.country!=='string') throw new Error('Brouillon invalide')
-        setRecovery(data as LocalDraft)
+        setRecovery({...data, form:{...f, end_date:typeof f.end_date==='string'?f.end_date:'', end_time:typeof f.end_time==='string'?f.end_time:''}} as LocalDraft)
         setLocalStatus('Brouillon local disponible.')
         return
       }
@@ -244,10 +249,14 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
 
   function handleFieldChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target
-    if (name === 'event_date' || name === 'event_time') setDateError(null)
+    if (['event_date','event_time','end_date','end_time'].includes(name)) setDateError(null)
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
+  const startAt = toEventTimestamp(form.event_date, form.event_time, eventZone)
+  const endAt = form.end_date && form.end_time ? toEventTimestamp(form.end_date, form.end_time, eventZone) : null
+  const hasEndInput = Boolean(form.end_date || form.end_time)
+  const temporalError = !startAt ? 'Renseigne une date de début valide.' : hasEndInput && !endAt ? 'Renseigne une date et une heure de fin valides.' : !validateEventDuration(startAt,endAt) ? 'La fin doit être postérieure au début.' : null
   const fullAddress = [form.location_address.trim(), city.trim(), country.trim()].filter(Boolean).join(', ')
   const mapQuery = [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
   const googleLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)
@@ -298,7 +307,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const publicationChecks = [
     { label: 'Informations générales', id: 'studio-info', ready: Boolean(form.title.trim() && form.title.length <= 100 && form.description.trim() && form.category) },
     { label: 'Image principale', id: 'studio-media', ready: Boolean(imageFile || form.image_url.trim()) },
-    { label: 'Dates et horaires', id: 'studio-dates', ready: !validateEventDateTime(form.event_date, form.event_time) },
+    { label: 'Dates et horaires', id: 'studio-dates', ready: !temporalError && !!endAt },
     { label: 'Localisation', id: 'studio-location', ready: locationReady && validLocationLink(form.location_url) },
     { label: 'Billetterie', id: 'studio-tickets', ready: !validateTicketTypes(ticketTypes, true) },
   ]
@@ -358,13 +367,11 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
 
     if (cropping || loading || uploading) return
 
-    if (mode === 'create') {
-      const invalidDate = validateEventDateTime(form.event_date, form.event_time)
-      if (invalidDate) {
-        setDateError(invalidDate)
-        document.getElementById('studio-dates')?.scrollIntoView({ block: 'start' })
-        return
-      }
+    const invalidDate = temporalError || (requestedStatus === 'published' && !endAt ? 'Renseigne la date et l’heure de fin avant de publier.' : null)
+    if (invalidDate) {
+      setDateError(invalidDate)
+      document.getElementById('studio-dates')?.scrollIntoView({ block: 'start' })
+      return
     }
 
     if (mode === 'create' && !locationReady) {
@@ -441,7 +448,8 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       }
     }
 
-    const submitForm = { ...form, status: requestedStatus, image_url: finalImageUrl, ...(mode === 'create' ? { location_name: form.location_name.trim(), location_address: fullAddress, location_url: form.location_url.trim() || googleLink } : {}) }
+    const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
+    const submitForm = { ...legacyForm, start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, ...(mode === 'create' ? { location_name: form.location_name.trim(), location_address: fullAddress, location_url: form.location_url.trim() || googleLink } : {}) }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
@@ -614,14 +622,17 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <div className="label"><span className="label-text font-medium">Heure de début *</span></div>
               <input name="event_time" type="time" className="input input-bordered w-full" value={form.event_time} onChange={handleFieldChange} required aria-invalid={!!dateError} aria-describedby={dateError ? 'studio-date-error' : undefined} />
             </label>
+            <label className="form-control"><div className="label"><span className="label-text font-medium">Date de fin</span></div><input name="end_date" type="date" className="input input-bordered w-full" value={form.end_date} onChange={handleFieldChange} aria-invalid={!!dateError}/></label>
+            <label className="form-control"><div className="label"><span className="label-text font-medium">Heure de fin</span></div><input name="end_time" type="time" className="input input-bordered w-full" value={form.end_time} onChange={handleFieldChange} aria-invalid={!!dateError}/></label>
           </div>
+          <p className="text-xs">La fin est obligatoire pour publier. Elle peut être située un autre jour.</p>
           {dateError && <p id="studio-date-error" role="alert" className="text-sm text-error">{dateError}</p>}
           <div className="rounded-lg bg-[#F4F3EF] p-3">
-            <p className="font-medium">Fuseau horaire : Abidjan (GMT / UTC+00:00)</p>
-            <p className="text-xs text-[#57534E] mt-1">Les horaires saisis sont les heures locales d’Abidjan.</p>
+            <p className="font-medium">Fuseau horaire : {eventZone}</p>
+            <p className="text-xs text-[#57534E] mt-1">Les horaires saisis sont interprétés dans le fuseau de l’événement.</p>
             {form.event_date && form.event_time && !validateEventDateTime(form.event_date, form.event_time) && (
               <p className="mt-2 text-sm font-semibold">
-                Début : {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone: 'Africa/Abidjan' }).format(new Date(form.event_date + 'T00:00:00Z'))} à {form.event_time.slice(0, 5).replace(':', 'h')}
+                Début : {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(form.event_date + 'T00:00:00Z'))} à {form.event_time.slice(0, 5).replace(':', 'h')}
               </p>
             )}
           </div>
@@ -734,7 +745,10 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               />
             </label>
 
-            <label className="form-control">
+            <label className="form-control"><div className="label"><span className="label-text font-medium">Date de fin</span></div><input name="end_date" type="date" className="input input-bordered w-full" value={form.end_date} onChange={handleFieldChange} aria-invalid={!!dateError}/></label>
+            <label className="form-control"><div className="label"><span className="label-text font-medium">Heure de fin</span></div><input name="end_time" type="time" className="input input-bordered w-full" value={form.end_time} onChange={handleFieldChange} aria-invalid={!!dateError}/></label>
+{dateError && <p role="alert" className="text-sm text-error">{dateError}</p>}
+<label className="form-control">
               <div className="label"><span className="label-text font-medium">Lieu *</span></div>
               <input
                 name="location_name"
