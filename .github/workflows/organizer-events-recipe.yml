@@ -108,9 +108,11 @@ jobs:
           looga-dashboard/app/api/events/[id]/route.ts
           looga-dashboard/app/api/events/route.ts
           looga-dashboard/components/events/EventForm.tsx
+          looga-dashboard/components/events/LocationPicker.tsx
           looga-dashboard/components/events/EventLivePreview.tsx
           looga-dashboard/components/events/EventStudioWorkspace.tsx
           looga-dashboard/lib/api/eventTemporalWrite.ts
+          looga-dashboard/lib/api/location.ts
           looga-dashboard/lib/events/cities.ts
           looga-dashboard/lib/events/real-list.ts
           looga-dashboard/tests/cv01-cv08.cjs
@@ -119,6 +121,8 @@ jobs:
           looga-dashboard/tests/event-temporal-write.cjs
           looga-dashboard/tests/events-real-list.cjs
           looga-dashboard/tests/wallet-isolation.cjs
+          looga-dashboard/tests/loc10.cjs
+          looga-dashboard/tests/loc10-rollback.sql
           looga-dashboard/types/index.ts
           looga-scan/app/(main)/scan.tsx
           looga-scan/components/events/EventSelectCard.tsx
