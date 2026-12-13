@@ -7,12 +7,21 @@ import {useRecommendationPreferences} from '@/hooks/useRecommendationPreferences
 import {publicRecommendations} from '../../../packages/event-ui/public-recommendations';
 
 import {diversifyRecommendations} from '../../../packages/event-ui/recommendation-diversity';
+import {useSavedStore} from '@/lib/store/savedStore';
+import {useAuthStore} from '@/lib/store/authStore';
+import {favoriteAffinity} from '../../../packages/event-ui/favorite-affinity';
+import {preferenceKey} from '../../../packages/event-ui/visitor-preferences';
 export function Recommendations(){
- const {preferences,ready}=useRecommendationPreferences();
- const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0);
+ const {preferences,ready,accountKey}=useRecommendationPreferences();
+ const accountId=useAuthStore(s=>!s.isLoading&&s.isAuthenticated?s.user?.id??null:null);
+ const favoriteIds=useSavedStore(s=>s.saved);
+ const favoriteKey=useSavedStore(s=>s.scopeKey);
+ const favoriteReady=useSavedStore(s=>s.ready);
  const query=useQuery({queryKey:['public-recommendation-candidates'],queryFn:({signal})=>getRecommendationCandidates(signal),staleTime:30000,refetchOnMount:'always'});
+ const favoriteCategories=favoriteAffinity({accountId,preferenceKey:accountKey,expectedPreferenceKey:accountId?preferenceKey(accountId):null,scopeKey:favoriteKey,ready:ready&&favoriteReady,consent:preferences.enabled&&preferences.useFavorites,ids:favoriteIds,events:query.data??[]});
+ const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0||favoriteCategories.length>0);
  const asOf=new Date().toISOString();
- const profile={enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]};
+ const profile={enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[],favoriteCategories};
  const events=diversifyRecommendations(publicRecommendations(query.data??[],asOf,profile),profile,asOf).map(x=>x.event);
  if(!events.length&&!query.isPending&&!query.isError)return null;
  return <section aria-labelledby="home-recommendations-title" className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
