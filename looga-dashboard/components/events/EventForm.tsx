@@ -1,4 +1,5 @@
 'use client'
+import LocationPicker from './LocationPicker'
 import { coordinateWrite } from '../../../packages/event-ui/coordinates'
 import EventGalleryEditor from './EventGalleryEditor'
 import type { GalleryPhoto } from '@looga/event-ui'
@@ -235,7 +236,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   function handleFieldChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target
     if (['event_date','event_time','end_date','end_time'].includes(name)) setDateError(null)
-    if (name === 'location_address') setLocationChanged(true)
+    if (name === 'location_address' || name === 'location_name') { setLocationChanged(true); setLatitude(''); setLongitude(''); setForm(prev=>({...prev,location_url:''})); }
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
@@ -244,7 +245,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const hasEndInput = Boolean(form.end_date || form.end_time)
   const temporalError = !startAt ? 'Renseigne une date de début valide.' : hasEndInput && !endAt ? 'Renseigne une date et une heure de fin valides.' : !validateEventDuration(startAt,endAt) ? 'La fin doit être postérieure au début.' : null
   const fullAddress = mode === 'edit' && !locationChanged ? (event?.location_address ?? '') : [form.location_address.trim(), city.trim(), country.trim()].filter(Boolean).join(', ')
-  const mapQuery = [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
+  const mapQuery = latitude && longitude ? `${latitude},${longitude}` : [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
   const googleLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)
   const wazeLink = 'https://www.waze.com/ul?q=' + encodeURIComponent(mapQuery) + '&navigate=yes'
   const locationReady = Boolean(form.location_name.trim() && (CITIES.includes(city) || (mode === 'edit' && !locationChanged)))
@@ -437,7 +438,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     }
 
     const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
-    const submitForm = { ...legacyForm, ...(coordinateResult.ok && (mode === 'create' || coordinatesChanged) ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && form.location_url === (event?.location_url ?? '') ? form.location_url : form.location_url.trim() || googleLink }
+    const submitForm = { ...legacyForm, ...(coordinateResult.ok && (mode === 'create' || coordinatesChanged) ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && !coordinatesChanged && form.location_url === (event?.location_url ?? '') ? form.location_url || googleLink : googleLink }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
     const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
@@ -637,7 +638,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             <label className="form-control">
               <div className="label"><span className="label-text font-medium">Ville *</span></div>
               <span style={{position:'relative',display:'block',width:'100%'}}>
-                <select aria-label="Ville" className="select select-bordered w-full" style={{appearance:'none',backgroundImage:'none',paddingRight:38,cursor:'pointer'}} value={city} onChange={e=>{setCity(e.target.value);setLocationChanged(true);setLocationError(null)}} required={mode === 'create' || locationChanged}>
+                <select aria-label="Ville" className="select select-bordered w-full" style={{appearance:'none',backgroundImage:'none',paddingRight:38,cursor:'pointer'}} value={city} onChange={e=>{setCity(e.target.value);setLocationChanged(true);setLocationError(null);setLatitude('');setLongitude('');setForm(prev=>({...prev,location_url:''}))}} required={mode === 'create' || locationChanged}>
                   <option value="">{mode === 'edit' && !initialLocation.city ? 'Adresse existante — choisir une ville pour modifier' : 'Choisir une ville'}</option>
                   {CITIES.map(c=><option key={c} value={c}>{c}</option>)}
                 </select>
@@ -652,19 +653,10 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </label>
             <label className="form-control md:col-span-2">
               <div className="label"><span className="label-text font-medium">Adresse et indications complémentaires</span></div>
-              <input name="location_address" type="text" placeholder="Quartier, rue, repère, entrée..." className="input input-bordered w-full" value={form.location_address} onChange={handleFieldChange} />
-            </label>
-            <label className="form-control md:col-span-2">
-              <div className="label"><span className="label-text font-medium">Lien de localisation personnalisé (facultatif)</span></div>
-              <input name="location_url" type="url" placeholder="https://maps.google.com/..." className="input input-bordered w-full" value={form.location_url} onChange={e => { handleFieldChange(e); setLocationError(null) }} />
-              <p className="text-xs text-[#78716C] mt-1">Si ce champ reste vide, Looga enregistrera automatiquement le lien Google Maps de recherche du lieu.</p>
+              <textarea name="location_address" maxLength={500} rows={3} placeholder="Quartier, rue, repère, entrée..." className="textarea textarea-bordered w-full" value={form.location_address} onChange={handleFieldChange} />
             </label>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="form-control"><span className="label-text">Latitude (facultatif)</span><input aria-label="Latitude" className="input input-bordered w-full" inputMode="decimal" value={latitude} onChange={e=>{setLatitude(e.target.value);setLocationError(null)}} placeholder="5.345317" /></label>
-            <label className="form-control"><span className="label-text">Longitude (facultatif)</span><input aria-label="Longitude" className="input input-bordered w-full" inputMode="decimal" value={longitude} onChange={e=>{setLongitude(e.target.value);setLocationError(null)}} placeholder="-4.024429" /></label>
-          </div>
-          <p className="text-sm opacity-70">Copie les coordonnées exactes du lieu depuis ton application de cartographie. Utilise un point décimal.</p>
+          <LocationPicker city={city} latitude={latitude} longitude={longitude} onConfirm={(lat,lng)=>{setLatitude(String(lat));setLongitude(String(lng));setLocationError(null)}} onClear={()=>{setLatitude('');setLongitude('');setForm(prev=>({...prev,location_url:''}))}} />
           {locationError && <p role="alert" className="text-sm text-error">{locationError}</p>}
           <div className="rounded-lg bg-[#F4F3EF] p-3">
             <p className="font-medium">Vérification du lieu</p>
@@ -674,7 +666,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                 <a href={googleLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Ouvrir Google Maps</a>
                 <a href={wazeLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Ouvrir Waze</a>
               </div>
-              <p className="text-xs text-[#57534E] mt-2">Liens de recherche générés à partir de la saisie, sans vérification automatique des coordonnées.</p>
+              <p className="text-xs text-[#57534E] mt-2">Itinéraire généré à partir de la position confirmée, ou de l’adresse si aucune position n’est confirmée.</p>
             </> : <p className="text-xs text-[#57534E] mt-1">Renseigne le lieu, la ville et le pays pour générer les liens.</p>}
           </div>
         </div>
