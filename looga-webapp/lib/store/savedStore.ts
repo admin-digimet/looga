@@ -1,28 +1,65 @@
 'use client';
-
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
+import {create} from 'zustand';
+import {useAuthStore} from './authStore';
+import {favoritesApi,favoritesRemoteEnabled} from '../api/favorites';
+import {createFavoriteSync,decodeFavorites,emptyFavorites,favoriteScopeKey,setFavorite,visibleFavoriteIds,type FavoriteScope,type FavoriteSnapshot} from '../../../packages/event-ui/favorites-sync';
 interface SavedState {
-  saved: string[];
-  toggle: (eventId: string) => void;
-  isSaved: (eventId: string) => boolean;
-  clear: () => void;
+ saved:string[];
+ ready:boolean;
+ scopeKey:string|null;
+ pending:number;
+ status:'local'|'syncing'|'synced'|'error';
+ toggle:(id:string)=>void;
+ isSaved:(id:string)=>boolean;
+ clear:()=>void;
+ sync:()=>Promise<void>;
 }
-
-export const useSavedStore = create<SavedState>()(
-  persist(
-    (set, get) => ({
-      saved: [],
-      toggle: (eventId) =>
-        set((state) => ({
-          saved: state.saved.includes(eventId)
-            ? state.saved.filter((id) => id !== eventId)
-            : [...state.saved, eventId],
-        })),
-      isSaved: (eventId) => get().saved.includes(eventId),
-      clear: () => set({ saved: [] }),
-    }),
-    { name: 'looga_saved_events' },
-  ),
-);
+function scope():FavoriteScope|null{
+ const a=useAuthStore.getState();
+ if(a.isLoading)return null;
+ if(a.isAuthenticated)return a.user?.id?{kind:'account',id:a.user.id}:null;
+ return {kind:'guest'};
+}
+function read(key:string):FavoriteSnapshot{
+ return decodeFavorites(localStorage.getItem(key));
+}
+function active(id:string){const s=scope();return s?.kind==='account'&&s.id===id;}
+function write(key:string,s:FavoriteSnapshot){localStorage.setItem(key,JSON.stringify(s));}
+function publish(key:string,s:FavoriteSnapshot){
+ if(useSavedStore.getState().scopeKey===key)useSavedStore.setState({saved:visibleFavoriteIds(s),pending:s.pending.length});
+}
+const coordinator=createFavoriteSync(favoritesApi,{
+ active,
+ current:id=>read(favoriteScopeKey({kind:'account',id})),
+ update(id,fn){if(!active(id))throw Error('Inactive account');const key=favoriteScopeKey({kind:'account',id});const s=fn(read(key));write(key,s);publish(key,s);}
+});
+export const useSavedStore=create<SavedState>((set,get)=>({
+ saved:[],ready:false,scopeKey:null,pending:0,status:'local',
+ toggle(id){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
+ try{const current=read(key),next=setFavorite(current,id,!visibleFavoriteIds(current).includes(id.toLowerCase()),s);write(key,next);publish(key,next);void get().sync();}catch{set({status:'error'});}
+ },
+ isSaved:id=>get().saved.includes(id),
+ clear(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
+ try{let next=read(key);for(const id of visibleFavoriteIds(next))next=setFavorite(next,id,false,s);write(key,next);publish(key,next);void get().sync();}catch{set({status:'error'});}
+ },
+ async sync(){const s=scope(),key=get().scopeKey;if(!favoritesRemoteEnabled||s?.kind!=='account'||!key||favoriteScopeKey(s)!==key)return;
+ set({status:'syncing'});
+ try{await coordinator.sync(s.id);if(active(s.id)&&get().scopeKey===key){set({status:'synced'});if(read(key).pending.length)void get().sync();}}catch{if(active(s.id)&&get().scopeKey===key)set({status:'error'});}
+ }
+}));
+function refreshScope(){
+ const s=scope();let key:string|null=null;
+ try{key=s?favoriteScopeKey(s):null;}catch{}
+ if(useSavedStore.getState().scopeKey===key&&useSavedStore.getState().ready)return;
+ coordinator.cancel();
+ useSavedStore.setState({saved:[],scopeKey:key,ready:false,pending:0,status:'local'});
+ if(!key)return;
+ try{const data=read(key);publish(key,data);useSavedStore.setState({ready:true});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'});}
+}
+if(typeof window!=='undefined'){
+ useAuthStore.subscribe(refreshScope);
+ window.addEventListener('online',()=>void useSavedStore.getState().sync());
+ window.addEventListener('focus',()=>void useSavedStore.getState().sync());
+ window.addEventListener('storage',event=>{const key=useSavedStore.getState().scopeKey;if(key&&(event.key===key||event.key===null)){try{publish(key,read(key));}catch{useSavedStore.setState({status:'error'});}}});
+ refreshScope();
+}
