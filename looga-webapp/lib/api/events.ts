@@ -121,6 +121,7 @@ export interface SearchEventsParams {
   page?: number;
   pageSize?: number;
   locatedOnly?: boolean;
+  signal?: AbortSignal;
 }
 
 // Les dates d'événement sont interprétées dans le fuseau d'Abidjan (UTC+0).
@@ -201,6 +202,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const url = `${SUPABASE_URL}/rest/v1/events?${search.toString()}`;
 
   const res = await fetch(url, {
+    signal: params.signal,
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
@@ -250,7 +252,7 @@ export async function getNearbyCandidates(params: SearchEventsParams, signal?: A
   let page: number | null = 1;
   while (page !== null) {
     if (signal?.aborted) throw new DOMException('Recherche annulée','AbortError');
-    const result = await searchEvents({...params,sort:'date_asc',locatedOnly:true,page,pageSize:100});
+    const result = await searchEvents({...params,sort:'date_asc',locatedOnly:true,page,pageSize:100,signal});
     for (const event of result.data) rows.set(event.id,event);
     page = result.nextPage;
   }
