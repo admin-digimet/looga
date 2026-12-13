@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
   if (!temporal.ok) return NextResponse.json({ error: temporal.error }, { status: 422 })
   const body: CreateEventPayload = { ...raw, ...temporal.fields }
 
-  const city = normalizeCity(body.city ?? splitExistingLocation(body.location_address ?? '').city)
+  const city = normalizeCity(body.city !== undefined ? body.city : splitExistingLocation(typeof body.location_address === 'string' ? body.location_address : '').city)
   const structuredCity = process.env.LOOGA_STRUCTURED_CITY === 'true'
   if ((body.city !== undefined || structuredCity) && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
   const validationError = validateEventCreate(body)
