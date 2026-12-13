@@ -1,15 +1,14 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from '@/lib/constants';
 import {useAuthStore} from '@/lib/store/authStore';
 import type {FavoriteSyncAdapter} from '../../../packages/event-ui/favorites-sync';
+import {createFavoriteSession} from '../../../packages/event-ui/favorite-session';
+const freshToken=createFavoriteSession(()=>{const a=useAuthStore.getState();return {accountId:!a.isLoading&&a.isAuthenticated?a.user?.id??null:null,token:a.token,refreshToken:a.refreshToken};},captured=>useAuthStore.getState().refreshFavoriteSession(captured));
 export const favoritesRemoteEnabled=process.env.NEXT_PUBLIC_LOOGA_FAVORITES_SYNC==='true';
 function active(id:string){const a=useAuthStore.getState();return !a.isLoading&&a.isAuthenticated&&a.user?.id===id;}
 async function headers(id:string,signal:AbortSignal):Promise<Record<string,string>>{
  if(!favoritesRemoteEnabled||!active(id)||signal.aborted)throw Error('Inactive favorite session');
- // Use captured token; do not refresh across a changing account.
- const token=useAuthStore.getState().token;
- if(!token)throw Error('Missing favorite session');
- const payload=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
- if(payload.sub!==id||payload.exp<=Date.now()/1000||!active(id)||signal.aborted)throw Error('Invalid favorite session');
+ const token=await freshToken(id,signal);
+ if(!active(id)||signal.aborted)throw Error('Inactive favorite session');
  return {apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'};
 }
 export const favoritesApi:FavoriteSyncAdapter={
