@@ -904,6 +904,11 @@ test('DF07 authorized cross-app delta and continued financial isolation',()=>{
   "packages/event-time/types.ts",
   "packages/event-time/validation.ts",
   "packages/event-ui/category-catalog.ts",
+  "packages/event-ui/city-catalog.ts",
+  "packages/event-ui/city-release/01-schema-candidate.sql",
+  "packages/event-ui/city-release/02-backfill-candidate.sql",
+  "packages/event-ui/city-release/03-verify-readonly.sql",
+  "packages/event-ui/city-release/README.md",
   "packages/event-ui/event-card.ts",
   "packages/event-ui/event-detail.ts",
   "packages/event-ui/event-schedule.ts"
