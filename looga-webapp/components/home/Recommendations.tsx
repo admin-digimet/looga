@@ -6,11 +6,14 @@ import {getRecommendationCandidates} from '@/lib/api/events';
 import {useRecommendationPreferences} from '@/hooks/useRecommendationPreferences';
 import {publicRecommendations} from '../../../packages/event-ui/public-recommendations';
 
+import {diversifyRecommendations} from '../../../packages/event-ui/recommendation-diversity';
 export function Recommendations(){
  const {preferences,ready}=useRecommendationPreferences();
  const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0);
  const query=useQuery({queryKey:['public-recommendation-candidates'],queryFn:({signal})=>getRecommendationCandidates(signal),staleTime:30000,refetchOnMount:'always'});
- const events=publicRecommendations(query.data??[],new Date().toISOString(),{enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]}).slice(0,10).map(x=>x.event);
+ const asOf=new Date().toISOString();
+ const profile={enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]};
+ const events=diversifyRecommendations(publicRecommendations(query.data??[],asOf,profile),profile,asOf).map(x=>x.event);
  if(!events.length&&!query.isPending&&!query.isError)return null;
  return <section aria-labelledby="home-recommendations-title" className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
  <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 id="home-recommendations-title" className="font-heading text-2xl md:text-3xl font-extrabold">{personalized?'Pour toi':'À découvrir'}</h2><p className="mt-2 text-sm text-white/70">{personalized?'Des sorties selon tes préférences.':'Des événements à découvrir en ce moment.'}</p></div>{ready&&<Link href="/parametres#recommendation-title" className="text-sm font-semibold text-[#FF791F] underline">Mes préférences</Link>}</div>
