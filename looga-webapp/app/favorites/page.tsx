@@ -14,17 +14,15 @@ import type { Event } from '@/types';
 export default function FavoritesPage() {
   const saved = useSavedStore((state) => state.saved);
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useSavedStore(s => s.ready);
+  const syncStatus = useSavedStore(s => s.status);
+  const pending = useSavedStore(s => s.pending);
+  const scopeKey = useSavedStore(s => s.scopeKey);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
 
-  useEffect(() => {
-    setHydrated(useSavedStore.persist.hasHydrated());
-    const unsubscribe = useSavedStore.persist.onFinishHydration(() => setHydrated(true));
-    return unsubscribe;
-  }, []);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -44,7 +42,7 @@ export default function FavoritesPage() {
       setLoading(false);
     });
     return () => { active = false; };
-  }, [hydrated, saved, retry]);
+  }, [hydrated, saved, retry, scopeKey]);
 
   const visibleEvents = events.filter((event) => saved.includes(event.id));
 
@@ -61,6 +59,8 @@ export default function FavoritesPage() {
           <p className="text-[#b6a8c2]">Retrouve les événements que tu as enregistrés.</p>
         </div>
 
+        {syncStatus === 'error' && <div role="alert" className="mb-4">Synchronisation indisponible. <button type="button" className="underline" onClick={()=>void useSavedStore.getState().sync()}>Réessayer</button></div>}
+        {pending > 0 && <p role="status" className="mb-4 text-sm text-white/70">{pending} modification(s) en attente de synchronisation.</p>}
         {(!hydrated || loading) ? (
           <div className="flex items-center gap-3 py-12 text-white/70" role="status"><Loader2 className="w-5 h-5 animate-spin" /> Chargement des favoris…</div>
         ) : (
