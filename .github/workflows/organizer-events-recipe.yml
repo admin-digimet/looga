@@ -81,6 +81,7 @@ jobs:
           cat > "$RUNNER_TEMP/df07-approved" <<'DF07_SCOPE'
           .github/workflows/df07-edge-smoke.yml
           .github/workflows/df07-migration-rehearsal.yml
+          .github/workflows/df07-temporal-release.yml
           .github/workflows/event-time-recipe.yml
           .github/workflows/organizer-dashboard-recipe.yml
           .github/workflows/organizer-events-recipe.yml
@@ -92,24 +93,32 @@ jobs:
           looga-client/src/app/event/[id].tsx
           looga-client/src/app/payment/[eventId].tsx
           looga-client/src/app/ticket/[id].tsx
+          looga-client/src/components/events/EventCard.tsx
+          looga-client/src/hooks/useEvents.ts
           looga-client/src/lib/api/events.ts
           looga-client/src/lib/api/payment.ts
           looga-client/src/types/event.ts
           looga-client/src/types/ticket.ts
+          looga-dashboard/app/(dashboard)/events/[id]/edit/page.tsx
           looga-dashboard/app/(dashboard)/events/[id]/page.tsx
           looga-dashboard/app/(dashboard)/events/page.tsx
           looga-dashboard/app/(dashboard)/page.tsx
           looga-dashboard/app/api/events/[id]/route.ts
           looga-dashboard/app/api/events/route.ts
           looga-dashboard/components/events/EventForm.tsx
+          looga-dashboard/components/events/EventLivePreview.tsx
+          looga-dashboard/components/events/EventStudioWorkspace.tsx
           looga-dashboard/lib/api/eventTemporalWrite.ts
+          looga-dashboard/lib/events/cities.ts
           looga-dashboard/lib/events/real-list.ts
+          looga-dashboard/tests/cv01-cv08.cjs
           looga-dashboard/tests/dashboard-organization.cjs
           looga-dashboard/tests/df07-payment-mock.cjs
           looga-dashboard/tests/event-temporal-write.cjs
           looga-dashboard/tests/events-real-list.cjs
           looga-dashboard/tests/wallet-isolation.cjs
           looga-dashboard/types/index.ts
+          looga-scan/app/(main)/scan.tsx
           looga-scan/components/events/EventSelectCard.tsx
           looga-scan/lib/api/events.ts
           looga-scan/lib/api/scan.ts
@@ -118,6 +127,7 @@ jobs:
           looga-webapp/app/events/[id]/page.tsx
           looga-webapp/app/tickets/[id]/page.tsx
           looga-webapp/app/tickets/page.tsx
+          looga-webapp/components/EventCard.tsx
           looga-webapp/components/TicketModal.tsx
           looga-webapp/components/tickets/TicketCard.tsx
           looga-webapp/lib/api/events.ts
@@ -153,6 +163,18 @@ jobs:
           packages/event-time/edge-preview/release/sandbox/README.md
           packages/event-time/edge-preview/release/sandbox/index.ts
           packages/event-time/edge-preview/release/sandbox/sandbox.test.cjs
+          packages/event-time/edge-preview/temporal-release/CV01-CV08.md
+          packages/event-time/edge-preview/temporal-release/CV09-CV10.md
+          packages/event-time/edge-preview/temporal-release/MERGE-DEVELOP.md
+          packages/event-time/edge-preview/temporal-release/README.md
+          packages/event-time/edge-preview/temporal-release/baseline.sql
+          packages/event-time/edge-preview/temporal-release/cv10-end-guard.sql
+          packages/event-time/edge-preview/temporal-release/cv10-phase1-reservation.sql
+          packages/event-time/edge-preview/temporal-release/cv10-phase2-admission.sql
+          packages/event-time/edge-preview/temporal-release/cv10-verify.sql
+          packages/event-time/edge-preview/temporal-release/events-candidate.json
+          packages/event-time/edge-preview/temporal-release/migration-temporal.sql
+          packages/event-time/edge-preview/temporal-release/verify.sql
           packages/event-time/event-time.test.cjs
           packages/event-time/formatters.ts
           packages/event-time/index.ts
@@ -163,6 +185,8 @@ jobs:
           packages/event-time/ticket.ts
           packages/event-time/types.ts
           packages/event-time/validation.ts
+          packages/event-ui/event-card.ts
+          packages/event-ui/event-detail.ts
           packages/event-ui/event-schedule.ts
           DF07_SCOPE
           LC_ALL=C sort "$RUNNER_TEMP/df07-approved" -o "$RUNNER_TEMP/df07-approved"
