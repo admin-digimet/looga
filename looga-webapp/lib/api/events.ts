@@ -78,7 +78,7 @@ export async function getSimilarEvents(params: {
 }): Promise<Event[]> {
   const { category, excludeId, limit = 4 } = params;
   const select =
-    'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
+    'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
 
   let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&id=neq.${excludeId}&select=${encodeURIComponent(select)}&order=event_date.asc&limit=${limit}&and=${encodeURIComponent('('+publicActiveFilter()+')')}`;
   if (category) url += `&category=eq.${category}`;
@@ -149,7 +149,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const cityTerms = selectedCities
     .map(safePattern)
     .filter(Boolean)
-    .map((city) => `location_name.ilike.*${city}*`);
+    .flatMap((city) => [`location_name.ilike.*${city}*`,`location_address.ilike.*${city}*`]);
   const keyword = q ? safePattern(q) : '';
   const keywordTerms = keyword ? [
     `title.ilike.*${keyword}*`,
