@@ -33,8 +33,24 @@ jobs:
           await check('GET','/tickets',401);
           await check('POST','/tickets/purchase',401);
           await check('GET','/scan/events',401);
+          await check('POST','/scan/sync',401);
+          for(const route of ['tickets','scans','attendees']) await check('GET','/scan/events/00000000-0000-4000-8000-000000000001/'+route,401);
           await check('POST','/scan/validate',401);
           await check('POST','/payment/init',401);
           await check('GET','/payment/status/df07-nonexistent',401);
           await check('POST','/payment/webhook',503);
           JS
+  scanner-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+        working-directory: looga-scan
+      - run: ./node_modules/.bin/tsc --noEmit --pretty false
+        working-directory: looga-scan
