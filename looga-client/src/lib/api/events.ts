@@ -50,6 +50,9 @@ function transformEvent(raw: any): Event {
     isSoldOut: raw.is_sold_out ?? raw.isSoldOut ?? false,
     minPrice: raw.min_price ?? raw.minPrice ?? 0,
     createdAt: raw.created_at ?? raw.createdAt ?? '',
+    viewsCount: typeof raw.views_count === 'number' && Number.isFinite(raw.views_count) && raw.views_count >= 0 ? raw.views_count : null,
+    publishedAt: raw.published_at ?? raw.publishedAt ?? undefined,
+    status: raw.status ?? undefined,
     locationUrl: raw.location_url ?? raw.locationUrl ?? '',
   };
 }
@@ -208,5 +211,18 @@ export async function getNearbyCandidates(params: SearchEventsParams, signal?: A
     page = result.nextPage;
   }
   if (signal?.aborted) throw new Error('Recherche annulée');
+  return [...rows.values()];
+}
+
+export async function getRecommendationCandidates(signal?: AbortSignal): Promise<Event[]> {
+  const rows=new Map<string,Event>();
+  let page:number|null=1;
+  while(page!==null){
+    if(signal?.aborted)throw new Error('Recherche annulée');
+    const result=await searchEvents({page,pageSize:100,signal});
+    for(const event of result.data)rows.set(event.id,event);
+    page=result.nextPage;
+  }
+  if(signal?.aborted)throw new Error('Recherche annulée');
   return [...rows.values()];
 }
