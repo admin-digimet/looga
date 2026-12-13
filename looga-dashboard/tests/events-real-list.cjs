@@ -1,8 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript')
-const m={exports:{}}
-new Function('module','exports',ts.transpileModule(fs.readFileSync('lib/events/real-list.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports)
-const {stockMetrics,eventStart,choosePriority}=m.exports
+const path=require('node:path'),cache=new Map()
+function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file).exports;const m={exports:{}};cache.set(file,m);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017}}).outputText;new Function('module','exports','require',code)(m,m.exports,p=>{const b=path.resolve(path.dirname(file),p);return load(fs.existsSync(b+'.ts')?b+'.ts':path.join(b,'index.ts'))});return m.exports}
+const {stockMetrics,eventStart,choosePriority,realLifecycle}=load(path.join(__dirname,'../lib/events/real-list.ts'))
 test('stock is not invented when missing or inconsistent',()=>{assert.equal(stockMetrics({}),null);assert.equal(stockMetrics({ticket_types:[{stock_total:10,stock_remaining:11}]}),null);assert.deepEqual(stockMetrics({ticket_types:[{stock_total:10,stock_remaining:3}]}),{capacity:10,remaining:3,allocated:7,fill:70})})
 test('priority only for published future events',()=>{const e={id:'a',status:'published',event_date:'2027-01-01',event_time:'19:00'};assert.equal(eventStart(e),Date.parse('2027-01-01T19:00:00Z'));assert.equal(choosePriority([e],Date.parse('2026-12-02')).id,'a');assert.equal(choosePriority([e],Date.parse('2027-01-02')),null);assert.equal(choosePriority([{...e,status:'draft'}],0),null)})
 
 test('reset retains canonical destination and distinct accessible outline style',()=>{const p=fs.readFileSync('app/(dashboard)/events/page.tsx','utf8'),css=fs.readFileSync('app/(dashboard)/events/events-list.css','utf8');assert.match(p,/<Link className="real-reset" href="\/events"><svg aria-hidden="true"/);assert.match(p,/<\/svg>Réinitialiser<\/Link>/);assert.match(css,/\.real-statuses \.real-reset\{[^}]*border:1px solid #FF5C1A[^}]*color:#C4420B/);assert.match(css,/\.real-reset:hover\{background:#FFF0E8\}/);assert.match(css,/\.real-reset:focus-visible\{outline:2px solid #C4420B/)});
+
+test('canonical start wins and overnight event remains live',()=>{const e={id:'a',status:'published',event_date:'2027-01-01',event_time:'19:00',start_at:'2027-01-01T22:00:00Z',end_at:'2027-01-02T05:00:00Z'};assert.equal(eventStart(e),Date.parse(e.start_at));assert.equal(realLifecycle(e,Date.parse('2027-01-02T01:00:00Z')),'live');assert.equal(realLifecycle(e,Date.parse(e.end_at)),'past')})

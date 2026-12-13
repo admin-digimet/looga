@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import EventDeleteButton from '@/components/events/EventDeleteButton'
 import type { Event } from '@/types'
-import { stockMetrics, eventStart, choosePriority } from '@/lib/events/real-list'
+import { stockMetrics, eventStart, choosePriority, realLifecycle } from '@/lib/events/real-list'
 import './events-list.css'
 
 const PAGE_SIZE=20
@@ -12,9 +12,9 @@ const number=(n:number)=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}
 const statuses=[['all','Tous'],['upcoming','À venir'],['draft','Brouillons'],['past','Passés'],['published','Publiés'],['cancelled','Annulés']] as const
 function Card({event,featured,now}:{event:Event;featured:boolean;now:number}){
  const m=stockMetrics(event),start=eventStart(event)
- const upcoming=event.status==='published'&&start!==null&&start>now
+ const temporal=realLifecycle(event,now),upcoming=temporal==='upcoming'
  const days=upcoming?Math.ceil((start!-now)/86400000):null
- const label=upcoming?'À venir':({published:'Publié',draft:'Brouillon',past:'Passé',cancelled:'Annulé'}[event.status]||'Statut à vérifier')
+ const label=upcoming?'À venir':temporal==='live'?'En cours':temporal==='past'?'Terminé':({published:'Publié',draft:'Brouillon',past:'Passé',cancelled:'Annulé'}[event.status]||'Statut à vérifier')
  return <article className={'real-event-card'+(featured?' real-featured':'')}>
   <div className="real-event-head">
    {event.image_url? /* eslint-disable-next-line @next/next/no-img-element */ <img src={event.image_url} alt="" className="real-poster"/>:<div className="real-poster real-placeholder" aria-hidden="true">◇</div>}
@@ -41,13 +41,14 @@ export default async function EventsPage({searchParams}:{searchParams:Promise<{s
  if(!user)redirect('/login')
  const {data:organizer,error:orgError}=await supabase.from('organizers').select('id').eq('user_id',user.id).single()
  const now=Date.now(),iso=new Date(now).toISOString(),today=iso.slice(0,10),time=iso.slice(11,19)
- const upcomingFilter='event_date.gt.'+today+',and(event_date.eq.'+today+',event_time.gt.'+time+')'
- const countFor=async(s:string)=>{let query=supabase.from('events').select('id',{count:'exact',head:true}).eq('organizer_id',organizer!.id);if(s==='upcoming')query=query.eq('status','published').or(upcomingFilter);else if(s!=='all')query=query.eq('status',s);return await query}
+ const upcomingFilter='start_at.gt.'+iso+',and(start_at.is.null,or(event_date.gt.'+today+',and(event_date.eq.'+today+',event_time.gt.'+time+')))'
+ const pastFilter='status.eq.past,and(status.eq.published,end_at.lte.'+iso+')'
+ const countFor=async(s:string)=>{let query=supabase.from('events').select('id',{count:'exact',head:true}).eq('organizer_id',organizer!.id);if(s==='upcoming')query=query.eq('status','published').or(upcomingFilter);else if(s==='past')query=query.or(pastFilter);else if(s!=='all')query=query.eq('status',s);return await query}
  const href=(s=status,p=1)=>{const v=new URLSearchParams();if(s!=='all')v.set('status',s);if(q)v.set('q',q);if(category)v.set('category',category);if(price!=='all')v.set('price',price);if(sort!=='recommended')v.set('sort',sort);if(p>1)v.set('page',String(p));return '/events'+(v.size?'?'+v.toString():'')}
  if(orgError||!organizer)return <div className="real-events"><h1>Mes événements</h1><p role="alert">Impossible de charger ton compte organisateur.</p></div>
  const counts=await Promise.all(['upcoming','draft','past'].map(countFor))
  let query=supabase.from('events').select('*, ticket_types(*)',{count:'exact'}).eq('organizer_id',organizer.id)
- if(status==='upcoming')query=query.eq('status','published').or(upcomingFilter);else if(status!=='all')query=query.eq('status',status)
+ if(status==='upcoming')query=query.eq('status','published').or(upcomingFilter);else if(status==='past')query=query.or(pastFilter);else if(status!=='all')query=query.eq('status',status)
  if(q)query=query.ilike('title','%'+q.replace(/[%_\\]/g,'')+'%')
  if(category)query=query.eq('category',category)
  if(price==='free')query=query.eq('min_price',0);else if(price==='paid')query=query.gt('min_price',0)

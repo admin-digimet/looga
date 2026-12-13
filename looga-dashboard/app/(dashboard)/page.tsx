@@ -9,7 +9,7 @@ import './dashboard-live.css'
 
 const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})
 const money=(n:number)=>fmt.format(n)+' FCFA'
-type Row={id:string;title:string;event_date:string;event_time:string;status:string;ticket_types:{stock_total:number;stock_remaining:number|null}[]|null}
+type Row={id:string;title:string;event_date:string;event_time:string;start_at:string|null;end_at:string|null;timezone:string;status:string;ticket_types:{stock_total:number;stock_remaining:number|null}[]|null}
 type Ticket={event_id:string;quantity:number;total_price:number}
 export default async function DashboardPage(){
  const supabase=await createClient()
@@ -19,7 +19,7 @@ export default async function DashboardPage(){
  const personalName=profileError?'':profile?.name?.trim()||''
  const avatarUrl=profileError?null:profile?.avatar_url??null
  if(orgError||!org)return <div className="pro-dashboard"><DashboardRetry message="Impossible de charger ton compte organisateur."/><Link prefetch={false} href="/settings">Paramètres de l’organisation</Link></div>
- const {data:eventsRaw,error:eventError}=await supabase.from('events').select('id,title,event_date,event_time,status,ticket_types(stock_total,stock_remaining)').eq('organizer_id',org.id).order('event_date',{ascending:true}).limit(1000)
+ const {data:eventsRaw,error:eventError}=await supabase.from('events').select('id,title,event_date,event_time,start_at,end_at,timezone,status,ticket_types(stock_total,stock_remaining)').eq('organizer_id',org.id).order('event_date',{ascending:true}).limit(1000)
  const events=(eventsRaw??[]) as Row[]
  const eventsUnavailable=!!eventError||!eventsRaw||events.length===1000
  if(eventsUnavailable)return <div className="pro-dashboard"><div className="dash-probe dash-stack"><DashboardLiveHeader name={personalName} avatarUrl={avatarUrl} organizationName={org.name||''} asOf={new Date().toISOString()} alerts={[]} coverageComplete={false}/><DashboardRefresh asOf={new Date().toISOString()} complete={false}/><DashboardLayout slots={{alertSummary:null,period:<LivePeriod/>,finance:<section className="dash-panel dash-stack" data-tone="dark"><h2>Performance financière</h2><strong className="dash-kpi-value">—</strong><DashboardRetry message="Données financières indisponibles : les événements n’ont pas pu être chargés."/></section>,balance:<section className="dash-panel dash-stack"><h2>Solde disponible</h2><strong>—</strong><p>Événements à venir : —</p></section>,events:<section className="dash-panel dash-stack"><h2>Prochains événements</h2><DashboardRetry message="Impossible de charger tous tes événements."/><Link prefetch={false} href="/events">Mes événements</Link></section>,chart:<LiveChart rows={[]} unavailable/>,alerts:<LiveAlerts alerts={[]} coverageComplete={false}/>,actions:<LiveActions hasEvents={false}/>,activity:<LiveActivity rows={[]} unavailable asOf={new Date().toISOString()}/>}}/></div></div>
