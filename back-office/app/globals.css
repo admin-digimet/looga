@@ -4,6 +4,8 @@
 /* Thème looga — cream/orange/violet */
 [data-theme="looga"] {
   color-scheme: light;
+  --font-dm-sans: "DM Sans", Arial, sans-serif;
+  --font-syne: "Syne", Arial, sans-serif;
 
   --color-base-100: oklch(93% 0.008 87);
   --color-base-200: oklch(90% 0.009 87);
