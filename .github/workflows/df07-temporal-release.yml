@@ -47,3 +47,53 @@ jobs:
           done
           cd looga-dashboard
           NODE_PATH="$RUNNER_TEMP/df07-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs
+
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [looga-dashboard, looga-webapp, back-office, looga-client, looga-scan]
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3100
+      EXPO_PUBLIC_SUPABASE_URL: https://ci.invalid
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ci-only
+      EXPO_PUBLIC_API_URL: http://127.0.0.1:3100
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        working-directory: ${{ matrix.app }}
+        run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        working-directory: ${{ matrix.app }}
+        run: ./node_modules/.bin/tsc --noEmit --pretty false
+      - name: Production web build
+        if: matrix.app == 'looga-dashboard' || matrix.app == 'looga-webapp' || matrix.app == 'back-office'
+        working-directory: ${{ matrix.app }}
+        run: npm run build
+      - name: Android JS bundle export (no signing or distribution)
+        if: matrix.app == 'looga-client' || matrix.app == 'looga-scan'
+        working-directory: ${{ matrix.app }}
+        run: ./node_modules/.bin/expo export --platform android --output-dir "$RUNNER_TEMP/df07-mobile-export"
+  public-events-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check deployed principal Events V5 public list and categories
+        run: |
+          set -euo pipefail
+          base='https://pqecuknwvwgdjjemfyjk.supabase.co/functions/v1/events'
+          curl --fail --silent --show-error --max-time 20 "$base/categories" -o "$RUNNER_TEMP/categories.json"
+          jq -e 'type=="array" and length>0 and all(.[]; has("id") and has("label"))' "$RUNNER_TEMP/categories.json"
+          curl --fail --silent --show-error --max-time 20 "$base?page=1&limit=10" -o "$RUNNER_TEMP/events.json"
+          jq -e '(.data|type=="array") and (.total|type=="number") and .page==1 and .limit==10 and all(.data[]; has("start_at") and has("end_at") and has("timezone"))' "$RUNNER_TEMP/events.json"
+          echo 'Public routes passed. No writes, auth credentials, payment or event details requested.'
