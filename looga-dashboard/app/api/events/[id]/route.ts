@@ -1,3 +1,4 @@
+import { normalizeCity, splitExistingLocation } from '@/lib/events/cities'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { validateTicketTypes } from '@/lib/api/validateEvent'
@@ -39,7 +40,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
   const body = await request.json().catch(() => null)
   if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ error: 'Événement invalide.' }, { status: 422 })
-  const { ticket_types, ...eventFields } = body
+  const { ticket_types, city: requestedCity, ...eventFields } = body
+  const structuredCity = process.env.LOOGA_STRUCTURED_CITY === 'true'
+  const city = normalizeCity(requestedCity ?? (typeof eventFields.location_address === 'string' ? splitExistingLocation(eventFields.location_address).city : ''))
+  if (requestedCity !== undefined && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
   const allowed = ['title','description','category','event_date','event_time','start_at','end_at','timezone','location_name','location_address','location_url','latitude','longitude','image_url','status']
   if (Object.keys(eventFields).some(key => !allowed.includes(key))) return NextResponse.json({ error: 'Champ de modification non autorisé.' }, { status: 422 })
   const { data: current, error: currentError } = await admin.from('events')
@@ -54,7 +58,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
   const { data, error } = await admin
     .from('events')
-    .update({ ...eventFields, ...temporal.fields, updated_at: new Date().toISOString() })
+    .update({ ...eventFields, ...(structuredCity && city ? { city } : {}), ...temporal.fields, updated_at: new Date().toISOString() })
     .eq('id', id)
     .eq('updated_at', current.updated_at)
     .select()
