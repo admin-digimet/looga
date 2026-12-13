@@ -20,3 +20,6 @@ L'archive Edge test n'est pas une version de production déverrouillée. La date
 
 ## Répétition éphémère
 Workflow `DF07 consolidated migration rehearsal` : PostgreSQL 17.6, schéma public extrait en lecture seule, rôles/Auth simulés et deux comptes fictifs. Contrôle du verrou, rollback intégral, application sur base locale CI et concurrence réelle avec deux sessions se chevauchant. Aucun accès Supabase ou GeniusPay depuis CI. Ce n'est pas une reproduction complète de l'infrastructure Auth, Storage ou cron Supabase.
+
+## Sandbox GeniusPay
+Voir [sandbox/README.md](sandbox/README.md). Fonction de recette séparée, verrouillée par défaut, ne fait pas partie des quatre fonctions candidates à la production. Activation et notification authentiques restent en attente des secrets sandbox.

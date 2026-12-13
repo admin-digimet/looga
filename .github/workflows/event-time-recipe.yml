@@ -37,6 +37,8 @@ jobs:
           for zone in UTC America/New_York; do
             TZ="$zone" EVENT_TIME_BUILD="$RUNNER_TEMP/event-time-build/index.js" node --test packages/event-time/event-time.test.cjs packages/event-time/payment-attempt.test.cjs
           done
+      - name: Sandbox-only payment contract tests
+        run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test packages/event-time/edge-preview/release/sandbox/sandbox.test.cjs
       - name: Organizer model tests
         working-directory: looga-dashboard
         run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs tests/df07-payment-mock.cjs
