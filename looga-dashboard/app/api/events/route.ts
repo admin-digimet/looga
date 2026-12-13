@@ -1,3 +1,4 @@
+import { coordinateWrite } from '../../../../packages/event-ui/coordinates'
 import { normalizeCity, splitExistingLocation } from '@/lib/events/cities'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
@@ -60,6 +61,8 @@ export async function POST(request: NextRequest) {
   const city = normalizeCity(body.city !== undefined ? body.city : splitExistingLocation(typeof body.location_address === 'string' ? body.location_address : '').city)
   const structuredCity = process.env.LOOGA_STRUCTURED_CITY === 'true'
   if ((body.city !== undefined || structuredCity) && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
+  const coordinates = coordinateWrite(body.latitude === undefined ? null : body.latitude, body.longitude === undefined ? null : body.longitude)
+  if (!coordinates.ok) return NextResponse.json({ error: 'Coordonnées GPS invalides.' }, { status: 422 })
   const validationError = validateEventCreate(body)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })
 
@@ -95,6 +98,7 @@ export async function POST(request: NextRequest) {
       category: body.category,
       ...temporal.fields,
       ...(structuredCity ? { city } : {}),
+      ...coordinates.fields,
       location_name: body.location_name,
       location_address: body.location_address,
       location_url: body.location_url,
