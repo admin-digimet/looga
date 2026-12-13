@@ -12,12 +12,9 @@ interface Category {
 }
 
 // Catégories de l'app (alignées avec la DB) — cliquables vers la recherche.
-const CATEGORIES: Category[] = [
-  { slugs: ['soirees'], label: 'Soirées & Clubs', Icon: Disc3 },
-  { slugs: ['concerts'], label: 'Concerts & Live', Icon: Music },
-  { slugs: ['festival'], label: 'Festivals & Open Air', Icon: PartyPopper },
-  { slugs: ['gastronomie', 'bien_etre', 'mode', 'workshops'], label: 'Lifestyle & Expériences', Icon: Flower2 },
-];
+import { CATEGORY_GROUPS } from '../../packages/event-ui/category-catalog';
+const icons = [Disc3, Music, PartyPopper, Flower2];
+const CATEGORIES: Category[] = CATEGORY_GROUPS.map((g,i)=>({slugs:[...g.keys],label:g.label,Icon:icons[i]}));
 
 export function CategoryBubbles() {
   const scrollRef = useRef<HTMLDivElement>(null);

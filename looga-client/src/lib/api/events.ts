@@ -1,3 +1,4 @@
+import { categoryKeys } from '../../../../packages/event-ui/category-catalog';
 import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHasEnded } from '../../../../packages/event-time';
 import { apiClient } from './client';
 import { ENDPOINTS } from '@/constants/api';
@@ -47,6 +48,7 @@ function transformEvent(raw: any): Event {
 }
 
 export async function getEvents(params: GetEventsParams = {}): Promise<PaginatedEvents> {
+  if (categoryKeys(params.category).length) return searchEvents({category:params.category,q:params.search,page:params.page});
   const { data } = await apiClient.get<any>(ENDPOINTS.events, { params });
   const raw = Array.isArray(data) ? data : (data.data ?? []);
   return {
@@ -75,7 +77,8 @@ export async function getSimilarEvents(params: {
 }): Promise<Event[]> {
   const { category, excludeId, limit = 6 } = params;
   let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&id=neq.${excludeId}&select=${encodeURIComponent(EVENT_SELECT)}&order=event_date.asc&limit=${limit}&and=${encodeURIComponent('('+publicActiveFilter()+')')}`;
-  if (category) url += `&category=eq.${category}`;
+  const group=categoryKeys(category);
+  if (group.length) url += `&category=in.(${group.join(',')})`;
 
   const res = await fetch(url, { headers: pgrstHeaders() });
   if (!res.ok) return [];
@@ -110,9 +113,8 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   search.set('status', 'eq.published');
   search.set('select', EVENT_SELECT);
 
-  if (category && category !== 'tout') {
-    search.set('category', `eq.${category}`);
-  }
+  const group=categoryKeys(category);
+  if (group.length) search.set('category', `in.(${group.join(',')})`);
 
   if (q && q.trim()) {
     const safe = q.trim().replace(/[*,()]/g, '');

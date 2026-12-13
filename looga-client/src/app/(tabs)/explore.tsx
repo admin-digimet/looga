@@ -20,32 +20,8 @@ import type { Event, EventCategory } from '@/types/event';
 
 type QuickFilter = 'all' | 'weekend' | 'free';
 
-const CATEGORIES: { key: EventCategory; label: string }[] = [
-  { key: 'tout',        label: 'Tout' },
-  { key: 'soirees',    label: 'Soirées' },
-  { key: 'concerts',   label: 'Concerts' },
-  { key: 'culture',    label: 'Culture' },
-  { key: 'gastronomie',label: 'Food' },
-  { key: 'sports',     label: 'Sports' },
-  { key: 'conferences',label: 'Conférences' },
-  { key: 'workshops',  label: 'Workshops' },
-  { key: 'networking', label: 'Networking' },
-  { key: 'mode',       label: 'Lifestyle' },
-  { key: 'famille',    label: 'Famille' },
-  { key: 'humour',     label: 'Humour' },
-  { key: 'religieux',  label: 'Religieux' },
-  { key: 'cinema',     label: 'Cinéma' },
-  { key: 'caritatif',  label: 'Caritatif' },
-  { key: 'enfants',    label: 'Enfants' },
-  { key: 'gaming',     label: 'Gaming' },
-  { key: 'tournee',    label: 'Tournée' },
-  { key: 'salon',      label: 'Salon' },
-  { key: 'theatre',    label: 'Théâtre' },
-  { key: 'bien_etre',  label: 'Bien-être' },
-  { key: 'festival',   label: 'Festival' },
-  { key: 'auto_moto',  label: 'Auto-Moto' },
-  { key: 'autre',      label: 'Autre' },
-];
+import { CATEGORY_GROUPS } from '../../../../packages/event-ui/category-catalog';
+const CATEGORIES: {key:EventCategory;label:string}[] = [{key:'tout',label:'Tous'},...CATEGORY_GROUPS.map(g=>({key:g.value,label:g.label}))];
 
 const QUICK_FILTERS: {
   key: QuickFilter;

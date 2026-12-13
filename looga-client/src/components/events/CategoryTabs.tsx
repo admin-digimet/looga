@@ -5,34 +5,8 @@ import { Colors } from '@/constants/colors';
 import { Fonts, FontSize } from '@/constants/typography';
 import type { EventCategory } from '@/types/event';
 
-const CATEGORIES: EventCategory[] = ['tout', 'concerts', 'soirees', 'culture', 'sports', 'workshops'];
-
-const LABELS: Record<EventCategory, string> = {
-  tout:        'Tout',
-  concerts:    'Concerts',
-  soirees:     'Soirées',
-  culture:     'Culture',
-  sports:      'Sports',
-  workshops:   'Workshops',
-  gastronomie: 'Food',
-  conferences: 'Conférences',
-  networking:  'Networking',
-  mode:        'Lifestyle',
-  famille:     'Famille',
-  humour:      'Humour',
-  religieux:   'Religieux',
-  cinema:      'Cinéma',
-  caritatif:   'Caritatif',
-  enfants:     'Enfants',
-  gaming:      'Gaming',
-  tournee:     'Tournée',
-  salon:       'Salon',
-  theatre:     'Théâtre',
-  bien_etre:   'Bien-être',
-  festival:    'Festival',
-  auto_moto:   'Auto-Moto',
-  autre:       'Autre',
-};
+import { CATEGORY_GROUPS, categoryLabel, categoryValue } from '../../../../packages/event-ui/category-catalog';
+const CATEGORIES: EventCategory[] = ['tout',...CATEGORY_GROUPS.map(g=>g.value)];
 
 interface CategoryTabsProps {
   selected: EventCategory;
@@ -42,7 +16,7 @@ interface CategoryTabsProps {
 export function CategoryTabs({ selected, onSelect }: CategoryTabsProps) {
   const renderChip = useCallback(
     (category: EventCategory) => {
-      const isActive = category === selected;
+      const isActive = category === (selected==='tout'?'tout':categoryValue(selected));
       return (
         <TouchableOpacity
           key={category}
@@ -51,7 +25,7 @@ export function CategoryTabs({ selected, onSelect }: CategoryTabsProps) {
           activeOpacity={0.75}
         >
           <Text style={[styles.chipText, isActive ? styles.chipTextActive : styles.chipTextInactive]}>
-            {LABELS[category]}
+            {categoryLabel(category)}
           </Text>
         </TouchableOpacity>
       );

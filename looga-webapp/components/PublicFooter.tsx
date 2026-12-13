@@ -5,15 +5,8 @@ import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 // Catégories publiques stables : mêmes intitulés et slugs que le footer validé.
 // Ne pas importer SearchFilters ici : le footer doit rester indépendant des filtres.
-const CATEGORIES = [
-  { label: 'Soirées & Clubs', slugs: ['soirees'] },
-  { label: 'Concerts & Live', slugs: ['concerts', 'tournee', 'theatre', 'humour'] },
-  { label: 'Festivals & Open Air', slugs: ['festival', 'culture', 'sports', 'auto_moto'] },
-  { label: 'Lifestyle & Expériences', slugs: [
-    'workshops', 'gastronomie', 'conferences', 'networking', 'mode', 'famille',
-    'religieux', 'cinema', 'caritatif', 'enfants', 'gaming', 'salon', 'bien_etre', 'autre',
-  ] },
-];
+import { CATEGORY_GROUPS } from '../../packages/event-ui/category-catalog';
+const CATEGORIES = CATEGORY_GROUPS.map(g=>({label:g.label,slugs:g.keys}));
 
 export function PublicFooter() {
   const [openSection, setOpenSection] = useState<string | null>(null);
