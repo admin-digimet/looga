@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { loadLiveSales } from '@/lib/events/command-center/live-sales'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -19,27 +20,8 @@ export async function GET(_request: NextRequest, { params }: Params) {
   if (!event) return NextResponse.json({ error: 'Événement introuvable.' }, { status: 404 })
 
   // Billets vendus + revenus (base = valeur faciale, hors frais user 2%)
-  const tickets: {quantity:number;total_price:number;ticket_type_id:string}[] = []
-  for (let from=0;;from+=1000) {
-    const {data,error}=await supabase.from('tickets')
-      .select('quantity,total_price,ticket_type_id').eq('event_id',id)
-      .in('status',['valid','used']).order('id').range(from,from+999)
-    if(error) return NextResponse.json({error:'Ventes momentanément indisponibles.'},{status:503})
-    tickets.push(...(data??[]))
-    if(!data||data.length<1000)break
-  }
-
-  const ticketsSold = tickets.reduce((sum, t) => sum + t.quantity, 0)
-  const revenue = tickets.reduce((sum, t) => sum + t.total_price, 0)
-
-  // Agrégation par type de billet : nb vendus + montant
-  const soldByType = new Map<string, { sold: number; revenue: number }>()
-  for (const t of tickets ?? []) {
-    const agg = soldByType.get(t.ticket_type_id) ?? { sold: 0, revenue: 0 }
-    agg.sold += t.quantity
-    agg.revenue += t.total_price
-    soldByType.set(t.ticket_type_id, agg)
-  }
+  const sales=await loadLiveSales(supabase,id)
+  if(!sales)return NextResponse.json({error:'Ventes momentanément indisponibles.'},{status:503})
 
   // Scans totaux
   const { count: scanCount, error: scanError } = await supabase
@@ -59,13 +41,17 @@ export async function GET(_request: NextRequest, { params }: Params) {
   if(ticketTypesError||ticketTypes===null)
     return NextResponse.json({error:'Catégories momentanément indisponibles.'},{status:503})
   const ticketTypesWithSales = ticketTypes.map((tt) => {
-    const agg = soldByType.get(tt.id) ?? { sold: 0, revenue: 0 }
-    return { ...tt, sold: agg.sold, revenue: agg.revenue }
+    const agg = sales.byType.get(tt.id) ?? { sold: 0, gross: 0 }
+    return { ...tt, sold: agg.sold, revenue: agg.gross,
+      fill_percent:tt.stock_total>0?Math.min(100,Math.round(agg.sold/tt.stock_total*100)):null }
   })
 
   return NextResponse.json({
-    tickets_sold: ticketsSold,
-    revenue,
+    tickets_sold: sales.sold,
+    revenue: sales.gross,
+    capacity:ticketTypes.reduce((s,t)=>s+t.stock_total,0),
+    available:ticketTypes.reduce((s,t)=>s+t.stock_remaining,0),
+    fill_percent:ticketTypes.reduce((s,t)=>s+t.stock_total,0)>0?Math.min(100,Math.round(sales.sold/ticketTypes.reduce((s,t)=>s+t.stock_total,0)*100)):null,
     scan_count: scanError ? null : scanCount,
     checkin_rate: checkinRate,
     ticket_types: ticketTypesWithSales,
