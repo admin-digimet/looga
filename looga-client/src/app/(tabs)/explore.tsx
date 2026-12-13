@@ -1,3 +1,4 @@
+import { useFocusEffect } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import { CalendarDays, Flame, Search, Tag, X, MapPin } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
@@ -41,6 +42,8 @@ const QUICK_FILTERS: {
 
 export default function ExploreScreen() {
   const location = useVisitorLocation();
+  const clearLocation = location.clear;
+  useFocusEffect(useCallback(() => () => clearLocation(), [clearLocation]));
   const [radius,setRadius] = useState<NearbyRadius>(DEFAULT_NEARBY_RADIUS);
   const nearby = location.status==='ready' && location.position!==null;
   const [search, setSearch] = useState('');
