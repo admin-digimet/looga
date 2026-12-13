@@ -851,7 +851,7 @@ async function main(){
    await studio.locator('textarea[name=description]').fill('Description de recette')
    await studio.locator('input[name=event_date]').fill('2099-12-21')
    await studio.locator('input[name=event_time]').fill('19:00')
-   await studio.getByPlaceholder('Abidjan',{exact:true}).fill('Abidjan')
+   await studio.getByRole('combobox',{name:'Ville',exact:true}).selectOption('Abidjan')
    await studio.locator('input[name=location_name]').fill('Salle CI')
    await studio.getByPlaceholder('Standard',{exact:true}).fill('Standard CI')
    assert.equal(await studio.getByRole('button',{name:'Publier maintenant',exact:true}).isDisabled(),true)
