@@ -39,3 +39,24 @@ jobs:
       - name: Organizer model tests
         working-directory: looga-dashboard
         run: NODE_PATH="$RUNNER_TEMP/event-time-deps/node_modules" node --test tests/event-temporal-write.cjs tests/event-validation.cjs tests/events-real-list.cjs
+
+  app-typechecks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [looga-dashboard, looga-webapp, back-office, looga-client, looga-scan]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing locked app dependencies
+        working-directory: ${{ matrix.app }}
+        run: npm ci --no-audit --no-fund
+      - name: Type-check application without remote services
+        working-directory: ${{ matrix.app }}
+        run: ./node_modules/.bin/tsc --noEmit --pretty false
