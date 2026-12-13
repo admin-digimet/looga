@@ -3,7 +3,13 @@ import {create} from 'zustand';
 import {useAuthStore} from './authStore';
 import {favoritesApi,favoritesRemoteEnabled} from '../api/favorites';
 import {createFavoriteSync,decodeFavorites,emptyFavorites,favoriteScopeKey,setFavorite,visibleFavoriteIds,type FavoriteScope,type FavoriteSnapshot} from '../../../packages/event-ui/favorites-sync';
+import {legacyFavoriteIds,recoverFavorites} from '../../../packages/event-ui/favorites-migration';
+const guestKey=favoriteScopeKey({kind:'guest'});
+function recoveryIds(){return [...new Set([...legacyFavoriteIds(localStorage.getItem('looga_saved_events')),...visibleFavoriteIds(read(guestKey))])];}
 interface SavedState {
+ recoveryCount:number;
+ recoverLocal:()=>boolean;
+ dismissRecovery:()=>void;
  saved:string[];
  ready:boolean;
  scopeKey:string|null;
@@ -34,7 +40,11 @@ const coordinator=createFavoriteSync(favoritesApi,{
  update(id,fn){if(!active(id))throw Error('Inactive account');const key=favoriteScopeKey({kind:'account',id});const s=fn(read(key));write(key,s);publish(key,s);}
 });
 export const useSavedStore=create<SavedState>((set,get)=>({
- saved:[],ready:false,scopeKey:null,pending:0,status:'local',
+ recoveryCount:0,saved:[],ready:false,scopeKey:null,pending:0,status:'local',
+ dismissRecovery(){set({recoveryCount:0});},
+ recoverLocal(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return false;
+ try{const ids=recoveryIds();const next=recoverFavorites(read(key),ids,s);write(key,next);publish(key,next);set({recoveryCount:0});void get().sync();return true;}catch{set({status:'error'});return false;}
+ },
  toggle(id){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
  try{const current=read(key),next=setFavorite(current,id,!visibleFavoriteIds(current).includes(id.toLowerCase()),s);write(key,next);publish(key,next);void get().sync();}catch{set({status:'error'});}
  },
@@ -54,7 +64,7 @@ function refreshScope(){
  coordinator.cancel();
  useSavedStore.setState({saved:[],scopeKey:key,ready:false,pending:0,status:'local'});
  if(!key)return;
- try{const data=read(key);publish(key,data);useSavedStore.setState({ready:true});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'});}
+ try{const data=read(key);publish(key,data);useSavedStore.setState({ready:true,recoveryCount:recoveryIds().filter(id=>!visibleFavoriteIds(read(key)).includes(id)).length});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'});}
 }
 if(typeof window!=='undefined'){
  useAuthStore.subscribe(refreshScope);
