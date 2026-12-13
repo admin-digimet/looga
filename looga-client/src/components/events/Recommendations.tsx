@@ -10,14 +10,23 @@ import {useRecommendationPreferences} from '@/hooks/useRecommendationPreferences
 import {getRecommendationCandidates} from '@/lib/api/events';
 import {publicRecommendations} from '../../../../packages/event-ui/public-recommendations';
 import {diversifyRecommendations} from '../../../../packages/event-ui/recommendation-diversity';
+import {useSavedStore} from '@/lib/store/savedStore';
+import {useAuthStore} from '@/lib/store/authStore';
+import {favoriteAffinity} from '../../../../packages/event-ui/favorite-affinity';
+import {preferenceKey} from '../../../../packages/event-ui/visitor-preferences';
 export function Recommendations(){
- const {preferences,ready}=useRecommendationPreferences();
- const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0);
+ const {preferences,ready,accountKey}=useRecommendationPreferences();
+ const accountId=useAuthStore(s=>!s.isLoading&&s.isAuthenticated?s.user?.id??null:null);
+ const favoriteIds=useSavedStore(s=>s.savedIds);
+ const favoriteKey=useSavedStore(s=>s.scopeKey);
+ const favoriteReady=useSavedStore(s=>s.ready);
  const query=useQuery({queryKey:['public-recommendation-candidates'],queryFn:({signal})=>getRecommendationCandidates(signal),staleTime:30000});
  const refetch=query.refetch;
  useFocusEffect(useCallback(()=>{void refetch();},[refetch]));
+ const favoriteCategories=favoriteAffinity({accountId,preferenceKey:accountKey,expectedPreferenceKey:accountId?preferenceKey(accountId):null,scopeKey:favoriteKey,ready:ready&&favoriteReady,consent:preferences.enabled&&preferences.useFavorites,ids:favoriteIds,events:query.data??[]});
+ const personalized=ready&&preferences.enabled&&(preferences.categories.length>0||preferences.cities.length>0||favoriteCategories.length>0);
  const asOf=new Date().toISOString();
- const profile={enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[]};
+ const profile={enabled:personalized,categories:personalized?preferences.categories:[],cities:personalized?preferences.cities:[],favoriteCategories};
  const events=diversifyRecommendations(publicRecommendations(query.data??[],asOf,profile),profile,asOf).map(x=>x.event);
  if(!events.length&&!query.isPending&&!query.isError)return null;
  return <View style={styles.section}><View style={styles.header}><Sparkles size={18} color={Colors.orange}/><View style={{flex:1}}><Text style={styles.title}>{personalized?'Pour toi':'À découvrir'}</Text><Text style={styles.subtitle}>{personalized?'Des sorties selon tes préférences.':'Des événements à découvrir en ce moment.'}</Text></View>{ready&&<TouchableOpacity accessibilityRole="button" onPress={()=>router.push('/recommendation-preferences')}><Text style={styles.link}>Mes préférences</Text></TouchableOpacity>}</View>
