@@ -104,12 +104,12 @@ export async function pages<T extends { id: string }>(
     if (all.length === count) return all
   }
 }
-export const publicStaff = 'id,name,is_active,created_at'
+export const publicStaff = 'id,name,is_active,created_at,authorization_version'
 export async function agent({ db, actor }: Owner, id: string) {
   if (!uuid(id)) deny(422)
   const { data, error } = await db
     .from('staff_accounts')
-    .select('id,name,is_active,created_at,user_id,organizer_id')
+    .select('id,name,is_active,created_at,user_id,organizer_id,authorization_version')
     .eq('id', id)
     .eq('organizer_id', actor.org.id)
     .maybeSingle()

@@ -1,67 +1,57 @@
-import { useEffect, useRef } from 'react';
-import * as Network from 'expo-network';
+import { Alert } from 'react-native'
+import { useAuthStore } from '@/lib/store/authStore'
+import { useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { binding } from '@/lib/api/scan'
+import { useScanStore } from '@/lib/store/scanStore'
 
-import { useScanStore } from '@/lib/store/scanStore';
-import { syncOfflineQueue, getOfflineQueueCount } from '@/lib/offline/queue';
-
-/**
- * Hook qui surveille la connectivité réseau et synchronise
- * automatiquement les scans offline quand la connexion revient.
- */
-export function useOfflineSync(eventId: string | undefined) {
-  const wasOffline = useRef(false);
-  const { setOffline, setPendingSyncCount } = useScanStore();
-
-  useEffect(() => {
-    if (!eventId) return;
-
-    // Mettre à jour le compteur de scans en attente
-    const count = getOfflineQueueCount(eventId);
-    setPendingSyncCount(count);
-
-    // Vérifier la connectivité périodiquement
-    const interval = setInterval(async () => {
+// Never inspect or replay old MMKV queues. Check access online without extending the binding.
+export function useOfflineSync(eventId?:string){
+  const cache=useQueryClient()
+  useEffect(()=>{
+    if(!eventId)return
+    let disposed=false
+    let expiry: ReturnType<typeof setTimeout> | undefined
+    let warning: ReturnType<typeof setTimeout> | undefined
+    let deadline=0
+    const cancelTimers=()=>{clearTimeout(expiry);clearTimeout(warning)}
+    async function refresh(){
       try {
-        const state = await Network.getNetworkStateAsync();
-        const isConnected = state.isConnected && state.isInternetReachable !== false;
-
-        if (!isConnected) {
-          wasOffline.current = true;
-          setOffline(true);
-          return;
+        const next=await binding(eventId!)
+        if(disposed||useScanStore.getState().activeEvent?.id!==eventId)return
+        const end=Date.parse(next.until)
+        if(!Number.isFinite(end))throw new Error('Échéance indisponible')
+        if(end!==deadline){
+          cancelTimers()
+          deadline=end
+          const active=()=>!disposed && useScanStore.getState().activeEvent?.id===eventId &&
+            useAuthStore.getState().user?.id===next.staff && useScanStore.getState().scope===next.scope
+          const remaining=Math.max(0,end-Date.now())
+          warning=setTimeout(()=>{
+            if(active()) Alert.alert('Session Scan', 'Reconnexion requise dans moins de deux minutes. Prévoyez un relais à l’entrée.')
+          },Math.max(0,remaining-120000))
+          expiry=setTimeout(()=>{
+            if(!active())return
+            cache.clear()
+            void useAuthStore.getState().logout().catch(()=>undefined)
+            Alert.alert('Session Scan terminée', 'Reconnectez-vous puis sélectionnez votre événement.')
+          },remaining)
         }
-
-        // On est en ligne
-        setOffline(false);
-
-        // Si on vient de passer de offline → online, synchroniser
-        if (wasOffline.current) {
-          wasOffline.current = false;
-          const success = await syncOfflineQueue(eventId);
-          if (success) {
-            setPendingSyncCount(0);
-          }
+        const previous=useScanStore.getState().scope
+        if(previous!==next.scope){
+          cache.clear()
+          useScanStore.setState({scope:next.scope,scanHistory:[],scanCount:0,refusedCount:0})
         }
-
-        // Mettre à jour le compteur
-        const pendingCount = getOfflineQueueCount(eventId);
-        setPendingSyncCount(pendingCount);
-      } catch {
-        // Erreur réseau → on est probablement offline
-        setOffline(true);
-        wasOffline.current = true;
+        if(!disposed)useScanStore.getState().setOffline(false)
+      }catch{
+        if(disposed)return
+        cache.clear()
+        useScanStore.getState().setOffline(true)
+        useScanStore.getState().clearEvent()
       }
-    }, 5000); // Vérifier toutes les 5 secondes
-
-    // Vérification initiale
-    Network.getNetworkStateAsync().then((state) => {
-      const isConnected = state.isConnected && state.isInternetReachable !== false;
-      setOffline(!isConnected);
-      if (!isConnected) wasOffline.current = true;
-    }).catch(() => {
-      // Ignorer
-    });
-
-    return () => clearInterval(interval);
-  }, [eventId, setOffline, setPendingSyncCount]);
+    }
+    void refresh()
+    const timer=setInterval(refresh,240000)
+    return ()=>{disposed=true;cancelTimers();clearInterval(timer)}
+  },[eventId,cache])
 }

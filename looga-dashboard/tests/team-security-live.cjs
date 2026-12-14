@@ -5,7 +5,7 @@ const path = require('node:path')
 const ts = require('typescript')
 const root = path.resolve(__dirname, '..')
 const ids = { own: '11111111-1111-4111-8111-111111111111', foreign: '22222222-2222-4222-8222-222222222222', inactive: '33333333-3333-4333-8333-333333333333', event: '44444444-4444-4444-8444-444444444444', otherEvent: '55555555-5555-4555-8555-555555555555' }
-const req = body => ({json: async () => {if(body === undefined) throw Error('invalid JSON'); return body}})
+const req = body => ({headers:new Headers({'If-Match':'0','Idempotency-Key':require('crypto').randomUUID()}),json: async () => {if(body === undefined) throw Error('invalid JSON'); return body}})
 const params = id => ({params: Promise.resolve({id})})
 function fixture(opts = {}) {
   const db = {
@@ -16,7 +16,16 @@ function fixture(opts = {}) {
   }
   const calls=[], deleted=[], created=[]
   let adminCalls=0
-  const client = role => ({auth:{
+  for(const a of db.staff_accounts)a.authorization_version=0
+  const client = role => ({rpc:async(name,args)=>{
+    assert.equal(role,'user')
+    assert.equal(name,'set_staff_active')
+    const a=db.staff_accounts.find(x=>x.id===args.p_staff)
+    if(!a||a.organizer_id!=='org-a'||a.authorization_version!==args.p_version)return {error:{code:'40001'}}
+    a.is_active=args.p_active
+    a.authorization_version++
+    return {data:{...a}}
+  },auth:{
     getUser:async()=>({data:{user: opts.user===null?null:{id:opts.user||'user-a',user_metadata:{role:'organizer'}}}}),
     admin:{createUser:async args=>{created.push(args);if(opts.existing)return {error:{code:'email_exists',message:'secret'}};return {data:{user:{id:'new-user'}},error:null}},
       deleteUser:async id=>{deleted.push(id);return {error:opts.deleteError?{message:'secret'}:null}}}

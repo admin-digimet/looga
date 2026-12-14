@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { useScanStore } from '@/lib/store/scanStore';
 import { router } from 'expo-router';
 
 import { authApi } from '@/lib/api/auth';
@@ -17,9 +18,9 @@ export function useLogin() {
 
 export function useLogout() {
   return useMutation({
-    mutationFn: () => authApi.logout(),
+    mutationFn: () => useAuthStore.getState().logout(),
     onSettled: async () => {
-      await useAuthStore.getState().logout();
+      useScanStore.getState().clearEvent();
       router.replace('/(auth)/login');
     },
   });

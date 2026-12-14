@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { eventHasEnded } from '../../../packages/event-time';
 import { useCallback, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,13 +16,9 @@ import { Fonts, FontSize } from '@/constants/typography';
 import { useScanStore } from '@/lib/store/scanStore';
 import { triggerFeedback } from '@/lib/feedback';
 import { useVerifyScan } from '@/hooks/useScan';
-import { useOfflineSync } from '@/hooks/useOfflineSync';
-import { lookupTicketOffline, markTicketUsedOffline } from '@/lib/offline/cache';
-import { enqueueOfflineScan } from '@/lib/offline/queue';
-import { storage } from '@/lib/store/mmkv';
+
 import type { ScanResult } from '@/types/scan';
 
-const SCANNER_NAME_KEY = 'scanner_name';
 
 export default function ScanScreen() {
   const insets = useSafeAreaInsets();
@@ -34,13 +31,11 @@ export default function ScanScreen() {
     scanCount,
     refusedCount,
     isOffline,
-    pendingSyncCount,
-    addScanRecord,
   } = useScanStore();
   const verifyScan = useVerifyScan(activeEvent?.id ?? '');
 
   // Surveillance connectivité + sync auto
-  useOfflineSync(activeEvent?.id);
+
 
   const handleDismiss = useCallback(() => {
     setScanResult(null);
@@ -48,43 +43,6 @@ export default function ScanScreen() {
       isScanning.current = false;
     }, 300);
   }, []);
-
-  const handleOfflineScan = useCallback(
-    (data: string) => {
-      if (!activeEvent) return;
-      if(eventHasEnded({end_at:activeEvent.endAt})){setScanResult({status:'invalid'});triggerFeedback('invalid');return;}
-
-      const result = lookupTicketOffline(data, activeEvent.id);
-      setScanResult(result);
-
-      const feedbackStatus = result.status === 'already_used' ? 'used' : result.status;
-      triggerFeedback(feedbackStatus);
-
-      // Si valide, marquer comme utilisé localement et enqueuer pour sync
-      if (result.status === 'valid') {
-        markTicketUsedOffline(data, activeEvent.id);
-        const scannerName = storage.getString(SCANNER_NAME_KEY) ?? '';
-        enqueueOfflineScan({
-          qrValue: data,
-          eventId: activeEvent.id,
-          scannerName,
-          scannedAt: new Date().toISOString(),
-          status: 'valid',
-        });
-      }
-
-      // Toujours ajouter à l'historique local (valid, already_used, invalid)
-      addScanRecord({
-        id: `offline-${Date.now()}`,
-        ticketId: result.ticketId ?? '',
-        attendeeName: result.attendeeName ?? 'Participant',
-        ticketType: result.ticketType ?? '',
-        status: result.status,
-        scannedAt: new Date().toISOString(),
-      });
-    },
-    [activeEvent, addScanRecord]
-  );
 
   const handleBarcodeScanned = useCallback(
     ({ data }: { data: string }) => {
@@ -99,12 +57,13 @@ export default function ScanScreen() {
           triggerFeedback(feedbackStatus);
         },
         onError: () => {
-          // Erreur réseau → fallback offline
-          handleOfflineScan(data);
+          setScanResult({status:'invalid'});
+          triggerFeedback('invalid');
+          Alert.alert('Contrôle indisponible', 'Aucune admission hors ligne. Vérifie la connexion et tes droits.');
         },
       });
     },
-    [activeEvent, verifyScan, handleOfflineScan]
+    [activeEvent, verifyScan]
   );
 
   // Pas d'événement actif
@@ -177,9 +136,7 @@ export default function ScanScreen() {
             <View style={styles.offlineBanner}>
               <Zap size={12} color={Colors.warning} />
               <Text style={styles.offlineText} numberOfLines={1} adjustsFontSizeToFit>
-                Mode hors-ligne{pendingSyncCount > 0
-                  ? ` · ${pendingSyncCount} scan${pendingSyncCount > 1 ? 's' : ''} en attente`
-                  : ''}
+                Hors ligne · admissions suspendues
               </Text>
             </View>
           )}

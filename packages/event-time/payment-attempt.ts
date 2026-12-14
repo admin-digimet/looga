@@ -40,3 +40,29 @@ export function createCheckoutCoordinator(storage:AttemptStorage,newId:()=>strin
   running.set(key,task);const clear=()=>{if(running.get(key)===task)running.delete(key);};void task.then(clear,clear);return task;
  };
 }
+
+// Keep the free issuance intent until the authenticated server confirms a ticket.
+export function freeCoordinator(storage:AttemptStorage,newId:()=>string) {
+ const pending=new Map<string,Promise<{ticketId:string;ticketNumber:string;qrCode:string}>>()
+ return function reserve(scope:CheckoutScope,current:()=>boolean,send:(id:string)=>Promise<{ticketId:string;ticketNumber:string;qrCode:string}>){
+  const key='free.'+attemptKey(scope)
+  const old=pending.get(key)
+  if(old)return old
+  const task=(async()=>{
+   if(!current())throw Error('SESSION_EXPIRED')
+   const raw=await storage.get(key)
+   const id=raw||newId()
+   if(!uuid.test(id))throw Error('Réservation illisible. Contacte le support.')
+   await storage.set(key,id)
+   if(!current())throw Error('SESSION_EXPIRED')
+   const ticket=await send(id)
+   if(!current()||!ticket.ticketId||!ticket.qrCode)throw Error('Émission à vérifier dans Mes billets.')
+   await storage.set(key,'')
+   return ticket
+  })()
+  pending.set(key,task)
+  const clear=()=>pending.delete(key)
+  void task.then(clear,clear)
+  return task
+ }
+}

@@ -21,6 +21,13 @@ const queryClient = new QueryClient({
   },
 });
 
+useAuthStore.subscribe((next,prev)=>{
+  if (next.user?.id !== prev.user?.id || next.token !== prev.token) {
+    queryClient.clear()
+    useScanStore.getState().clearEvent()
+  }
+})
+
 export default function RootLayout() {
   const { loadToken, isLoading } = useAuthStore();
   const { loadFromStorage } = useScanStore();

@@ -1,4 +1,4 @@
-import { createCheckoutCoordinator } from '../../../packages/event-time/payment-attempt';
+import { createCheckoutCoordinator, freeCoordinator } from '../../../packages/event-time/payment-attempt';
 import axios from 'axios';
 import { apiClient } from '@/lib/api/client';
 import { API_BASE_URL, ENDPOINTS, SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
@@ -38,6 +38,7 @@ function pickCheckoutUrl(raw: RawPaymentInitResponse): string {
 }
 
 const coordinateCheckout=createCheckoutCoordinator({get:async key=>localStorage.getItem(key),set:async(key,value)=>{localStorage.setItem(key,value);}},()=>globalThis.crypto.randomUUID());
+const coordinateFree=freeCoordinator({get:async key=>localStorage.getItem(key),set:async(key,value)=>{localStorage.setItem(key,value);}},()=>globalThis.crypto.randomUUID());
 
 export async function initPayment(payload: InitPaymentPayload): Promise<InitPaymentResult> {
  const auth=useAuthStore.getState();const userId=auth.user?.id;
@@ -74,17 +75,24 @@ interface RawFreeTicketRpcRow {
 }
 
 export async function initFreeTicket(payload: InitPaymentPayload): Promise<InitFreeTicketResult> {
+  const id=useAuthStore.getState().user?.id
+  if(!id)throw Error('SESSION_EXPIRED')
+  return coordinateFree({environment:API_BASE_URL,userId:id,...payload},
+    ()=>useAuthStore.getState().user?.id===id&&useAuthStore.getState().isAuthenticated,
+    intent=>issueFree(payload,intent))
+}
+async function issueFree(payload:InitPaymentPayload,intent:string):Promise<InitFreeTicketResult>{
   // Token rafraîchi en silence si l'access token a expiré. null = session morte.
   const token = await useAuthStore.getState().getFreshToken();
   if (!token) throw sessionExpiredError();
-  const url = `${SUPABASE_URL}/rest/v1/rpc/create_free_ticket`;
+  const url = `${SUPABASE_URL}/rest/v1/rpc/free_once`;
 
   const { data } = await axios.post<RawFreeTicketRpcRow[] | RawFreeTicketRpcRow>(
     url,
     {
       p_event_id: payload.eventId,
       p_ticket_type_id: payload.ticketTypeId,
-      p_quantity: payload.quantity,
+      p_quantity: payload.quantity, p_intent:intent,
     },
     {
       headers: {
@@ -151,7 +159,7 @@ function rowToTicket(row: RawTicketRow): Ticket {
     quantity: row.quantity ?? 1,
     totalPrice: row.total_price ?? 0,
     qrCode: row.qr_code ?? '',
-    status: (row.status as Ticket['status']) ?? 'valid',
+    status: (row.status as Ticket['status']) ?? 'pending',
     purchasedAt: row.purchased_at ?? row.created_at ?? '',
   };
 }

@@ -172,17 +172,18 @@ export default function TeamClient() {
     fetchStaff()
   }, [fetchStaff])
 
-  async function toggleActive(id: string, currentValue: boolean) {
+  async function toggleActive(id: string, currentValue: boolean, version?:number) {
     setToggling(id)
     setToggleError(null)
     try {
       const res = await fetch(`/api/team/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Idempotency-Key':crypto.randomUUID(), 'If-Match':String(version), 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: !currentValue }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
+        if (res.status === 409) void fetchStaff()
         setToggleError(data.error ?? 'Impossible de modifier le statut.')
         return
       }
@@ -408,7 +409,7 @@ export default function TeamClient() {
             </h3>
             <p>
               {selected.is_active
-                ? 'Le compte et les affectations seront conservés. Les opérations hors connexion peuvent rester possibles.'
+                ? 'Le compte et les affectations seront conservés. Le scan en ligne sera bloqué.'
                 : 'Vérifie les événements sur la fiche de l’agent. Une affectation enregistrée bloque la réactivation.'}
             </p>
             <div className="lt-actions">
@@ -420,7 +421,7 @@ export default function TeamClient() {
                 className="lt-primary"
                 onClick={() => {
                   closeConfirmation()
-                  void toggleActive(selected.id, selected.is_active)
+                  void toggleActive(selected.id, selected.is_active,selected.authorization_version)
                 }}
               >
                 Confirmer {selected.is_active ? 'la désactivation' : 'la réactivation'}

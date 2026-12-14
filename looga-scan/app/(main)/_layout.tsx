@@ -1,3 +1,5 @@
+import { useScanStore } from '@/lib/store/scanStore';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Redirect, Tabs } from 'expo-router';
 import { CalendarDays, Clock, ScanLine, Search, User } from 'lucide-react-native';
@@ -76,6 +78,9 @@ function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 export default function MainLayout() {
+  const currentEvent=useScanStore(state=>state.activeEvent?.id);
+  useOfflineSync(currentEvent);
+
   const { isAuthenticated } = useAuthStore();
 
   if (!isAuthenticated) return <Redirect href="/(auth)/login" />;

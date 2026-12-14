@@ -16,7 +16,6 @@ import { EventSelectCard } from '@/components/events/EventSelectCard';
 import { Colors } from '@/constants/colors';
 import { Fonts, FontSize } from '@/constants/typography';
 import { useEvents } from '@/hooks/useEvents';
-import { downloadEventTickets } from '@/lib/offline/cache';
 import { useScanStore } from '@/lib/store/scanStore';
 import type { ScanEvent } from '@/types/scan';
 import type { AxiosError } from 'axios';
@@ -28,8 +27,6 @@ export default function EventTabScreen() {
   const handleSelect = useCallback(
     (event: ScanEvent) => {
       setActiveEvent(event);
-      // Télécharger le cache billets en background pour le mode offline
-      downloadEventTickets(event.id);
     },
     [setActiveEvent]
   );
