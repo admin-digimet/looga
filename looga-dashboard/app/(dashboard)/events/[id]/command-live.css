@@ -26,3 +26,10 @@
 .live-command .lc-assignment .card{background:white;border-color:#E4E1DC;color:#191919;border-radius:14px}.live-command .lc-assignment .btn{min-height:44px}
 @media(max-width:800px){.live-command .lc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.live-command{padding:12px;gap:10px}.live-command .lc-hero,.live-command .lc-card{padding:12px}.live-command .lc-hero>.lc-primary{width:100%}.live-command .lc-grid{grid-template-columns:minmax(0,1fr)}.live-command .lc-table-wrap table{min-width:460px}}
+.live-command .lc-stats{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.live-command .lc-plots{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.live-command .lc-plot{min-width:0;font-size:12px}
+.live-command .lc-plot h4{font-weight:700;margin:10px 0;font-size:15px}
+.live-command .lc-stats progress{width:100%;accent-color:#16836D}
+.live-command .lc-stats button:focus-visible{outline:3px solid #16836D;outline-offset:2px}
+.live-command .lc-stats .recharts-default-tooltip{max-width:190px;white-space:normal!important}

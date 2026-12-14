@@ -18,14 +18,26 @@ export type ParticipantStats = {
 
 /** PostgREST limits each response. A failed page invalidates the whole result. */
 export async function loadAllPages<T>(
-  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown; count?: number|null }>,
 ): Promise<T[] | null> {
   const rows: T[] = []
+  const seen=new Set<string>()
+  let expected:number|undefined
   try {
     for (let from = 0; ; from += DATABASE_PAGE_SIZE) {
-      const { data, error } = await fetchPage(from, from + DATABASE_PAGE_SIZE - 1)
+      const { data, error, count } = await fetchPage(from, from + DATABASE_PAGE_SIZE - 1)
       if (error || !data) return null
-      rows.push(...data)
+      if(count!=null){
+        expected??=count
+        if(count!==expected)return null
+      }
+      for(const row of data){
+        const id=(row as {id?:string}).id
+        if(id && seen.has(id))return null
+        if(id)seen.add(id)
+        rows.push(row)
+      }
+      if(expected!==undefined && data.length<DATABASE_PAGE_SIZE && rows.length!==expected)return null
       if (data.length < DATABASE_PAGE_SIZE) return rows
     }
   } catch {
@@ -38,7 +50,7 @@ export function aggregateConfirmedParticipants(rows: ConfirmedParticipant[]): Pa
   const reservations = new Set<string>()
   let places = 0
   for (const row of rows) {
-    if (!row.id || !Number.isSafeInteger(row.quantity) || row.quantity < 0) return null
+    if (!row.id || !Number.isSafeInteger(row.quantity) || row.quantity <= 0) return null
     if (row.user_id) buyers.add(row.user_id)
     reservations.add(row.reservation_id || row.id)
     places += row.quantity

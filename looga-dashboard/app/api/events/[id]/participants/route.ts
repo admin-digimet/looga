@@ -25,7 +25,7 @@ export async function GET(request:NextRequest,{params}:Params){
   if(query)q=q.ilike('profile_search.name',`%${escaped}%`).or(`ticket_number.ilike.%${escaped}%,profile_search.not.is.null`)
   return q.order('created_at',{ascending:false}).order('id',{ascending:false})
  }
- const confirmedRows=await loadAllPages((from,to)=>supabase.from('tickets').select('id,user_id,reservation_id,quantity').eq('event_id',id).in('status',[...CONFIRMED_TICKET_STATUSES]).order('id').range(from,to))
+ const confirmedRows=await loadAllPages((from,to)=>supabase.from('tickets').select('id,user_id,reservation_id,quantity',{count:'exact'}).eq('event_id',id).in('status',[...CONFIRMED_TICKET_STATUSES]).order('id').range(from,to))
  if(!confirmedRows)return privateJson({error:'Indicateurs participants indisponibles.'},503)
  const stats=aggregateConfirmedParticipants(confirmedRows)
  if(!stats)return privateJson({error:'Données de réservation invalides.'},503)
