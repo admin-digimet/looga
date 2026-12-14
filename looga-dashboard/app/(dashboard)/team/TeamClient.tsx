@@ -142,6 +142,12 @@ export default function TeamClient() {
     if (selected) dialog.current?.showModal()
   }, [selected])
 
+  // The native close event can arrive after the next keyboard activation.
+  function closeConfirmation() {
+    dialog.current?.close()
+    setSelected(null)
+  }
+
   const fetchStaff = useCallback(async () => {
     setLoading(true)
     try {
@@ -390,7 +396,10 @@ export default function TeamClient() {
         ref={dialog}
         className="lt-confirm"
         aria-labelledby="lt-confirm-title"
-        onClose={() => setSelected(null)}
+        onCancel={(event) => {
+          event.preventDefault()
+          closeConfirmation()
+        }}
       >
         {selected && (
           <form method="dialog">
@@ -403,14 +412,14 @@ export default function TeamClient() {
                 : 'Vérifie les événements sur la fiche de l’agent. Une affectation enregistrée bloque la réactivation.'}
             </p>
             <div className="lt-actions">
-              <button className="lt-button" type="submit">
+              <button className="lt-button" type="button" onClick={closeConfirmation}>
                 Annuler
               </button>
               <button
                 type="button"
                 className="lt-primary"
                 onClick={() => {
-                  dialog.current?.close()
+                  closeConfirmation()
                   void toggleActive(selected.id, selected.is_active)
                 }}
               >

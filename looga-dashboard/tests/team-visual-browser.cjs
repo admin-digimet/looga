@@ -65,7 +65,10 @@ async function main() {
       assert.equal(calls.filter((x) => x.method === 'PATCH').length, 0)
       await p.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
-      await section.getByRole('button', { name: 'Désactiver', exact: true }).press('Enter')
+      const trigger = section.getByRole('button', { name: 'Désactiver', exact: true })
+      await trigger.press('Enter')
+      await dialog.waitFor()
+      assert.equal(calls.filter((x) => x.method === 'PATCH').length, 0)
       await dialog.getByRole('button', { name: 'Confirmer la désactivation' }).press('Enter')
       await section
         .locator('article')
