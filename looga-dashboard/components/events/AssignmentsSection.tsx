@@ -17,19 +17,25 @@ export default function AssignmentsSection({ eventId, readOnly = false }: Props)
   const [removing, setRemoving] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
+  const [failed,setFailed]=useState(false)
   const fetchAssignments = useCallback(async () => {
     setLoading(true)
-    const res = await fetch(`/api/events/${eventId}/assignments`)
+    try {
+    const res = await fetch(`/api/events/${eventId}/assignments`,{cache:"no-store"})
     const data = await res.json()
-    setAssignments(Array.isArray(data) ? data : [])
-    setLoading(false)
+    if(!res.ok||!Array.isArray(data))throw Error()
+    setAssignments(data)
+    setFailed(false)
+    }catch{setFailed(true)}finally{setLoading(false)}
   }, [eventId])
 
   useEffect(() => { fetchAssignments() }, [fetchAssignments])
 
   async function openModal() {
-    const res = await fetch('/api/team')
+    try {
+    const res = await fetch('/api/team',{cache:'no-store'})
     const data = await res.json()
+    if(!res.ok||!Array.isArray(data))throw Error()
     const assignedIds = new Set(assignments.map((a) => a.staff_id))
     setAllStaff(
       (Array.isArray(data) ? data : []).filter(
@@ -37,6 +43,7 @@ export default function AssignmentsSection({ eventId, readOnly = false }: Props)
       )
     )
     setShowModal(true)
+    }catch{setActionError("Liste des agents indisponible.")}
   }
 
   async function assign(staffId: string) {
@@ -90,7 +97,7 @@ export default function AssignmentsSection({ eventId, readOnly = false }: Props)
         <div className="card-body gap-4">
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-bold">Scanners assignés</h3>
-            {!readOnly && <button className="btn btn-outline btn-sm gap-1" onClick={openModal}>
+            {!readOnly && !failed && !loading && <button className="btn btn-outline btn-sm gap-1" onClick={openModal}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
               </svg>
@@ -111,7 +118,7 @@ export default function AssignmentsSection({ eventId, readOnly = false }: Props)
                 <div key={i} className="h-10 bg-base-300 rounded animate-pulse" />
               ))}
             </div>
-          ) : assignments.length === 0 ? (
+          ) : failed ? <button type="button" className="btn" onClick={fetchAssignments}>Affectations indisponibles · Réessayer</button> : assignments.length === 0 ? (
             <p className="text-sm text-base-content/50 text-center py-4">
               Aucun scanner assigné à cet événement
             </p>

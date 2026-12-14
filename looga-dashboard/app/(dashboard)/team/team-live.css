@@ -48,3 +48,11 @@
 .live-team .lt-modal-box .lt-muted{margin-bottom:12px}
 @media(max-width:900px){.live-team .lt-agent-head{display:none}.live-team .lt-agent{grid-template-columns:minmax(0,1fr) auto;border:1px solid #E4E1DC;border-radius:12px;padding:12px;gap:10px}.live-team .lt-agents{gap:10px}.live-team .lt-agent .lt-person{grid-column:1/-1}.live-team .lt-agent .lt-actions{grid-column:1/-1}.live-team .lt-date small{display:block}.live-team .lt-detail-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.live-team{padding:12px;gap:10px}.live-team .lt-hero{padding:14px}.live-team .lt-hero .lt-primary{width:100%}.live-team .lt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.live-team .lt-card{padding:12px}.live-team .lt-filters label{flex:1 1 100%}.live-team .lt-reset{width:100%}.live-team .lt-actions :is(a,button){flex:1}.live-team .lt-agent{gap:8px}}
+.live-team .lt-confirm{margin:auto;padding:22px;width:min(420px,92vw);border:0;border-radius:18px;background:#fff;color:#191919;overflow-wrap:anywhere}
+.live-team .lt-confirm::backdrop{background:#19191988}
+.live-team .lt-confirm p,.live-team .lt-access p{margin:10px 0;line-height:1.55}
+.live-team .lt-confirm .lt-actions{display:flex;flex-wrap:wrap;gap:10px}
+.live-team .lt-confirm button{white-space:normal;min-height:44px;max-width:100%;height:auto}
+.live-team .lt-rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.live-team .lt-rights>div{padding:14px;background:#f4f3ef;border-radius:12px;overflow-wrap:anywhere}
+.live-team :focus-visible{outline:3px solid #16735b;outline-offset:2px}

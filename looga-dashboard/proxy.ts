@@ -91,6 +91,16 @@ export async function proxy(request: NextRequest) {
   const isAuthPage = pathname === '/login' || pathname === '/register'
   const isCallbackRoute = pathname.startsWith('/auth/')
 
+  if (/^\/api\/(team|events)(?:\/|$)/.test(pathname)) {
+    const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' }
+    if (!user) return NextResponse.json({ error: 'Connexion requise.' }, { status: 401, headers })
+    const { data, error } = await supabase.from('profiles').select('role,is_active').eq('id', user.id).maybeSingle()
+    if (error) return NextResponse.json({ error: 'Autorisation indisponible.' }, { status: 503, headers })
+    if (data?.role !== 'organizer' || data.is_active !== true) {
+      return NextResponse.json({ error: 'Accès refusé.' }, { status: 403, headers })
+    }
+  }
+
   // Non connecté → login
   if (!user && !isAuthPage && !isCallbackRoute) {
     return NextResponse.redirect(new URL('/login', request.url))
