@@ -180,7 +180,7 @@ test('owner-only private CSV and JSON, strict parameters and neutralized spreads
     }).outputText,
   )(mod, mod.exports, (s) =>
     s === 'next/server'
-      ? require(s)
+      ? { NextResponse: Response }
       : s.endsWith('/server')
         ? { createClient: async () => database }
         : s.endsWith('event-time')
