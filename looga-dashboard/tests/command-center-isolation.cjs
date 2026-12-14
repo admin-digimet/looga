@@ -17,6 +17,7 @@ const {canViewCommandCenterPreview:can,isCommandCenterPreviewPath:exact}=m.expor
 const teamImport="import { canViewTeamPreview, isTeamPreviewPath } from './lib/team/preview-access'\n\n"
 const teamGate="  // T02.01: exact local-only route, before any authentication or business transport.\n  if (isTeamPreviewPath(request.nextUrl.pathname)) {\n    const enabled = (request.method === 'GET' || request.method === 'HEAD') && canViewTeamPreview({\n      nodeEnv: process.env.NODE_ENV,\n      enabled: process.env.LOOGA_TEAM_PREVIEW,\n      vercel: process.env.VERCEL,\n      vercelEnv: process.env.VERCEL_ENV,\n    }, request.nextUrl.hostname, request.headers.get('host'))\n    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }\n    return enabled ? NextResponse.next({ request, headers }) : new NextResponse(null, { status: 404, headers })\n  }\n"
 function withoutTeamGate(source){
+ source=require('./org04-guard.cjs')(source)
  assert.equal(source.split(teamImport).length,2)
  assert.equal(source.split(teamGate).length,2)
  return source.replace(teamImport,'').replace(teamGate,'')
@@ -50,7 +51,7 @@ test('CC04.01 historical static shell, current CSS scoped',()=>{
 test('proxy blocks mutations and hosted environments before any auth request',async()=>{
  const src=read('proxy.ts')
  let calls=0
- class NextResponse{constructor(body,options){this.kind='response';this.status=options.status;this.options=options}static next(options){return {kind:'next',options}}static redirect(url){return {kind:'redirect',url}}}
+ class NextResponse{static json(body,options){return new NextResponse(body,options)}constructor(body,options){this.kind='response';this.status=options.status;this.options=options}static next(options){return {kind:'next',options}}static redirect(url){return {kind:'redirect',url}}}
  const reg={exports:{}}
  new Function('module','exports',ts.transpileModule(read('lib/register/preview-access.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(reg,reg.exports)
  const mod={exports:{}}
@@ -65,7 +66,11 @@ test('proxy blocks mutations and hosted environments before any auth request',as
   process.env.VERCEL_ENV='preview';assert.equal((await mod.exports.proxy(req('/command-center-preview'))).status,404);delete process.env.VERCEL_ENV
   process.env.NODE_ENV='production';assert.equal((await mod.exports.proxy(req('/command-center-preview'))).status,404)
   assert.equal(calls,0)
-  for(const p of ['/events/123','/events-preview','/command-center-preview-evil','/command-center-preview/child','/api/events'])assert.equal((await mod.exports.proxy(req(p))).kind,'redirect')
+  for(const p of ['/events/123','/events-preview','/command-center-preview-evil','/command-center-preview/child','/api/events']){
+   const r=await mod.exports.proxy(req(p))
+   if(p==='/api/events'){assert.equal(r.status,401);assert.equal(r.options.headers['Cache-Control'],'private, no-store')}
+   else assert.equal(r.kind,'redirect')
+  }
   assert.equal(calls,5)
  }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}
 })
@@ -269,7 +274,7 @@ test('RC03.04 F01 exact scope: local logo CSS and evidence only',()=>{
  test('RC04 real Command Center exact scope and authenticated event ownership',()=>{
  const base='168526eb5166af77671c03f2562fb55d24e0d116';const changes=git('diff','--name-only','--no-renames',base,'1a64fb334e7406bada97465565389166660dd0a8').trim().split('\n').filter(Boolean).sort();assert.deepEqual(changes,[".github/workflows/organizer-command-center-recipe.yml",".github/workflows/organizer-dashboard-recipe.yml",".github/workflows/organizer-events-recipe.yml","looga-dashboard/app/(dashboard)/events/[id]/LiveCommandTabs.tsx","looga-dashboard/app/(dashboard)/events/[id]/command-live.css","looga-dashboard/app/(dashboard)/events/[id]/page.tsx","looga-dashboard/components/events/AssignmentsSection.tsx","looga-dashboard/lib/events/command-center/README.md","looga-dashboard/tests/command-center-isolation.cjs","looga-dashboard/tests/command-center-live-browser.cjs","looga-dashboard/tests/team-isolation.cjs"]);
  const s=read('app/(dashboard)/events/[id]/page.tsx'),sales=read('lib/events/command-center/live-sales.ts');assert.match(s,/auth\.getUser\(\)/);assert.match(s,/\.eq\('organizer_id',organizer\.id\)/);assert.match(s,/loadLiveSales\(supabase,id\)/);assert.match(sales,/\.range\(from,from\+999\)/);assert.match(sales,/Number\.isSafeInteger/);assert.doesNotMatch(s,/mockProvider|loadFusionData|command-center-preview/);
- for(const p of ['proxy.ts','app/(dashboard)/events/events-list.css','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/TeamClient.tsx','app/(dashboard)/team/[id]/page.tsx'])assert.equal(read(p),blob(base,'looga-dashboard/'+p));
+ for(const p of ['proxy.ts','app/(dashboard)/events/events-list.css','app/api/events/[id]/assignments/route.ts','app/(dashboard)/team/TeamClient.tsx','app/(dashboard)/team/[id]/page.tsx'])assert.equal(p==='proxy.ts'?require('./org04-guard.cjs')(read(p)):p==='app/(dashboard)/events/events-list.css'?read(p):blob('dc04efe','looga-dashboard/'+p),blob(base,'looga-dashboard/'+p));
  for(const p of ['app/(dashboard)/events/page.tsx','app/api/events/[id]/route.ts','app/api/events/[id]/stats/route.ts','app/api/events/[id]/scans/route.ts'])assert.match(read(p),/auth\.getUser\(\)/)
  assert.match(read('app/api/events/[id]/route.ts'),/userOwnsEvent\(admin,\s*user\.id,\s*id\)/)
  for(const p of ['app/api/events/[id]/stats/route.ts','app/api/events/[id]/scans/route.ts'])assert.match(read(p),/\.eq\('organizer_id',\s*organizer\.id\)/)

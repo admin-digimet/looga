@@ -5,6 +5,7 @@ on:
     paths:
       - 'looga-dashboard/app/(team-preview)/**'
       - 'looga-dashboard/lib/team/**'
+      - 'looga-dashboard/lib/team-server.ts'
       - 'looga-dashboard/components/team/**'
       - 'looga-dashboard/tests/team-*.cjs'
       - 'looga-dashboard/tests/register-isolation.cjs'
@@ -175,6 +176,13 @@ jobs:
           const marker="table==='events'?[...data.events]";
           if(!s.includes(marker))throw Error('missing fixture marker');
           s=s.replace(marker,"table==='staff_accounts'?[{id:'ci-agent-1',organizer_id:'ci-org',name:'Koffi Kouamé',is_active:true,created_at:'2026-12-01T00:00:00Z'}]:table==='event_staff_assignments'?[{staff_id:'ci-agent-1',event_id:'ci-event-1',assigned_at:'2026-12-01T00:00:00Z',events:events[0]}]:table==='events'?[...data.events]");
+          s=s.replace("[{id:'ci-org',name:", "[{id:'ci-org',is_approved:true,is_suspended:false,name:")
+            .replace("role:'organizer',name:", "role:'organizer',is_active:true,name:")
+            .replace("table==='profiles'?[", "table==='profiles'?[{id:'agent-profile',role:'staff',is_active:true},")
+            .replace("organizer_id:'ci-org',name:'Koffi", "organizer_id:'ci-org',user_id:'agent-profile',name:'Koffi")
+            .replace("?[{staff_id:", "?[{id:'assignment-1','events.organizer_id':'ci-org',staff_id:")
+            .replace(" single(){", " maybeSingle(){return this.single()}\n single(){")
+            .replaceAll('ci-agent-1','11111111-1111-4111-8111-111111111111');
           fs.writeFileSync(p,s);
           NODE
           npm run dev -- --webpack --hostname 127.0.0.1 --port 3101 > "$RUNNER_TEMP/team-visual.log" 2>&1 &
