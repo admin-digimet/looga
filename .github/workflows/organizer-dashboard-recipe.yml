@@ -82,6 +82,7 @@ jobs:
           .github/workflows/df07-temporal-release.yml
           .github/workflows/event-time-recipe.yml
           .github/workflows/organizer-dashboard-recipe.yml
+          .github/workflows/organizer-command-center-recipe.yml
           .github/workflows/organizer-events-recipe.yml
           back-office/app/(admin)/events/EventsTable.tsx
           back-office/app/api/admin/events/route.ts
@@ -104,14 +105,18 @@ jobs:
           looga-dashboard/app/(dashboard)/events/page.tsx
           looga-dashboard/app/(dashboard)/page.tsx
           looga-dashboard/app/api/events/[id]/route.ts
+          looga-dashboard/app/api/events/[id]/participants/route.ts
           looga-dashboard/app/api/events/route.ts
           looga-dashboard/components/events/EventForm.tsx
+          looga-dashboard/components/events/LiveParticipants.tsx
           looga-dashboard/components/events/LocationPicker.tsx
           looga-dashboard/components/events/EventLivePreview.tsx
           looga-dashboard/components/events/EventStudioWorkspace.tsx
           looga-dashboard/lib/api/eventTemporalWrite.ts
           looga-dashboard/lib/api/location.ts
           looga-dashboard/lib/events/cities.ts
+          looga-dashboard/lib/events/live-participants.ts
+          looga-dashboard/lib/events/ORG02-RELEASE-NOTES.md
           looga-dashboard/lib/events/real-list.ts
           looga-dashboard/tests/cv01-cv08.cjs
           looga-dashboard/tests/dashboard-organization.cjs
@@ -120,6 +125,9 @@ jobs:
           looga-dashboard/tests/events-real-list.cjs
           looga-dashboard/tests/wallet-isolation.cjs
           looga-dashboard/tests/loc10.cjs
+          looga-dashboard/tests/live-participants.cjs
+          looga-dashboard/tests/command-center-isolation.cjs
+          looga-dashboard/tests/command-center-live-browser.cjs
           looga-dashboard/tests/loc10-rollback.sql
           looga-dashboard/types/index.ts
           looga-scan/app/(main)/scan.tsx

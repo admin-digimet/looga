@@ -7,6 +7,7 @@ on:
       - 'looga-dashboard/lib/events/command-center/**'
       - 'looga-dashboard/lib/events/command-center/live-sales.ts'
       - 'looga-dashboard/tests/live-sales.cjs'
+      - 'looga-dashboard/tests/live-participants.cjs'
       - 'looga-dashboard/components/events/command-center/**'
       - 'looga-dashboard/tests/command-center-*.cjs'
       - 'looga-dashboard/app/(dashboard)/events/[id]/**'
@@ -42,6 +43,8 @@ jobs:
         run: node --test tests/events-*.cjs
       - name: Shared Command Center contracts and calculations
         run: node --test tests/command-center-metrics.cjs tests/live-sales.cjs
+      - name: Live participant access, pagination, aggregates and export
+        run: node --test tests/live-participants.cjs
       - name: Type-check recovered components and full project
         run: npx --no-install tsc --noEmit --incremental false
       - name: Type-check gate
