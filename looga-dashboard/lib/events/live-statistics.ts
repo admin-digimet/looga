@@ -1,8 +1,25 @@
 import { aggregateConfirmedParticipants, csvCell, csvSafeText } from './live-participants'
-import type { LiveSales, Control } from './command-center/live-sales'
 import { estimateReservationMoney } from './command-center/selectors'
 import { ratio } from './metrics'
 import type { StatsPeriod } from './statistics-model'
+
+export type LiveSale = {
+  id: string
+  user_id: string | null
+  reservation_id: string | null
+  purchased_at: string | null
+  quantity: number
+  total_price: number
+  ticket_type_id: string
+}
+export type LiveSales = {
+  rows: LiveSale[]
+  sold: number
+  gross: number
+  byType: Map<string, { sold: number; gross: number }>
+}
+
+export type Control = { id: string; status: string; scanned_at: string | null }
 
 type Category = {
   id: string

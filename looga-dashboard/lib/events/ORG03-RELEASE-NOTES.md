@@ -20,3 +20,5 @@ Les tables tickets et ticket_types portent event_id. tickets.ticket_type_id réf
 ## Vérification
 
 Les tests events-live-statistics.cjs entrent dans le glob events-*.cjs. Les doubles de live-sales.cjs fournissent désormais les identifiants distincts et la méthode gt nécessaires au curseur. Les assertions financières et de propriété restent intactes. Aucune extension de liste d’isolation. Les propositions voisines restent hors migration.
+
+La recette events-tests compile lib/events/*.ts en ES2020 avec TypeScript seul. Les contrats de données appartiennent donc au modèle pur et le client Supabase reste dans l’adaptateur. Le double HTTP emploie Response et le doublement CSV des guillemets utilise une expression régulière globale compatible ES2020. Les contrôles historiques DF07 ne sont pas modifiés.

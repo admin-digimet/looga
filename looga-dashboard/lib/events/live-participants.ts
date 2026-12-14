@@ -67,5 +67,5 @@ export function csvSafeText(value: unknown): string {
 }
 
 export function csvCell(value: unknown): string {
-  return `"${String(value ?? '').replaceAll('"', '""')}"`
+  return `"${String(value ?? '').replace(/"/g, '""')}"`
 }

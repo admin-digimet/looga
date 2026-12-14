@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-export type LiveSale = { id:string; user_id:string|null; reservation_id:string|null; purchased_at:string|null; quantity:number; total_price:number; ticket_type_id:string }
-export type LiveSales = { rows:LiveSale[]; sold:number; gross:number; byType:Map<string,{sold:number;gross:number}> }
+import type {LiveSale, LiveSales, Control} from '../live-statistics'
+export type {LiveSale, LiveSales, Control} from '../live-statistics'
 
 // Stable UUID cursor. Counts detect drift, but independent reads do not share a snapshot.
 export async function readEventRows<T extends {id:string}>(query:(cursor?:string)=>PromiseLike<{data:T[]|null;error:unknown;count?:number|null}>){
@@ -10,7 +10,7 @@ export async function readEventRows<T extends {id:string}>(query:(cursor?:string
   let expected:number|undefined
   try {
     for(;;){
-      const {data,error,count}=await query(rows.at(-1)?.id)
+      const {data,error,count}=await query(rows[rows.length-1]?.id)
       if(error||!data)return null
       if(count!=null){
         expected??=count
@@ -29,7 +29,6 @@ export async function readEventRows<T extends {id:string}>(query:(cursor?:string
   }catch{return null}
 }
 
-export type Control={id:string;status:string;scanned_at:string|null}
 export function loadControls(db:SupabaseClient,eventId:string){
   return readEventRows<Control>(cursor=>{
     const q=db.from('ticket_scans').select('id,status,scanned_at',{count:'exact'}).eq('event_id',eventId).order('id')
