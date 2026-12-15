@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { StaffAccount } from '@/types'
 import Pagination from '@/components/Pagination'
 
+import AssignmentsSection from '@/components/events/AssignmentsSection'
 import Invitations from './Invitations'
 
 const PAGE_SIZE = 20
@@ -112,6 +113,7 @@ export default function TeamClient() {
         </button>
       </div>
       <Invitations open={showModal} close={()=>setShowModal(false)} refresh={fetchStaff} />
+      <AssignmentsSection refresh={fetchStaff} />
       <div className="lt-kpis" aria-label="Synthèse des comptes chargés">
         {(
           [
