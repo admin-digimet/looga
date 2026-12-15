@@ -32,7 +32,7 @@ begin
  select * into a from org05.attempts where organizer_id=o and request_id=p_request;
  if found then
   select * into i from org05.invitations where id=a.invitation_id and organizer_id=o;
-  if not found or a.email<>e or a.kind<>case when p_existing is null then 'create' else 'resend' end or (p_existing is not null and i.id<>p_existing) or i.name<>btrim(p_name) then raise serialization_failure; end if;
+  if not found or a.email<>e or a.kind<>(case when p_existing is null then 'create' else 'resend' end) or (p_existing is not null and i.id<>p_existing) or i.name<>btrim(p_name) then raise serialization_failure; end if;
   -- Never dispatch email on replay; a new explicit resend is required after uncertainty.
   return org05.safe_row(i)||jsonb_build_object('dispatch',false);
  end if;
