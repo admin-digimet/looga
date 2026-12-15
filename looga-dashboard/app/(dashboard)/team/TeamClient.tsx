@@ -5,125 +5,9 @@ import Link from 'next/link'
 import type { StaffAccount } from '@/types'
 import Pagination from '@/components/Pagination'
 
+import Invitations from './Invitations'
+
 const PAGE_SIZE = 20
-
-function AddScannerModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
-    setLoading(true)
-
-    try {
-      const res = await fetch('/api/team', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      })
-      const data = await res.json()
-
-      if (!res.ok) {
-        setError(data.error ?? 'Une erreur est survenue.')
-        setLoading(false)
-        return
-      }
-
-      onSuccess()
-      onClose()
-    } catch {
-      setError('Création non confirmée. Actualise la liste avant de réessayer.')
-      setLoading(false)
-    }
-  }
-
-  return (
-    <dialog className="modal modal-open lt-modal" aria-labelledby="lt-modal-title">
-      <div className="modal-box lt-modal-box">
-        <h3 id="lt-modal-title" className="font-heading font-bold text-lg mb-4">
-          Ajouter un agent
-        </h3>
-        <p className="lt-muted">
-          Crée un compte de contrôle pour Looga Scan. L’adresse est confirmée administrativement, sans
-          vérification par son titulaire.
-        </p>
-
-        {error && (
-          <div className="alert alert-error text-sm mb-4">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-4 w-4 shrink-0"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                clipRule="evenodd"
-              />
-            </svg>
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <label className="form-control">
-            <div className="label">
-              <span className="label-text font-medium">Nom complet</span>
-            </div>
-            <input
-              type="text"
-              placeholder="Koffi Scanner"
-              className="input input-bordered"
-              value={form.name}
-              onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              required
-            />
-          </label>
-          <label className="form-control">
-            <div className="label">
-              <span className="label-text font-medium">Email</span>
-            </div>
-            <input
-              type="email"
-              placeholder="scanner@looga.ci"
-              className="input input-bordered"
-              value={form.email}
-              onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-              required
-            />
-          </label>
-          <label className="form-control">
-            <div className="label">
-              <span className="label-text font-medium">Mot de passe temporaire</span>
-            </div>
-            <input
-              type="password"
-              placeholder="Min. 8 caractères"
-              className="input input-bordered"
-              value={form.password}
-              onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-              minLength={8}
-              required
-            />
-          </label>
-
-          <div className="modal-action mt-2">
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
-              Annuler
-            </button>
-            <button type="submit" className="btn btn-primary lt-primary" disabled={loading}>
-              {loading ? <span className="loading loading-spinner loading-sm" /> : 'Créer le compte'}
-            </button>
-          </div>
-        </form>
-      </div>
-      <div className="modal-backdrop" onClick={onClose} />
-    </dialog>
-  )
-}
 
 export default function TeamClient() {
   const [staff, setStaff] = useState<StaffAccount[]>([])
@@ -224,9 +108,10 @@ export default function TeamClient() {
           <p>Gère tes agents et leurs accès à Looga Scan.</p>
         </div>
         <button className="lt-primary" type="button" onClick={() => setShowModal(true)}>
-          + Ajouter un agent
+          + Inviter un agent
         </button>
       </div>
+      <Invitations open={showModal} close={()=>setShowModal(false)} refresh={fetchStaff} />
       <div className="lt-kpis" aria-label="Synthèse des comptes chargés">
         {(
           [
@@ -320,7 +205,7 @@ export default function TeamClient() {
             <h3>Aucun agent</h3>
             <p>Crée des comptes pour ton équipe afin de contrôler les billets avec Looga Scan.</p>
             <button className="lt-primary" type="button" onClick={() => setShowModal(true)}>
-              Ajouter un agent
+              Inviter un agent
             </button>
           </div>
         ) : rows.length === 0 ? (
@@ -430,7 +315,7 @@ export default function TeamClient() {
           </form>
         )}
       </dialog>
-      {showModal && <AddScannerModal onClose={() => setShowModal(false)} onSuccess={fetchStaff} />}
+
     </section>
   )
 }

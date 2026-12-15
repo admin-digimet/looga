@@ -121,15 +121,13 @@ test('assignments: own staff can be assigned and removed; duplicate and missing 
   assert.equal((await f.assign.DELETE(req({staff_id:ids.own}),params(ids.event))).status,200)
   assert.equal((await f.assign.DELETE(req({staff_id:ids.own}),params(ids.event))).status,404)
 })
-test('SEC04: account validation and compensation after profile or staff failure',async()=>{
-  for(const fail of ['profiles:upsert','staff_accounts:insert']){
-    const f=fixture({fail})
-    const r=await f.team.POST(req({name:'Test Agent',email:'test@example.invalid',password:'safe-test-password'}))
-    assert.equal(r.status,503);assert.deepEqual(f.deleted,['new-user']);assert.doesNotMatch(JSON.stringify(r.data),/secret/)
-  }
-  const f=fixture()
-  assert.equal((await f.team.POST(req({name:' ',email:'x',password:'123'}))).status,422)
-  assert.equal(f.adminCalls(),0);assert.equal(f.created.length,0)
+test('ORG05: direct creation cannot provision, overwrite or remove an identity',async()=>{
+ for(const opts of [{},{existing:true},{ambiguous:true}]){
+  const f=fixture(opts)
+  const r=await f.team.POST(req({name:'Test Agent',email:'test@example.invalid',password:'safe-test-password'}))
+  assert.equal(r.status,410);assert.equal(f.adminCalls(),0);assert.equal(f.created.length,0);assert.deepEqual(f.deleted,[])
+  assert.doesNotMatch(JSON.stringify(r.data),/safe-test|password|secret/)
+ }
 })
 test('legacy page uses authenticated organizer scope and explicit data failure',()=>{
   const s=fs.readFileSync(path.join(root,'app/(dashboard)/team/[id]/page.tsx'),'utf8')
@@ -156,20 +154,10 @@ test('ORG04: session identity overrides metadata. All protected actions fail bef
    assert.equal(f.adminCalls(),0)
  }
 })
-test('ORG04: creation fixes role, rejects extra fields and preserves existing or uncertain identities',async()=>{
+test('ORG05: legacy POST rejects role and identity injection before any privileged operation',async()=>{
  const f=fixture()
- for(const extra of [{role:'organizer'},{organizer_id:'org-b'},{user_id:'user-a'}])assert.equal((await f.team.POST(req({...body,...extra}))).status,422)
+ for(const extra of [{role:'organizer'},{organizer_id:'org-b'},{user_id:'user-a'}])assert.equal((await f.team.POST(req({...body,...extra}))).status,410)
  assert.equal(f.adminCalls(),0)
- const r=await f.team.POST(req(body))
- assert.equal(r.status,201);assert.equal(f.created[0].user_metadata.role,'staff')
- assert.equal(f.db.profiles.at(-1).role,'staff')
- assert.equal(f.db.staff_accounts.at(-1).organizer_id,'org-a')
- assert.doesNotMatch(JSON.stringify(r),/safe-test|password|secret/)
- for(const opts of [{existing:true},{ambiguous:true}]){
-   const g=fixture(opts)
-   assert.equal((await g.team.POST(req(body))).status,opts.existing?409:503)
-   assert.deepEqual(g.deleted,[])
- }
 })
 test('ORG04: attribution by profile and event owner, independent pagination, historical assignments block activation',async()=>{
  const f=fixture()
