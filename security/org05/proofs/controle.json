@@ -1,0 +1,218 @@
+{
+  "guardUnchanged": true,
+  "before": {
+    "versions": [
+      "20261215150627"
+    ],
+    "functions": [
+      {
+        "name": "owner_org",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres"
+        ]
+      },
+      {
+        "name": "safe_row",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_list",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_issue",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_cancel",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      }
+    ],
+    "tables": [
+      [
+        "attempts",
+        true,
+        true,
+        [
+          "postgres=arwdDxtm/postgres"
+        ]
+      ],
+      [
+        "audit",
+        true,
+        true,
+        [
+          "postgres=arwdDxtm/postgres"
+        ]
+      ],
+      [
+        "invitations",
+        true,
+        true,
+        [
+          "postgres=arwdDxtm/postgres"
+        ]
+      ]
+    ],
+    "constraints": 22,
+    "indexes": 9
+  },
+  "after": {
+    "versions": [
+      "20261215150627",
+      "20261215162810"
+    ],
+    "functions": [
+      {
+        "name": "owner_org",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres"
+        ]
+      },
+      {
+        "name": "safe_row",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_list",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_issue",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_cancel",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_cancel",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_issue",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_delivery",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_session",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "name": "org05_accept",
+        "path": [
+          "search_path=pg_catalog"
+        ],
+        "acl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres"
+        ]
+      }
+    ],
+    "tables": [
+      [
+        "attempts",
+        true,
+        true,
+        [
+          "postgres=arwdDxtm/postgres"
+        ]
+      ],
+      [
+        "audit",
+        true,
+        true,
+        [
+          "postgres=arwdDxtm/postgres"
+        ]
+      ],
+      [
+        "invitations",
+        true,
+        true,
+        [
+          "postgres=arwdDxtm/postgres"
+        ]
+      ]
+    ],
+    "constraints": 22,
+    "indexes": 9
+  }
+}

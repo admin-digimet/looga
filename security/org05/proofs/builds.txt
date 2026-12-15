@@ -1,0 +1,15 @@
+looga-dashboard exit 0
+▲ Next.js 16.2.2 (webpack)
+✓ Compiled successfully in 4.9min
+  Finished TypeScript in 105s ...
+✓ Generating static pages using 2 workers (20/20) in 6.6s
+looga-webapp exit 0
+▲ Next.js 16.2.4 (webpack)
+✓ Compiled successfully in 2.0min
+  Finished TypeScript in 82s ...
+✓ Generating static pages using 2 workers (26/26) in 8.7s
+back-office exit 0
+▲ Next.js 16.2.3 (webpack)
+✓ Compiled successfully in 86s
+  Finished TypeScript in 73s ...
+✓ Generating static pages using 2 workers (31/31) in 6.7s

@@ -46,7 +46,7 @@ async function main() {
           assert.deepEqual(Object.keys(d).sort(),['action','email','name'])
           assert.equal(d.action,'create')
           invitations=[{...d,id:'fixture',version:1,status:'pending',delivery:'not_sent',expires_at:'2030-01-01T00:00:00Z'}]
-          return r.fulfill({ status: 201, json: { ok: true } })
+          return r.fulfill({ status: 201, json: { ok: true, delivery: 'not_sent' } })
         }
         return r.abort()
       })
@@ -87,6 +87,7 @@ async function main() {
       assert.equal(await section.locator('input[type=password]').count(),0)
       await section.getByRole('button', { name: 'Envoyer l’invitation' }).click()
       await section.getByText('Agent CI',{exact:true}).waitFor()
+      await section.getByText('Invitation enregistrée. Aucun e-mail envoyé.').waitFor()
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
       await p.screenshot({ path: path.join(out, 'live-team-' + width + '.png'), fullPage: true })
       await section.getByRole('link', { name: 'Voir Koffi Kouamé', exact: true }).click()

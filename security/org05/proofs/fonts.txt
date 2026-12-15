@@ -1,0 +1,4 @@
+320 8 x HTTP 200 + FontFace loaded
+390 8 x HTTP 200 + FontFace loaded
+768 8 x HTTP 200 + FontFace loaded
+1440 8 x HTTP 200 + FontFace loaded

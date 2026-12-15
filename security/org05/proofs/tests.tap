@@ -1,0 +1,946 @@
+TAP version 13
+# Subtest: all 15 fresh scenarios, explicit empty and unavailable
+ok 1 - all 15 fresh scenarios, explicit empty and unavailable
+  ---
+  duration_ms: 1057.241036
+  type: 'test'
+  ...
+# Subtest: S02 shared accounting reconciles for every event
+ok 2 - S02 shared accounting reconciles for every event
+  ---
+  duration_ms: 2.860733
+  type: 'test'
+  ...
+# Subtest: S03 shared accounting reconciles for every event
+ok 3 - S03 shared accounting reconciles for every event
+  ---
+  duration_ms: 0.301972
+  type: 'test'
+  ...
+# Subtest: S04 shared accounting reconciles for every event
+ok 4 - S04 shared accounting reconciles for every event
+  ---
+  duration_ms: 6.575011
+  type: 'test'
+  ...
+# Subtest: S05 shared accounting reconciles for every event
+ok 5 - S05 shared accounting reconciles for every event
+  ---
+  duration_ms: 17.718197
+  type: 'test'
+  ...
+# Subtest: S06 shared accounting reconciles for every event
+ok 6 - S06 shared accounting reconciles for every event
+  ---
+  duration_ms: 14.901209
+  type: 'test'
+  ...
+# Subtest: S07 shared accounting reconciles for every event
+ok 7 - S07 shared accounting reconciles for every event
+  ---
+  duration_ms: 73.808398
+  type: 'test'
+  ...
+# Subtest: S08 shared accounting reconciles for every event
+ok 8 - S08 shared accounting reconciles for every event
+  ---
+  duration_ms: 112.583314
+  type: 'test'
+  ...
+# Subtest: S09 shared accounting reconciles for every event
+ok 9 - S09 shared accounting reconciles for every event
+  ---
+  duration_ms: 68.863321
+  type: 'test'
+  ...
+# Subtest: S10 shared accounting reconciles for every event
+ok 10 - S10 shared accounting reconciles for every event
+  ---
+  duration_ms: 113.575145
+  type: 'test'
+  ...
+# Subtest: S11 shared accounting reconciles for every event
+ok 11 - S11 shared accounting reconciles for every event
+  ---
+  duration_ms: 2.16036
+  type: 'test'
+  ...
+# Subtest: S12 shared accounting reconciles for every event
+ok 12 - S12 shared accounting reconciles for every event
+  ---
+  duration_ms: 1.219486
+  type: 'test'
+  ...
+# Subtest: S13 shared accounting reconciles for every event
+ok 13 - S13 shared accounting reconciles for every event
+  ---
+  duration_ms: 5.656134
+  type: 'test'
+  ...
+# Subtest: S14 shared accounting reconciles for every event
+ok 14 - S14 shared accounting reconciles for every event
+  ---
+  duration_ms: 179.276378
+  type: 'test'
+  ...
+# Subtest: separate buyer fee and organizer fee: no double deduction
+ok 15 - separate buyer fee and organizer fee: no double deduction
+  ---
+  duration_ms: 128.061894
+  type: 'test'
+  ...
+# Subtest: free, zero sales, full and unconfigured capacity
+ok 16 - free, zero sales, full and unconfigured capacity
+  ---
+  duration_ms: 51.991259
+  type: 'test'
+  ...
+# Subtest: multiple places, partial admission, duplicate and refusals
+ok 17 - multiple places, partial admission, duplicate and refusals
+  ---
+  duration_ms: 16.087484
+  type: 'test'
+  ...
+# Subtest: unique buyers not reservation count; pending and future excluded
+ok 18 - unique buyers not reservation count; pending and future excluded
+  ---
+  duration_ms: 8.623713
+  type: 'test'
+  ...
+# Subtest: scan duplicate identifiers deduplicated, refusals ignored, overcount capped and flagged
+ok 19 - scan duplicate identifiers deduplicated, refusals ignored, overcount capped and flagged
+  ---
+  duration_ms: 5.309316
+  type: 'test'
+  ...
+# Subtest: contradictory scan identifiers, invalid dates, unknown categories and duplicate reservations fail closed
+ok 20 - contradictory scan identifiers, invalid dates, unknown categories and duplicate reservations fail closed
+  ---
+  duration_ms: 1.27179
+  type: 'test'
+  ...
+# Subtest: missing or contradictory published dates unknown; explicit cancelled remains historical
+ok 21 - missing or contradictory published dates unknown; explicit cancelled remains historical
+  ---
+  duration_ms: 66.191694
+  type: 'test'
+  ...
+# Subtest: confirmed price historical, not current category price; safe integer bounds
+ok 22 - confirmed price historical, not current category price; safe integer bounds
+  ---
+  duration_ms: 1.347563
+  type: 'test'
+  ...
+# Subtest: RC03 all sixteen scenarios: same canonical snapshot after projection; no cross-event activity or mutation
+ok 23 - RC03 all sixteen scenarios: same canonical snapshot after projection; no cross-event activity or mutation
+  ---
+  duration_ms: 2032.421162
+  type: 'test'
+  ...
+# Subtest: RC03 alerts and missing values: draft, full, near-full, cancelled and invalid dates
+ok 24 - RC03 alerts and missing values: draft, full, near-full, cancelled and invalid dates
+  ---
+  duration_ms: 195.808132
+  type: 'test'
+  ...
+# Subtest: RC03 multiplace simulation propagates to all canonical and E14 views, then reset
+ok 25 - RC03 multiplace simulation propagates to all canonical and E14 views, then reset
+  ---
+  duration_ms: 10.216069
+  type: 'test'
+  ...
+# Subtest: RC03 team history survives local removal without changing financial or admission totals
+ok 26 - RC03 team history survives local removal without changing financial or admission totals
+  ---
+  duration_ms: 92.746607
+  type: 'test'
+  ...
+# Subtest: six command center spaces are stable
+ok 27 - six command center spaces are stable
+  ---
+  duration_ms: 13.398607
+  type: 'test'
+  ...
+# Subtest: live command center opens admissions with real fixture metrics
+ok 28 - live command center opens admissions with real fixture metrics
+  ---
+  duration_ms: 34.848559
+  type: 'test'
+  ...
+# Subtest: cancelled and past are read-only
+ok 29 - cancelled and past are read-only
+  ---
+  duration_ms: 61.312916
+  type: 'test'
+  ...
+# Subtest: draft and upcoming use preparation metrics
+ok 30 - draft and upcoming use preparation metrics
+  ---
+  duration_ms: 8.046861
+  type: 'test'
+  ...
+# Subtest: ORG01/02 totals, historical prices, active inventory, dates and controls
+ok 31 - ORG01/02 totals, historical prices, active inventory, dates and controls
+  ---
+  duration_ms: 183.014843
+  type: 'test'
+  ...
+# Subtest: closed periods, empty, free, grouped bookings, partial history and unknown category
+ok 32 - closed periods, empty, free, grouped bookings, partial history and unknown category
+  ---
+  duration_ms: 95.113505
+  type: 'test'
+  ...
+# Subtest: cursor, duplicate and changing counts fail closed
+ok 33 - cursor, duplicate and changing counts fail closed
+  ---
+  duration_ms: 45.672693
+  type: 'test'
+  ...
+# Subtest: owner-only private CSV and JSON, strict parameters and neutralized spreadsheet fields
+ok 34 - owner-only private CSV and JSON, strict parameters and neutralized spreadsheet fields
+  ---
+  duration_ms: 1052.515357
+  type: 'test'
+  ...
+# Subtest: counts reflect entire dataset and selected scope
+ok 35 - counts reflect entire dataset and selected scope
+  ---
+  duration_ms: 15.387945
+  type: 'test'
+  ...
+# Subtest: live takes precedence and never appears twice
+ok 36 - live takes precedence and never appears twice
+  ---
+  duration_ms: 9.805257
+  type: 'test'
+  ...
+# Subtest: draft past cancelled and empty remain accessible
+ok 37 - draft past cancelled and empty remain accessible
+  ---
+  duration_ms: 2.917346
+  type: 'test'
+  ...
+# Subtest: large scenario has no duplicate or dropped rows
+ok 38 - large scenario has no duplicate or dropped rows
+  ---
+  duration_ms: 78.643906
+  type: 'test'
+  ...
+# Subtest: participants scoped by event, paginated and searched by reference
+ok 39 - participants scoped by event, paginated and searched by reference
+  ---
+  duration_ms: 106.35664
+  type: 'test'
+  ...
+# Subtest: multiplace and partial entry distinguish buyers and places
+ok 40 - multiplace and partial entry distinguish buyers and places
+  ---
+  duration_ms: 10.619539
+  type: 'test'
+  ...
+# Subtest: pending and cancelled excluded from confirmed counts and entry states
+ok 41 - pending and cancelled excluded from confirmed counts and entry states
+  ---
+  duration_ms: 23.982136
+  type: 'test'
+  ...
+# Subtest: accent insensitive name search and no result
+ok 42 - accent insensitive name search and no result
+  ---
+  duration_ms: 27.764216
+  type: 'test'
+  ...
+# Subtest: valid scans only and complete entries
+ok 43 - valid scans only and complete entries
+  ---
+  duration_ms: 71.995257
+  type: 'test'
+  ...
+# Subtest: global and period sales reconcile including fees
+ok 44 - global and period sales reconcile including fees
+  ---
+  duration_ms: 173.862802
+  type: 'test'
+  ...
+# Subtest: seven day window contains all calendar days and excludes earlier sales
+ok 45 - seven day window contains all calendar days and excludes earlier sales
+  ---
+  duration_ms: 31.849967
+  type: 'test'
+  ...
+# Subtest: admission history excludes refused and reacts to simulation
+ok 46 - admission history excludes refused and reacts to simulation
+  ---
+  duration_ms: 169.930558
+  type: 'test'
+  ...
+# Subtest: partial admission counts places not scans
+ok 47 - partial admission counts places not scans
+  ---
+  duration_ms: 4.365643
+  type: 'test'
+  ...
+# Subtest: free, draft and cancelled preserve lifecycle and zero values
+ok 48 - free, draft and cancelled preserve lifecycle and zero values
+  ---
+  duration_ms: 10.902248
+  type: 'test'
+  ...
+# Subtest: ORG02 paginates past 1,000 rows and keeps buyer, reservation, and place totals distinct
+ok 49 - ORG02 paginates past 1,000 rows and keeps buyer, reservation, and place totals distinct
+  ---
+  duration_ms: 16.136529
+  type: 'test'
+  ...
+# Subtest: a failed intermediate page and invalid quantities invalidate global indicators
+ok 50 - a failed intermediate page and invalid quantities invalidate global indicators
+  ---
+  duration_ms: 9.150558
+  type: 'test'
+  ...
+# Subtest: CSV fields retain numeric values and neutralize formula payloads
+ok 51 - CSV fields retain numeric values and neutralize formula payloads
+  ---
+  duration_ms: 0.827182
+  type: 'test'
+  ...
+# Subtest: route enforces sign-in, organizer identity, and event ownership before participant reads
+ok 52 - route enforces sign-in, organizer identity, and event ownership before participant reads
+  ---
+  duration_ms: 3592.727271
+  type: 'test'
+  ...
+# Subtest: route returns complete global totals and filters before deterministic page slicing
+ok 53 - route returns complete global totals and filters before deterministic page slicing
+  ---
+  duration_ms: 1248.809061
+  type: 'test'
+  ...
+# Subtest: route searches buyer and reference, supports used tickets, and exports filtered UTF-8 CSV without formulas
+ok 54 - route searches buyer and reference, supports used tickets, and exports filtered UTF-8 CSV without formulas
+  ---
+  duration_ms: 540.975733
+  type: 'test'
+  ...
+# Subtest: route surfaces interrupted aggregate reads and malformed live rows as unavailable
+ok 55 - route surfaces interrupted aggregate reads and malformed live rows as unavailable
+  ---
+  duration_ms: 1101.819397
+  type: 'test'
+  ...
+# Subtest: absent
+ok 56 - absent
+  ---
+  duration_ms: 6274.989543
+  type: 'test'
+  ...
+# Subtest: revoked
+ok 57 - revoked
+  ---
+  duration_ms: 10.658565
+  type: 'test'
+  ...
+# Subtest: client spoof
+ok 58 - client spoof
+  ---
+  duration_ms: 49.097776
+  type: 'test'
+  ...
+# Subtest: staff
+ok 59 - staff
+  ---
+  duration_ms: 11.418302
+  type: 'test'
+  ...
+# Subtest: inactive staff
+ok 60 - inactive staff
+  ---
+  duration_ms: 34.839409
+  type: 'test'
+  ...
+# Subtest: inactive
+ok 61 - inactive
+  ---
+  duration_ms: 7.005209
+  type: 'test'
+  ...
+# Subtest: missing
+ok 62 - missing
+  ---
+  duration_ms: 0.972958
+  type: 'test'
+  ...
+# Subtest: no org
+ok 63 - no org
+  ---
+  duration_ms: 64.520942
+  type: 'test'
+  ...
+# Subtest: foreign
+ok 64 - foreign
+  ---
+  duration_ms: 21.460232
+  type: 'test'
+  ...
+# Subtest: multiple
+ok 65 - multiple
+  ---
+  duration_ms: 65.890894
+  type: 'test'
+  ...
+# Subtest: suspended
+ok 66 - suspended
+  ---
+  duration_ms: 7.116537
+  type: 'test'
+  ...
+# Subtest: read error
+ok 67 - read error
+  ---
+  duration_ms: 1.543819
+  type: 'test'
+  ...
+# Subtest: profile error
+ok 68 - profile error
+  ---
+  duration_ms: 1.077465
+  type: 'test'
+  ...
+# Subtest: admin
+ok 69 - admin
+  ---
+  duration_ms: 15.621409
+  type: 'test'
+  ...
+# Subtest: unapproved history only
+ok 70 - unapproved history only
+  ---
+  duration_ms: 102.049204
+  type: 'test'
+  ...
+# Subtest: isolated DTO and balance
+ok 71 - isolated DTO and balance
+  ---
+  duration_ms: 66.695039
+  type: 'test'
+  ...
+# Subtest: revocation before response
+ok 72 - revocation before response
+  ---
+  duration_ms: 17.397142
+  type: 'test'
+  ...
+# Subtest: eventsshort
+ok 73 - eventsshort
+  ---
+  duration_ms: 3.069735
+  type: 'test'
+  ...
+# Subtest: eventserror
+ok 74 - eventserror
+  ---
+  duration_ms: 6.412396
+  type: 'test'
+  ...
+# Subtest: ticketsshort
+ok 75 - ticketsshort
+  ---
+  duration_ms: 0.53664
+  type: 'test'
+  ...
+# Subtest: ticketserror
+ok 76 - ticketserror
+  ---
+  duration_ms: 0.374422
+  type: 'test'
+  ...
+# Subtest: payout_requestsshort
+ok 77 - payout_requestsshort
+  ---
+  duration_ms: 26.000531
+  type: 'test'
+  ...
+# Subtest: payout_requestserror
+ok 78 - payout_requestserror
+  ---
+  duration_ms: 37.058812
+  type: 'test'
+  ...
+# Subtest: reject price or deficit null
+ok 79 - reject price or deficit null
+  ---
+  duration_ms: 12.480469
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 10
+ok 80 - reject price or deficit 10
+  ---
+  duration_ms: 12.112992
+  type: 'test'
+  ...
+# Subtest: reject price or deficit -1
+ok 81 - reject price or deficit -1
+  ---
+  duration_ms: 10.748704
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 0
+ok 82 - reject price or deficit 0
+  ---
+  duration_ms: 16.803299
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 1.2
+ok 83 - reject price or deficit 1.2
+  ---
+  duration_ms: 45.61687
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 18014398509481984
+ok 84 - reject price or deficit 18014398509481984
+  ---
+  duration_ms: 0.720386
+  type: 'test'
+  ...
+# Subtest: invalid 0
+ok 85 - invalid 0
+  ---
+  duration_ms: 54.701865
+  type: 'test'
+  ...
+# Subtest: invalid 1
+ok 86 - invalid 1
+  ---
+  duration_ms: 0.892534
+  type: 'test'
+  ...
+# Subtest: invalid 2
+ok 87 - invalid 2
+  ---
+  duration_ms: 37.337009
+  type: 'test'
+  ...
+# Subtest: invalid 3
+ok 88 - invalid 3
+  ---
+  duration_ms: 0.801966
+  type: 'test'
+  ...
+# Subtest: invalid 4
+ok 89 - invalid 4
+  ---
+  duration_ms: 0.497794
+  type: 'test'
+  ...
+# Subtest: invalid 5
+ok 90 - invalid 5
+  ---
+  duration_ms: 16.536934
+  type: 'test'
+  ...
+# Subtest: invalid 6
+ok 91 - invalid 6
+  ---
+  duration_ms: 13.155395
+  type: 'test'
+  ...
+# Subtest: invalid 7
+ok 92 - invalid 7
+  ---
+  duration_ms: 3.437103
+  type: 'test'
+  ...
+# Subtest: invalid 8
+ok 93 - invalid 8
+  ---
+  duration_ms: 6.223966
+  type: 'test'
+  ...
+# Subtest: invalid 9
+ok 94 - invalid 9
+  ---
+  duration_ms: 2.171212
+  type: 'test'
+  ...
+# Subtest: invalid 10
+ok 95 - invalid 10
+  ---
+  duration_ms: 68.326207
+  type: 'test'
+  ...
+# Subtest: invalid 11
+ok 96 - invalid 11
+  ---
+  duration_ms: 9.10678
+  type: 'test'
+  ...
+# Subtest: invalid 12
+ok 97 - invalid 12
+  ---
+  duration_ms: 11.954776
+  type: 'test'
+  ...
+# Subtest: invalid 13
+ok 98 - invalid 13
+  ---
+  duration_ms: 2.121403
+  type: 'test'
+  ...
+# Subtest: invalid 14
+ok 99 - invalid 14
+  ---
+  duration_ms: 9.790779
+  type: 'test'
+  ...
+# Subtest: invalid 15
+ok 100 - invalid 15
+  ---
+  duration_ms: 9.330146
+  type: 'test'
+  ...
+# Subtest: valid methods, insufficient and duplicate attempts stay closed
+ok 101 - valid methods, insufficient and duplicate attempts stay closed
+  ---
+  duration_ms: 79.344933
+  type: 'test'
+  ...
+# Subtest: spec lost response and replay
+ok 102 - spec lost response and replay
+  ---
+  duration_ms: 6.990591
+  type: 'test'
+  ...
+# Subtest: spec distinct intents and insufficient funds after reservation
+ok 103 - spec distinct intents and insufficient funds after reservation
+  ---
+  duration_ms: 0.516088
+  type: 'test'
+  ...
+# Subtest: spec scope is distinct
+ok 104 - spec scope is distinct
+  ---
+  duration_ms: 0.170291
+  type: 'test'
+  ...
+# Subtest: exact opt-in, method-independent host guard, deny all other environments
+ok 105 - exact opt-in, method-independent host guard, deny all other environments
+  ---
+  duration_ms: 46.943513
+  type: 'test'
+  ...
+# Subtest: exact T02.01 scope; proxy byte-identical outside its new gate
+ok 106 - exact T02.01 scope; proxy byte-identical outside its new gate
+  ---
+  duration_ms: 291.601745
+  type: 'test'
+  ...
+# Subtest: protected server entry; scoped CSS and no business transport
+ok 107 - protected server entry; scoped CSS and no business transport
+  ---
+  duration_ms: 441.248472
+  type: 'test'
+  ...
+# Subtest: actual proxy: preview gates, existing routes and auth behavior
+ok 108 - actual proxy: preview gates, existing routes and auth behavior
+  ---
+  duration_ms: 997.703624
+  type: 'test'
+  ...
+# Subtest: accelerated changes limited to team; no real providers or routes
+ok 109 - accelerated changes limited to team; no real providers or routes
+  ---
+  duration_ms: 1279.716957
+  type: 'test'
+  ...
+# Subtest: T02.16 exact authorized scope; all other runtime and preview guards unchanged
+ok 110 - T02.16 exact authorized scope; all other runtime and preview guards unchanged
+  ---
+  duration_ms: 177.307418
+  type: 'test'
+  ...
+# Subtest: T02.17 exact non-runtime scope and historical T02.16 evidence retained
+ok 111 - T02.17 exact non-runtime scope and historical T02.16 evidence retained
+  ---
+  duration_ms: 896.731207
+  type: 'test'
+  ...
+# Subtest: T02.18 exact local preview perimeter; real APIs and gates unchanged
+ok 112 - T02.18 exact local preview perimeter; real APIs and gates unchanged
+  ---
+  duration_ms: 1936.449772
+  type: 'test'
+  ...
+# Subtest: T02.19 exact local Scan preview scope; no real runtime or gate change
+ok 113 - T02.19 exact local Scan preview scope; no real runtime or gate change
+  ---
+  duration_ms: 1156.853137
+  type: 'test'
+  ...
+# Subtest: T02.20 exact isolated integration scope; historical routes and guards unchanged
+ok 114 - T02.20 exact isolated integration scope; historical routes and guards unchanged
+  ---
+  duration_ms: 6040.22011
+  type: 'test'
+  ...
+# Subtest: Events reset visual follow-up preserves T02.20 and all other runtime
+ok 115 - Events reset visual follow-up preserves T02.20 and all other runtime
+  ---
+  duration_ms: 219.320414
+  type: 'test'
+  ...
+# Subtest: T02.21 consolidated recipe and two local UI corrections only; real routes and reset preserved
+ok 116 - T02.21 consolidated recipe and two local UI corrections only; real routes and reset preserved
+  ---
+  duration_ms: 2983.316677
+  type: 'test'
+  ...
+# Subtest: T02.21 historical workflow guards extended only by approved literal paths
+ok 117 - T02.21 historical workflow guards extended only by approved literal paths
+  ---
+  duration_ms: 1300.744964
+  type: 'test'
+  ...
+# Subtest: V05 exact visual-only scope; historical server queries and client mutation handlers unchanged
+ok 118 - V05 exact visual-only scope; historical server queries and client mutation handlers unchanged
+  ---
+  duration_ms: 3220.889499
+  type: 'test'
+  ...
+# Subtest: 05 authorization, CSRF, list, strict input, cancellation and no privilege injection
+ok 119 - 05 authorization, CSRF, list, strict input, cancellation and no privilege injection
+  ---
+  duration_ms: 4630.088352
+  type: 'test'
+  ...
+# Subtest: 24 delivery ok
+ok 120 - 24 delivery ok
+  ---
+  duration_ms: 642.477465
+  type: 'test'
+  ...
+# Subtest: 24 delivery network
+ok 121 - 24 delivery network
+  ---
+  duration_ms: 616.881827
+  type: 'test'
+  ...
+# Subtest: 24 delivery error
+ok 122 - 24 delivery error
+  ---
+  duration_ms: 840.968812
+  type: 'test'
+  ...
+# Subtest: 24 delivery disabled
+ok 123 - 24 delivery disabled
+  ---
+  duration_ms: 727.044906
+  type: 'test'
+  ...
+# Subtest: 24 delivery replay
+ok 124 - 24 delivery replay
+  ---
+  duration_ms: 332.778199
+  type: 'test'
+  ...
+# Subtest: activation only after matching confirmed login and session, no organizer password
+ok 125 - activation only after matching confirmed login and session, no organizer password
+  ---
+  duration_ms: 1597.637198
+  type: 'test'
+  ...
+# Subtest: online authorization: all five gates and cross-tenant refused
+ok 126 - online authorization: all five gates and cross-tenant refused
+  ---
+  duration_ms: 10.917817
+  type: 'test'
+  ...
+# Subtest: revocation mid-session and reactivation
+ok 127 - revocation mid-session and reactivation
+  ---
+  duration_ms: 1.660485
+  type: 'test'
+  ...
+# Subtest: paid eligibility, duplicate, foreign event, invalid quantities
+ok 128 - paid eligibility, duplicate, foreign event, invalid quantities
+  ---
+  duration_ms: 0.505885
+  type: 'test'
+  ...
+# Subtest: atomic failure and retry: no partial write or false success
+ok 129 - atomic failure and retry: no partial write or false success
+  ---
+  duration_ms: 0.209548
+  type: 'test'
+  ...
+# Subtest: capacity and partial admissions, no overcount
+ok 130 - capacity and partial admissions, no overcount
+  ---
+  duration_ms: 8.769357
+  type: 'test'
+  ...
+# Subtest: stable operation id replay and contradictory payload
+ok 131 - stable operation id replay and contradictory payload
+  ---
+  duration_ms: 0.983501
+  type: 'test'
+  ...
+# Subtest: lost server reply recovered without duplicate admission
+ok 132 - lost server reply recovered without duplicate admission
+  ---
+  duration_ms: 0.92215
+  type: 'test'
+  ...
+# Subtest: 15 minute boundary and no grant without verified storage
+ok 133 - 15 minute boundary and no grant without verified storage
+  ---
+  duration_ms: 3.930569
+  type: 'test'
+  ...
+# Subtest: offline operation provisional, local duplicate and no server admission before sync
+ok 134 - offline operation provisional, local duplicate and no server admission before sync
+  ---
+  duration_ms: 2.981243
+  type: 'test'
+  ...
+# Subtest: offline local write failure preserves cache and queue
+ok 135 - offline local write failure preserves cache and queue
+  ---
+  duration_ms: 0.3456
+  type: 'test'
+  ...
+# Subtest: partial sync, failures, repeat and durable receipts
+ok 136 - partial sync, failures, repeat and durable receipts
+  ---
+  duration_ms: 0.434704
+  type: 'test'
+  ...
+# Subtest: revocation unknown offline, rejected on reconciliation and trace retained
+ok 137 - revocation unknown offline, rejected on reconciliation and trace retained
+  ---
+  duration_ms: 6.064998
+  type: 'test'
+  ...
+# Subtest: scope switch isolates queue and receipts; simulated restart preserves pending
+ok 138 - scope switch isolates queue and receipts; simulated restart preserves pending
+  ---
+  duration_ms: 1.102059
+  type: 'test'
+  ...
+# Subtest: agent attribution, organizer unknown pending, logs contain no ticket payload
+ok 139 - agent attribution, organizer unknown pending, logs contain no ticket payload
+  ---
+  duration_ms: 0.164923
+  type: 'test'
+  ...
+# Subtest: session expired blocks sync without deleting pending
+ok 140 - session expired blocks sync without deleting pending
+  ---
+  duration_ms: 0.201402
+  type: 'test'
+  ...
+# Subtest: expired or invented grant cannot authorize offline receipt
+ok 141 - expired or invented grant cannot authorize offline receipt
+  ---
+  duration_ms: 0.23472
+  type: 'test'
+  ...
+# Subtest: revoked session cannot recover a prior receipt or acknowledge it falsely
+ok 142 - revoked session cannot recover a prior receipt or acknowledge it falsely
+  ---
+  duration_ms: 0.218566
+  type: 'test'
+  ...
+# Subtest: SEC01: unauthenticated and non-organizer cannot mutate
+ok 143 - SEC01: unauthenticated and non-organizer cannot mutate
+  ---
+  duration_ms: 6173.532983
+  type: 'test'
+  ...
+# Subtest: SEC01: session mutation contains owner, identity and previous state filters, foreign agent is unchanged
+ok 144 - SEC01: session mutation contains owner, identity and previous state filters, foreign agent is unchanged
+  ---
+  duration_ms: 1622.46729
+  type: 'test'
+  ...
+# Subtest: SEC10: invalid or extra status fields never reach admin
+ok 145 - SEC10: invalid or extra status fields never reach admin
+  ---
+  duration_ms: 13207.94022
+  type: 'test'
+  ...
+# Subtest: SEC02: foreign staff read denied even with permissive simulated RLS
+ok 146 - SEC02: foreign staff read denied even with permissive simulated RLS
+  ---
+  duration_ms: 2247.859449
+  type: 'test'
+  ...
+# Subtest: statistics error is not zero; technical error is not disclosed
+ok 147 - statistics error is not zero; technical error is not disclosed
+  ---
+  duration_ms: 1590.681446
+  type: 'test'
+  ...
+# Subtest: assignments: foreign event denied for every verb; foreign or inactive staff denied for insert
+ok 148 - assignments: foreign event denied for every verb; foreign or inactive staff denied for insert
+  ---
+  duration_ms: 1686.046181
+  type: 'test'
+  ...
+# Subtest: assignments: own staff can be assigned and removed; duplicate and missing rejected
+ok 149 - assignments: own staff can be assigned and removed; duplicate and missing rejected
+  ---
+  duration_ms: 932.056378
+  type: 'test'
+  ...
+# Subtest: ORG05: direct creation cannot provision, overwrite or remove an identity
+ok 150 - ORG05: direct creation cannot provision, overwrite or remove an identity
+  ---
+  duration_ms: 6815.648799
+  type: 'test'
+  ...
+# Subtest: legacy page uses authenticated organizer scope and explicit data failure
+ok 151 - legacy page uses authenticated organizer scope and explicit data failure
+  ---
+  duration_ms: 3.344566
+  type: 'test'
+  ...
+# Subtest: ORG04: session identity overrides metadata. All protected actions fail before admin
+ok 152 - ORG04: session identity overrides metadata. All protected actions fail before admin
+  ---
+  duration_ms: 12159.111927
+  type: 'test'
+  ...
+# Subtest: ORG05: legacy POST rejects role and identity injection before any privileged operation
+ok 153 - ORG05: legacy POST rejects role and identity injection before any privileged operation
+  ---
+  duration_ms: 1252.430221
+  type: 'test'
+  ...
+# Subtest: ORG04: attribution by profile and event owner, independent pagination, historical assignments block activation
+ok 154 - ORG04: attribution by profile and event owner, independent pagination, historical assignments block activation
+  ---
+  duration_ms: 1220.82772
+  type: 'test'
+  ...
+# Subtest: ORG04: operational contract, default denial, revoked assignment and existing session
+ok 155 - ORG04: operational contract, default denial, revoked assignment and existing session
+  ---
+  duration_ms: 221.869534
+  type: 'test'
+  ...
+# Subtest: ORG04: proxy denies staff with forged metadata on Team, events, controls, participant exports and statistics
+ok 156 - ORG04: proxy denies staff with forged metadata on Team, events, controls, participant exports and statistics
+  ---
+  duration_ms: 608.298026
+  type: 'test'
+  ...
+1..156
+# tests 156
+# suites 0
+# pass 156
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186418.672725
