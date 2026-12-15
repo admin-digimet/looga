@@ -1,0 +1,7 @@
+payment/init 503
+payment/webhook 401
+scan/validate 401
+scan/sync 410
+tickets 401
+df07-payment-sandbox/init 410
+events/categories 200

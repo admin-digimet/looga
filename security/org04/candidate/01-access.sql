@@ -26,7 +26,7 @@ create table org04.decisions(id bigint generated always as identity primary key,
  at_time timestamptz not null default clock_timestamp(),actor uuid,kind text not null,target uuid not null,detail text);
 create table org04.bindings(sid uuid not null,staff uuid not null,actor uuid not null,version bigint not null,
  binding uuid not null unique default gen_random_uuid(),until_at timestamptz not null,revoked_at timestamptz,
- primary key(sid,staff));
+ last_iat bigint not null default 0,primary key(sid,staff));
 create table org04.receipts(
  org uuid not null, request_id uuid not null, actor uuid not null, action text not null,
  fingerprint bytea not null, result jsonb not null, recorded_at timestamptz not null default clock_timestamp(),
@@ -34,6 +34,12 @@ create table org04.receipts(
 create table org04.signed_out(sid uuid primary key);
 alter table public.staff_accounts add column authorization_version bigint not null default 0,
  add column authorization_changed_at timestamptz;
+-- Auth USAGE cannot be delegated by the hosted postgres role.
+-- Return only the caller identity or assurance, never session rows or the raw JWT.
+create function org04.actor() returns uuid language sql stable security definer set search_path=pg_catalog
+ as $$select auth.uid()$$;
+create function org04.assurance() returns text language sql stable security definer set search_path=pg_catalog
+ as $$select auth.jwt()->>'aal'$$;
 create function org04.gate() returns trigger language plpgsql set search_path=pg_catalog as $$
 begin perform pg_advisory_xact_lock(406017); return null; end $$;
 -- One common transaction gate, including non-RPC writers. No network calls under this lock.
@@ -47,7 +53,7 @@ begin
  new.authorization_version:=old.authorization_version+1;
  new.authorization_changed_at:=clock_timestamp();
  update org04.bindings set revoked_at=new.authorization_changed_at where staff=old.id and revoked_at is null;
- insert into org04.decisions(actor,kind,target,detail) values(auth.uid(),'authorization',old.id,new.authorization_version::text);
+ insert into org04.decisions(actor,kind,target,detail) values(org04.actor(),'authorization',old.id,new.authorization_version::text);
  return new;
 end $$;
 create trigger org04_version before update of is_active,user_id,organizer_id,authorization_version on public.staff_accounts
@@ -70,8 +76,8 @@ create trigger org04_org after update of is_suspended,is_approved,user_id on pub
 create function org04.session_id(recent boolean default false) returns uuid language plpgsql security definer set search_path=pg_catalog as $$
 declare sid0 uuid:=(auth.jwt()->>'session_id')::uuid;
 begin
- if auth.uid() is null or auth.role() is distinct from 'authenticated' or not exists(
- select from auth.sessions s where s.id=sid0 and s.user_id=auth.uid() and (s.not_after is null or s.not_after>clock_timestamp())
+ if org04.actor() is null or auth.role() is distinct from 'authenticated' or not exists(
+ select from auth.sessions s where s.id=sid0 and s.user_id=org04.actor() and (s.not_after is null or s.not_after>clock_timestamp())
  and (not recent or s.created_at between clock_timestamp()-interval '5 minutes' and clock_timestamp()))
  or exists(select from org04.signed_out where sid=sid0) then raise insufficient_privilege; end if;
  return sid0;
@@ -83,13 +89,13 @@ declare a public.staff_accounts; prior org04.receipts; fp bytea; result jsonb;
 begin
  perform pg_advisory_xact_lock(406017); perform org04.session_id();
  select s.* into a from public.staff_accounts s join public.organizers o on o.id=s.organizer_id
- join public.profiles p on p.id=o.user_id where s.id=p_staff and o.user_id=auth.uid()
+ join public.profiles p on p.id=o.user_id where s.id=p_staff and o.user_id=org04.actor()
  and p.role='organizer' and p.is_active and o.is_approved and not o.is_suspended and s.user_id<>p.id for update of s;
  if not found or p_active is null or p_request is null then raise insufficient_privilege; end if;
  fp:=sha256(convert_to(jsonb_build_array(p_staff,p_version,p_active)::text,'UTF8'));
  select * into prior from org04.receipts where org=a.organizer_id and request_id=p_request;
  if found then
-  if prior.action<>'status' or prior.actor<>auth.uid() or prior.fingerprint<>fp then raise serialization_failure; end if;
+  if prior.action<>'status' or prior.actor<>org04.actor() or prior.fingerprint<>fp then raise serialization_failure; end if;
   return prior.result;
  end if;
  if a.authorization_version is distinct from p_version or a.is_active=p_active then raise serialization_failure; end if;
@@ -97,10 +103,10 @@ begin
  or exists(select from public.event_staff_assignments where staff_id=a.id)) then raise insufficient_privilege; end if;
 
  update public.staff_accounts set is_active=p_active where id=a.id returning * into a;
- insert into org04.decisions(actor,kind,target,detail) values(auth.uid(),'staff_status',a.id,p_active::text);
+ insert into org04.decisions(actor,kind,target,detail) values(org04.actor(),'staff_status',a.id,p_active::text);
  result:=jsonb_build_object('request_id',p_request,'id',a.id,'is_active',a.is_active,'name',a.name,'created_at',a.created_at,'authorization_version',a.authorization_version);
  insert into org04.receipts(org,request_id,actor,action,fingerprint,result)
- values(a.organizer_id,p_request,auth.uid(),'status',fp,result);
+ values(a.organizer_id,p_request,org04.actor(),'status',fp,result);
  return result;
 end $$;
 
@@ -108,7 +114,19 @@ end $$;
 create function org04.session_deadline(changed timestamptz) returns timestamptz
  language sql security definer set search_path=pg_catalog as $$
  select least(created_at+interval '15 minutes',not_after) from auth.sessions
- where id=org04.session_id(true) and user_id=auth.uid() and (changed is null or created_at>changed)
+ where id=org04.session_id(true) and user_id=org04.actor() and (changed is null or created_at>changed)
+$$;
+-- Only gateway-verified, recently refreshed JWTs may renew a live lease.
+create function org04.session_iat() returns bigint language sql stable security definer set search_path=pg_catalog
+ as $$select coalesce((auth.jwt()->>'iat')::bigint,0)$$;
+create function org04.renew_deadline(changed timestamptz) returns timestamptz
+ language sql security definer set search_path=pg_catalog as $$
+ select least(clock_timestamp()+interval '15 minutes',not_after,created_at+interval '8 hours',
+              to_timestamp((auth.jwt()->>'exp')::bigint))
+ from auth.sessions where id=org04.session_id() and user_id=auth.uid()
+ and (changed is null or created_at>changed)
+ and to_timestamp(org04.session_iat()) between clock_timestamp()-interval '2 minutes' and clock_timestamp()
+ and (auth.jwt()->>'exp')::bigint>extract(epoch from clock_timestamp())
 $$;
 create function public.issue_scan_binding(p_staff uuid,p_event uuid) returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
 declare a public.staff_accounts; b org04.bindings; s uuid; deadline timestamptz;
@@ -116,18 +134,37 @@ begin
  perform pg_advisory_xact_lock(406017); s:=org04.session_id();
  select sa.* into a from public.staff_accounts sa join public.events e on e.organizer_id=sa.organizer_id
  join public.event_staff_assignments x on x.event_id=e.id and x.staff_id=sa.id
- where sa.id=p_staff and sa.user_id=auth.uid() and sa.is_active and e.id=p_event and public.df07_can_scan_event(e.id)
+ where sa.id=p_staff and sa.user_id=org04.actor() and sa.is_active and e.id=p_event and public.df07_can_scan_event(e.id)
  and e.status='published' and e.end_at>clock_timestamp();
  if not found then raise insufficient_privilege; end if;
  select * into b from org04.bindings where sid=s and staff=a.id;
  if not found then
  deadline:=org04.session_deadline(a.authorization_changed_at);
  if deadline is null or deadline<=clock_timestamp() then raise insufficient_privilege;end if;
- insert into org04.bindings(sid,staff,actor,version,until_at) values(s,a.id,auth.uid(),a.authorization_version,deadline) returning * into b;
- elsif b.revoked_at is not null or b.actor<>auth.uid() or b.version<>a.authorization_version or b.until_at<=clock_timestamp() then
+ insert into org04.bindings(sid,staff,actor,version,until_at,last_iat) values(s,a.id,org04.actor(),a.authorization_version,deadline,org04.session_iat()) returning * into b;
+ elsif b.last_iat>org04.session_iat() or b.revoked_at is not null or b.actor<>org04.actor() or b.version<>a.authorization_version or b.until_at<=clock_timestamp() then
  raise insufficient_privilege;
  end if;
  return jsonb_build_object('binding',b.binding,'version',b.version,'org',a.organizer_id,'until',b.until_at);
+end $$;
+create function public.renew_scan_binding(p_staff uuid,p_event uuid,p_binding uuid,p_version bigint)
+ returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare s uuid; b org04.bindings; deadline timestamptz; issued bigint;
+begin
+ perform pg_advisory_xact_lock(406017);
+ s:=org04.session_id(); issued:=org04.session_iat();
+ select * into b from org04.bindings where sid=s and staff=p_staff and binding=p_binding
+ and actor=org04.actor() and version=p_version and revoked_at is null and until_at>clock_timestamp() for update;
+ if not found or issued<=b.last_iat or b.until_at>clock_timestamp()+interval '6 minutes' then raise insufficient_privilege;end if;
+ -- Recheck all session, staff, assignment and event predicates after waiting for writers.
+ perform public.issue_scan_binding(p_staff,p_event);
+ select org04.renew_deadline(authorization_changed_at) into deadline from public.staff_accounts where id=p_staff;
+ if deadline is null or deadline<=b.until_at then raise insufficient_privilege;end if;
+ update org04.bindings set last_iat=issued,until_at=deadline where sid=s and staff=p_staff
+ and revoked_at is null and until_at>clock_timestamp() and last_iat<issued;
+ if not found then raise insufficient_privilege;end if;
+ insert into org04.decisions(actor,kind,target) values(org04.actor(),'scan_renewed',p_staff);
+ return public.issue_scan_binding(p_staff,p_event);
 end $$;
 create function public.revoke_scan_binding() returns void language plpgsql security definer set search_path=pg_catalog as $$
 declare s uuid;
@@ -135,7 +172,7 @@ begin
  perform pg_advisory_xact_lock(406017); s:=org04.session_id();
  insert into org04.signed_out values(s) on conflict do nothing;
  update org04.bindings set revoked_at=clock_timestamp() where sid=s;
- insert into org04.decisions(actor,kind,target) values(auth.uid(),'logout',auth.uid());
+ insert into org04.decisions(actor,kind,target) values(org04.actor(),'logout',org04.actor());
 end $$;
 create function public.scan_online(p_binding uuid,p_version bigint,p_event uuid,p_request uuid,p_qr text default null,p_ticket uuid default null)
 returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
@@ -144,7 +181,7 @@ begin
  perform pg_advisory_xact_lock(406017); s:=org04.session_id();
  select x.* into b from org04.bindings x join public.staff_accounts a on a.id=x.staff
  join public.event_staff_assignments l on l.staff_id=a.id join public.events e on e.id=l.event_id and e.organizer_id=a.organizer_id
- where x.sid=s and x.binding=p_binding and x.actor=auth.uid() and a.user_id=x.actor and x.revoked_at is null
+ where x.sid=s and x.last_iat<=org04.session_iat() and x.binding=p_binding and x.actor=org04.actor() and a.user_id=x.actor and x.revoked_at is null
  and x.until_at>clock_timestamp() and x.version=p_version and a.authorization_version=x.version
  and e.id=p_event and e.status='published' and e.end_at>clock_timestamp() and public.df07_can_scan_event(e.id);
  if not found then raise insufficient_privilege; end if;
@@ -155,16 +192,16 @@ begin
  fp:=sha256(convert_to(jsonb_build_array(b.staff,p_event,p_version,q,p_ticket)::text,'UTF8'));
  select * into prior from org04.receipts where org=scope_id and request_id=p_request;
  if found then
-  if prior.action<>'scan' or prior.actor<>auth.uid() or prior.fingerprint<>fp then raise serialization_failure;end if;
+  if prior.action<>'scan' or prior.actor<>org04.actor() or prior.fingerprint<>fp then raise serialization_failure;end if;
   return prior.result;
  end if;
  perform 1 from public.tickets where event_id=p_event and qr_code=q for update;
  if b.until_at<=clock_timestamp() or not exists(select from public.events where id=p_event and end_at>clock_timestamp())
  then raise insufficient_privilege; end if;
  perform org04.session_id();
- result:=public.validate_ticket_scan(q,p_event,auth.uid(),'Scan');
+ result:=public.validate_ticket_scan(q,p_event,org04.actor(),'Scan');
  insert into org04.receipts(org,request_id,actor,action,fingerprint,result)
- values(scope_id,p_request,auth.uid(),'scan',fp,jsonb_build_object('status',result->'status','ticket_id',result->'ticket_id'));
+ values(scope_id,p_request,org04.actor(),'scan',fp,jsonb_build_object('status',result->'status','ticket_id',result->'ticket_id'));
  return result;
 
 end $$;
@@ -187,7 +224,7 @@ create policy org04_ticket_projection on public.tickets as restrictive for selec
 create policy org04_scan_projection on public.ticket_scans as restrictive for select to authenticated using
  (exists(select from public.events e join public.organizers o on e.organizer_id=o.id where e.id=ticket_scans.event_id and o.user_id=auth.uid()));
 do $$ declare f regprocedure; begin
- for f in select oid::regprocedure from pg_proc where pronamespace='public'::regnamespace and proname in ('scan_online','scan_list','set_staff_active','issue_scan_binding','revoke_scan_binding') loop
+ for f in select oid::regprocedure from pg_proc where pronamespace='public'::regnamespace and proname in ('scan_online','scan_list','set_staff_active','issue_scan_binding','renew_scan_binding','revoke_scan_binding') loop
  execute format('revoke all on function %s from public,anon,service_role',f);
  execute format('grant execute on function %s to authenticated',f);
  end loop;

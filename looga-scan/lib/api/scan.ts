@@ -10,11 +10,19 @@ async function identity() {
   if (error || !data.user || !staff) throw new Error('Session à renouveler')
   return staff
 }
-export async function binding(event:string) {
+export async function binding(event:string,renew=false) {
   const staff=await identity()
   const {data,error}=await supabase.rpc('issue_scan_binding',{p_staff:staff,p_event:event})
   if(error||!data?.binding||staff!==useAuthStore.getState().user?.id)
     throw new Error('Contrôle non autorisé. Actualise ta session.')
+  if(renew && Date.parse(data.until)-Date.now()<=6*60000){
+    const refreshed=await supabase.auth.refreshSession()
+    if(refreshed.error || !refreshed.data.user || staff!==useAuthStore.getState().user?.id)
+      throw new Error('Reconnexion requise')
+    const next=await supabase.rpc('renew_scan_binding',{p_staff:staff,p_event:event,p_binding:data.binding,p_version:data.version})
+    if(next.error||next.data?.binding!==data.binding)throw new Error('Reconnexion requise')
+    data.until=next.data.until
+  }
   const {data:{user}}=await supabase.auth.getUser()
   if(!user||staff!==useAuthStore.getState().user?.id)throw new Error('Session indisponible')
   return {...data,staff,scope:JSON.stringify([process.env.EXPO_PUBLIC_SUPABASE_URL,

@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "df07-payment-sandbox",
+    "version": 2,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "ezbr_sha256": "f220236de36d0e9751a1d5f02d9736f30184f0114eaa917123c951c4b7f191df"
+  },
+  {
+    "slug": "events",
+    "version": 2,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "ezbr_sha256": "6c528354169ce2e992e050862736023f82235f69aeebcd24530bc939e8a37aab"
+  },
+  {
+    "slug": "scan",
+    "version": 3,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "ezbr_sha256": "53b7a0c747a00d2539a1256fb9fdf80cbadb4c06a92ebd0ee4d884dd3e7f519d"
+  },
+  {
+    "slug": "tickets",
+    "version": 3,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "ezbr_sha256": "0a137fe8ed3517523d9728d83377cc256016853eb68fc71c25e4713412d6e750"
+  },
+  {
+    "slug": "payment",
+    "version": 5,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "ezbr_sha256": "82a7a4298be66625218d21aa3ec7168db5d4e3b0bac8c10527c3e02ba4a99055"
+  }
+]

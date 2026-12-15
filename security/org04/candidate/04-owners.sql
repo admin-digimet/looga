@@ -14,7 +14,7 @@ create function public.create_free_ticket(p_event_id uuid,p_ticket_type_id uuid,
  returns record language plpgsql security definer set search_path=pg_catalog as $$
 declare result jsonb; intent uuid;
 begin
- intent:=substr(encode(sha256(convert_to(jsonb_build_array('legacy',auth.uid(),org04.session_id(),
+ intent:=substr(encode(sha256(convert_to(jsonb_build_array('legacy',org04.actor(),org04.session_id(),
   p_event_id,p_ticket_type_id,p_quantity)::text,'UTF8')),'hex'),1,32)::uuid;
  result:=public.free_once(p_event_id,p_ticket_type_id,p_quantity,intent);
  out_ticket_id:=(result->>'out_ticket_id')::uuid;
@@ -42,10 +42,23 @@ create constraint trigger org04_terminal after insert or update of status on pub
  for each row when (new.total_price>0 and new.status='valid') execute function org04.require_receipt();
 
 
+-- The two existing PL/pgSQL bodies use auth.uid() by name at runtime.
+-- Bind only the reviewed definitions to the private actor accessor.
+do $$declare f regprocedure; src text;
+begin
+ foreach f in array array['org04.issue_free(uuid,uuid,integer)'::regprocedure,
+  'public.validate_ticket_scan(text,uuid,uuid,text)'::regprocedure] loop
+  src:=pg_get_functiondef(f);
+  if position('auth.uid()' in src)=0 then raise exception 'Auth dependency drift';end if;
+  execute replace(src,'auth.uid()','org04.actor()');
+ end loop;
+end $$;
+-- PG17 requires SET membership and schema CREATE for ALTER FUNCTION OWNER.
+-- A restricted deployer gets these only within this transaction.
+set local createrole_self_grant='set, inherit';
 create role org04_status_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_status_owner;
-grant usage on schema auth to org04_status_owner;
-grant execute on function auth.uid(),auth.jwt(),org04.session_id(boolean) to org04_status_owner;
+grant usage,create on schema public,org04 to org04_status_owner;
+grant execute on function org04.actor(),org04.session_id(boolean) to org04_status_owner;
 grant select on public.staff_accounts to org04_status_owner;
 create policy org04_status_read on public.staff_accounts for select to org04_status_owner using (true);
 grant select on public.profiles to org04_status_owner;
@@ -85,9 +98,8 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_scan_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_scan_owner;
-grant usage on schema auth to org04_scan_owner;
-grant execute on function auth.uid(),auth.jwt(),org04.session_id(boolean) to org04_scan_owner;
+grant usage,create on schema public,org04 to org04_scan_owner;
+grant execute on function org04.actor(),org04.session_id(boolean) to org04_scan_owner;
 grant execute on function public.df07_can_scan_event(uuid) to org04_scan_owner;
 grant execute on function public.issue_scan_binding(uuid,uuid) to org04_scan_owner;
 grant select on public.tickets to org04_scan_owner;
@@ -133,11 +145,12 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_binding_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_binding_owner;
-grant usage on schema auth to org04_binding_owner;
-grant execute on function auth.uid(),auth.jwt(),org04.session_id(boolean) to org04_binding_owner;
+grant usage,create on schema public,org04 to org04_binding_owner;
+grant execute on function org04.actor(),org04.session_id(boolean) to org04_binding_owner;
 grant execute on function public.df07_can_scan_event(uuid) to org04_binding_owner;
-grant execute on function org04.session_deadline(timestamptz) to org04_binding_owner;
+grant execute on function org04.session_deadline(timestamptz),org04.renew_deadline(timestamptz) to org04_binding_owner;
+grant execute on function org04.session_iat() to org04_scan_owner,org04_binding_owner;
+alter function public.renew_scan_binding(uuid,uuid,uuid,bigint) owner to org04_binding_owner;
 grant select on public.staff_accounts to org04_binding_owner;
 create policy org04_binding_read on public.staff_accounts for select to org04_binding_owner using (true);
 grant select on public.events to org04_binding_owner;
@@ -154,8 +167,8 @@ grant insert on org04.signed_out to org04_binding_owner;
 create policy org04_binding_insert on org04.signed_out for insert to org04_binding_owner with check (true);
 grant insert on org04.decisions to org04_binding_owner;
 create policy org04_binding_insert on org04.decisions for insert to org04_binding_owner with check (true);
-grant update(revoked_at) on org04.bindings to org04_binding_owner;
-create policy org04_binding_update on org04.bindings for update to org04_binding_owner using (true) with check (revoked_at is not null);
+grant update(revoked_at,until_at,last_iat) on org04.bindings to org04_binding_owner;
+create policy org04_binding_update on org04.bindings for update to org04_binding_owner using (revoked_at is null) with check (revoked_at is not null or (actor=org04.actor() and sid=org04.session_id() and until_at<=clock_timestamp()+interval '15 minutes'));
 do $$declare f regprocedure;begin
  select oid::regprocedure into strict f from pg_proc where pronamespace='public'::regnamespace and proname='issue_scan_binding' and prosecdef;
  execute format('alter function %s set search_path=pg_catalog',f);
@@ -168,9 +181,8 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_free_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_free_owner;
-grant usage on schema auth to org04_free_owner;
-grant execute on function auth.uid(),auth.jwt(),org04.session_id(boolean) to org04_free_owner;
+grant usage,create on schema public,org04 to org04_free_owner;
+grant execute on function org04.actor(),org04.session_id(boolean) to org04_free_owner;
 grant execute on function org04.issue_free(uuid,uuid,integer) to org04_free_owner;
 grant select on public.tickets to org04_free_owner;
 create policy org04_free_read on public.tickets for select to org04_free_owner using (true);
@@ -204,7 +216,7 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_checkout_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_checkout_owner;
+grant usage,create on schema public,org04 to org04_checkout_owner;
 grant select on public.payments to org04_checkout_owner;
 create policy org04_checkout_read on public.payments for select to org04_checkout_owner using (true);
 grant select on public.tickets to org04_checkout_owner;
@@ -243,7 +255,7 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_payment_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_payment_owner;
+grant usage,create on schema public,org04 to org04_payment_owner;
 grant select on public.tickets to org04_payment_owner;
 create policy org04_payment_read on public.tickets for select to org04_payment_owner using (true);
 grant select on public.payments to org04_payment_owner;
@@ -290,7 +302,7 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_inbox_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_inbox_owner;
+grant usage,create on schema public,org04 to org04_inbox_owner;
 grant select on org04.notices to org04_inbox_owner;
 create policy org04_inbox_read on org04.notices for select to org04_inbox_owner using (true);
 grant insert on org04.notices to org04_inbox_owner;
@@ -302,7 +314,7 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_denial_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_denial_owner;
+grant usage,create on schema public,org04 to org04_denial_owner;
 grant select on public.profiles to org04_denial_owner;
 create policy org04_denial_read on public.profiles for select to org04_denial_owner using (true);
 grant select on public.staff_accounts to org04_denial_owner;
@@ -318,7 +330,7 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_expiry_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_expiry_owner;
+grant usage,create on schema public,org04 to org04_expiry_owner;
 grant select on public.tickets to org04_expiry_owner;
 create policy org04_expiry_read on public.tickets for select to org04_expiry_owner using (true);
 grant select on public.payments to org04_expiry_owner;
@@ -342,9 +354,9 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_review_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_review_owner;
-grant usage on schema auth to org04_review_owner;
-grant execute on function auth.uid(),auth.jwt(),org04.session_id(boolean) to org04_review_owner;
+grant usage,create on schema public,org04 to org04_review_owner;
+grant execute on function org04.assurance() to org04_review_owner;
+grant execute on function org04.actor(),org04.session_id(boolean) to org04_review_owner;
 grant select on public.profiles to org04_review_owner;
 create policy org04_review_read on public.profiles for select to org04_review_owner using (true);
 grant select on org04.exceptions to org04_review_owner;
@@ -358,7 +370,7 @@ do $$declare f regprocedure;begin
 end $$;
 
 create role org04_capacity_owner nologin noinherit nobypassrls;
-grant usage on schema public,org04 to org04_capacity_owner;
+grant usage,create on schema public,org04 to org04_capacity_owner;
 grant select on public.tickets to org04_capacity_owner;
 create policy org04_capacity_read on public.tickets for select to org04_capacity_owner using (true);
 do $$declare f regprocedure;begin
@@ -391,11 +403,24 @@ end $$;
 alter function public.generate_ticket_number() set search_path=pg_catalog,public;
 grant usage on sequence public.ticket_number_seq to org04_checkout_owner;
 grant execute on function public.generate_ticket_number() to org04_checkout_owner;
+-- Remove all temporary owner rights, including the separate self-grant.
+do $$declare n text;
+begin
+ foreach n in array array['status','scan','binding','free','checkout','payment','inbox','denial','expiry','review','capacity'] loop
+  n:='org04_'||n||'_owner';
+  execute format('revoke create on schema public,org04 from %I',n);
+  if exists(select from pg_auth_members where roleid=n::regrole and member=current_user::regrole and grantor=current_user::regrole)
+  then execute format('revoke %I from %I',n,current_user);end if;
+ end loop;
+end $$;
 -- Refuse unexpected role delegation even when rights would only be reachable via SET ROLE.
 do $$declare r record;begin
  for r in select * from pg_roles where rolname ~ '^org04_.*_owner$' or rolname in ('looga_payment_caller','looga_denial_writer','looga_inbox_executor') loop
  if r.rolsuper or r.rolcanlogin or r.rolinherit or r.rolbypassrls or r.rolcreaterole or r.rolcreatedb
- or exists(select from pg_auth_members where member=r.oid or roleid=r.oid)
+ or exists(select from pg_auth_members where member=r.oid or
+  (roleid=r.oid and not (member=current_user::regrole and grantor=10 and admin_option and not set_option and not inherit_option)))
+ or pg_has_role('authenticated',r.oid,'SET') or pg_has_role('anon',r.oid,'SET')
+ or pg_has_role('service_role',r.oid,'SET') or pg_has_role('authenticator',r.oid,'SET')
  or has_schema_privilege(r.oid,'public','create') or has_schema_privilege(r.oid,'org04','create')
  then raise exception 'unsafe role %',r.rolname;end if;
  end loop;

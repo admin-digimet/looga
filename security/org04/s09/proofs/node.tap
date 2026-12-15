@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: retired sandbox init never forwards or mutates
+ok 1 - retired sandbox init never forwards or mutates
+  ---
+  duration_ms: 127.713811
+  type: 'test'
+  ...
+# Subtest: retired sandbox webhook never forwards or mutates
+ok 2 - retired sandbox webhook never forwards or mutates
+  ---
+  duration_ms: 1.023251
+  type: 'test'
+  ...
+# Subtest: retired sandbox return never forwards or mutates
+ok 3 - retired sandbox return never forwards or mutates
+  ---
+  duration_ms: 0.540065
+  type: 'test'
+  ...
+# Subtest: free issuance survives interruption and permits next intent
+ok 4 - free issuance survives interruption and permits next intent
+  ---
+  duration_ms: 2.276605
+  type: 'test'
+  ...
+# Subtest: no free request after session swap
+ok 5 - no free request after session swap
+  ---
+  duration_ms: 0.268924
+  type: 'test'
+  ...
+# Subtest: signed raw bytes and stable digest
+ok 6 - signed raw bytes and stable digest
+  ---
+  duration_ms: 122.493417
+  type: 'test'
+  ...
+# Subtest: money
+ok 7 - money
+  ---
+  duration_ms: 1.668962
+  type: 'test'
+  ...
+# Subtest: currency
+ok 8 - currency
+  ---
+  duration_ms: 6.002977
+  type: 'test'
+  ...
+# Subtest: contradiction
+ok 9 - contradiction
+  ---
+  duration_ms: 2.065315
+  type: 'test'
+  ...
+# Subtest: metadata
+ok 10 - metadata
+  ---
+  duration_ms: 2.995985
+  type: 'test'
+  ...
+# Subtest: environment
+ok 11 - environment
+  ---
+  duration_ms: 1.598619
+  type: 'test'
+  ...
+# Subtest: invalid or old
+ok 12 - invalid or old
+  ---
+  duration_ms: 3.175824
+  type: 'test'
+  ...
+# Subtest: no RPC without signature
+ok 13 - no RPC without signature
+  ---
+  duration_ms: 8.008352
+  type: 'test'
+  ...
+# Subtest: inbox precedes settlement with distinct credentials and retry
+ok 14 - inbox precedes settlement with distinct credentials and retry
+  ---
+  duration_ms: 17.526975
+  type: 'test'
+  ...
+# Subtest: unknown environment cannot send
+ok 15 - unknown environment cannot send
+  ---
+  duration_ms: 0.80215
+  type: 'test'
+  ...
+# Subtest: incomplete or shared webhook credentials prevent payment calls
+ok 16 - incomplete or shared webhook credentials prevent payment calls
+  ---
+  duration_ms: 6.111678
+  type: 'test'
+  ...
+# Subtest: offline initiation hosted desktop
+ok 17 - offline initiation hosted desktop
+  ---
+  duration_ms: 4.176495
+  type: 'test'
+  ...
+# Subtest: offline initiation Wave mobile
+ok 18 - offline initiation Wave mobile
+  ---
+  duration_ms: 5.700867
+  type: 'test'
+  ...
+# Subtest: offline initiation unexpected host
+ok 19 - offline initiation unexpected host
+  ---
+  duration_ms: 1.270178
+  type: 'test'
+  ...
+# Subtest: offline initiation wrong amount
+ok 20 - offline initiation wrong amount
+  ---
+  duration_ms: 1.385368
+  type: 'test'
+  ...
+# Subtest: offline initiation missing reference
+ok 21 - offline initiation missing reference
+  ---
+  duration_ms: 0.720992
+  type: 'test'
+  ...
+# Subtest: offline initiation live merchant
+ok 22 - offline initiation live merchant
+  ---
+  duration_ms: 0.507626
+  type: 'test'
+  ...
+# Subtest: offline initiation non sandbox
+ok 23 - offline initiation non sandbox
+  ---
+  duration_ms: 1.459855
+  type: 'test'
+  ...
+# Subtest: NR01 published catalogue, city, search, category and price
+ok 24 - NR01 published catalogue, city, search, category and price
+  ---
+  duration_ms: 554.627436
+  type: 'test'
+  ...
+# Subtest: NR02 mobile login adapter then historical tickets
+ok 25 - NR02 mobile login adapter then historical tickets
+  ---
+  duration_ms: 31.126175
+  type: 'test'
+  ...
+# Subtest: NR05 Scan unavailable or offline queue never creates admission
+ok 26 - NR05 Scan unavailable or offline queue never creates admission
+  ---
+  duration_ms: 50.379481
+  type: 'test'
+  ...
+# Subtest: NR09 admin payout PATCH never calls a writer
+ok 27 - NR09 admin payout PATCH never calls a writer
+  ---
+  duration_ms: 58.41255
+  type: 'test'
+  ...
+# Subtest: NR11 Scan account change clears identity, queue scope and admission history
+ok 28 - NR11 Scan account change clears identity, queue scope and admission history
+  ---
+  duration_ms: 61.214864
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2692.534849

@@ -61,10 +61,10 @@ revoke all on function org04.capacity_guard() from public,authenticated,anon,ser
 create function public.payment_cases(p_ticket uuid default null) returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
 begin
  perform org04.session_id();
- if auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select from public.profiles where id=auth.uid() and is_active and role in ('admin','super_admin')) then raise insufficient_privilege;end if;
+ if org04.assurance() is distinct from 'aal2' or not exists(select from public.profiles where id=org04.actor() and is_active and role in ('admin','super_admin')) then raise insufficient_privilege;end if;
  if p_ticket is not null then
   if not exists(select from org04.exceptions where ticket=p_ticket) then raise insufficient_privilege;end if;
-  insert into org04.decisions(actor,kind,target) values(auth.uid(),'review_opened',p_ticket);
+  insert into org04.decisions(actor,kind,target) values(org04.actor(),'review_opened',p_ticket);
  end if;
  return (select coalesce(jsonb_agg(x),'[]') from (select ticket,reason,opened from org04.exceptions where p_ticket is null or ticket=p_ticket order by opened desc limit 100)x);
 end $$;

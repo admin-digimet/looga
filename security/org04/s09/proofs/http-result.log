@@ -1,0 +1,27 @@
+Auth owner 200 pass
+Auth foreign 200 pass
+Auth staff 200 pass
+Auth buyer 200 pass
+Webapp list 200 pass
+Organizer staff 200 pass
+Organization isolation 200 pass
+Scan foreign assignment 403 pass 42501
+Scan lease 200 pass
+Webapp free 200 pass
+Webapp retry 200 pass
+Client free 201 pass
+Client retry 201 pass
+Client history 200 pass
+Client foreign history 200 pass
+stock free 200 pass
+2 distinct purchases, 2 replays, exact stock PASS
+Edge scan 200 pass
+Edge scan replay 200 pass
+Edge scan new intent 200 pass
+unauthorized deactivation 403 pass 42501
+staff disabled 200 pass
+inactive scan 403 pass
+revoked binding 403 pass 42501
+withdrawal frozen 403 pass 42501
+BO review suspended 403 pass 42501
+unauthorized case list 403 pass 42501

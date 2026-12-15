@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { binding } from '@/lib/api/scan'
 import { useScanStore } from '@/lib/store/scanStore'
 
-// Never inspect or replay old MMKV queues. Check access online without extending the binding.
+// Never inspect or replay old MMKV queues. Renew only a live binding after a fresh Auth exchange.
 export function useOfflineSync(eventId?:string){
   const cache=useQueryClient()
   useEffect(()=>{
@@ -17,7 +17,7 @@ export function useOfflineSync(eventId?:string){
     const cancelTimers=()=>{clearTimeout(expiry);clearTimeout(warning)}
     async function refresh(){
       try {
-        const next=await binding(eventId!)
+        const next=await binding(eventId!,true)
         if(disposed||useScanStore.getState().activeEvent?.id!==eventId)return
         const end=Date.parse(next.until)
         if(!Number.isFinite(end))throw new Error('Échéance indisponible')

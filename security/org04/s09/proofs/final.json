@@ -1,0 +1,25 @@
+[
+  {
+    "utc": "2026-12-15 09:57:13.52329",
+    "migrations": [
+      "20261215085953",
+      "20261215093501",
+      "20261215094832"
+    ],
+    "synthetic_users": 0,
+    "sessions": 0,
+    "fixtures": 0,
+    "pending_payments": 0,
+    "pending_tickets": 0,
+    "decisions": 0,
+    "bindings": 0,
+    "receipts": 0,
+    "free_requests": 0,
+    "matched": 11,
+    "freeze": {
+      "org04_payout_stop": 38,
+      "org04_payout_delete": 11,
+      "org04_payout_update": 19
+    }
+  }
+]

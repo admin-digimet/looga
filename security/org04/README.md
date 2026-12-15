@@ -15,8 +15,12 @@ node --test security/org04/tests/free.cjs security/org04/tests/routes.cjs securi
 (cd looga-dashboard && node --test tests/team-security-live.cjs tests/s06.cjs)
 ```
 
-## Compatibilité et limites
+## Compatibilité et limites du laboratoire
 
 Les clients actuels conservent un identifiant d’intention pour free_once. Sans identifiant historique, create_free_ticket déduplique une même combinaison utilisateur, session, événement, tarif et quantité. Un second achat volontaire identique exige le nouveau client ou une nouvelle session. Ne pas basculer un même panier entre les deux signatures après perte de réponse. Les fonctions de lecture autorisées sont conservées. Les sept anciennes RPC d’écriture sensibles restent fermées aux clients et au rôle de service.
 
 Le point d’entrée candidat edge/payment.mjs est restreint à Test. Deux rôles techniques distincts sont réservés à la réception et au règlement. Ils ne sont attribués à aucun rôle connecté. Une intégration future doit résoudre leur raccordement côté serveur sans déléguer leurs droits aux utilisateurs. Aucune activation de la création de paiements, du worker d’expiration ou des reversements. Avant toute mise en service, rapprocher les opérations en attente, tester la reprise des callbacks et vérifier la visibilité Auth avec le propriétaire effectivement disponible.
+
+## V4 sur Supabase Test
+
+Voir [le bilan S09](s09/BILAN.md). Les trois migrations horodatées de s09 sont les versions de référence appliquées sur Test. Le dossier v4-draft est historique. La passerelle Test peut sélectionner les deux rôles de paiement sans hériter de leurs privilèges. Les quatre candidats isolés servent aux répétitions locales.

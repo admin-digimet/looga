@@ -125,10 +125,10 @@ language plpgsql security definer set search_path=pg_catalog as $$
 declare t public.tickets;z record;
 begin
  perform pg_advisory_xact_lock(406017); perform org04.session_id();
- if p_intent is null or not exists(select from public.profiles where id=auth.uid() and is_active) then raise insufficient_privilege;end if;
+ if p_intent is null or not exists(select from public.profiles where id=org04.actor() and is_active) then raise insufficient_privilege;end if;
  select x.* into t from org04.free_requests f join public.tickets x on x.id=f.ticket where intent=p_intent;
  if found then
- if t.user_id is distinct from auth.uid() or t.event_id is distinct from p_event_id or t.ticket_type_id is distinct from p_ticket_type_id
+ if t.user_id is distinct from org04.actor() or t.event_id is distinct from p_event_id or t.ticket_type_id is distinct from p_ticket_type_id
  or t.quantity is distinct from p_quantity or t.status not in ('valid','used') then raise insufficient_privilege;end if;
  return jsonb_build_object('out_ticket_id',t.id,'out_ticket_number',t.ticket_number,'out_qr_code',t.qr_code);
  end if;
