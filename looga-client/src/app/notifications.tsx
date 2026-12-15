@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import { useAuthStore } from '@/lib/store/authStore';
 import {
   ScrollView,
   StyleSheet,
@@ -29,6 +32,22 @@ const PREFS: PrefRow[] = [
 ];
 
 export default function NotificationsScreen() {
+  const { user, isAuthenticated } = useAuthStore();
+  const owner = isAuthenticated ? user?.id : undefined;
+  const messages = useQuery({
+    queryKey: ['notifications', owner],
+    enabled: !!owner,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!owner) throw new Error('Session requise');
+      const { data, error } = await supabase.from('notifications')
+        .select('id,title,body').eq('user_id', owner)
+        .order('created_at', { ascending: false }).limit(20).abortSignal(signal);
+      if (error) throw error;
+      return data;
+    },
+  });
   const [prefs, setPrefs] = useState<Record<string, boolean>>({
     purchase: true,
     reminder: true,
@@ -57,7 +76,31 @@ export default function NotificationsScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <Text style={styles.sectionLabel}>Choisir ce que tu veux recevoir</Text>
+        {owner && (
+          <View>
+            <Text style={styles.sectionLabel}>Messages récents</Text>
+            <View style={styles.card}>
+              {messages.isLoading || messages.isError || !messages.data?.length ? (
+                <Text style={styles.row}>
+                  {messages.isLoading ? 'Chargement…' : messages.isError
+                    ? 'Messages indisponibles.' : 'Aucun message pour le moment.'}
+                </Text>
+              ) : messages.data.map(message => (
+                <View key={message.id} style={styles.row}>
+                  <View style={styles.rowText}>
+                    <Text style={styles.rowLabel}>{message.title}</Text>
+                    <Text style={styles.rowSub}>{message.body}</Text>
+                  </View>
+                </View>
+              ))}
+              <TouchableOpacity accessibilityRole="button" disabled={messages.isFetching}
+                onPress={() => void messages.refetch()} style={styles.row}>
+                <Text style={styles.rowLabel}>Actualiser les messages</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+        <Text style={styles.sectionLabel}>Préférences temporaires</Text>
 
         <View style={styles.card}>
           {PREFS.map((pref, i) => (
@@ -80,7 +123,7 @@ export default function NotificationsScreen() {
         </View>
 
         <Text style={styles.note}>
-          Les notifications de confirmation d'achat sont envoyées automatiquement et ne peuvent pas être désactivées.
+          Ces réglages ne sont pas enregistrés. Vérifie tes achats dans Mes billets.
         </Text>
       </ScrollView>
     </SafeAreaView>
