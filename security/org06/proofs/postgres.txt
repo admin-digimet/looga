@@ -1,0 +1,2 @@
+PostgreSQL 17.9 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+{"events":["13 foreign staff","15 foreign event","14 self denied","13 other owner denied","15/23 unknown event atomic","24 direct write denied","waiting 22 create","01/03 concurrent single","04 read","10 visible","05/07 scheduled","11 stale revision","21 old session","18 before start","06 remove","02 batch","08/19 expired","09 batch revoke","20 revoked","17 suspended","16 disabled","25 no finance","history"]}
