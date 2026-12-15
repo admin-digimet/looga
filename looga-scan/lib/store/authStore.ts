@@ -1,3 +1,4 @@
+import { useScanStore } from './scanStore'
 import { create } from 'zustand'
 import { supabase } from '@/lib/supabase/client'
 import type { ScanUser } from '@/types/user'
@@ -31,8 +32,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
-    await supabase.auth.signOut()
+    useScanStore.getState().clearEvent()
     set({ token: null, user: null, pin: null, isAuthenticated: false })
+    try { await supabase.rpc('revoke_scan_binding') }
+    finally { await supabase.auth.signOut() }
   },
 
   loadToken: async () => {

@@ -47,7 +47,7 @@ function transformTicket(raw: RawTicketRow): Ticket {
     quantity: raw.quantity ?? 1,
     totalPrice: raw.total_price ?? 0,
     qrCode: raw.qr_code ?? '',
-    status: (raw.status as Ticket['status']) ?? 'valid',
+    status: (raw.status as Ticket['status']) ?? 'pending',
     purchasedAt: raw.purchased_at ?? raw.created_at ?? '',
     paymentRef: raw.payment_ref ?? '',
   };

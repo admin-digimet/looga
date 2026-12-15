@@ -1,0 +1,2 @@
+PASS 240 minutes simulated, 60 ticks, 20 renewals
+PASS duplicate, event switch, offline, queue blocked, reconnect, revoked

@@ -83,21 +83,7 @@ export const eventsApi = {
     return events
   },
 
-  getTickets: async (eventId: string): Promise<TicketForCache[]> => {
-    const { data, error } = await supabase
-      .from('tickets')
-      .select('id, qr_code, quantity, status, ticket_types(name), profiles:user_id(name)')
-      .eq('event_id', eventId)
-      .in('status', ['valid', 'used'])
-
-    if (error) throw error
-
-    return (data ?? []).map((t: any): TicketForCache => ({
-      ticketId: t.id,
-      qrValue: t.qr_code,
-      attendeeName: t.profiles?.name ?? '',
-      ticketType: t.ticket_types?.name ?? '',
-      status: t.status === 'used' ? 'used' : 'valid',
-    }))
+  getTickets: async (_eventId:string): Promise<TicketForCache[]> => {
+    throw new Error('Téléchargement hors ligne suspendu')
   },
 }

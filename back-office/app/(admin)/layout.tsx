@@ -21,11 +21,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect('/login?error=not_admin')
   }
 
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-  if (aal?.nextLevel === 'aal2' && aal.currentLevel === 'aal1') {
+  const { data: aal, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  if (assuranceError || !aal) redirect('/login/verify')
+  if (aal.nextLevel === 'aal2' && aal.currentLevel === 'aal1') {
     redirect('/login/verify')
   }
-  if (aal?.nextLevel === 'aal1' && aal.currentLevel === 'aal1') {
+  if (aal.currentLevel !== 'aal2') {
     redirect('/setup-mfa')
   }
 

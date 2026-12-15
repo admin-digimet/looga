@@ -61,21 +61,21 @@ function LiveBalance({state,refresh}:{state:WalletDataState;refresh:()=>void}){
   const {hidden,authorized}=usePrivacy()
   const safe:WalletDataState=authorized?state:{state:'restricted',message:'Accès restreint.'}
   const view=presentBalanceCard(safe)
-  const amount=currentWithdrawalAmount(safe,authorized,hidden)
+  const amount: number | null = null // FIN01 — historique seul
   const show=(value:string)=>hidden?livePrivacyValue(value):value
   return <section className="wallet-balance-card" aria-label="Solde du portefeuille" data-state={hidden?'masked':view.state}>
     <div className="wallet-balance-brand"><span>LOOGA PRO</span><span className="wallet-balance-currency">XOF</span></div>
     <dl className="wallet-balance-values">
-      <div className="wallet-balance-primary"><dt>Solde retirable actuel · brut</dt><dd data-testid="wallet-gross">{show(view.gross)}</dd></div>
+      <div className="wallet-balance-primary"><dt>Solde brut indicatif</dt><dd data-testid="wallet-gross">{show(view.gross)}</dd></div>
       <div className="wallet-balance-fee"><dt>Commission estimée (8 %)</dt><dd data-testid="wallet-fee">{show(view.fee)}</dd></div>
       <div className="wallet-balance-net"><dt>Montant net estimé</dt><dd data-testid="wallet-net">{show(view.net)}</dd></div>
     </dl>
     <div className="wallet-live-balance-actions">
       <div className="wallet-live-balance-copy">
-        <p className="wallet-balance-note">{hidden?'Affiche tes montants pour retirer.':amount!==null?'Reversement soumis à validation.':'Retrait indisponible.'}</p>
-        <p role="status" className="wallet-balance-status">{view.state==='ready'?'Estimation pour un retrait intégral.':view.message}</p>
+        <p className="wallet-balance-note">{hidden?'Montants masqués.':amount!==null?'Reversement soumis à validation.':'Retrait indisponible.'}</p>
+        <p role="status" className="wallet-balance-status">{view.state==='ready'?'Éligibilité non établie. Retraits suspendus.':view.message}</p>
       </div>
-      {amount!==null?<ExistingWithdrawal key={amount} available={amount} onCreated={refresh}/>:<button type="button" disabled className="wallet-balance-withdraw">Retirer mes fonds</button>}
+      {amount!==null?<ExistingWithdrawal key={amount} available={amount} onCreated={refresh}/>:<button type="button" disabled className="wallet-balance-withdraw">Retraits suspendus</button>}
     </div>
   </section>
 }
@@ -85,7 +85,7 @@ function LiveOverview({state}:{state:WalletDataState}){
   const view=presentOverview(safe)
   const b=view.balance.state==='ready'?view.balance.value:null
   const values=[b?.grossRevenue??null,b?.grossWithdrawn??null,b?.grossReserved??null,b?.grossAvailable??null]
-  const labels=['Recettes (calcul actuel)','Reversements bruts effectués','Fonds réservés','Solde retirable actuel']
+  const labels=['Recettes (calcul actuel)','Reversements bruts effectués','Fonds réservés','Solde brut indicatif']
   return <section className="wallet-overview" aria-labelledby="wallet-overview-title">
     <h2 id="wallet-overview-title">Synthèse</h2>
     <dl className="wallet-kpis">{labels.map((label,i)=><div className="wallet-analysis-panel wallet-kpi" key={label}><dt>{label}</dt><dd>{hidden?livePrivacyValue(formatXof(values[i])):formatXof(values[i])}</dd></div>)}</dl>

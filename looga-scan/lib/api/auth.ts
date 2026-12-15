@@ -3,16 +3,13 @@ import type { AuthResponse } from '@/types/user'
 
 export const authApi = {
   login: async (email: string, password: string): Promise<AuthResponse> => {
-    if (__DEV__) console.log('[AUTH] login attempt:', email)
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error) {
-      if (__DEV__) console.log('[AUTH] signInWithPassword error:', error.message, error.status)
       throw error
     }
 
-    if (__DEV__) console.log('[AUTH] auth OK, checking staff_accounts for user:', data.user.id)
 
     // Vérifier que ce compte est bien un scanner créé par un organisateur
     const { data: staff, error: staffError } = await supabase
@@ -22,18 +19,15 @@ export const authApi = {
       .single()
 
     if (staffError || !staff) {
-      if (__DEV__) console.log('[AUTH] staff_accounts not found:', staffError?.message)
       await supabase.auth.signOut()
       throw new Error('Compte scanner introuvable. Contacte ton organisateur.')
     }
 
     if (!staff.is_active) {
-      if (__DEV__) console.log('[AUTH] staff account disabled')
       await supabase.auth.signOut()
       throw new Error('Ce compte scanner est désactivé.')
     }
 
-    if (__DEV__) console.log('[AUTH] staff OK:', staff.name)
 
     return {
       token: data.session.access_token,
@@ -48,6 +42,7 @@ export const authApi = {
   },
 
   logout: async (): Promise<void> => {
+    await supabase.rpc('revoke_scan_binding')
     await supabase.auth.signOut()
   },
 }

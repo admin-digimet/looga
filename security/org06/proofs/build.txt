@@ -1,0 +1,6 @@
+▲ Next.js 16.2.2 (webpack)
+✓ Compiled successfully in 98s
+  Finished TypeScript in 42s ...
+✓ Generating static pages using 2 workers (21/21) in 1932ms
+├ ƒ /api/events/[id]/assignments
+├ ƒ /api/team/assignments

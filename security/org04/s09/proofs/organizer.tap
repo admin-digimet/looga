@@ -1,0 +1,388 @@
+TAP version 13
+# Subtest: absent
+ok 1 - absent
+  ---
+  duration_ms: 737.08103
+  type: 'test'
+  ...
+# Subtest: revoked
+ok 2 - revoked
+  ---
+  duration_ms: 4.019428
+  type: 'test'
+  ...
+# Subtest: client spoof
+ok 3 - client spoof
+  ---
+  duration_ms: 2.87846
+  type: 'test'
+  ...
+# Subtest: staff
+ok 4 - staff
+  ---
+  duration_ms: 2.366478
+  type: 'test'
+  ...
+# Subtest: inactive staff
+ok 5 - inactive staff
+  ---
+  duration_ms: 4.217142
+  type: 'test'
+  ...
+# Subtest: inactive
+ok 6 - inactive
+  ---
+  duration_ms: 1.228654
+  type: 'test'
+  ...
+# Subtest: missing
+ok 7 - missing
+  ---
+  duration_ms: 2.004519
+  type: 'test'
+  ...
+# Subtest: no org
+ok 8 - no org
+  ---
+  duration_ms: 1.180046
+  type: 'test'
+  ...
+# Subtest: foreign
+ok 9 - foreign
+  ---
+  duration_ms: 1.884631
+  type: 'test'
+  ...
+# Subtest: multiple
+ok 10 - multiple
+  ---
+  duration_ms: 4.202683
+  type: 'test'
+  ...
+# Subtest: suspended
+ok 11 - suspended
+  ---
+  duration_ms: 3.333214
+  type: 'test'
+  ...
+# Subtest: read error
+ok 12 - read error
+  ---
+  duration_ms: 3.097547
+  type: 'test'
+  ...
+# Subtest: profile error
+ok 13 - profile error
+  ---
+  duration_ms: 0.831963
+  type: 'test'
+  ...
+# Subtest: admin
+ok 14 - admin
+  ---
+  duration_ms: 0.655536
+  type: 'test'
+  ...
+# Subtest: unapproved history only
+ok 15 - unapproved history only
+  ---
+  duration_ms: 5.846363
+  type: 'test'
+  ...
+# Subtest: isolated DTO and balance
+ok 16 - isolated DTO and balance
+  ---
+  duration_ms: 7.853476
+  type: 'test'
+  ...
+# Subtest: revocation before response
+ok 17 - revocation before response
+  ---
+  duration_ms: 1.395631
+  type: 'test'
+  ...
+# Subtest: eventsshort
+ok 18 - eventsshort
+  ---
+  duration_ms: 3.57963
+  type: 'test'
+  ...
+# Subtest: eventserror
+ok 19 - eventserror
+  ---
+  duration_ms: 0.537708
+  type: 'test'
+  ...
+# Subtest: ticketsshort
+ok 20 - ticketsshort
+  ---
+  duration_ms: 1.231544
+  type: 'test'
+  ...
+# Subtest: ticketserror
+ok 21 - ticketserror
+  ---
+  duration_ms: 1.634889
+  type: 'test'
+  ...
+# Subtest: payout_requestsshort
+ok 22 - payout_requestsshort
+  ---
+  duration_ms: 1.765318
+  type: 'test'
+  ...
+# Subtest: payout_requestserror
+ok 23 - payout_requestserror
+  ---
+  duration_ms: 1.607417
+  type: 'test'
+  ...
+# Subtest: reject price or deficit null
+ok 24 - reject price or deficit null
+  ---
+  duration_ms: 1.469422
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 10
+ok 25 - reject price or deficit 10
+  ---
+  duration_ms: 0.441311
+  type: 'test'
+  ...
+# Subtest: reject price or deficit -1
+ok 26 - reject price or deficit -1
+  ---
+  duration_ms: 1.581427
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 0
+ok 27 - reject price or deficit 0
+  ---
+  duration_ms: 0.583765
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 1.2
+ok 28 - reject price or deficit 1.2
+  ---
+  duration_ms: 1.614203
+  type: 'test'
+  ...
+# Subtest: reject price or deficit 18014398509481984
+ok 29 - reject price or deficit 18014398509481984
+  ---
+  duration_ms: 0.307858
+  type: 'test'
+  ...
+# Subtest: invalid 0
+ok 30 - invalid 0
+  ---
+  duration_ms: 2.70243
+  type: 'test'
+  ...
+# Subtest: invalid 1
+ok 31 - invalid 1
+  ---
+  duration_ms: 0.402795
+  type: 'test'
+  ...
+# Subtest: invalid 2
+ok 32 - invalid 2
+  ---
+  duration_ms: 0.252693
+  type: 'test'
+  ...
+# Subtest: invalid 3
+ok 33 - invalid 3
+  ---
+  duration_ms: 0.209252
+  type: 'test'
+  ...
+# Subtest: invalid 4
+ok 34 - invalid 4
+  ---
+  duration_ms: 0.538221
+  type: 'test'
+  ...
+# Subtest: invalid 5
+ok 35 - invalid 5
+  ---
+  duration_ms: 0.429032
+  type: 'test'
+  ...
+# Subtest: invalid 6
+ok 36 - invalid 6
+  ---
+  duration_ms: 0.380295
+  type: 'test'
+  ...
+# Subtest: invalid 7
+ok 37 - invalid 7
+  ---
+  duration_ms: 1.974553
+  type: 'test'
+  ...
+# Subtest: invalid 8
+ok 38 - invalid 8
+  ---
+  duration_ms: 3.074493
+  type: 'test'
+  ...
+# Subtest: invalid 9
+ok 39 - invalid 9
+  ---
+  duration_ms: 0.474128
+  type: 'test'
+  ...
+# Subtest: invalid 10
+ok 40 - invalid 10
+  ---
+  duration_ms: 1.401266
+  type: 'test'
+  ...
+# Subtest: invalid 11
+ok 41 - invalid 11
+  ---
+  duration_ms: 0.355492
+  type: 'test'
+  ...
+# Subtest: invalid 12
+ok 42 - invalid 12
+  ---
+  duration_ms: 1.422004
+  type: 'test'
+  ...
+# Subtest: invalid 13
+ok 43 - invalid 13
+  ---
+  duration_ms: 1.466097
+  type: 'test'
+  ...
+# Subtest: invalid 14
+ok 44 - invalid 14
+  ---
+  duration_ms: 0.814128
+  type: 'test'
+  ...
+# Subtest: invalid 15
+ok 45 - invalid 15
+  ---
+  duration_ms: 0.463629
+  type: 'test'
+  ...
+# Subtest: valid methods, insufficient and duplicate attempts stay closed
+ok 46 - valid methods, insufficient and duplicate attempts stay closed
+  ---
+  duration_ms: 2.176518
+  type: 'test'
+  ...
+# Subtest: spec lost response and replay
+ok 47 - spec lost response and replay
+  ---
+  duration_ms: 0.204005
+  type: 'test'
+  ...
+# Subtest: spec distinct intents and insufficient funds after reservation
+ok 48 - spec distinct intents and insufficient funds after reservation
+  ---
+  duration_ms: 0.063912
+  type: 'test'
+  ...
+# Subtest: spec scope is distinct
+ok 49 - spec scope is distinct
+  ---
+  duration_ms: 0.040819
+  type: 'test'
+  ...
+# Subtest: SEC01: unauthenticated and non-organizer cannot mutate
+ok 50 - SEC01: unauthenticated and non-organizer cannot mutate
+  ---
+  duration_ms: 956.251673
+  type: 'test'
+  ...
+# Subtest: SEC01: session mutation contains owner, identity and previous state filters, foreign agent is unchanged
+ok 51 - SEC01: session mutation contains owner, identity and previous state filters, foreign agent is unchanged
+  ---
+  duration_ms: 320.757305
+  type: 'test'
+  ...
+# Subtest: SEC10: invalid or extra status fields never reach admin
+ok 52 - SEC10: invalid or extra status fields never reach admin
+  ---
+  duration_ms: 1765.773462
+  type: 'test'
+  ...
+# Subtest: SEC02: foreign staff read denied even with permissive simulated RLS
+ok 53 - SEC02: foreign staff read denied even with permissive simulated RLS
+  ---
+  duration_ms: 284.909918
+  type: 'test'
+  ...
+# Subtest: statistics error is not zero; technical error is not disclosed
+ok 54 - statistics error is not zero; technical error is not disclosed
+  ---
+  duration_ms: 448.895569
+  type: 'test'
+  ...
+# Subtest: assignments: foreign event denied for every verb; foreign or inactive staff denied for insert
+ok 55 - assignments: foreign event denied for every verb; foreign or inactive staff denied for insert
+  ---
+  duration_ms: 133.77589
+  type: 'test'
+  ...
+# Subtest: assignments: own staff can be assigned and removed; duplicate and missing rejected
+ok 56 - assignments: own staff can be assigned and removed; duplicate and missing rejected
+  ---
+  duration_ms: 186.396019
+  type: 'test'
+  ...
+# Subtest: SEC04: account validation and compensation after profile or staff failure
+ok 57 - SEC04: account validation and compensation after profile or staff failure
+  ---
+  duration_ms: 474.566014
+  type: 'test'
+  ...
+# Subtest: legacy page uses authenticated organizer scope and explicit data failure
+ok 58 - legacy page uses authenticated organizer scope and explicit data failure
+  ---
+  duration_ms: 2.702409
+  type: 'test'
+  ...
+# Subtest: ORG04: session identity overrides metadata. All protected actions fail before admin
+ok 59 - ORG04: session identity overrides metadata. All protected actions fail before admin
+  ---
+  duration_ms: 1331.941479
+  type: 'test'
+  ...
+# Subtest: ORG04: creation fixes role, rejects extra fields and preserves existing or uncertain identities
+ok 60 - ORG04: creation fixes role, rejects extra fields and preserves existing or uncertain identities
+  ---
+  duration_ms: 335.984535
+  type: 'test'
+  ...
+# Subtest: ORG04: attribution by profile and event owner, independent pagination, historical assignments block activation
+ok 61 - ORG04: attribution by profile and event owner, independent pagination, historical assignments block activation
+  ---
+  duration_ms: 246.687867
+  type: 'test'
+  ...
+# Subtest: ORG04: operational contract, default denial, revoked assignment and existing session
+ok 62 - ORG04: operational contract, default denial, revoked assignment and existing session
+  ---
+  duration_ms: 28.24072
+  type: 'test'
+  ...
+# Subtest: ORG04: proxy denies staff with forged metadata on Team, events, controls, participant exports and statistics
+ok 63 - ORG04: proxy denies staff with forged metadata on Team, events, controls, participant exports and statistics
+  ---
+  duration_ms: 37.924762
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8734.830054

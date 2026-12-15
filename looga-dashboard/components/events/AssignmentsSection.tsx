@@ -1,197 +1,328 @@
 'use client'
-
-import { useState, useEffect, useCallback } from 'react'
-import type { EventStaffAssignment, StaffAccount } from '@/types'
-
-interface Props {
-  eventId: string
-  readOnly?: boolean
+import { useState, useEffect, useRef } from 'react'
+type Period = { start: string; end: string }
+type Pair = { agent: string; event: string }
+const labels = { scheduled: 'Programmée', active: 'Active', expired: 'Expirée', suspended: 'Suspendue' }
+type Link = Pair & Period & { revision: string; state: keyof typeof labels }
+type Board = {
+  events: (Period & { id: string; title: string; timezone: string; eligible: boolean })[]
+  agents: { id: string; name: string; active: boolean }[]
+  links: Link[]
+  history: { id: number; at_time: string; kind: string; change: Pair & { size: number } }[]
 }
-
-export default function AssignmentsSection({ eventId, readOnly = false }: Props) {
-  const [assignments, setAssignments] = useState<EventStaffAssignment[]>([])
-  const [loading, setLoading] = useState(true)
-  const [showModal, setShowModal] = useState(false)
-  const [allStaff, setAllStaff] = useState<StaffAccount[]>([])
-  const [assigning, setAssigning] = useState(false)
-  const [removing, setRemoving] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
-
-  const [failed,setFailed]=useState(false)
-  const fetchAssignments = useCallback(async () => {
-    setLoading(true)
+const endpoint = '/api/team/assignments'
+const utc = (s: string) => (s ? new Date(s).toISOString().slice(0, 16) : '')
+const stamp = (s: string) => utc(s).replace('T', ' ')
+export default function AssignmentsSection({
+  eventId,
+  readOnly = false,
+  refresh,
+}: {
+  eventId?: string
+  readOnly?: boolean
+  refresh?: () => void
+}) {
+  const [open, setOpen] = useState(!!eventId),
+    [board, setBoard] = useState<Board>(),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState('')
+  const [edit, setEdit] = useState<Link>(),
+    [form, setForm] = useState(false),
+    [picked, setPicked] = useState<string[]>([])
+  const lock = useRef(false)
+  function reset() {
+    setPicked([])
+    setForm(false)
+    setEdit(undefined)
+  }
+  async function load() {
+    setBusy(true)
+    setError('')
+    reset()
     try {
-    const res = await fetch(`/api/events/${eventId}/assignments`,{cache:"no-store"})
-    const data = await res.json()
-    if(!res.ok||!Array.isArray(data))throw Error()
-    setAssignments(data)
-    setFailed(false)
-    }catch{setFailed(true)}finally{setLoading(false)}
-  }, [eventId])
-
-  useEffect(() => { fetchAssignments() }, [fetchAssignments])
-
-  async function openModal() {
-    try {
-    const res = await fetch('/api/team',{cache:'no-store'})
-    const data = await res.json()
-    if(!res.ok||!Array.isArray(data))throw Error()
-    const assignedIds = new Set(assignments.map((a) => a.staff_id))
-    setAllStaff(
-      (Array.isArray(data) ? data : []).filter(
-        (s: StaffAccount) => s.is_active && !assignedIds.has(s.id)
+      const r = await fetch(endpoint, { cache: 'no-store' })
+      if (!r.ok) throw Error()
+      setBoard(await r.json())
+    } catch {
+      setBoard(undefined)
+      setError('Affectations indisponibles. Vérifie ta session et réessaie.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  useEffect(() => {
+    if (open) void load()
+  }, [open, eventId])
+  const events = board?.events.filter((e) => !eventId || e.id === eventId) ?? []
+  const agents = board?.agents ?? []
+  const links = board?.links.filter((l) => !eventId || l.event === eventId) ?? []
+  const name = (l: Pair) =>
+    (agents.find((a) => a.id === l.agent)?.name ?? 'Ancien agent') +
+    ' · ' +
+    (events.find((e) => e.id === l.event)?.title ?? 'Ancien événement')
+  async function change(operation: 'create' | 'edit' | 'remove', items: (Pair & { revision?: string; start?: string | null; end?: string | null })[]) {
+    if (lock.current || busy) return
+    if (!items.length || items.length > 100) {
+      setError('Sélectionne entre 1 et 100 affectations.')
+      return
+    }
+    const verb = operation === 'remove' ? 'Retirer' : operation === 'edit' ? 'Modifier' : 'Créer'
+    if (
+      !window.confirm(
+        verb +
+          ' ' +
+          items.length +
+          ' affectation(s) ?\n' +
+          items.slice(0, 6).map(name).join('\n') +
+          (items.length > 6 ? '\n…' : '') +
+          '\nLes agents concernés devront se reconnecter à Scan.',
       )
     )
-    setShowModal(true)
-    }catch{setActionError("Liste des agents indisponible.")}
-  }
-
-  async function assign(staffId: string) {
-    setAssigning(true)
-    setActionError(null)
+      return
+    lock.current = true
+    setBusy(true)
+    setNotice('')
+    setError('')
     try {
-      const res = await fetch(`/api/events/${eventId}/assignments`, {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ staff_id: staffId }),
+        body: JSON.stringify({ operation, items }),
       })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setActionError(data.error ?? 'Impossible d\'assigner ce scanner.')
+      const result = await res.json()
+      if (!res.ok || !result.ok) {
+        setError(result.error || 'Action refusée. Actualise la liste.')
         return
       }
-      setShowModal(false)
-      fetchAssignments()
+      setNotice(
+        result.count +
+          ' affectation(s) ' +
+          (operation === 'remove' ? 'retirée(s).' : operation === 'edit' ? 'modifiée(s).' : 'créée(s).'),
+      )
+      await load()
+      refresh?.()
     } catch {
-      setActionError('Erreur réseau. Réessaie dans un instant.')
+      setError('Réponse perdue. Actualise la liste avant de réessayer.')
     } finally {
-      setAssigning(false)
+      lock.current = false
+      setBusy(false)
     }
   }
-
-  async function remove(staffId: string) {
-    setRemoving(staffId)
-    setActionError(null)
-    try {
-      const res = await fetch(`/api/events/${eventId}/assignments`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ staff_id: staffId }),
-      })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setActionError(data.error ?? 'Impossible de retirer ce scanner.')
-        return
-      }
-      fetchAssignments()
-    } catch {
-      setActionError('Erreur réseau. Réessaie dans un instant.')
-    } finally {
-      setRemoving(null)
-    }
+  function remove(rows: Link[]) {
+    void change(
+      'remove',
+      rows.map(({ event, agent, revision }) => ({ event, agent, revision })),
+    )
   }
-
   return (
-    <>
-      <div className="card bg-base-200 border border-base-300">
-        <div className="card-body gap-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-heading font-bold">Scanners assignés</h3>
-            {!readOnly && !failed && !loading && <button className="btn btn-outline btn-sm gap-1" onClick={openModal}>
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              Assigner
-            </button>}
-          </div>
-
-          {actionError && (
-            <div className="alert alert-error text-sm py-2">
-              <span>{actionError}</span>
-              <button className="btn btn-ghost btn-xs ml-auto" onClick={() => setActionError(null)}>✕</button>
-            </div>
+    <section aria-label="Affectations" className="card bg-base-200 border border-base-300 my-4 min-w-0">
+      <div className="card-body gap-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-heading font-bold">{eventId ? 'Scanners assignés' : 'Affectations'}</h3>
+          {!eventId && (
+            <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => setOpen(!open)}>
+              {open ? 'Fermer les affectations' : 'Gérer les affectations'}
+            </button>
           )}
-
-          {loading ? (
-            <div className="flex flex-col gap-2">
-              {[1, 2].map((i) => (
-                <div key={i} className="h-10 bg-base-300 rounded animate-pulse" />
-              ))}
-            </div>
-          ) : failed ? <button type="button" className="btn" onClick={fetchAssignments}>Affectations indisponibles · Réessayer</button> : assignments.length === 0 ? (
-            <p className="text-sm text-base-content/50 text-center py-4">
-              Aucun scanner assigné à cet événement
-            </p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {assignments.map((a) => {
-                const staff = a.staff_accounts as StaffAccount | undefined
-                const initials = staff?.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2) ?? '?'
-                return (
-                  <div key={a.id} className="flex items-center justify-between gap-3 py-2 border-b border-base-300 last:border-0">
-                    <div className="flex items-center gap-3">
-                      <div className="avatar placeholder" aria-hidden="true">
-                        <div className="bg-secondary/20 text-secondary rounded-full w-8">
-                          <span className="text-xs font-bold">{initials}</span>
-                        </div>
-                      </div>
-                      <span className="text-sm font-medium">{staff?.name ?? '—'}</span>
-                    </div>
-                    {!readOnly && <button
-                      className="btn btn-ghost btn-xs text-error"
-                      disabled={removing === a.staff_id}
-                      onClick={() => remove(a.staff_id)}
-                    >
-                      {removing === a.staff_id ? <span className="loading loading-spinner loading-xs" /> : 'Retirer'}
-                    </button>}
-                  </div>
-                )
-              })}
-            </div>
+          {open && (
+            <button
+              className="btn btn-sm"
+              disabled={busy}
+              onClick={() => {
+                setNotice('')
+                void load()
+              }}
+            >
+              Actualiser les affectations
+            </button>
           )}
         </div>
-      </div>
-
-      {!readOnly && showModal && (
-        <dialog className="modal modal-open" aria-labelledby="cc-assign-title">
-          <div className="modal-box">
-            <h3 id="cc-assign-title" className="font-heading font-bold text-lg mb-4">Assigner un scanner</h3>
-            {allStaff.length === 0 ? (
-              <p className="text-sm text-base-content/60 text-center py-6">
-                Tous les scanners actifs sont déjà assignés à cet événement.
+        {open && (
+          <>
+            {busy && <p>Chargement…</p>}
+            {error && (
+              <p role="alert" className="text-error">
+                {error}
               </p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {allStaff.map((s) => {
-                  const initials = s.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-                  return (
-                    <button
-                      key={s.id}
-                      aria-label={s.name}
-                      className="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 transition-colors text-left"
-                      disabled={assigning}
-                      onClick={() => assign(s.id)}
-                    >
-                      <div className="avatar placeholder" aria-hidden="true">
-                        <div className="bg-secondary/20 text-secondary rounded-full w-9">
-                          <span className="text-sm font-bold">{initials}</span>
-                        </div>
-                      </div>
-                      <span className="font-medium text-sm">{s.name}</span>
-                    </button>
-                  )
-                })}
-              </div>
             )}
-            <div className="modal-action">
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowModal(false)}>
-                Fermer
-              </button>
-            </div>
-          </div>
-          <div className="modal-backdrop" onClick={() => setShowModal(false)} />
-        </dialog>
-      )}
-    </>
+            {notice && <p role="status">{notice}</p>}
+            {board && (
+              <>
+                <p className="text-xs">
+                  Horaires en UTC · Fin exclusive. Actualise pour vérifier les statuts.
+                </p>
+                {!readOnly && !form && (
+                  <button
+                    className="btn btn-outline btn-sm"
+                    disabled={busy}
+                    onClick={() => {
+                      reset()
+                      setForm(true)
+                    }}
+                  >
+                    Assigner
+                  </button>
+                )}
+                {!readOnly && form && (
+                  <form
+                    key={edit?.revision ?? 'new'}
+                    className="grid min-w-0 gap-3"
+                    onSubmit={(ev) => {
+                      ev.preventDefault()
+                      const f = new FormData(ev.currentTarget)
+                      const iso = (key: string) =>
+                        f.get(key) ? new Date(f.get(key) + 'Z').toISOString() : null
+                      const times = { start: iso('start'), end: iso('end') }
+                      if (edit) {
+                        void change('edit', [
+                          { agent: edit.agent, event: edit.event, revision: edit.revision, ...times },
+                        ])
+                        return
+                      }
+                      const rows = f
+                        .getAll('agent')
+                        .flatMap((a) =>
+                          (eventId ? [eventId] : f.getAll('event')).map((e) => ({
+                            agent: String(a),
+                            event: String(e),
+                            ...times,
+                          })),
+                        )
+                      if (
+                        rows.some((r) => links.some((l) => l.agent === r.agent && l.event === r.event))
+                      ) {
+                        setError('Une affectation existe déjà. Modifie-la ou adapte la sélection.')
+                        return
+                      }
+                      void change('create', rows)
+                    }}
+                  >
+                    {edit ? (
+                      <strong>{name(edit)}</strong>
+                    ) : (
+                      <>
+                        <fieldset className="max-h-48 overflow-auto">
+                          <legend>Agents actifs</legend>
+                          {agents
+                            .filter((a) => a.active)
+                            .map((a) => (
+                              <label className="flex gap-2 py-1" key={a.id}>
+                                <input name="agent" type="checkbox" value={a.id} />
+                                {a.name}
+                              </label>
+                            ))}
+                        </fieldset>
+                        <fieldset className="max-h-48 overflow-auto">
+                          <legend>Événements éligibles</legend>
+                          {events
+                            .filter((e) => e.eligible)
+                            .map((e) => (
+                              <label key={e.id} className="flex gap-2 py-1">
+                                {!eventId && <input name="event" type="checkbox" value={e.id} />}
+                                {e.title} · {stamp(e.start)} – {stamp(e.end)} UTC ({e.timezone})
+                              </label>
+                            ))}
+                        </fieldset>
+                      </>
+                    )}
+                    <p className="text-xs">
+                      Les champs vides reprennent les bornes de chaque événement. Chaque agent est
+                      affecté à tous les événements sélectionnés.
+                    </p>
+                    {(['start', 'end'] as const).map((k) => (
+                      <label key={k}>
+                        {k === 'start' ? 'Début UTC' : 'Fin UTC'}
+                        <input
+                          className="input w-full min-w-0"
+                          name={k}
+                          type="datetime-local"
+                          step="any"
+                          defaultValue={edit ? new Date(edit[k]).toISOString().slice(0, -1) : ''}
+                        />
+                      </label>
+                    ))}
+                    <button disabled={busy} className="btn btn-primary">
+                      Confirmer
+                    </button>
+                    <button type="button" className="btn" disabled={busy} onClick={reset}>
+                      Annuler
+                    </button>
+                  </form>
+                )}
+                {!links.length && <p>Aucune affectation.</p>}
+                {links.map((l) => (
+                  <article
+                    key={l.revision}
+                    className="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 py-3"
+                  >
+                    <div className="min-w-0 break-words">
+                      <strong>{name(l)}</strong>
+                      <p>
+                        {labels[l.state]} · {stamp(l.start)} – {stamp(l.end)}
+                      </p>
+                    </div>
+                    {!readOnly && !form && (
+                      <div className="flex flex-wrap gap-2 items-center">
+                        <input
+                          type="checkbox"
+                          aria-label={'Sélectionner ' + name(l)}
+                          checked={picked.includes(l.revision)}
+                          onChange={(e) =>
+                            setPicked(
+                              e.target.checked
+                                ? [...picked, l.revision]
+                                : picked.filter((r) => r !== l.revision),
+                            )
+                          }
+                        />
+                        <button
+                          className="btn btn-sm"
+                          disabled={busy}
+                          onClick={() => {
+                            setEdit(l)
+                            setForm(true)
+                          }}
+                        >
+                          Modifier
+                        </button>
+                        <button className="btn btn-sm" disabled={busy} onClick={() => remove([l])}>
+                          Retirer
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+                {!readOnly && !form && picked.length > 0 && (
+                  <button
+                    className="btn btn-outline"
+                    disabled={busy}
+                    onClick={() => remove(links.filter((l) => picked.includes(l.revision)))}
+                  >
+                    Retirer la sélection ({picked.length})
+                  </button>
+                )}
+                <details>
+                  <summary>Historique récent</summary>
+                  {board.history
+                    .filter((h) => !eventId || h.change.event === eventId)
+                    .map((h) => (
+                      <p key={h.id} className="py-2">
+                        {stamp(h.at_time)} · {name(h.change)} ·{' '}
+                        {h.kind === 'org06_remove'
+                          ? 'Révoquée'
+                          : h.kind === 'org06_create'
+                            ? 'Créée'
+                            : 'Modifiée'}
+                        {h.change.size > 1 ? ' · Lot de ' + h.change.size : ''}
+                      </p>
+                    ))}
+                </details>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   )
 }

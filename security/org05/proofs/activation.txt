@@ -1,0 +1,2 @@
+390 signup + accept, fragment cleared, mock OK
+1440 signup + accept, fragment cleared, mock OK

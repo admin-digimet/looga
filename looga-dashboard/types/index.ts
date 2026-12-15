@@ -119,6 +119,7 @@ export interface TicketScan {
 }
 
 export interface StaffAccount {
+  authorization_version?: number
   id: string
   organizer_id: string
   user_id: string

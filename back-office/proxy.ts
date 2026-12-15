@@ -36,6 +36,11 @@ export async function proxy(request: NextRequest) {
 
   // Non connecté → login
   if (!user && !isPublic) {
+    if (pathname.startsWith('/api/admin/')) {
+      return NextResponse.json({ error: 'Authentification requise.' }, {
+        status: 401, headers: { 'Cache-Control': 'private, no-store' },
+      })
+    }
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

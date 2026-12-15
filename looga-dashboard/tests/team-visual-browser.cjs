@@ -6,7 +6,7 @@ const origin = 'http://127.0.0.1:3101',
   out = process.env.TEAM_OUTPUT
 async function main() {
   fs.mkdirSync(out, { recursive: true })
-  const b = await chromium.launch({ headless: true })
+  const b = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
   try {
     for (const [width, height] of [
       [320, 568],
@@ -17,6 +17,7 @@ async function main() {
       const c = await b.newContext({ viewport: { width, height } }),
         calls = [],
         errors = []
+      let invitations = []
       let rows = [
         {
           id: '11111111-1111-4111-8111-111111111111',
@@ -31,6 +32,7 @@ async function main() {
           method = req.method(),
           url = new URL(req.url())
         calls.push({ method, path: url.pathname })
+        if (url.pathname==='/api/team/invitations' && method==='GET')return r.fulfill({json:{invitations}})
         if (method === 'GET') return r.fulfill({ json: rows })
         if (method === 'PATCH') {
           const data = req.postDataJSON()
@@ -40,12 +42,11 @@ async function main() {
         }
         if (method === 'POST') {
           const d = req.postDataJSON()
-          assert.deepEqual(Object.keys(d).sort(), ['email', 'name', 'password'])
-          rows = [
-            ...rows,
-            { id: 'ci-added', name: d.name, is_active: true, created_at: '2026-12-01T00:00:00Z' },
-          ]
-          return r.fulfill({ status: 201, json: { ok: true } })
+          assert.equal(url.pathname,'/api/team/invitations')
+          assert.deepEqual(Object.keys(d).sort(),['action','email','name'])
+          assert.equal(d.action,'create')
+          invitations=[{...d,id:'fixture',version:1,status:'pending',delivery:'not_sent',expires_at:'2030-01-01T00:00:00Z'}]
+          return r.fulfill({ status: 201, json: { ok: true, delivery: 'not_sent' } })
         }
         return r.abort()
       })
@@ -80,12 +81,13 @@ async function main() {
       await dialog.getByRole('button', { name: 'Confirmer la réactivation' }).waitFor()
       assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
       await dialog.getByText('Annuler').click()
-      await section.getByRole('button', { name: '+ Ajouter un agent', exact: true }).click()
+      await section.getByRole('button', { name: '+ Inviter un agent', exact: true }).click()
       await section.getByLabel('Nom complet').fill('Agent CI')
       await section.getByLabel('Email', { exact: true }).fill('ci-agent@example.invalid')
-      await section.getByLabel('Mot de passe temporaire').fill('CI-test-only-123!')
-      await section.getByRole('button', { name: 'Créer le compte' }).click()
-      await section.getByRole('link', { name: 'Agent CI', exact: true }).waitFor()
+      assert.equal(await section.locator('input[type=password]').count(),0)
+      await section.getByRole('button', { name: 'Envoyer l’invitation' }).click()
+      await section.getByText('Agent CI',{exact:true}).waitFor()
+      await section.getByText('Invitation enregistrée. Aucun e-mail envoyé.').waitFor()
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
       await p.screenshot({ path: path.join(out, 'live-team-' + width + '.png'), fullPage: true })
       await section.getByRole('link', { name: 'Voir Koffi Kouamé', exact: true }).click()

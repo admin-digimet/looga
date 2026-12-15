@@ -1,0 +1,14 @@
+427d834 ORG05 — Inviter depuis Mon équipe et laisser l’agent activer son propre compte
+7e827f0 ORG05 — Verrouiller la livraison et le rattachement transactionnel sur session confirmée
+0c110b9 Merge remote-tracking branch 'origin/feature/org04-security-finalization' into feature/org04-security-finalization
+386c4b0 ORG05: expose owner-scoped invitation listing and cancellation
+999abdd ORG05: fix PL/pgSQL idempotency condition after Test rehearsal
+cea1e22 ORG05: add scoped invitation management, atomic quotas and cancellation
+681caa9 ORG05.02: add private invitation foundations and deny direct access
+0f948a6 Centraliser les neuf réserves opérationnelles de S09 sans rouvrir V4 [skip ci]
+0cdeb4d Actualiser le dossier S09 avec les preuves graphiques et la matrice des 65 scénarios [skip ci]
+24526ce Fermer les accès admin sans AAL2 et afficher les notifications personnelles du Client [skip ci]
+910d15a Conserver le dossier de recette V4 et le plan S10 sans activation [skip ci]
+96bd452 Intégrer ORG04 V4 sur Test et vérifier les habilitations, le Scan et le gel financier [skip ci]
+4dc5b1b ORG04 V4.02: draft temporary ownership grants and rollback guard
+7db79bd Sécuriser ORG04-S et valider les parcours sur les laboratoires PostgreSQL et Auth [skip ci]

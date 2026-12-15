@@ -1,0 +1,7 @@
+Login 200 pass
+Issue 200 pass
+Refresh 200 pass
+Renew 200 pass
+Previous JWT denied 403 pass 42501
+Logout 204 pass
+After logout 403 pass 42501

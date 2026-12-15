@@ -5,7 +5,7 @@ const path = require('node:path')
 const ts = require('typescript')
 const root = path.resolve(__dirname, '..')
 const ids = { own: '11111111-1111-4111-8111-111111111111', foreign: '22222222-2222-4222-8222-222222222222', inactive: '33333333-3333-4333-8333-333333333333', event: '44444444-4444-4444-8444-444444444444', otherEvent: '55555555-5555-4555-8555-555555555555' }
-const req = body => ({json: async () => {if(body === undefined) throw Error('invalid JSON'); return body}})
+const req = body => ({nextUrl:{origin:'https://test.invalid',searchParams:new URLSearchParams()},headers:new Headers({'Origin':'https://test.invalid','Content-Type':'application/json','If-Match':'0','Idempotency-Key':require('crypto').randomUUID()}),json: async () => {if(body === undefined) throw Error('invalid JSON'); return body}})
 const params = id => ({params: Promise.resolve({id})})
 function fixture(opts = {}) {
   const db = {
@@ -16,7 +16,23 @@ function fixture(opts = {}) {
   }
   const calls=[], deleted=[], created=[]
   let adminCalls=0
-  const client = role => ({auth:{
+  for(const a of db.staff_accounts)a.authorization_version=0
+  const client = role => ({rpc:async(name,args)=>{
+    assert.equal(role,'user')
+    if(name==='org06_change'){
+      const {agent:staff_id,event:event_id}=args.items[0]
+      if(args.operation==='create')db.event_staff_assignments.push({id:'link',revision:'0',staff_id,event_id})
+      else db.event_staff_assignments=db.event_staff_assignments.filter(l=>l.event_id!==event_id||l.staff_id!==staff_id)
+      return {data:{ok:true,count:1}}
+    }
+    if(name==='org06_board')return {data:{links:[]}}
+    assert.equal(name,'set_staff_active')
+    const a=db.staff_accounts.find(x=>x.id===args.p_staff)
+    if(!a||a.organizer_id!=='org-a'||a.authorization_version!==args.p_version)return {error:{code:'40001'}}
+    a.is_active=args.p_active
+    a.authorization_version++
+    return {data:{...a}}
+  },auth:{
     getUser:async()=>({data:{user: opts.user===null?null:{id:opts.user||'user-a',user_metadata:{role:'organizer'}}}}),
     admin:{createUser:async args=>{created.push(args);if(opts.existing)return {error:{code:'email_exists',message:'secret'}};return {data:{user:{id:'new-user'}},error:null}},
       deleteUser:async id=>{deleted.push(id);return {error:opts.deleteError?{message:'secret'}:null}}}
@@ -60,7 +76,7 @@ function fixture(opts = {}) {
     },m,m.exports)
     return m.exports
   }
-  return {db,calls,deleted,created,adminCalls:()=>adminCalls,detail:mod('app/api/team/[id]/route.ts'),team:mod('app/api/team/route.ts'),assign:mod('app/api/events/[id]/assignments/route.ts')}
+  return {batch:mod('app/api/team/assignments/route.ts'),db,calls,deleted,created,adminCalls:()=>adminCalls,detail:mod('app/api/team/[id]/route.ts'),team:mod('app/api/team/route.ts'),assign:mod('app/api/events/[id]/assignments/route.ts')}
 }
 test('SEC01: unauthenticated and non-organizer cannot mutate',async()=>{
   for(const [user,status] of [[null,401],['not-organizer',403]]){
@@ -112,15 +128,13 @@ test('assignments: own staff can be assigned and removed; duplicate and missing 
   assert.equal((await f.assign.DELETE(req({staff_id:ids.own}),params(ids.event))).status,200)
   assert.equal((await f.assign.DELETE(req({staff_id:ids.own}),params(ids.event))).status,404)
 })
-test('SEC04: account validation and compensation after profile or staff failure',async()=>{
-  for(const fail of ['profiles:upsert','staff_accounts:insert']){
-    const f=fixture({fail})
-    const r=await f.team.POST(req({name:'Test Agent',email:'test@example.invalid',password:'safe-test-password'}))
-    assert.equal(r.status,503);assert.deepEqual(f.deleted,['new-user']);assert.doesNotMatch(JSON.stringify(r.data),/secret/)
-  }
-  const f=fixture()
-  assert.equal((await f.team.POST(req({name:' ',email:'x',password:'123'}))).status,422)
-  assert.equal(f.adminCalls(),0);assert.equal(f.created.length,0)
+test('ORG05: direct creation cannot provision, overwrite or remove an identity',async()=>{
+ for(const opts of [{},{existing:true},{ambiguous:true}]){
+  const f=fixture(opts)
+  const r=await f.team.POST(req({name:'Test Agent',email:'test@example.invalid',password:'safe-test-password'}))
+  assert.equal(r.status,410);assert.equal(f.adminCalls(),0);assert.equal(f.created.length,0);assert.deepEqual(f.deleted,[])
+  assert.doesNotMatch(JSON.stringify(r.data),/safe-test|password|secret/)
+ }
 })
 test('legacy page uses authenticated organizer scope and explicit data failure',()=>{
   const s=fs.readFileSync(path.join(root,'app/(dashboard)/team/[id]/page.tsx'),'utf8')
@@ -147,20 +161,10 @@ test('ORG04: session identity overrides metadata. All protected actions fail bef
    assert.equal(f.adminCalls(),0)
  }
 })
-test('ORG04: creation fixes role, rejects extra fields and preserves existing or uncertain identities',async()=>{
+test('ORG05: legacy POST rejects role and identity injection before any privileged operation',async()=>{
  const f=fixture()
- for(const extra of [{role:'organizer'},{organizer_id:'org-b'},{user_id:'user-a'}])assert.equal((await f.team.POST(req({...body,...extra}))).status,422)
+ for(const extra of [{role:'organizer'},{organizer_id:'org-b'},{user_id:'user-a'}])assert.equal((await f.team.POST(req({...body,...extra}))).status,410)
  assert.equal(f.adminCalls(),0)
- const r=await f.team.POST(req(body))
- assert.equal(r.status,201);assert.equal(f.created[0].user_metadata.role,'staff')
- assert.equal(f.db.profiles.at(-1).role,'staff')
- assert.equal(f.db.staff_accounts.at(-1).organizer_id,'org-a')
- assert.doesNotMatch(JSON.stringify(r),/safe-test|password|secret/)
- for(const opts of [{existing:true},{ambiguous:true}]){
-   const g=fixture(opts)
-   assert.equal((await g.team.POST(req(body))).status,opts.existing?409:503)
-   assert.deepEqual(g.deleted,[])
- }
 })
 test('ORG04: attribution by profile and event owner, independent pagination, historical assignments block activation',async()=>{
  const f=fixture()
@@ -212,4 +216,17 @@ test('ORG04: proxy denies staff with forged metadata on Team, events, controls, 
      if(r.status===403)assert.equal(r.headers.get('cache-control'),'private, no-store')
    }
  }
+})
+test('ORG06: owner command, strict body, CSRF and stale deletion', async()=>{
+ const f=fixture(),body={operation:'create',items:[{agent:ids.own,event:ids.event}]}
+ const forged=req(body)
+ forged.headers.set('origin','https://other.invalid')
+ assert.equal((await f.batch.POST(forged)).status,403)
+ assert.equal((await f.batch.POST(req({...body,organizer_id:'org-a'}))).status,422)
+ assert.equal((await f.batch.POST(req({...body,operation:'remove'}))).status,422)
+ assert.equal((await f.batch.POST(req(body))).status,200)
+ const stale=req({staff_id:ids.own})
+ stale.headers.set('if-match','old')
+ assert.equal((await f.assign.DELETE(stale,params(ids.event))).status,409)
+ assert.equal(f.db.event_staff_assignments.length,1)
 })

@@ -1,4 +1,4 @@
-import { createCheckoutCoordinator } from '../../../../packages/event-time/payment-attempt';
+import { createCheckoutCoordinator, freeCoordinator } from '../../../../packages/event-time/payment-attempt';
 import { apiClient } from './client';
 import { supabase } from '@/lib/supabase';
 import { API_BASE_URL, ENDPOINTS } from '@/constants/api';
@@ -39,6 +39,7 @@ function pickCheckoutUrl(raw: RawPaymentInitResponse): string {
  * Retourne l'URL de checkout hostée Genius Pay vers laquelle ouvrir l'in-app browser.
  */
 const coordinateCheckout=createCheckoutCoordinator({get:async key=>Platform.OS==='web'?localStorage.getItem(key):SecureStore.getItemAsync(key),set:async(key,value)=>{if(Platform.OS==='web')localStorage.setItem(key,value);else await SecureStore.setItemAsync(key,value);}},()=>uuid.v4());
+const coordinateFree=freeCoordinator({get:async key=>Platform.OS==='web'?localStorage.getItem(key):SecureStore.getItemAsync(key),set:async(key,value)=>{if(Platform.OS==='web')localStorage.setItem(key,value);else await SecureStore.setItemAsync(key,value);}},()=>uuid.v4());
 
 export async function initPayment(payload: InitPaymentPayload): Promise<InitPaymentResult> {
  const auth=useAuthStore.getState();const userId=auth.user?.id;
@@ -83,14 +84,21 @@ interface RawFreeTicketRpcRow {
  * Bypass Genius Pay (qui rejette les paiements < 200 XOF).
  */
 export async function initFreeTicket(payload: InitPaymentPayload): Promise<InitFreeTicketResult> {
-  const { data, error } = await supabase.rpc('create_free_ticket', {
+  const id=useAuthStore.getState().user?.id
+  if(!id)throw Error('SESSION_EXPIRED')
+  return coordinateFree({environment:API_BASE_URL,userId:id,...payload},
+    ()=>useAuthStore.getState().user?.id===id&&useAuthStore.getState().isAuthenticated,
+    intent=>issueFree(payload,intent))
+}
+async function issueFree(payload:InitPaymentPayload,intent:string):Promise<InitFreeTicketResult>{
+  const { data, error } = await supabase.rpc('free_once', {
     p_event_id: payload.eventId,
     p_ticket_type_id: payload.ticketTypeId,
-    p_quantity: payload.quantity,
+    p_quantity: payload.quantity, p_intent:intent,
   });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error('Émission non confirmée. Vérifie Mes billets avant de réessayer.');
   }
 
   const row: RawFreeTicketRpcRow = Array.isArray(data) ? data[0] : data;
@@ -148,7 +156,7 @@ function rowToTicket(row: RawTicketRow): Ticket {
     quantity: row.quantity ?? 1,
     totalPrice: row.total_price ?? 0,
     qrCode: row.qr_code ?? '',
-    status: (row.status as Ticket['status']) ?? 'valid',
+    status: (row.status as Ticket['status']) ?? 'pending',
     purchasedAt: row.purchased_at ?? row.created_at ?? '',
   };
 }
