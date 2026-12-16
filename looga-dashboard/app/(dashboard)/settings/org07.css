@@ -201,3 +201,26 @@
   outline: 3px solid #a33f0b;
   outline-offset: 2px;
 }
+.org7 input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  vertical-align: middle;
+}
+.org7 input[role='switch'] {
+  width: 40px;
+  height: 24px;
+  min-height: 0;
+}
+.org7 .pills label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.org7 .visual {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+}
+.org7 .visual.logo {
+  width: 106px;
+}

@@ -76,6 +76,39 @@ async function run() {
   await edit('identity', { ...p, kind: 'group', confirm: true })
   assert.equal((await badge()).verified, false)
   assert.equal((await call('queue', {}, admin)).total, 4)
+  assert.equal((await call('queue', { q: 'impossible', kind: 'solo' }, admin)).total, 0)
+  assert.equal((await call('queue', { page: 1 }, admin)).rows.length, 0)
+  await edit('submit', { ...submit, kind: 'group' })
+  const peer = new Client({ host, user: 'postgres', database: 'postgres', port: 55389 })
+  await peer.connect()
+  try {
+    await peer.query('set role service_role')
+    const input = { ref: p.requests[0].ref, revision: 1, state: 'verified' }
+    const results = await Promise.allSettled([
+      peer.query('select public.org07_manage($1,$2,$3)', [admin, 'decide', input]),
+      call('decide', input, admin),
+    ])
+    assert.equal(results.filter((v) => v.status === 'fulfilled').length, 1)
+  } finally {
+    await peer.end()
+  }
+  assert.equal((await badge()).verified, true)
+  await edit('identity', { ...p, legal: true, confirm: true })
+  assert.equal((await badge()).verified, false)
+  await edit('submit', { ...submit, kind: 'group' })
+  await decision('verified')
+  p = await call('read')
+  await decision('withdrawn', 'Réexamen')
+  assert.equal((await badge()).verified, false)
+  await assert.rejects(call('file', { index: 1, ref: p.requests[0].ref }, other))
+  for (const role of ['staff', 'admin']) {
+    await query('update public.profiles set role=$1 where id=$2', [role, other])
+    await assert.rejects(call('queue', {}, other))
+    await assert.rejects(call('read', {}, other))
+  }
+  console.log(
+    'OK concurrent decisions, legal renewal, withdrawal, search, pagination, denied staff and admin',
+  )
   await query('update public.organizers set is_suspended=true')
   assert.equal(await badge(), null)
   await assert.rejects(call('read'))

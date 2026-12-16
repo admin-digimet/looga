@@ -127,12 +127,16 @@ export function fields(action: string, p: Profile) {
   return null
 }
 export function completion(p: Profile) {
-  const valid = fields('identity', p)
+  const valid = p.name.trim().length >= 2 && p.name.trim().length <= 120 && !/[<>]/.test(p.name)
   return [
     ['Nom public', !!valid, 0],
-    ['Logo', !!p.logo, 1],
+    ['Logo', !!p.logo && (p.logo.startsWith('https://') || p.logo.startsWith('/')), 1],
     ['Type d’organisateur', Object.hasOwn(kinds, p.kind), 0],
     ['Pays et ville', CITIES.includes(p.city), 2],
-    ['Description', !!p.description.trim() && p.description.length <= 500, 0],
+    [
+      'Description',
+      !!p.description.trim() && !/[<>]/.test(p.description) && p.description.length <= 500,
+      0,
+    ],
   ] as const
 }
