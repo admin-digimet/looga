@@ -39,3 +39,6 @@
 - tests/cor/mock.jsx
 - tests/cor/run.cjs
 - docs/organizer/cor/FICHIERS.md
+
+- looga-dashboard/tests/command-center-isolation.cjs
+- docs/organizer/cor/preuves/tests-etendus.txt
