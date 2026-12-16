@@ -14,13 +14,7 @@ function requireAmount(n: number, label: string) {
  return n
 }
 /** Quote only; historical sales use the fee actually recorded, not a second deduction. */
-export function quoteTicket(unitXof: number, quantity: number) {
- requireAmount(unitXof,'unit price'); requireAmount(quantity,'quantity')
- const gross = requireAmount(unitXof*quantity,'gross')
- const organizerFee = requireAmount(Math.round(unitXof*0.08)*quantity,'organizer fee')
- // Buyer pays the advertised ticket price only. Looga earns the organizer commission.
- return { gross, organizerFee, net: gross-organizerFee, customerTotal: gross }
-}
+export { salesQuote as quoteTicket } from '../events/command-center/contracts'
 function checkedSale(s: DashboardSale) {
  const gross=requireAmount(s.grossXof,'gross'), fee=requireAmount(s.organizerFeeXof,'fee')
  const refund=requireAmount(s.refundedXof,'refund'), feeRefund=requireAmount(s.refundedFeeXof,'fee refund')
