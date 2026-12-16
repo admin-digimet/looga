@@ -1,6 +1,6 @@
 import { parseCoordinates } from '../../../packages/event-ui/coordinates';
 import { normalizeCity, splitExistingLocation } from '../../../packages/event-ui/city-catalog';
-import { categoryKeys } from '../../../packages/event-ui/category-catalog';
+import { categoryKeys, searchCategoryKeys } from '../../../packages/event-ui/category-catalog';
 import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHasEnded } from '../../../packages/event-time';
 import { apiClient } from '@/lib/api/client';
 import { ENDPOINTS, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
@@ -176,6 +176,8 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
     `location_name.ilike.*${keyword}*`,
   ] : [];
 
+  const matched = searchCategoryKeys(keyword)
+  if (matched.length) keywordTerms.push('category.in.(' + matched.join(',') + ')')
   const andGroups: string[] = [publicActiveFilter()];
   if (cityTerms.length && keywordTerms.length) {
     andGroups.push(`or(${cityTerms.join(',')})`, `or(${keywordTerms.join(',')})`);

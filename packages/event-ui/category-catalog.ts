@@ -11,3 +11,11 @@ export function categoryGroup(value:unknown){return CATEGORY_GROUPS.find(g=>(g.k
 export function categoryValue(value:unknown):CatalogCategory|'' {return categoryGroup(value)?.value??'';}
 export function categoryLabel(value:unknown):string{return categoryGroup(value)?.label??CATEGORY_GROUPS.find(g=>g.label===value)?.label??(value==='tout'?'Tous':'Catégorie à confirmer');}
 export function categoryKeys(value:unknown):LegacyCategory[]{return [...(categoryGroup(value)?.keys??[])];}
+
+// Match only known labels/slugs. Never interpolate a visitor's string as a filter key.
+export function searchCategoryKeys(query: string): LegacyCategory[] {
+ const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+ const term=normalize(query)
+ if(term.length<3)return []
+ return CATEGORY_GROUPS.flatMap(g=>normalize(g.label).includes(term)?[...g.keys]:g.keys.filter(key=>normalize(key)===term))
+}

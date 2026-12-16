@@ -1,3 +1,4 @@
+import { categoryGroup } from '../../../../../packages/event-ui/category-catalog'
 import { writeLocation } from '@/lib/api/location'
 import { coordinateWrite } from '../../../../../packages/event-ui/coordinates'
 import { normalizeCity, splitExistingLocation } from '@/lib/events/cities'
@@ -45,6 +46,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const { ticket_types, expected_updated_at, is_location_secret, city: requestedCity, ...eventFields } = body
   const city = normalizeCity(requestedCity !== undefined ? requestedCity : (typeof eventFields.location_address === 'string' ? splitExistingLocation(eventFields.location_address).city : ''))
   if (requestedCity !== undefined && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
+  if ('category' in eventFields && !categoryGroup(eventFields.category)) return NextResponse.json({ error: 'Catégorie inconnue.' }, { status: 422 })
   const allowed = ['title','description','category','event_date','event_time','start_at','end_at','timezone','location_name','location_address','location_url','latitude','longitude','image_url','status']
   if (Object.keys(eventFields).some(key => !allowed.includes(key))) return NextResponse.json({ error: 'Champ de modification non autorisé.' }, { status: 422 })
   const { data: current, error: currentError } = await admin.from('events')

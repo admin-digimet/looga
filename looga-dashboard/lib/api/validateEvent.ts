@@ -1,3 +1,4 @@
+import { categoryGroup } from '../../../packages/event-ui/category-catalog'
 // Validation serveur des payloads d'événement (création + édition).
 // Empêche les données invalides même si le formulaire est contourné (curl/Postman)
 // et renvoie un message FR clair plutôt qu'une erreur Postgres brute.
@@ -75,6 +76,7 @@ export function validateEventCreate(body: EventInput): string | null {
   if (body.status != null && !['draft', 'published', 'cancelled'].includes(String(body.status))) return 'Le statut de publication est invalide.'
   if ((body.status == null || body.status === 'published') && !isNonEmptyString(body.description)) return 'La description est requise pour publier.'
   if (!isNonEmptyString(body.category)) return 'La catégorie est requise.'
+  if (!categoryGroup(body.category)) return 'Catégorie inconnue.'
   const dateError = validateEventDateTime(body.event_date, body.event_time)
   if (dateError) return dateError
   if (!isNonEmptyString(body.location_name)) return 'Le lieu de l’événement est requis.'
