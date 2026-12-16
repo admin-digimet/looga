@@ -1,0 +1,30 @@
+# Sources modifiées en dehors de docs/finance/fin01
+
+- looga-dashboard/app/(dashboard)/payouts/page.tsx
+- looga-dashboard/app/api/wallet/route.ts
+- looga-dashboard/components/AutoRefresh.tsx
+- looga-dashboard/components/wallet/FinancialCard.tsx
+- looga-dashboard/components/wallet/History.tsx
+- looga-dashboard/components/wallet/LiveWalletShell.tsx
+- looga-dashboard/components/wallet/fin.css
+- looga-dashboard/hooks/wallet/useStatement.ts
+- looga-dashboard/lib/dashboard/kpis.ts
+- looga-dashboard/lib/wallet/bookings.ts
+- looga-dashboard/lib/wallet/ledger.ts
+- looga-dashboard/lib/wallet/statement-export.ts
+- looga-dashboard/tests/dashboard-actions.cjs
+- looga-dashboard/tests/dashboard-alerts.cjs
+- looga-dashboard/tests/dashboard-kpis.cjs
+- looga-dashboard/tests/dashboard-periods.cjs
+- looga-dashboard/tests/dashboard-series.cjs
+- looga-dashboard/tests/dashboard-upcoming.cjs
+- looga-dashboard/tests/events-browser-client.txt
+- looga-dashboard/tests/events-browser-server.txt
+- looga-dashboard/tests/fin01.cjs
+- looga-dashboard/tests/s06.cjs
+- looga-dashboard/tests/wallet-browser.cjs
+- looga-dashboard/tests/wallet-live-mvp.cjs
+- tests/fin01/WithdrawalLab.tsx
+- tests/fin01/browser.cjs
+- tests/fin01/freeze.cjs
+- tests/fin01/lab.sh

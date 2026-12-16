@@ -1,0 +1,8 @@
+24027ae FIN01.12 Effacer les données si la session disparaît ou renvoie une page de connexion
+012d59f FIN01 Vérifier les propriétaires, les références DF07, les contrôles S06 et les interfaces synthétiques
+2dd3b69 FIN01.10–13 Relier les quatre rubriques, la FAQ et les états de lecture seule
+f66d3fc FIN01.05–07 Simuler les retraits et comptes Mobile Money uniquement hors application
+b2d4f70 FIN01.09–08 Historiques filtrés en lecture seule et exports CSV et Excel protégés
+e765670 FIN01.12–13 Isoler les montants par session et dédupliquer les lectures du portefeuille
+5e62c46 FIN01.01–04 Carte LOOGA PRO, six indicateurs et confidentialité visuelle
+d60ab21 FIN01.02–03 Rapprocher billets et paiements côté serveur et isoler les commissions historiques

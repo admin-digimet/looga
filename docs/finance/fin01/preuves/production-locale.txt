@@ -1,0 +1,4 @@
+payouts 307 http://127.0.0.1:3212/login
+wallet-preview 307 http://127.0.0.1:3212/login
+simulation 307 http://127.0.0.1:3212/login
+api/wallet 307 http://127.0.0.1:3212/login
