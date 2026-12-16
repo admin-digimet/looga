@@ -46,11 +46,13 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
   }
   return rows
  }
- const [tickets,scans,wallet,invites,board]=await Promise.all([
+ const [tickets,scans,wallet,invites,board,revocations]=await Promise.all([
   readSales(),
   ids.length?supabase.from('ticket_scans').select('id,status,scanned_at,event_id').in('event_id',ids).order('scanned_at',{ascending:false}).limit(8):{data:[],error:null},
   readWallet().then(async r=>r.ok?await r.json() as Snapshot:null).catch(()=>null),
-  supabase.rpc('org05_list'),supabase.rpc('org06_board')
+  supabase.rpc('org05_list'),supabase.rpc('org06_board'),
+  supabase.from('staff_accounts').select('authorization_changed_at').eq('organizer_id',org.id)
+   .not('authorization_changed_at','is',null).order('authorization_changed_at',{ascending:false}).limit(10)
  ])
  const byEvent=new Map<string,{revenue:number;sold:number;paid:number}>()
  if(tickets)for(const t of tickets){const a=byEvent.get(t.event_id)??{revenue:0,sold:0,paid:0};a.revenue+=t.total_price;a.sold+=t.quantity;if(t.total_price>0)a.paid+=t.quantity;byEvent.set(t.event_id,a)}
@@ -76,6 +78,7 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
   add('team','Invitation créée',i.created_at,'','team')
   if(i.accepted_at)add('team','Invitation acceptée',i.accepted_at,'','team')
  }
+ for(const r of revocations.data??[])add('team','Droits modifiés · anciennes autorisations révoquées',r.authorization_changed_at,'','team')
  for(const h of board.data?.history??[])add('team',h.kind==='org06_remove'?'Affectation retirée':h.kind==='org06_create'?'Agent affecté':'Affectation modifiée',h.at_time,titles.get(h.change?.event),'team')
  activity.sort((a,b)=>Date.parse(b.scannedAt)-Date.parse(a.scannedAt))
  const future=events.filter(e=>e.status==='published'&&(eventStart(e)??-Infinity)>now).sort((a,b)=>eventStart(a)!-eventStart(b)!)
@@ -114,6 +117,6 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
  chart:<LiveChart report={report} unavailable={!report}/>,
  alerts:alerts.length||!coverageComplete?<LiveAlerts alerts={alerts} coverageComplete={coverageComplete}/>:null,
  actions:<LiveActions hasEvents={events.length>0}/>,
- activity:<LiveActivity asOf={new Date(now).toISOString()} unavailable={!!scans.error||!!invites.error||!!board.error||!tickets||!statement} rows={['sales','events','finance','team'].flatMap(c=>activity.filter(a=>a.category===c).slice(0,10)).sort((a,b)=>Date.parse(b.scannedAt)-Date.parse(a.scannedAt))}/>
+ activity:<LiveActivity asOf={new Date(now).toISOString()} unavailable={!!scans.error||!!invites.error||!!board.error||!!revocations.error||!tickets||!statement} rows={['sales','events','finance','team'].flatMap(c=>activity.filter(a=>a.category===c).slice(0,10)).sort((a,b)=>Date.parse(b.scannedAt)-Date.parse(a.scannedAt))}/>
  }}/></div></div>
 }
