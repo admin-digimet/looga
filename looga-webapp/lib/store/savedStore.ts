@@ -5,7 +5,19 @@ import {favoritesApi,favoritesRemoteEnabled} from '../api/favorites';
 import {createFavoriteSync,decodeFavorites,emptyFavorites,favoriteScopeKey,setFavorite,visibleFavoriteIds,type FavoriteScope,type FavoriteSnapshot} from '../../../packages/event-ui/favorites-sync';
 import {legacyFavoriteIds,recoverFavorites} from '../../../packages/event-ui/favorites-migration';
 const guestKey=favoriteScopeKey({kind:'guest'});
-function recoveryIds(){return [...new Set([...legacyFavoriteIds(localStorage.getItem('looga_saved_events')),...visibleFavoriteIds(read(guestKey))])];}
+// Unattributed legacy storage is deliberately never imported into an account.
+const claim=guestKey+':claim';
+function recoveryIds(){return localStorage.getItem(claim)?[]:visibleFavoriteIds(read(guestKey));}
+function finishImport(key:string){
+ const raw=localStorage.getItem(claim);if(!raw)return;
+ const transfer=JSON.parse(raw);
+ if(transfer.key!==key||!sameScope(key)||read(key).pending.length)return;
+ // A confirmed drain includes a full remote refresh. Keep new guest additions.
+ let guest=read(guestKey);
+ for(const id of legacyFavoriteIds(JSON.stringify(transfer.ids)))guest=setFavorite(guest,id,false,{kind:'guest'});
+ write(guestKey,guest);localStorage.removeItem(claim);
+}
+const queues=new Map<string,Promise<unknown>>();
 interface SavedState {
  recoveryCount:number;
  recoverLocal:()=>Promise<boolean>;
@@ -33,7 +45,11 @@ function active(id:string){const s=scope();return s?.kind==='account'&&s.id===id
 function write(key:string,s:FavoriteSnapshot){localStorage.setItem(key,JSON.stringify(s));}
 // One exclusive browser lock for every read-modify-write and remote drain in this scope.
 async function locked<T>(key:string,work:()=>T|Promise<T>):Promise<T>{
- if(typeof navigator==='undefined'||!navigator.locks)throw Error('Favorite storage locking unavailable');
+ if(!navigator.locks){
+ const job=(queues.get(key)??Promise.resolve()).then(work,work);
+ queues.set(key,job);
+ try{return await job;}finally{if(queues.get(key)===job)queues.delete(key);}
+ }
  return navigator.locks.request(key+':exclusive',{mode:'exclusive'},work);
 }
 function sameScope(key:string){const s=scope();return !!s&&favoriteScopeKey(s)===key&&useSavedStore.getState().scopeKey===key;}
@@ -49,7 +65,8 @@ export const useSavedStore=create<SavedState>((set,get)=>({
  recoveryCount:0,saved:[],ready:false,scopeKey:null,pending:0,status:'local',
  dismissRecovery(){set({recoveryCount:0});},
  async recoverLocal(){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return false;
- try{await locked(key,()=>{if(!sameScope(key))throw Error('Inactive scope');const ids=recoveryIds();const next=recoverFavorites(read(key),ids,s);write(key,next);publish(key,next);set({recoveryCount:0});});void get().sync();return true;}catch{if(sameScope(key))set({status:'error'});return false;}
+ if(s.kind!=='account'||!favoritesRemoteEnabled||!navigator.locks)return false;
+ try{await locked(key,()=>locked(guestKey,()=>{if(!sameScope(key))throw Error('Inactive scope');const ids=recoveryIds();if(!ids.length)return;const next=recoverFavorites(read(key),ids,s);write(key,next);localStorage.setItem(claim,JSON.stringify({key,ids}));publish(key,next);set({recoveryCount:0});}));void get().sync();return true;}catch{if(sameScope(key))set({status:'error'});return false;}
  },
  async toggle(id){const s=scope(),key=get().scopeKey;if(!s||!key||!get().ready||favoriteScopeKey(s)!==key)return;
  try{await locked(key,()=>{if(!sameScope(key))throw Error('Inactive scope');const current=read(key),next=setFavorite(current,id,!visibleFavoriteIds(current).includes(id.toLowerCase()),s);write(key,next);publish(key,next);});void get().sync();}catch{if(sameScope(key))set({status:'error'});}
@@ -60,7 +77,7 @@ export const useSavedStore=create<SavedState>((set,get)=>({
  },
  async sync(){const s=scope(),key=get().scopeKey;if(!favoritesRemoteEnabled||s?.kind!=='account'||!key||favoriteScopeKey(s)!==key)return;
  set({status:'syncing'});
- try{await locked(key,async()=>{if(!sameScope(key))throw Error('Inactive scope');await coordinator.sync(s.id);});if(active(s.id)&&get().scopeKey===key){set({status:'synced'});if(read(key).pending.length)void get().sync();}}catch{if(active(s.id)&&get().scopeKey===key)set({status:'error'});}
+ try{await locked(key,async()=>{if(!sameScope(key))throw Error('Inactive scope');await coordinator.sync(s.id);await locked(guestKey,()=>finishImport(key));});if(active(s.id)&&get().scopeKey===key){set({status:'synced'});if(read(key).pending.length)void get().sync();}}catch{if(active(s.id)&&get().scopeKey===key)set({status:'error'});}
  }
 }));
 function refreshScope(){
@@ -70,7 +87,7 @@ function refreshScope(){
  coordinator.cancel();
  useSavedStore.setState({saved:[],scopeKey:key,ready:false,pending:0,recoveryCount:0,status:'local'});
  if(!key)return;
- try{const data=read(key);publish(key,data);useSavedStore.setState({ready:true,recoveryCount:recoveryIds().filter(id=>!visibleFavoriteIds(read(key)).includes(id)).length});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'});}
+ try{const data=read(key);publish(key,data);useSavedStore.setState({ready:true,recoveryCount:s?.kind==='account'&&favoritesRemoteEnabled&&navigator.locks?recoveryIds().length:0});void useSavedStore.getState().sync();}catch{useSavedStore.setState({status:'error'});}
 }
 if(typeof window!=='undefined'){
  useAuthStore.subscribe(refreshScope);
