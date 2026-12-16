@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 export function GET(req: NextRequest) {
   return guarded(req, async ({ db }) => {
     const { data, error } = await db.rpc('org05_list')
-    if (error?.code === '42501') deny(403)
+    if (error?.code === '42501') deny(403,'Vérifie ta session et l’approbation de ton organisation.')
     if (error || !Array.isArray(data)) deny(503)
     return reply({ invitations: data })
   })
@@ -18,7 +18,7 @@ export function GET(req: NextRequest) {
 export function PATCH(req: NextRequest) {
   return guarded(req, async ({ db }) => {
     // Cookie-authenticated mutations must originate from this application.
-    if (!validRequest(req)) deny(403)
+    if (!validRequest(req)) deny(403,'Origine non autorisée. Utilise le lien officiel de cette application.')
     const { id, version } = await input(req, ['id', 'version'])
     if (
       !uuid(id) ||
@@ -29,7 +29,7 @@ export function PATCH(req: NextRequest) {
     )
       deny(422)
     const { data, error } = await db.rpc('org05_cancel', { p_id: id, p_version: version })
-    if (error?.code === '42501') deny(403)
+    if (error?.code === '42501') deny(403,'Vérifie ta session et l’approbation de ton organisation.')
     if (error?.code === 'PT409') deny(409, 'Invitation modifiée. Actualise avant de réessayer.')
     if (error || !data || data.id !== id || data.status !== 'cancelled') deny(503)
     return reply(data)
@@ -38,7 +38,7 @@ export function PATCH(req: NextRequest) {
 
 export function POST(req: NextRequest) {
   return guarded(req, async ({ db }) => {
-    if (!validRequest(req)) deny(403)
+    if (!validRequest(req)) deny(403,'Origine non autorisée. Utilise le lien officiel de cette application.')
     const body = await req.json().catch(() => null),
       request = req.headers.get('Idempotency-Key')
     if (!uuid(request) || !body || typeof body !== 'object' || Array.isArray(body)) deny(422)
@@ -74,7 +74,7 @@ export function POST(req: NextRequest) {
       p_existing: resend ? body.id : null,
       p_version: resend ? body.version : null,
     })
-    if (error?.code === '42501') deny(403)
+    if (error?.code === '42501') deny(403,'Vérifie ta session et l’approbation de ton organisation.')
     if (error?.code === 'P0001')
       return reply(
         { error: 'Limite atteinte. Attends au moins une minute avant le prochain envoi.' },

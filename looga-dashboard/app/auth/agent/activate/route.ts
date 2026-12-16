@@ -1,3 +1,4 @@
+import {invitationOrigin} from '@/lib/invitations/invitation-server'
 import type { NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createAdminClient } from '@/lib/supabase/server'
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
         const created = await db.auth.signUp({
           email: data.email,
           password: body.password,
-          options: { emailRedirectTo: process.env.LOOGA_INVITE_ORIGIN + '/auth/agent/confirmed' },
+          options: { emailRedirectTo: invitationOrigin() + '/auth/agent/confirmed' },
         })
         if (created.error)
           return reply({ error: 'Inscription impossible. Si tu as déjà un compte, connecte-toi.' }, 409)

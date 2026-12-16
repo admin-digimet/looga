@@ -1,3 +1,4 @@
+import {invitationOrigin} from '@/lib/invitations/invitation-server'
 import 'server-only'
 
 export function mailReady() {
@@ -13,7 +14,7 @@ export async function dispatch(
   token: string,
   request: string,
 ): Promise<'sent' | 'failed' | 'unknown'> {
-  const url = process.env.LOOGA_INVITE_ORIGIN + '/auth/agent#' + token
+  const url = invitationOrigin() + '/auth/agent#' + token
   const escaped = org.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   try {
     const r = await fetch('https://api.resend.com/emails', {
