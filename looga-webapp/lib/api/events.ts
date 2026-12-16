@@ -150,7 +150,8 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   if (params.locatedOnly) { search.set('is_location_secret','eq.false'); search.set('latitude','not.is.null'); search.set('longitude','not.is.null'); }
 
   if (categories && categories.length > 0) {
-    const list = categories.map((c) => `"${c}"`).join(',');
+    const list = [...new Set(categories.flatMap(categoryKeys))].map((c) => `"${c}"`).join(',');
+    if (!list) return { data: [], nextPage: null, total: 0 };
     search.set('category', `in.(${list})`);
   }
 
