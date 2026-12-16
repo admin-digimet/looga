@@ -157,11 +157,11 @@ function SearchPageContent() {
           <h2 className="font-heading text-2xl font-extrabold md:text-3xl">Tous les <span className="text-[#FF5C1A]">événements</span></h2>
           <button type="button" onClick={openFilters} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm lg:hidden"><SlidersHorizontal className="h-4 w-4" /> Filtres {activeFiltersCount > 0 && `(${activeFiltersCount})`}</button>
         </div>
+          <button type="button" className="rounded-full border px-4 py-2 mb-3" aria-expanded={mapOpen} onClick={()=>setMapOpen(v=>!v)}>{mapOpen?'Masquer la carte':'Afficher la carte'}</button>
+          {mapOpen && (candidates.isError ? <p>Carte indisponible.</p> : candidates.isPending || candidates.isFetching ? <p>Chargement de la carte…</p> :
+            (nearby ? ranked : candidates.data).length ? <EventMap events={nearby ? ranked : candidates.data}/> : <p>Aucun événement avec une position publique.</p>)}
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="hidden lg:block"><SearchFilters categories={categories} cities={cities} period={period} price={price} onChange={updateUrl} onReset={handleReset} /></div>
-          <button type="button" className="rounded-full border px-4 py-2 mb-3" aria-expanded={mapOpen} onClick={()=>setMapOpen(v=>!v)}>{mapOpen?'Masquer la carte':'Afficher la carte'}</button>
-          {mapOpen && (candidates.isError ? <p>Carte indisponible.</p> : candidates.isPending ? <p>Chargement de la carte…</p> :
-            (nearby ? ranked : candidates.data).length ? <EventMap events={nearby ? ranked : candidates.data}/> : <p>Aucun événement avec une position publique.</p>)}
           <SearchResults events={events} total={total} nearby={nearby} isLoading={nearby ? candidates.isFetching : isLoading} isError={nearby ? candidates.isError : isError} isFetchNextPageError={!nearby && isFetchNextPageError} hasNextPage={nearby ? nearbyLimit < ranked.length : !!hasNextPage} isFetchingNextPage={!nearby && isFetchingNextPage} sort={sort} onSortChange={(s) => updateUrl({ sort: s })} onLoadMore={()=>{if(nearby)setNearbyLimit(n=>n+18);else void fetchNextPage();}} onResetFilters={handleReset} activeFiltersCount={activeFiltersCount} />
         </div>
       </main>
