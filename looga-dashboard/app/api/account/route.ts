@@ -8,6 +8,7 @@ const unavailable = () => fail('Action indisponible. Actualise la page avant de 
 const invalid = () => fail('Vérifie les champs renseignés.')
 async function save(ctx: Context, f: FormData) {
   const { saved, storage, path, profile } = ctx
+  const previousPhoto = saved.photo
   if (String(saved.revision) !== f.get('revision'))
     return fail('Profil modifié ailleurs. Actualise avant de réessayer.', 409)
   const input: Record<string, unknown> = { revision: saved.revision }
@@ -42,8 +43,8 @@ async function save(ctx: Context, f: FormData) {
     if (uploaded && /^[A-Z0-9]{5}$/.test(error?.code || '')) await storage.remove([uploaded])
     return fail('Modification refusée. Vérifie les champs et la version du profil.', 409)
   }
-  if (saved.photo && saved.photo !== data.photo)
-    await storage.remove([path(saved.photo)]).catch(() => {})
+  if (previousPhoto && previousPhoto !== data.photo)
+    await storage.remove([path(previousPhoto)]).catch(() => {})
   return reply({ profile: data })
 }
 const allowed: Record<string, string[]> = {

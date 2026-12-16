@@ -106,6 +106,7 @@ async function run() {
   const refreshed = await auth('token?grant_type=refresh_token', { refresh_token: other.refresh_token })
   assert(refreshed.status >= 400)
   assert((await login()).access_token)
+  await require('./removal.cjs')({ q, auth })
   console.log(
     'OK GoTrue password change, revoked parallel session, refused refresh, preserved current session, new login. Local JWT TTL',
     claims(first).exp - claims(first).iat,

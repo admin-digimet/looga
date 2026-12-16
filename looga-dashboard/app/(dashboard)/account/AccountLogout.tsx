@@ -380,6 +380,9 @@ export function AccountWorkspace(props: Props) {
           <>
             {field('password', 'Nouveau mot de passe')}
             {field('confirmation', 'Confirmation du nouveau mot de passe')}
+            {password && !checks.every(Boolean) && (
+              <p role="alert">Le nouveau mot de passe ne respecte pas encore tous les critères.</p>
+            )}
             <small>Critères remplis · {checks.filter(Boolean).length}/5</small>
             <p>12 à 128 caractères avec majuscule, minuscule, chiffre et caractère spécial.</p>
             {password && password === secrets.current && (
@@ -415,7 +418,12 @@ export function AccountWorkspace(props: Props) {
           </button>
           <button
             className={action === 'delete' ? 'danger' : 'primary'}
-            disabled={!ok || busy || !initial}
+            disabled={
+              !ok ||
+              (action === 'verify' ? !secrets.token : !(otp ? secrets.code : secrets.current)) ||
+              busy ||
+              !initial
+            }
           >
             {label}
           </button>
@@ -558,6 +566,7 @@ export function AccountWorkspace(props: Props) {
                       onChange={(e) => set({ ...p, birth: e.target.value })}
                     />
                   </label>
+                  {p.birth && <small>{p.birth.split('-').reverse().join('/')}</small>}
                   {p.birth && (
                     <button type="button" onClick={() => set({ ...p, birth: '' })}>
                       Effacer la date
