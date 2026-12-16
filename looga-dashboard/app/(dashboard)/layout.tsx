@@ -21,6 +21,7 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .single()
 
+  if(profile?.role==='staff')redirect('/auth/personal')
   if (!profile || profile.role !== 'organizer') {
     await supabase.auth.signOut()
     redirect('/login?error=not_organizer')

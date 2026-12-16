@@ -1,0 +1,44 @@
+✔ historical name not split; composed names and accents (41.175498ms)
+✔ empty name refused (0.312087ms)
+✔ impossible date refused (1.315448ms)
+✔ future date refused (0.51303ms)
+✔ leap date accepted (2.527207ms)
+✔ markup rejected (0.704349ms)
+✔ ten digits +225 (1.093039ms)
+✔ foreign E164 (0.359293ms)
+✔ invalid phone (0.49307ms)
+✔ email format (1.862016ms)
+✔ password rules (9.241217ms)
+✔ private crop and EXIF removal jpeg (135.006837ms)
+✔ private crop and EXIF removal png (63.022421ms)
+✔ private crop and EXIF removal webp (49.650223ms)
+✔ invalid file refused (5.068485ms)
+✔ large file refused (78.50768ms)
+✔ simulation anonymous (400.010898ms)
+✔ simulation foreign origin (182.228941ms)
+✔ simulation reject role (99.025571ms)
+✔ simulation reject actor (83.344599ms)
+✔ simulation reject permissions (96.007453ms)
+✔ simulation reject avatar_url (89.008754ms)
+✔ simulation photos replace remove compensate (251.734ms)
+✔ simulation rate (82.521629ms)
+✔ simulation email pending and duplicate same response (88.180963ms)
+✔ simulation email resend (30.279363ms)
+✔ simulation sms provider disabled (87.603174ms)
+✔ simulation request and resend OTP (92.77592ms)
+✔ simulation expired OTP (106.590114ms)
+✔ simulation invalid OTP (92.877293ms)
+✔ simulation verified OTP (101.381278ms)
+✔ simulation current password refused (91.89835ms)
+✔ simulation revocation failed (80.583235ms)
+✔ simulation password confirmation and reuse (85.291683ms)
+✔ simulation password changed (50.199357ms)
+✔ simulation permanent closure closed (64.52916ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4202.681193

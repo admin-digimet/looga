@@ -1,0 +1,11 @@
+Contrats et isolation
+✖ P12 account and session protection continues after DF07 (13.337408ms)
+✖ authorized live MVP delta is exact; preserve legacy financial API, Supabase and other apps (36.906008ms)
+✖ DF07 authorized cross-app delta and continued financial isolation (71.794331ms)
+ℹ tests 88
+ℹ pass 85
+ℹ fail 3
+Tableau de bord
+ℹ tests 47
+ℹ pass 47
+ℹ fail 0

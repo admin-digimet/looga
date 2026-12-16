@@ -1,0 +1,9 @@
+# Suppression conditionnelle
+
+Sur les environnements hébergés, review retourne les motifs applicables et le verrou de conservation. L’action delete répond 403 indépendamment de la phrase ou de l’interface. Aucun utilisateur ne peut activer la suppression, transférer une organisation ou demander une suspension temporaire.
+
+Le diagnostic lit les propriétés, événements publiés sans fin certaine ou à venir, billets, paiements, reversements, signalements, support, invitations, affectations et justificatifs ORG07. Il impose un examen conservateur des historiques et classe un solde inconnu comme bloquant. Il ne calcule pas une créance et ne certifie pas l’absence de remboursement ou de litige.
+
+Les références Auth et profiles incluent aussi les identités et sessions, facteurs MFA, OAuth, préférences catalogue, favoris, notifications, contenus, journaux d’administration et ORG05, scans et agents. Aucune suppression en cascade métier autorisée. Avant ouverture, inventorier à nouveau les liens SQL et Storage, définir conservation, anonymisation, transfert de responsabilité, traitement des litiges, justificatifs et droits des participants. Obtenir validation juridique et autorisation métier.
+
+Le module closure.ts séquence contrôle, vérification récente, verrou, révocation, photo, conservation, suppression Auth et fin. Il refuse les environnements de production. L’adaptateur jetable tests/acc01/removal.cjs utilise un verrou local, des étapes PostgreSQL et l’API administrative GoTrue locale. Le test interrompt la photo, réessaie après un nouveau blocage et vérifie l’idempotence. La photo et l’affectation y sont des doubles SQL. Le verrou distribué, la gestion exhaustive des échecs et l’adaptateur métier réel restent à valider avant toute activation. Auth, PostgreSQL et Storage ne constituent pas une transaction unique.

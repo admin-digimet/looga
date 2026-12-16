@@ -1,0 +1,9 @@
+Organizer · code de sortie 0
+✓ Compiled successfully in 48s
+  Finished TypeScript in 28.2s ...
+├ ƒ /account
+├ ƒ /api/account
+├ ƒ /api/account/photo
+├ ƒ /api/organizer/settings
+├ ƒ /auth/personal
+├ ƒ /settings
