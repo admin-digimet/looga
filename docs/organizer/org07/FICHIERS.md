@@ -112,8 +112,6 @@
 - looga-dashboard/components/settings/SettingsNavigation.tsx
 - looga-dashboard/lib/dashboard/settings.ts
 - looga-dashboard/lib/org07-media.ts
-- looga-dashboard/package-lock.json
-- looga-dashboard/package.json
 - looga-dashboard/tests/dashboard-organization.cjs
 - looga-dashboard/tests/dashboard-settings-browser.cjs
 - looga-dashboard/tests/events-browser-server.txt
