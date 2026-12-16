@@ -13,7 +13,7 @@ export function FinancialCard({data,hidden,toggle,summary}:{data:Snapshot;hidden
  return <>
  <section className="fin-card" aria-label="Portefeuille XOF">
  <div className="fin-row"><strong className="fin-brand">LOOGA <i>PRO</i></strong><span>XOF</span></div>
- <div className="fin-row"><div><span>Solde disponible</span><strong className="fin-amount">{values[5]}</strong></div>
+ <div className="fin-row"><div><span>Solde disponible</span><strong key={String(hidden)} className="fin-amount">{values[5]}</strong></div>
  <button aria-label={hidden?'Afficher les montants':'Masquer les montants'} aria-pressed={!hidden} className="fin-icon" onClick={toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12ZM12 9a3 3 0 1 0 .1 0"/>{hidden&&<path d="M3 3L21 21"/>}</svg></button></div>
  <div className="fin-breakdown">{values.slice(0,3).map((v,i)=><div key={i}><span>{i===1?'Commissions (8 %)':labels[i]}</span><b>{v}</b></div>)}</div>
  <div className="fin-row fin-freeze"><button disabled>Retirer mes fonds</button><span>Les reversements sont temporairement indisponibles.</span></div>

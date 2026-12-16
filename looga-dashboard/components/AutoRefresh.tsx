@@ -7,7 +7,7 @@ export default function AutoRefresh({ intervalMs = 60_000 }: { intervalMs?: numb
   const router = useRouter()
   const pathname = usePathname()
   useEffect(() => {
-    if (pathname === '/') return
+    if (pathname === '/' || pathname === '/payouts') return
     const id = setInterval(() => router.refresh(), intervalMs)
     return () => clearInterval(id)
   }, [router, intervalMs, pathname])
