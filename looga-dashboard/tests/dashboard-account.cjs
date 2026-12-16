@@ -19,7 +19,7 @@ test('CV20 optional projection failure recovers only the authenticated personal 
   new Function('module','exports','require',ts.transpileModule(page,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText)(loaded,loaded.exports,req)
   await loaded.exports.default();return {workspace,reads}
  }
- const {workspace,reads}=await run('organizer');assert.deepEqual(reads,['name,email,phone,avatar_url,role','name,role','avatar_url','email','phone']);assert.equal(workspace.name,'CI Personnel');assert.equal(workspace.available,true);assert.equal(workspace.email.status,'Vérifié');assert.equal(workspace.phone.status,'Vérification indisponible')
+ const {workspace,reads}=await run('organizer');assert.deepEqual(reads,['name,phone,avatar_url,role,is_active','name,role','avatar_url','email','phone']);assert.equal(workspace.name,'CI Personnel');assert.equal(workspace.available,true);assert.equal(workspace.email.status,'Vérifié');assert.equal(workspace.phone.status,'Vérification indisponible')
  const unavailable=await run('organizer',true);assert.equal(unavailable.workspace.name,'');assert.equal(unavailable.workspace.available,false)
  await assert.rejects(run('customer'),/redirect:\/login\?error=not_organizer/)
 })
