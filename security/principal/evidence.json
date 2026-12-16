@@ -1,0 +1,248 @@
+{
+  "before": {
+    "pending": 0,
+    "payments": 0,
+    "live": 0,
+    "scans": 0,
+    "concurrent": 0,
+    "links": 0,
+    "policies": 38,
+    "tables": 18,
+    "functions": 15,
+    "storage": 19,
+    "migrations": 10
+  },
+  "after": {
+    "v2": "20261216085314",
+    "security": {
+      "unsafe_roles": 0,
+      "delegated": 0,
+      "unsafe_rpc": 0,
+      "direct_writes": 0,
+      "private_access": 0,
+      "anon_rpc": 0,
+      "free": true,
+      "cutoff": 1,
+      "profile_guard": 1,
+      "receipt_guard": 1,
+      "invitations": 0
+    },
+    "a": {
+      "pending": 0,
+      "payments": 0,
+      "live": 0,
+      "scans": 0,
+      "concurrent": 0,
+      "links": 0,
+      "policies": 100,
+      "tables": 18,
+      "functions": 44,
+      "storage": 19,
+      "migrations": 12
+    },
+    "z": {
+      "funcs": 44,
+      "policies": 100,
+      "cron_acl": true,
+      "anon_change": false,
+      "direct_paid": false,
+      "direct_payout": false,
+      "freeze": 3
+    },
+    "version": "20261216085051",
+    "metadata": 20,
+    "tech": 14,
+    "invalidation": 1,
+    "scope": 1,
+    "forced": 12,
+    "cron": 1
+  },
+  "conservation": [
+    [
+      "profiles",
+      75,
+      75,
+      true
+    ],
+    [
+      "organizers",
+      10,
+      10,
+      true
+    ],
+    [
+      "events",
+      1,
+      1,
+      true
+    ],
+    [
+      "ticket_types",
+      1,
+      1,
+      true
+    ],
+    [
+      "tickets",
+      0,
+      0,
+      true
+    ],
+    [
+      "payments",
+      0,
+      0,
+      true
+    ],
+    [
+      "ticket_scans",
+      0,
+      0,
+      true
+    ],
+    [
+      "staff_accounts",
+      3,
+      3,
+      true
+    ],
+    [
+      "event_staff_assignments",
+      0,
+      0,
+      true
+    ],
+    [
+      "notifications",
+      0,
+      0,
+      true
+    ],
+    [
+      "payout_requests",
+      0,
+      0,
+      true
+    ],
+    [
+      "favorites",
+      1,
+      1,
+      true
+    ],
+    [
+      "admin_actions",
+      1,
+      1,
+      true
+    ],
+    [
+      "reports",
+      0,
+      0,
+      true
+    ],
+    [
+      "support_messages",
+      0,
+      0,
+      true
+    ],
+    [
+      "page_contents",
+      0,
+      0,
+      true
+    ],
+    [
+      "journal",
+      3,
+      3,
+      true
+    ],
+    [
+      "event_private_locations",
+      0,
+      0,
+      true
+    ],
+    [
+      "objects",
+      19,
+      19,
+      true
+    ],
+    [
+      "users",
+      75,
+      75,
+      true
+    ]
+  ],
+  "rpc_changes": [
+    [
+      "create_free_ticket(uuid,uuid,integer)",
+      "58873f247cc2f3b4a3159608f6042a21",
+      "0b9562624caea4c9cca3b7c41949bf0f"
+    ],
+    [
+      "df07_begin_checkout(uuid,uuid,uuid,integer,uuid)",
+      "absente",
+      "144b51e751382be45e9031df41271760"
+    ],
+    [
+      "df07_reconcile_signed_payment(uuid,uuid,uuid,uuid,text,text,integer,text,jsonb)",
+      "absente",
+      "46da9230801295f8d78a7dbbf0100719"
+    ],
+    [
+      "validate_ticket_scan(text,uuid,uuid,text)",
+      "87d0f5fef41ad33c5a5fd6d84dc07292",
+      "46f414522b9190131284b94603d5fa9e"
+    ],
+    [
+      "df07_settle_payment(text,text,integer,text,jsonb)",
+      "absente",
+      "64d9e17e3c2e66b38b36969e466de234"
+    ],
+    [
+      "df07_reserve_paid_ticket(uuid,uuid,uuid,integer,uuid)",
+      "absente",
+      "78388184c00f37e1707e6dec53e6bf20"
+    ],
+    [
+      "expire_stale_pending_tickets(integer)",
+      "803f0359a76d17a32241e5a14ed0f45e",
+      "b12a5013216205546858745daefc93be"
+    ],
+    [
+      "df07_link_checkout(uuid,uuid,text,text,integer)",
+      "absente",
+      "d9521041c29413ac030ab00e43bb9c1e"
+    ],
+    [
+      "df07_can_scan_event(uuid)",
+      "absente",
+      "de0a04f559914505b91917037d18861c"
+    ]
+  ],
+  "compared": [
+    845,
+    844
+  ],
+  "differences": [
+    "extension.pg_cron",
+    "acl.expire_verified()",
+    "extension.supabase_vault",
+    "grant.public.staff_accounts",
+    "grant.public.event_staff_assignments",
+    "acl.link_once(uuid,uuid,text,text,integer)",
+    "acl.checkout_once(uuid,uuid,uuid,integer,uuid)",
+    "function.expire_stale_pending_tickets(integer)"
+  ],
+  "test_rollback": [
+    {
+      "synthetic_sql_pass": true
+    }
+  ]
+}
