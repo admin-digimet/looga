@@ -7,7 +7,7 @@ import type { Event } from '@/types';
 const { EventCardView } = createEventCard(React);
 function toCardData(event: Event): EventCardData {
   return { title:event.name, category:event.category, image:event.image, date:event.date, time:event.time,startAt:event.startAt,endAt:event.endAt,timezone:event.timezone,
-    place:event.location, organizer:event.organizer?.name || event.organizerName, status:event.status,
+    place:event.city && !event.secretLocation && !event.location.includes(event.city) ? [event.location,event.city].filter(Boolean).join(' · ') : event.location, organizer:event.organizer?.name || event.organizerName, status:event.status,
     rescheduledDate:event.rescheduledDate, tickets:event.ticketTypes, minPrice:event.minPrice,
     pricePublished:event.pricePublished, isSoldOut:event.isSoldOut, publishedAt:event.publishedAt, sponsored:event.isSponsored };
 }

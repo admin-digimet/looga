@@ -1,12 +1,12 @@
 import { parseCoordinates } from '../../../packages/event-ui/coordinates';
 import { normalizeCity, splitExistingLocation } from '../../../packages/event-ui/city-catalog';
-import { categoryKeys } from '../../../packages/event-ui/category-catalog';
+import { categoryKeys, searchCategoryKeys } from '../../../packages/event-ui/category-catalog';
 import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHasEnded } from '../../../packages/event-time';
 import { apiClient } from '@/lib/api/client';
 import { ENDPOINTS, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
 import type { Event, EventCategory, PaginatedEvents } from '@/types';
 
-const STRUCTURED_CITY = process.env.NEXT_PUBLIC_LOOGA_STRUCTURED_CITY === 'true';
+const STRUCTURED_CITY = process.env.NEXT_PUBLIC_LOOGA_STRUCTURED_CITY !== 'false';
 const withCity = (select: string) => `is_location_secret,city,${select}`;
 
 interface GetEventsParams {
@@ -57,7 +57,7 @@ function transformEvent(raw: any): Event {
         }
       : null,
     ticketTypes: (raw.ticket_types ?? raw.ticketTypes ?? []).map(transformTicketType),
-    isSoldOut: raw.is_sold_out ?? raw.isSoldOut ?? false,
+    isSoldOut: Boolean((raw.is_sold_out ?? raw.isSoldOut) || (raw.ticket_types?.length && raw.ticket_types.every((t: {is_active?:boolean;stock_remaining?:number})=>t.is_active===false||t.stock_remaining===0))),
     minPrice: raw.min_price ?? raw.minPrice ?? 0,
     createdAt: raw.created_at ?? raw.createdAt ?? '',
     viewsCount: typeof raw.views_count === 'number' && Number.isFinite(raw.views_count) && raw.views_count >= 0 ? raw.views_count : null,
@@ -89,13 +89,14 @@ export async function getSimilarEvents(params: {
 }): Promise<Event[]> {
   const { category, excludeId, limit = 4 } = params;
   const select =
-    'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
+    'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers!inner(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
 
-  let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&id=neq.${excludeId}&select=${encodeURIComponent(withCity(select))}&order=event_date.asc&limit=${limit}&and=${encodeURIComponent('('+publicActiveFilter()+')')}`;
+  let url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&organizer.is_suspended=eq.false&id=neq.${excludeId}&select=${encodeURIComponent(withCity(select))}&order=event_date.asc&limit=${limit}&and=${encodeURIComponent('('+publicActiveFilter()+')')}`;
   const group=categoryKeys(category);
   if (group.length) url += `&category=in.(${group.join(',')})`;
 
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
@@ -140,15 +141,17 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const { q, cities, categories, price, period, sort = 'date_asc', page = 1, pageSize = 18 } = params;
 
   const select =
-    'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
+    'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers!inner(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
 
   const search = new URLSearchParams();
+  search.set('organizer.is_suspended','eq.false');
   search.set('status', 'eq.published');
   search.set('select', withCity(select));
   if (params.locatedOnly) { search.set('is_location_secret','eq.false'); search.set('latitude','not.is.null'); search.set('longitude','not.is.null'); }
 
   if (categories && categories.length > 0) {
-    const list = categories.map((c) => `"${c}"`).join(',');
+    const list = [...new Set(categories.flatMap(categoryKeys))].map((c) => `"${c}"`).join(',');
+    if (!list) return { data: [], nextPage: null, total: 0 };
     search.set('category', `in.(${list})`);
   }
 
@@ -176,6 +179,8 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
     `location_name.ilike.*${keyword}*`,
   ] : [];
 
+  const matched = searchCategoryKeys(keyword)
+  if (matched.length) keywordTerms.push('category.in.(' + matched.join(',') + ')')
   const andGroups: string[] = [publicActiveFilter()];
   if (cityTerms.length && keywordTerms.length) {
     andGroups.push(`or(${cityTerms.join(',')})`, `or(${keywordTerms.join(',')})`);
@@ -205,6 +210,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const url = `${SUPABASE_URL}/rest/v1/events?${search.toString()}`;
 
   const res = await fetch(url, {
+    cache: 'no-store',
     signal: params.signal,
     headers: {
       apikey: SUPABASE_ANON_KEY,
@@ -231,10 +237,11 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
 export async function getEventById(id: string): Promise<Event> {
   // PostgREST direct : event + organizer + ticket_types en un round-trip.
   // Lecture publique → on n'utilise QUE l'anon key (le user token peut être expiré → 401).
-  const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,location_url,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
-  const url = `${SUPABASE_URL}/rest/v1/events?id=eq.${id}&select=${encodeURIComponent(withCity(select))}`;
+  const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,location_url,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers!inner(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
+  const url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&organizer.is_suspended=eq.false&id=eq.${id}&select=${encodeURIComponent(withCity(select))}`;
 
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,

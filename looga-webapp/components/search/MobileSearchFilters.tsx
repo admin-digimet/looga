@@ -13,7 +13,7 @@ const periods: { value: PeriodPreset; label: string }[] = [
 const prices: { value: PricePreset; label: string }[] = [
   { value: 'all', label: 'Tous les prix' }, { value: 'free', label: 'Gratuit' }, { value: 'paid', label: 'Payant' },
 ];
-const cities = ['Abidjan', 'Grand-Bassam', 'Assinie'];
+import { CITIES as cities } from '../../../packages/event-ui/city-catalog';
 type Filters = { categories: EventCategory[]; cities: string[]; period: PeriodPreset; price: PricePreset };
 type Props = Filters & { onChange: (patch: Partial<Filters>) => void; onReset: () => void; onClose: () => void; onApply: () => void };
 const basePill = 'rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors min-h-11';

@@ -5,6 +5,6 @@ export function legacyFavoriteIds(raw:string|null|undefined):string[]{
 }
 export function recoverFavorites(snapshot:FavoriteSnapshot,ids:readonly string[],scope:FavoriteScope):FavoriteSnapshot{
  let next=snapshot
- for(const id of decodeFavorites({ids}).ids){if(!visibleFavoriteIds(next).includes(id))next=setFavorite(next,id,true,scope)}
+ for(const id of decodeFavorites({ids}).ids){if(!next.pending.some(op=>op.eventId===id)&&!visibleFavoriteIds(next).includes(id))next=setFavorite(next,id,true,scope)}
  return next
 }

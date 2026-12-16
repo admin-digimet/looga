@@ -8,7 +8,7 @@ import { useVisitorLocation } from '@/hooks/useVisitorLocation';
 import { getNearbyCandidates } from '@/lib/api/events';
 import { nearbyEvents, NEARBY_RADII, DEFAULT_NEARBY_RADIUS, type NearbyRadius } from '../../../packages/event-ui/nearby';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Loader2, Search, SlidersHorizontal } from 'lucide-react';
 import { SearchFilters, CATEGORY_GROUPS } from '@/components/search/SearchFilters';
 import { SearchResults } from '@/components/search/SearchResults';
@@ -27,7 +27,6 @@ function stringifyList(v: string[]): string | null {
 }
 
 function SearchPageContent() {
-  const router = useRouter();
   const params = useSearchParams();
 
   // État dérivé des query params
@@ -84,8 +83,8 @@ function SearchPageContent() {
       next.sort === 'date_asc' ? merged.delete('sort') : merged.set('sort', next.sort);
     }
     const qs = merged.toString();
-    router.replace(qs ? `/search?${qs}` : '/search', { scroll: false });
-  }, [params, router]);
+    window.history.replaceState(null, '', qs ? `/search?${qs}` : '/search');
+  }, [params]);
 
   const openFilters = () => {
     setDraft({ categories: [...categories], cities: [...cities], period, price });
@@ -97,8 +96,8 @@ function SearchPageContent() {
   };
   const handleReset = useCallback(() => {
     location.clear();
-    router.replace('/search', { scroll: false });
-  }, [router, location.clear]);
+    window.history.replaceState(null, '', '/search');
+  }, [location.clear]);
 
   const searchParams = useMemo(() => ({
     q, categories, cities, period, price, sort,
@@ -108,7 +107,7 @@ function SearchPageContent() {
     useSearchEvents(searchParams);
 
   const candidates = useQuery({queryKey:['nearby-candidates',q,categories,cities,period,price],queryFn:({signal})=>getNearbyCandidates({q,categories,cities,period,price},signal),enabled:nearby || mapOpen,gcTime:0,staleTime:0});
-  const ranked = useMemo(()=>nearby && location.position && candidates.data ? nearbyEvents(candidates.data,location.position,radius).map(({event,distanceKm})=>({...event,distanceKm})) : [],[nearby,location.position,candidates.data,radius]);
+  const ranked = useMemo(()=>nearby && location.position && !candidates.isFetching && !candidates.isError && candidates.data ? nearbyEvents(candidates.data,location.position,radius).map(({event,distanceKm})=>({...event,distanceKm})) : [],[nearby,location.position,candidates.isFetching,candidates.isError,candidates.data,radius]);
   useEffect(()=>setNearbyLimit(18),[q,params,radius,nearby]);
   const events = nearby ? ranked.slice(0,nearbyLimit) : data?.pages.flatMap((p) => p.data) ?? [];
   const total = nearby ? ranked.length : data?.pages[0]?.total ?? 0;
@@ -150,18 +149,19 @@ function SearchPageContent() {
           </div>
           {location.status==='requesting' && <p role="status" className="mt-2 text-sm">Localisation en cours…</p>}
           {(location.status==='denied'||location.status==='unavailable') && <p role="status" className="mt-2 text-sm">Position indisponible. Réessaie ou choisis une ville dans les filtres.</p>}
+          {nearby && <h2 className="mt-4 font-bold">À proximité de vous · à vol d’oiseau</h2>}
           {nearby && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-sm">Rayon :</span>{NEARBY_RADII.map(r=><button type="button" key={r} aria-pressed={radius===r} onClick={()=>setRadius(r)} className={`rounded-full border px-3 py-2 text-sm ${radius===r?'bg-[#FF5C1A]':'border-white/20'}`}>{r} km</button>)}<span className="text-xs text-white/60">Distance à vol d’oiseau</span></div>}
         </div>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-2xl font-extrabold md:text-3xl">Tous les <span className="text-[#FF5C1A]">événements</span></h2>
           <button type="button" onClick={openFilters} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm lg:hidden"><SlidersHorizontal className="h-4 w-4" /> Filtres {activeFiltersCount > 0 && `(${activeFiltersCount})`}</button>
         </div>
+          <button type="button" className="rounded-full border px-4 py-2 mb-3" aria-expanded={mapOpen} onClick={()=>setMapOpen(v=>!v)}>{mapOpen?'Masquer la carte':'Afficher la carte'}</button>
+          {mapOpen && (candidates.isError ? <p>Carte indisponible.</p> : candidates.isPending || candidates.isFetching ? <p>Chargement de la carte…</p> :
+            (nearby ? ranked : candidates.data).length ? <EventMap events={nearby ? ranked : candidates.data}/> : <p>Aucun événement avec une position publique.</p>)}
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="hidden lg:block"><SearchFilters categories={categories} cities={cities} period={period} price={price} onChange={updateUrl} onReset={handleReset} /></div>
-          <button type="button" className="rounded-full border px-4 py-2 mb-3" aria-expanded={mapOpen} onClick={()=>setMapOpen(v=>!v)}>{mapOpen?'Masquer la carte':'Afficher la carte'}</button>
-          {mapOpen && (candidates.isError ? <p>Carte indisponible.</p> : candidates.isPending ? <p>Chargement de la carte…</p> :
-            (nearby ? ranked : candidates.data).length ? <EventMap events={nearby ? ranked : candidates.data}/> : <p>Aucun événement avec une position publique.</p>)}
-          <SearchResults events={events} total={total} nearby={nearby} isLoading={nearby ? candidates.isPending : isLoading} isError={nearby ? candidates.isError : isError} isFetchNextPageError={!nearby && isFetchNextPageError} hasNextPage={nearby ? nearbyLimit < ranked.length : !!hasNextPage} isFetchingNextPage={!nearby && isFetchingNextPage} sort={sort} onSortChange={(s) => updateUrl({ sort: s })} onLoadMore={()=>{if(nearby)setNearbyLimit(n=>n+18);else void fetchNextPage();}} onResetFilters={handleReset} activeFiltersCount={activeFiltersCount} />
+          <SearchResults events={events} total={total} nearby={nearby} isLoading={nearby ? candidates.isFetching : isLoading} isError={nearby ? candidates.isError : isError} isFetchNextPageError={!nearby && isFetchNextPageError} hasNextPage={nearby ? nearbyLimit < ranked.length : !!hasNextPage} isFetchingNextPage={!nearby && isFetchingNextPage} sort={sort} onSortChange={(s) => updateUrl({ sort: s })} onLoadMore={()=>{if(nearby)setNearbyLimit(n=>n+18);else void fetchNextPage();}} onResetFilters={handleReset} activeFiltersCount={activeFiltersCount} />
         </div>
       </main>
       {drawerOpen && (

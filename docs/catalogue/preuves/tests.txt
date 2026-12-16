@@ -1,0 +1,37 @@
+✔ CAT05 guest transfer: network failure, second account, retry and remote deletion on another device (610.40185ms)
+✔ CAT01: 23 historical keys each resolve once and unknown input is rejected (1.144892ms)
+✔ CAT01: search labels, accents and historical slugs (1.693438ms)
+✔ CAT02: authorized cities, legacy spelling and secret placeholder (15.245353ms)
+✔ isolated guest and account keys (1.394217ms)
+✔ guest deduplication and local removal (66.925572ms)
+✔ pending desired state survives acknowledgement of older operation (1.253249ms)
+✔ remote refresh preserves pending local changes (3.151098ms)
+✔ failed write remains queued; retry is idempotent (2.650816ms)
+✔ account switch ignores stale response (1.207126ms)
+✔ distance zero, one degree, symmetry and antimeridian (3.265875ms)
+✔ radius, invalid coordinates, stable ties and input preservation (2.514895ms)
+✔ coordinate validation and clearing (1.100609ms)
+✔ distance display (0.34226ms)
+✔ weights and perfect affinity (3.052158ms)
+✔ missing criteria redistribute; disabled personalization ignores affinities (2.14861ms)
+✔ exclusions and deduplication (1.066898ms)
+✔ unknown popularity and publication do not penalize; stable ties (0.313638ms)
+✔ date decay and invalid reference (0.8038ms)
+✔ diversity reserves seven affinity, two discovery, one novelty (1.471726ms)
+✔ preferences normalize, isolate keys, fail safely and reset (1.164358ms)
+✔ public ranking uses only eligible view counts (1.894082ms)
+✔ RF06 explicit consent only; guest, loading and wrong account are excluded (1.125655ms)
+✔ RF06 deduplicate favorite signal and reject unpublished or unknown categories (0.658016ms)
+✔ RF06 removing consent restores neutral ranking (0.554871ms)
+✔ RF06 explicit legacy recovery retains unique IDs and never mutates source (1.715438ms)
+✔ RF04 token guard rejects expiry, mismatched identity and anonymous sessions (0.844471ms)
+✔ RF04 concurrent refresh coalesces and stale account response is rejected (1.033757ms)
+✔ CAT05 recovery respects pending deletion (0.247103ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5088.9771

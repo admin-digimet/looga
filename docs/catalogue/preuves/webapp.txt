@@ -1,0 +1,16 @@
+390 favorites page OK
+390 filters + favorites OK
+390 GPS OK
+390 denial OK
+http://127.0.0.1:3104/search?cities=Abidjan%2CAssinie&categories=concerts
+390 manual city OK
+390 map fallback OK
+390 preferences OK
+1440 favorites page OK
+1440 filters + favorites OK
+1440 GPS OK
+1440 denial OK
+http://127.0.0.1:3104/search?cities=Abidjan%2CAssinie&categories=concerts
+1440 manual city OK
+1440 map fallback OK
+1440 preferences OK

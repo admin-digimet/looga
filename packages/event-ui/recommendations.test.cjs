@@ -30,3 +30,8 @@ test('RF06 explicit legacy recovery retains unique IDs and never mutates source'
 const jwt=(id,exp,anonymous=false)=>'x.'+Buffer.from(JSON.stringify({sub:id,exp,is_anonymous:anonymous})).toString('base64url')+'.x'
 test('RF04 token guard rejects expiry, mismatched identity and anonymous sessions',()=>{const expiry=Date.now()/1000+300;assert.equal(tokenMatches(jwt(accountA,expiry),accountA),true);assert.equal(tokenMatches(jwt(accountB,expiry),accountA),false);assert.equal(tokenMatches(jwt(accountA,expiry,true),accountA),false);assert.equal(tokenMatches(jwt(accountA,0),accountA),false)})
 test('RF04 concurrent refresh coalesces and stale account response is rejected',async()=>{let state={accountId:accountA,token:jwt(accountA,0),refreshToken:'synthetic'},calls=0,release;const fresh=createFavoriteSession(()=>state,async()=>{calls++;await new Promise(r=>{release=r});return true});const signal=new AbortController().signal;const a=fresh(accountA,signal),b=fresh(accountA,signal);await Promise.resolve();assert.equal(calls,1);state={accountId:accountB,token:jwt(accountB,Date.now()/1000+300),refreshToken:'synthetic-b'};release();await Promise.all([assert.rejects(a),assert.rejects(b)])})
+test('CAT05 recovery respects pending deletion',()=>{
+ const scope={kind:'account',id:accountA}
+ const snapshot={ids:[eventA],pending:[{eventId:eventA,present:false}]}
+ assert.deepEqual(recoverFavorites(snapshot,[eventA],scope),snapshot)
+})

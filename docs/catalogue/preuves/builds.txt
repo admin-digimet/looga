@@ -1,0 +1,6 @@
+looga-dashboard exit 0
+✓ Compiled successfully in 20.2s
+  Finished TypeScript in 13.6s ...
+looga-webapp exit 0
+✓ Compiled successfully in 15.4s
+  Finished TypeScript in 10.6s ...
