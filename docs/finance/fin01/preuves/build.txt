@@ -1,0 +1,8 @@
+✓ Compiled successfully in 63s
+  Finished TypeScript in 41s ...
+✓ Generating static pages using 2 workers (21/21) in 1010ms
+├ ƒ /api/payouts
+├ ƒ /api/wallet
+├ ƒ /payouts
+└ ƒ /wallet-preview
+Next.js 16.2.2 exit 0

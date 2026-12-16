@@ -12,15 +12,18 @@ function fixture(opts={}) {
  tickets:[{event_id:'e'+uid,total_price:opts.price===undefined?100:opts.price,status:'valid'},{event_id:'other',total_price:999,status:'used'}],
  payout_requests:['paid','pending','approved','rejected'].map((status,i)=>({id:uid+i,organizer_id:org.id,...mobile,status,created_at:'2026-01-01T00:00:00Z',reviewed_at:null,paid_at:null,bank_details:null,admin_note:'PRIVATE'}))}
  let admins=0,auths=0
- const db={auth:{getUser:async()=>({data:{user:opts.out?null:{id:uid,user_metadata:{role:'organizer'}}},error:opts.revoked||(++auths>1&&opts.late)?{status:401}:null})},
+ for(const t of rows.tickets)Object.assign(t,{user_id:'buyer',events:rows.events.find(e=>e.id===t.event_id),quantity:1,payment_ref:'provider',reservation_id:'reservation',payments:{user_id:'buyer',id:'payment',amount:102,status:'success',confirmed_at:'2026-01-01',transaction_ref:'reservation',genius_reference:'provider'}})
+ const db={auth:{getClaims:()=>({data:{claims:{sub:uid,session_id:'simulation'}}}),getUser:async()=>({data:{user:opts.out?null:{id:uid,user_metadata:{role:'organizer'}}},error:opts.revoked||(++auths>1&&opts.late)?{status:401}:null})},
  from(table){
+ if(table==='tickets'&&(opts.short==='events'||opts.error==='events'))throw Error('Embedded events unavailable')
  let data=rows[table],error=opts.error===table?{message:'PRIVATE'}:null
  const q={select(){return q},order(){return q},abortSignal(){return q},
- eq(k,v){data=data.filter(r=>r[k]===v);return q},in(k,v){data=data.filter(r=>v.includes(r[k]));return q},
+ range(from,to){data=data.slice(from,to+1);return q},neq(k,v){data=data.filter(r=>r[k]!==v);return q},
+ eq(k,v){data=data.filter(r=>(k==='events.organizer_id'?r.events.organizer_id:r[k])===v);return q},in(k,v){data=data.filter(r=>v.includes(r[k]));return q},
  maybeSingle(){return {data:data[0]||null,error:error||data.length>1}},
  then(resolve){resolve({data,error,count:data.length+Number(opts.short===table)})}}
  return q}}
- const mods={'next/server':{NextResponse:Response},'@/lib/supabase/server':{createClient:async()=>db,createAdminClient:()=>{admins++;return db}}}
+ const mods={'node:crypto':require('node:crypto'),'next/server':{NextResponse:Response},'@/lib/supabase/server':{createClient:async()=>db,createAdminClient:()=>{admins++;return db}}}
  function load(k,base=process.cwd()){
   if(mods[k])return mods[k]
   const f=path.resolve(base,k.replace(/^@\//,process.cwd()+'/'))+'.ts'
@@ -44,12 +47,13 @@ for(const [name,o,s] of [
 test('unapproved history only',async()=>{const f=fixture({org:{is_approved:false}});await f.post(mobile,403);assert.equal(f.admins(),0);await f.get(200)})
 test('isolated DTO and balance',async()=>{for(const uid of ['A','B']){
  const r=await fixture({uid}).get(200)
- assert.deepEqual(r.balance,{revenue_total:100,paid_out:10,locked:20,available:70})
- assert(r.requests.every(x=>x.id.startsWith(uid)&&x.admin_note===null&&x.phone_number===null&&x.masked_destination==='•••• 0000'))
+ assert.deepEqual(r.summary,{gross:100,fees:null,net:null,paid:0,held:30,available:null})
+ assert(r.payouts.length===4&&r.payouts.every(x=>x.id.startsWith(uid)&&!('admin_note' in x)&&!('phone_number' in x)&&x.mask==='•••• 0000'))
 }})
 test('revocation before response',async()=>fixture({late:true}).get(401))
 for(const t of ['events','tickets','payout_requests'])for(const k of ['short','error'])test(t+k,async()=>fixture({[k]:t}).get(503))
-for(const price of [null,'10',-1,0,1.2,2**54])test('reject price or deficit '+price,async()=>fixture({price}).get(503))
+test('zero sales and reserved amounts signal deficit',async()=>{const r=await fixture({price:0}).get(200);assert.equal(r.summary.available,null);assert.equal(r.anomaly,true)})
+for(const price of [null,'10',-1,1.2,2**54])test('reject price or deficit '+price,async()=>fixture({price}).get(503))
 for(const [i,b] of [undefined,null,{},...['1',null,0,-1,1.1,2**31,2**54].map(amount=>({...mobile,amount})),{...mobile,status:'paid'},{...mobile,method:'other'},{...mobile,phone_number:''},{...mobile,phone_number:'abc'},{...bank,bank_details:{}},{...bank,bank_details:{...bank.bank_details,extra:true}}].entries())test('invalid '+i,async()=>fixture().post(b,400))
 test('valid methods, insufficient and duplicate attempts stay closed',async()=>{
  const f=fixture()

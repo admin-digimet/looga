@@ -2,7 +2,7 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),ts=require('typescript')
 const load=(name,dependencies={})=>{const js=ts.transpileModule(fs.readFileSync(path.join(__dirname,'../lib/dashboard/'+name+'.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;const e={};new Function('exports','require',js)(e,id=>{if(!(id in dependencies))throw Error('Unexpected import '+id);return dependencies[id]});return e}
-const kpis=load('kpis'),{periodWindows,periodAnalysis,DEFAULT_PERIOD}=load('periods',{'./kpis':kpis})
+const kpis=load('kpis',{'../events/command-center/contracts':load('../events/command-center/contracts')}),{periodWindows,periodAnalysis,DEFAULT_PERIOD}=load('periods',{'./kpis':kpis})
 const {createDemoProvider}=load('fixtures')
 const now='2026-12-02T12:00:00Z',day=86400000
 test('default and rolling ranges: exact adjacent durations, inclusive reference instant',()=>{assert.equal(DEFAULT_PERIOD,'30d');for(const [p,d] of [['7d',7],['30d',30],['90d',90]]){const {current,previous}=periodWindows(p,now);assert.equal(current.end,Date.parse(now)+1);assert.equal(current.end-current.start,d*day);assert.equal(previous.end,current.start);assert.equal(previous.end-previous.start,d*day)}})

@@ -1,0 +1,11 @@
+✖ P12 account and session protection continues after DF07 (19.916623ms)
+✖ authorized live MVP delta is exact; preserve legacy financial API, Supabase and other apps (17.552135ms)
+✖ DF07 authorized cross-app delta and continued financial isolation (10.08738ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 39
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2990.884358

@@ -1,0 +1,6 @@
+390 wallet OK, calls 8 tabs 0, online x4 coalesced
+390 simulation OK, no API writes, no overflow, 13 captures
+768 wallet OK, calls 8 tabs 0, online x4 coalesced
+768 simulation OK, no API writes, no overflow, 13 captures
+1440 wallet OK, calls 8 tabs 0, online x4 coalesced
+1440 simulation OK, no API writes, no overflow, 13 captures

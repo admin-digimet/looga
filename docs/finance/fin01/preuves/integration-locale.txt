@@ -1,0 +1,16 @@
+[
+  {
+    phase: 'local-development',
+    scenario: 'FIN01 frozen production route with CI adapter',
+    reads: 2,
+    writes: 0
+  }
+]
+ GET /payouts 200 in 24.8s (next.js: 23.7s, application-code: 1105ms)
+ GET /api/wallet 200 in 2.6s (next.js: 2.5s, application-code: 77ms)
+ GET /payouts 200 in 1214ms (next.js: 200ms, application-code: 1014ms)
+ GET /api/wallet 200 in 17ms (next.js: 6ms, application-code: 11ms)
+ GET /payouts 200 in 763ms (next.js: 28ms, application-code: 734ms)
+ GET /api/wallet 200 in 69ms (next.js: 44ms, application-code: 26ms)
+ GET /api/wallet 401 in 18ms (next.js: 5ms, application-code: 12ms)
+ GET /payouts 307 in 419ms (next.js: 12ms, application-code: 407ms)

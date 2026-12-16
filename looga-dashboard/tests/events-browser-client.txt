@@ -2,7 +2,7 @@
 import type { createClient as ProductionBrowser } from './client.production-types'
 type BrowserClient=ReturnType<typeof ProductionBrowser>
 export function createClient():BrowserClient{
- return {auth:{signOut:async()=>{
+ return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>{
   if(document.cookie.split('; ').includes('ci-logout-fail=1'))return {error:{message:'CI logout failure'}}
   document.cookie='ci-signed-out=1; Path=/; SameSite=Lax'
   return {error:null}

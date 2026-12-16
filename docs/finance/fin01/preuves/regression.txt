@@ -1,0 +1,25 @@
+✖ P12 account and session protection continues after DF07 (13.047568ms)
+✔ FIN01 no sales, free, pending, expired and failed (6.123515ms)
+✔ FIN01 recorded payment excludes buyer fee, missing commission unavailable (36.862774ms)
+✔ FIN01 reference 670000 and confirmed transfer once (0.76949ms)
+✔ FIN01 historical commission, multiple events, adjustment counted once (2.694004ms)
+✔ FIN01 En attente (0.849027ms)
+✔ FIN01 En cours (0.373816ms)
+✔ FIN01 Incertain (0.659615ms)
+✔ FIN01 Annulé (0.279264ms)
+✔ FIN01 Refusé (0.525058ms)
+✔ FIN01 anomaly and integer enforcement (1.061942ms)
+✔ FIN01 masked destination and no private note, scope enforcement (1.679607ms)
+✔ FIN01 CSV and Excel escape formulas and XML (47.098904ms)
+✔ FIN01 actual handlers with synthetic auth and database adapters (2286.837462ms)
+✔ FIN01 direct authorized POST and Back Office PATCH remain closed (222.926949ms)
+✖ authorized live MVP delta is exact; preserve legacy financial API, Supabase and other apps (61.339442ms)
+✖ DF07 authorized cross-app delta and continued financial isolation (17.433402ms)
+ℹ tests 599
+ℹ suites 0
+ℹ pass 596
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32793.632143
