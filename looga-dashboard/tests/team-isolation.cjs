@@ -11,8 +11,9 @@ function historical(p){
  if(p==='proxy.ts')return require('./org04-guard.cjs')(read(p))
  const apis=['app/api/team/route.ts','app/api/team/[id]/route.ts','app/api/events/[id]/assignments/route.ts']
  if(apis.includes(p))return git('show','dc04efe:looga-dashboard/'+p)
+ if(p==='app/(dashboard)/events/events-list.css')return require('./cor-events-guard.cjs')(p,read(p))
  if(p==='app/(dashboard)/events/page.tsx'){
-   assert.equal(read(p),git('show','dc04efe:looga-dashboard/'+p))
+   assert.equal(require('./cor-events-guard.cjs')(p,read(p)),git('show','dc04efe:looga-dashboard/'+p))
    return git('show','168526e:looga-dashboard/'+p)
  }
  return read(p)
