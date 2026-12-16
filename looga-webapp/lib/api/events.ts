@@ -96,6 +96,7 @@ export async function getSimilarEvents(params: {
   if (group.length) url += `&category=in.(${group.join(',')})`;
 
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
@@ -208,6 +209,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const url = `${SUPABASE_URL}/rest/v1/events?${search.toString()}`;
 
   const res = await fetch(url, {
+    cache: 'no-store',
     signal: params.signal,
     headers: {
       apikey: SUPABASE_ANON_KEY,
@@ -238,6 +240,7 @@ export async function getEventById(id: string): Promise<Event> {
   const url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&organizer.is_suspended=eq.false&id=eq.${id}&select=${encodeURIComponent(withCity(select))}`;
 
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
