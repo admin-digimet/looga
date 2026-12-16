@@ -12,7 +12,7 @@ import {
 import type { RevenueByEvent } from '@/types'
 import {eventDateLabel} from '@/lib/dashboard/revenue-date'
 
-export type DatedRevenue = RevenueByEvent & {event_date?:string}
+export type DatedRevenue = RevenueByEvent & {event_date?:string;previous?:number;unit?:string}
 interface RevenueChartProps {
   data: DatedRevenue[]
 }
@@ -34,15 +34,15 @@ export default function RevenueChart({ data }: RevenueChartProps) {
     eventId: d.event_id,
     name: d.title.length > 12 ? d.title.slice(0, 12) + '…' : d.title,
     fullName: d.title,
-    date: eventDateLabel(d.event_date),
-    revenue: d.revenue,
+    date: d.unit?"":eventDateLabel(d.event_date),
+    revenue: d.revenue, previous:d.previous,
     billets: d.tickets_sold,
   }))
 
   const axisWidth=Math.max(44,formatPrice(Math.max(...data.map(d=>d.revenue))*1.25).length*7+8)
   const minimumWidth=axisWidth+chartData.length*104+12
   return (
-    <div className="dash-revenue-scroll" style={{maxWidth:'100%',overflowX:'auto'}} tabIndex={0} role="region" aria-label="Graphique des revenus par événement">
+    <div className="dash-revenue-scroll" style={{maxWidth:'100%',overflowX:'auto'}} tabIndex={0} role="region" aria-label="Performance des ventes">
     <div style={{minWidth:minimumWidth}}>
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
@@ -64,8 +64,8 @@ export default function RevenueChart({ data }: RevenueChartProps) {
           width={axisWidth}
         />
         <Tooltip
-          labelFormatter={(label,payload)=>{const row=chartData.find(d=>d.eventId===label)??payload?.[0]?.payload;return row?row.fullName+' · '+row.date:label}}
-          formatter={(value) => [`${new Intl.NumberFormat('fr-FR').format(Number(value))} FCFA`, 'Revenus']}
+          labelFormatter={(label,payload)=>{const row=chartData.find(d=>d.eventId===label)??payload?.[0]?.payload;return row?row.fullName+(row.date?' · '+row.date:''):label}}
+          formatter={(value,key) => [`${new Intl.NumberFormat('fr-FR').format(Number(value))} ${data[0]?.unit??'FCFA'}`, key==='previous'?'Précédente':'Sélection']}
           contentStyle={{
             background: '#EDEAE4',
             border: '1px solid #D8D5CE',
@@ -77,6 +77,7 @@ export default function RevenueChart({ data }: RevenueChartProps) {
           }}
         />
         <Bar isAnimationActive={false} dataKey="revenue" fill="#FF5C1A" radius={[6, 6, 0, 0]} maxBarSize={48} />
+      {data[0]?.previous!==undefined&&<Bar isAnimationActive={false} dataKey="previous" fill="#7051AB" radius={[6,6,0,0]} maxBarSize={48}/>}
       </BarChart>
     </ResponsiveContainer>
     </div>
