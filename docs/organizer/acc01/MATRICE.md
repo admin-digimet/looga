@@ -161,3 +161,7 @@ K13|ORG04|Contrôles ORG04|Isolation par acteur|Lecture du code|Dépôt|Statique
 K14|Reversements|Contrôles ORG04|Isolation par acteur|gel.txt et catalogue|PostgreSQL local et Test|Droits et triggers|Conforme|Aucun paiement
 K15|GeniusPay|Contrôles ORG04|Isolation par acteur|Diff ciblé|Git|Périmètre|Conforme|Sans essai financier
 K16|ORG07|Contrôles ORG04|Isolation par acteur|Diff ciblé|Git|Périmètre|Conforme|Sans essai financier
+S1|Profil privé|Absent|Migration 1|Tables, ACL, bucket|Principal|Catalogue|Conforme|Photo non chargée
+S2|Sessions|Absent|Migration 2|Empreintes et deux refus|Principal|SQL|Conforme|Pas de session réelle
+S3|Gel financier|Actif|Contrôle aux trois étapes|Droits et triggers|Principal|Catalogue|Conforme|Aucune opération financière
+S4|Previews|PR 8|Lecture de cinq routes|HTTP 200|Vercel|Sans connexion|Accessible|Parcours privés non vérifiés

@@ -1,0 +1,339 @@
+{
+  "testFull": {
+    "hashes": {
+      "acc.functions": "627b9c7fb0fba284427e6b1b9284ecf7",
+      "acc.activity.columns": "0bfc63b54850be26415e9ebbe142b838",
+      "acc.activity.indexes": "40f4be3d378eeb63968ca96e938406be",
+      "acc.activity.rls": "f98dd5cd2c6b133cd909e84f7a04a3ed",
+      "acc.limits.columns": "0b8049db92e69f62ae03cf78294c05cb",
+      "acc.limits.constraints": "6b5cd755c7c935eab738c40f4e50de9c",
+      "acc.limits.indexes": "11b7a81055f6d022b8b6b4cdee9dfac7",
+      "acc.limits.rls": "3639506579a28258e7c1d3d21e9b5595",
+      "acc.personal.columns": "4a8d13464c557c18351762921270343a",
+      "acc.personal.constraints": "91c5c47f3c49d5100abbcf95571f4de5",
+      "acc.personal.indexes": "b241f723106825c3f605495b73bf9c9d",
+      "acc.personal.rls": "eb4155612627c9e8e83df1124732f6e2",
+      "existing.columns": "bd462840d8e563e180875bb9dc34b2d4",
+      "existing.constraints": "391afd9a16d732baaf24a355ab298427",
+      "existing.functions": "bbc1f738f7fced375f6449154d87e10b",
+      "existing.indexes": "4687fb1b2450b8be3c18b751ac91bb23",
+      "existing.policies": "a2b9efd75ab65c0bcaa74dcf5291b7d9",
+      "existing.rls": "8d3d726ee22f49e5fcb0a14c687b1797",
+      "existing.triggers": "04ffe4470956b39474f34e266bc6745b"
+    },
+    "acl": [
+      [
+        "postgres",
+        "{postgres=UC/postgres}"
+      ]
+    ],
+    "migrations": [
+      [
+        "acc01_private_personal_profile",
+        "1",
+        "4805080dac563777232c19d6b8b2e699"
+      ],
+      [
+        "acc01_staff_sessions_and_closure_review",
+        "1",
+        "7a37c5fc89cebadf890278c7ebcd64e9"
+      ]
+    ],
+    "functions": [
+      [
+        "acc01_personal",
+        "e0fd5805579ee6519ab31cc6fd6615f3",
+        "true",
+        "{\"search_path=\\\"\\\"\"}"
+      ],
+      [
+        "acc01_security",
+        "b79c555332978922eafcb70d266d80e6",
+        "true",
+        "{\"search_path=\\\"\\\"\"}"
+      ]
+    ],
+    "checks": {
+      "migrations": [
+        "20261216153413_org07_profiles_and_manual_review",
+        "20261216163719_acc01_private_personal_profile",
+        "20261216163925_acc01_staff_sessions_and_closure_review"
+      ],
+      "schema_exists": true,
+      "functions": [
+        [
+          "acc01_personal",
+          "a1b2fa4f279e297325bbbda7cf1e5209",
+          "false",
+          "false",
+          "true"
+        ],
+        [
+          "acc01_security",
+          "99f3c3456387c1888cf156759c8c0255",
+          "false",
+          "false",
+          "true"
+        ]
+      ],
+      "tables": [
+        [
+          "activity",
+          "true",
+          "true",
+          "false"
+        ],
+        [
+          "limits",
+          "true",
+          "true",
+          "false"
+        ],
+        [
+          "personal",
+          "true",
+          "true",
+          "false"
+        ]
+      ],
+      "bucket": [
+        [
+          "acc01-photos",
+          "false",
+          "5242880",
+          "{image/webp}"
+        ]
+      ],
+      "dependencies": "76708e5e10d7a646c62d283170eaa594",
+      "guards": 3,
+      "payout_write": false,
+      "payout_rls": true
+    }
+  },
+  "beforeFull": {
+    "hashes": {
+      "existing.columns": "bd462840d8e563e180875bb9dc34b2d4",
+      "existing.constraints": "391afd9a16d732baaf24a355ab298427",
+      "existing.functions": "045c81ad9c8bb23f8a474056518501f8",
+      "existing.indexes": "a3b08a274d5736ff51ee161c492b73ef",
+      "existing.policies": "a2b9efd75ab65c0bcaa74dcf5291b7d9",
+      "existing.rls": "a938d6d1e26070de14d4da18c7dfacf2",
+      "existing.triggers": "04ffe4470956b39474f34e266bc6745b"
+    },
+    "acl": null,
+    "migrations": null,
+    "functions": null,
+    "checks": {
+      "migrations": [
+        "20261216160608_org07_profiles_and_manual_review"
+      ],
+      "schema_exists": false,
+      "functions": null,
+      "tables": null,
+      "bucket": null,
+      "dependencies": "76708e5e10d7a646c62d283170eaa594",
+      "guards": 3,
+      "payout_write": false,
+      "payout_rls": true
+    }
+  },
+  "middle": {
+    "hashes": {
+      "acc.functions": "9af12c4ddb902e1e6f13fcb16220f4d8",
+      "acc.limits.columns": "0b8049db92e69f62ae03cf78294c05cb",
+      "acc.limits.constraints": "6b5cd755c7c935eab738c40f4e50de9c",
+      "acc.limits.indexes": "11b7a81055f6d022b8b6b4cdee9dfac7",
+      "acc.limits.rls": "3639506579a28258e7c1d3d21e9b5595",
+      "acc.personal.columns": "4a8d13464c557c18351762921270343a",
+      "acc.personal.constraints": "91c5c47f3c49d5100abbcf95571f4de5",
+      "acc.personal.indexes": "b241f723106825c3f605495b73bf9c9d",
+      "acc.personal.rls": "eb4155612627c9e8e83df1124732f6e2",
+      "existing.columns": "bd462840d8e563e180875bb9dc34b2d4",
+      "existing.constraints": "391afd9a16d732baaf24a355ab298427",
+      "existing.functions": "045c81ad9c8bb23f8a474056518501f8",
+      "existing.indexes": "a3b08a274d5736ff51ee161c492b73ef",
+      "existing.policies": "a2b9efd75ab65c0bcaa74dcf5291b7d9",
+      "existing.rls": "a938d6d1e26070de14d4da18c7dfacf2",
+      "existing.triggers": "04ffe4470956b39474f34e266bc6745b"
+    },
+    "acl": [
+      [
+        "postgres",
+        "{postgres=UC/postgres}"
+      ]
+    ],
+    "migrations": [
+      [
+        "acc01_private_personal_profile",
+        "1",
+        "4805080dac563777232c19d6b8b2e699"
+      ]
+    ],
+    "functions": [
+      [
+        "acc01_personal",
+        "cc725c9b7bee09304661e590c8cffaba",
+        "true",
+        "{\"search_path=\\\"\\\"\"}"
+      ]
+    ],
+    "checks": {
+      "migrations": [
+        "20261216160608_org07_profiles_and_manual_review",
+        "20261216171136_acc01_private_personal_profile"
+      ],
+      "schema_exists": true,
+      "functions": [
+        [
+          "acc01_personal",
+          "f5ee97bc2425a91d96db7b324455b16d",
+          "false",
+          "false",
+          "true"
+        ]
+      ],
+      "tables": [
+        [
+          "limits",
+          "true",
+          "true",
+          "false"
+        ],
+        [
+          "personal",
+          "true",
+          "true",
+          "false"
+        ]
+      ],
+      "bucket": [
+        [
+          "acc01-photos",
+          "false",
+          "5242880",
+          "{image/webp}"
+        ]
+      ],
+      "dependencies": "76708e5e10d7a646c62d283170eaa594",
+      "guards": 3,
+      "payout_write": false,
+      "payout_rls": true
+    }
+  },
+  "afterFull": {
+    "hashes": {
+      "acc.functions": "627b9c7fb0fba284427e6b1b9284ecf7",
+      "acc.activity.columns": "0bfc63b54850be26415e9ebbe142b838",
+      "acc.activity.indexes": "40f4be3d378eeb63968ca96e938406be",
+      "acc.activity.rls": "f98dd5cd2c6b133cd909e84f7a04a3ed",
+      "acc.limits.columns": "0b8049db92e69f62ae03cf78294c05cb",
+      "acc.limits.constraints": "6b5cd755c7c935eab738c40f4e50de9c",
+      "acc.limits.indexes": "11b7a81055f6d022b8b6b4cdee9dfac7",
+      "acc.limits.rls": "3639506579a28258e7c1d3d21e9b5595",
+      "acc.personal.columns": "4a8d13464c557c18351762921270343a",
+      "acc.personal.constraints": "91c5c47f3c49d5100abbcf95571f4de5",
+      "acc.personal.indexes": "b241f723106825c3f605495b73bf9c9d",
+      "acc.personal.rls": "eb4155612627c9e8e83df1124732f6e2",
+      "existing.columns": "bd462840d8e563e180875bb9dc34b2d4",
+      "existing.constraints": "391afd9a16d732baaf24a355ab298427",
+      "existing.functions": "045c81ad9c8bb23f8a474056518501f8",
+      "existing.indexes": "a3b08a274d5736ff51ee161c492b73ef",
+      "existing.policies": "a2b9efd75ab65c0bcaa74dcf5291b7d9",
+      "existing.rls": "a938d6d1e26070de14d4da18c7dfacf2",
+      "existing.triggers": "04ffe4470956b39474f34e266bc6745b"
+    },
+    "acl": [
+      [
+        "postgres",
+        "{postgres=UC/postgres}"
+      ]
+    ],
+    "migrations": [
+      [
+        "acc01_private_personal_profile",
+        "1",
+        "4805080dac563777232c19d6b8b2e699"
+      ],
+      [
+        "acc01_staff_sessions_and_closure_review",
+        "1",
+        "7a37c5fc89cebadf890278c7ebcd64e9"
+      ]
+    ],
+    "functions": [
+      [
+        "acc01_personal",
+        "e0fd5805579ee6519ab31cc6fd6615f3",
+        "true",
+        "{\"search_path=\\\"\\\"\"}"
+      ],
+      [
+        "acc01_security",
+        "b79c555332978922eafcb70d266d80e6",
+        "true",
+        "{\"search_path=\\\"\\\"\"}"
+      ]
+    ],
+    "checks": {
+      "migrations": [
+        "20261216160608_org07_profiles_and_manual_review",
+        "20261216171136_acc01_private_personal_profile",
+        "20261216171200_acc01_staff_sessions_and_closure_review"
+      ],
+      "schema_exists": true,
+      "functions": [
+        [
+          "acc01_personal",
+          "a1b2fa4f279e297325bbbda7cf1e5209",
+          "false",
+          "false",
+          "true"
+        ],
+        [
+          "acc01_security",
+          "99f3c3456387c1888cf156759c8c0255",
+          "false",
+          "false",
+          "true"
+        ]
+      ],
+      "tables": [
+        [
+          "activity",
+          "true",
+          "true",
+          "false"
+        ],
+        [
+          "limits",
+          "true",
+          "true",
+          "false"
+        ],
+        [
+          "personal",
+          "true",
+          "true",
+          "false"
+        ]
+      ],
+      "bucket": [
+        [
+          "acc01-photos",
+          "false",
+          "5242880",
+          "{image/webp}"
+        ]
+      ],
+      "dependencies": "76708e5e10d7a646c62d283170eaa594",
+      "guards": 3,
+      "payout_write": false,
+      "payout_rls": true
+    }
+  },
+  "session": [
+    {
+      "result": "2 refus 42501"
+    }
+  ]
+}
