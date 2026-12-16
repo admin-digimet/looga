@@ -8,7 +8,13 @@ const ts = require('typescript')
 const source = fs.readFileSync(path.join(__dirname,'../lib/api/validateEvent.ts'),'utf8')
 const js = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText
 const exportsObject = {}
-new Function('exports',js)(exportsObject)
+const catalog = {}
+const catalogSource = fs.readFileSync(path.join(__dirname,'../../packages/event-ui/category-catalog.ts'),'utf8')
+new Function('exports',ts.transpileModule(catalogSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(catalog)
+new Function('exports','require',js)(exportsObject, name => {
+  assert.equal(name,'../../../packages/event-ui/category-catalog')
+  return catalog
+})
 const {validateEventDateTime,validateTicketTypes,validateEventCreate}=exportsObject
 const ticket={name:'Standard',price:5000,stock_total:100}
 const base={title:'Festival',description:'Description',category:'festival',event_date:'2027-01-15',event_time:'20:00',location_name:'Salle',location_url:'https://www.google.com/maps',image_url:'https://example.com/cover.webp',status:'published',ticket_types:[ticket]}
@@ -25,4 +31,8 @@ test('publication conditions',()=>{
   assert.equal(validateEventCreate(base),null)
   for(const patch of [{title:' '},{title:'x'.repeat(101)},{description:''},{image_url:''},{status:'scheduled'},{location_url:'javascript:alert(1)'},{location_url:'http://example.com'},{ticket_types:[]}]) assert.ok(validateEventCreate({...base,...patch}))
   assert.equal(validateEventCreate({...base,status:'draft',description:'',image_url:''}),null)
+})
+test('CAT01 validates canonical and historical categories',()=>{
+  for(const category of ['concerts','theatre','soirees','festival','autre']) assert.equal(validateEventCreate({...base,category}),null)
+  for(const category of ['unknown',null,42]) assert.ok(validateEventCreate({...base,category}))
 })

@@ -36,3 +36,7 @@ Migration unique cat04_private_catalog_preferences dans [01-preferences.sql](01-
 ## Repli
 
 Revenir par PR sur develop aux versions des fichiers applicatifs de eb46286 en conservant tout changement ultérieur indépendant. Pour isoler les préférences en cas d’incident, révoquer transactionnellement SELECT, INSERT et UPDATE sur public.catalog_preferences pour authenticated, conserver la table et les politiques, puis vérifier le refus. Rétablir uniquement ces trois droits après correction et reprise du contrôle d’isolation. Ne supprimer aucune donnée. Le retour au client précédent ne requiert aucune destruction SQL. Les synchronisations en attente doivent rester sur l’appareil jusqu’à reprise.
+
+## Complément après intégration
+
+Le commit 78f467c de develop a produit trois Previews READY (Webapp, Organizer, Back Office). Les cinq contrôles TypeScript distants ont réussi. Organizer login recipe retrouve REP18. La recette temporelle a révélé que le banc de test en mémoire ne chargeait pas le référentiel partagé. Le correctif de tests utilise le véritable module et ajoute les cas canoniques, historiques et invalides. Les 38 tests du groupe Organizer passent localement après correction. Aucun changement du code applicatif dans ce complément.
