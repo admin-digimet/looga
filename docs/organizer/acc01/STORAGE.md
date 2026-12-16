@@ -1,0 +1,5 @@
+# Photo personnelle
+
+Le bucket avatars historique admet des écritures authentifiées sans restriction au propriétaire. ACC01 ne l’utilise pas pour les écritures. Le nouveau bucket acc01-photos est privé et limité à WebP. La clé associe l’identifiant du compte à un UUID généré côté serveur. Le navigateur ne choisit aucun chemin. GET /api/account/photo vérifie la session et sert le contenu sans exposer de lien signé et sans cache partagé.
+
+La limite de sélection est de 5 Mio. Les fichiers volumineux sont comprimés avant transport. Le serveur décode JPEG, PNG et WebP, refuse le multiframe et les dimensions excessives, extrait le carré et réencode sans reprendre les métadonnées. Le cercle est la présentation visuelle. Aucune suppression de fichier historique. Nettoyage du fichier remplacé après confirmation ou du nouvel objet sur échec SQL certain. En cas d’incertitude réseau, contrôler les références avant de purger un objet. Une suppression Storage échouée reste à rapprocher manuellement. La photo historique déjà publique n’est pas rendue privée rétroactivement.

@@ -1,0 +1,12 @@
+waiting for server to start.... done
+server started
+postgres insert denied 42501
+postgres update denied 42501
+postgres delete denied 42501
+postgres truncate denied 42501
+service_role insert denied 42501
+service_role update denied 42501
+service_role delete denied 42501
+service_role truncate denied 42501
+waiting for server to shut down.... done
+server stopped

@@ -1,0 +1,4 @@
+OK two sessions, redacted metadata, owner, unknown balance, events, tickets, payouts, staff access
+OK SQL private profile, historical name, isolated session, roles, future date, revision, photo, clearing birth and rate limit
+OK synthetic GoTrue admin deletion, closed default, phrase, unknown balance, late blocker, retry, concurrent request, idempotence, preserved history. Photo and assignment adapters simulated.
+OK GoTrue password change, revoked parallel session, refused refresh, preserved current session, new login. Local JWT TTL 3600 s
