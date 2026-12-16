@@ -156,6 +156,27 @@ export default function SettingsClient({
     fail('')
     success(false)
     try {
+      if (action === 'brand') {
+        // Limit the combined multipart body on Preview. The server still decodes and sanitizes both images.
+        for (const slot of ['logo', 'cover']) {
+          const img = f.get(slot)
+          if (img instanceof File && img.size > 2000000) {
+            const compress = (await import('browser-image-compression')).default
+            const smaller = await compress(img, {
+              fileType: 'image/webp',
+              maxSizeMB: 1.8,
+              maxWidthOrHeight: 3200,
+              useWebWorker: true,
+              preserveExif: false,
+            })
+            if (smaller.size > 2000000) {
+              fail('Image trop volumineuse après compression. Choisis un fichier plus léger.')
+              return false
+            }
+            f.set(slot, smaller, slot + '.webp')
+          }
+        }
+      }
       f.set('action', action)
       f.set('version', String(saved.version))
       const res = await fetch('/api/organizer/settings', {

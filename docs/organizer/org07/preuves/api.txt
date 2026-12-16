@@ -1,0 +1,1 @@
+OK actual handlers and guards: role, suspension, origin, CAS, closed proof, image rotation/removal/compensation, signed TTL, no-store, link whitelist, MFA

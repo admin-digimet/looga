@@ -84,8 +84,14 @@ async function main() {
           }
           if (n >= 17) {
             await page.getByLabel('Nom de l’organisation').fill('Lagune Studio')
-            if (n > 17) await click('Enregistrer')
+            if (n === 18) {
+              await page.locator('.org7 form').evaluate((form) => {
+                form.requestSubmit()
+                form.requestSubmit()
+              })
+            } else if (n > 17) await click('Enregistrer')
             if (n === 18) await page.locator('[role=status]').waitFor()
+            if (n === 18) assert.equal(await page.evaluate(() => window.calls), 1)
             if (n === 19) {
               await page.getByRole('alert').waitFor()
               assert.equal(await page.getByLabel('Nom de l’organisation').inputValue(), 'Lagune Studio')
@@ -117,7 +123,22 @@ async function main() {
           fullPage: true,
         })
       }
-      console.log(width, '26 captures OK')
+      await page.goto('http://localhost/?8')
+      const save = page.getByRole('button', { name: 'Enregistrer', exact: true })
+      assert(await save.isDisabled())
+      const name = page.getByLabel('Nom de l’organisation')
+      await name.fill('X')
+      assert(await save.isDisabled())
+      await name.fill('Test')
+      await page.getByRole('button', { name: 'Annuler', exact: true }).press('Enter')
+      assert.equal(await name.inputValue(), 'Studio Lagune')
+      await name.fill('Autre')
+      await page.getByRole('button', { name: 'Compléter', exact: true }).nth(1).click()
+      await page.getByLabel('Ville principale publique').selectOption('Assinie')
+      assert(await save.isEnabled())
+      await page.reload()
+      assert.equal(await name.inputValue(), 'Studio Lagune')
+      console.log(width, '26 captures OK · double envoi, annulation clavier, navigation, rechargement')
       await page.close()
     }
   } finally {

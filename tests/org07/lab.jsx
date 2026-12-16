@@ -56,6 +56,8 @@ window.fetch = async (url, { body }) => {
     }
     return Response.json(x.action === 'queue' ? { counts: { pending: 1 }, total: 1, rows: [r] } : r)
   }
+  window.calls = (window.calls || 0) + 1
+  await new Promise((resolve) => setTimeout(resolve, 100))
   if (n === 19) return Response.json(null, { status: 503 })
   return Response.json({ ...p, ...JSON.parse(body.get('value')) })
 }

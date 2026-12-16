@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+OK concurrent decisions, legal renewal, withdrawal, search, pagination, denied staff and admin
+OK roles, scope, CAS, private paths, single case, more, rejection, resubmit, decision replay, file access, notes, badge, legacy, renewal, queue, suspension
+waiting for server to shut down.... done
+server stopped

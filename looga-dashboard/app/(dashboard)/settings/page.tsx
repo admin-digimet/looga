@@ -24,7 +24,11 @@ export default async function SettingsPage() {
       : null
   const base =
     process.env.NEXT_PUBLIC_WEBAPP_URL ||
-    (process.env.VERCEL_ENV === 'preview' ? 'https://looga-webapp-git-develop-digi-met.vercel.app' : '')
+    (process.env.VERCEL_ENV === 'preview'
+      ? process.env.VERCEL_GIT_COMMIT_REF === 'feature/org07-settings-finalization'
+        ? 'https://looga-webapp-git-feature-org07-settings-finalization-digi-met.vercel.app'
+        : 'https://looga-webapp-git-develop-digi-met.vercel.app'
+      : '')
   return (
     <div className="pro-settings">
       <header>
