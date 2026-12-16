@@ -1,0 +1,9 @@
+affa918 CAT02 Synchroniser les filtres client avec l’historique et partager les villes mobiles
+ca6c946 CAT05 Tester deux appareils simulés avec panne, reprise et changement de compte
+0c94cc9 CAT03 Garder la carte hors de la grille de résultats et masquer les positions en cours de relecture
+8f4ccee CAT01 Étendre aussi les URL de famille aux clés historiques
+47f1882 CAT03 Actualiser les positions publiques et préciser la distance à vol d’oiseau
+e1aa0cf CAT04 Préférences privées, recommandations visiteurs et éligibilité publique
+994197f CAT05 Synchroniser les favoris par compte et protéger la reprise explicite
+50d5233 CAT02 — Utiliser la ville structurée par défaut et compléter le lieu public des cartes
+07f0bef CAT01 — Valider les catégories en écriture et rechercher les familles historiques
