@@ -1,0 +1,9 @@
+dashboard 390
+notifications 390
+events 390
+dashboard 768
+notifications 768
+events 768
+dashboard 1440
+notifications 1440
+events 1440

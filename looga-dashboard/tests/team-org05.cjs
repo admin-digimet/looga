@@ -6,7 +6,7 @@ const test = require('node:test'),
   fs = require('node:fs')
 const origin = 'https://organizer.example.invalid',
   email = 'test@example.invalid'
-function fixture({ mode = 'ok', role = 'organizer', ready = true } = {}) {
+function fixture({ config={}, mode = 'ok', role = 'organizer', ready = true } = {}) {
   const env = {
     LOOGA_INVITE_ORIGIN: origin,
     NEXT_PUBLIC_SUPABASE_URL: 'https://qkmfnrwqjmecpkgbjfjk.supabase.co',
@@ -18,6 +18,7 @@ function fixture({ mode = 'ok', role = 'organizer', ready = true } = {}) {
         }
       : {}),
   }
+  Object.assign(env,config)
   const uid = crypto.randomUUID(),
     id = crypto.randomUUID(),
     sid = crypto.randomUUID()
@@ -166,4 +167,17 @@ test('activation only after matching confirmed login and session, no organizer p
     ['org05_session', 'org05_accept'],
   )
   assert(!JSON.stringify(f.calls).includes(payload.password))
+})
+
+test('COR11 preview origin is deployment-bound, never inferred from the caller',async()=>{
+ const config={LOOGA_INVITE_ORIGIN:'',VERCEL_ENV:'preview',VERCEL_URL:'looga-lab.vercel.app'}
+ const f=fixture({config,ready:false})
+ assert.equal((await f.api.POST(f.req(body))).status,403)
+ const r=await f.api.POST(f.req(body,'https://looga-lab.vercel.app'))
+ assert.equal(r.status,201)
+ assert.equal((await r.json()).delivery,'not_sent')
+ for(const url of ['https://pqecuknwvwgdjjemfyjk.supabase.co','https://unknown.invalid']){
+  const u=fixture({config:{NEXT_PUBLIC_SUPABASE_URL:url},ready:false})
+  assert.equal((await u.api.POST(u.req(body))).status,url.endsWith('.invalid')?403:201)
+ }
 })
