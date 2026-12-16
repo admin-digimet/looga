@@ -1,4 +1,4 @@
-export const organizationSections = ['Organisation','Personnalisation','Localisation','Présence en ligne','Vérification','Préférences'] as const
+export const organizationSections = ['Organisation','Personnalisation','Localisation','Réseaux & liens','Vérification','Préférences'] as const
 export const accountSections = ['Informations personnelles','Coordonnées','Sécurité','Confidentialité','Gestion du compte'] as const
 export type FieldState = 'complete'|'missing'|'unknown'
 export function profileCompletion(name: string, logo: string|null) {

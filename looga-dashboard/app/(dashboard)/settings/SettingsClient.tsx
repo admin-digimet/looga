@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { validateOrganizationName, validateLogoFile } from '../../../lib/dashboard/organization'
 import { organizationSections, profileCompletion } from '../../../lib/dashboard/settings'
 import { Detail, Notice, SettingsNavigation, Unavailable, PreferenceIcon } from '@/components/settings/SettingsNavigation'
@@ -88,6 +87,5 @@ export default function SettingsClient({initialName,initialLogoUrl,organizerId}:
       :active===4?<><dl><Detail label="Statut de vérification">Information indisponible</Detail><Detail label="Coordonnées et identité"><Unavailable/></Detail><Detail label="Justificatifs professionnels"><Unavailable/></Detail><Detail label="Condition de reversement">Statut à confirmer</Detail></dl><Notice>La vérification est requise avant le premier reversement selon les règles retenues. Aucun justificatif ne peut être transmis ici actuellement. Les contrôles financiers existants restent applicables.</Notice></>
       :<><Notice>Notifications essentielles : toujours protégées selon les règles retenues. La configuration réelle des canaux n’est pas disponible.</Notice><dl>{['Billetterie','Événements','Équipe et contrôle d’accès','Activité financière','Actualités Looga','Offres commerciales'].map(s=><Detail key={s} label={s}><Unavailable/></Detail>)}<Detail label="Langue">Français</Detail><Detail label="Fuseau horaire">Africa/Abidjan</Detail><Detail label="Format horaire">24 heures</Detail><Detail label="Devise">FCFA (XOF)</Detail><Detail label="Apparence">Warm Premium</Detail></dl><Notice>Préférences générales en consultation seule.</Notice></>}
     </section></div>
-    <Link href="/account" className="preferences-cross" aria-label="Mon compte — Gère tes informations personnelles et ta sécurité."><span className="preferences-cross-icon"><PreferenceIcon name="Informations personnelles"/></span><span className="preferences-cross-copy"><strong>Mon compte</strong><small>Gère tes informations personnelles et ta sécurité.</small></span><PreferenceIcon name="Flèche"/></Link>
   </>
 }
