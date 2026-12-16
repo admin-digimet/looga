@@ -1,0 +1,46 @@
+✔ CV01 unique sorted cities, accent-insensitive search and legacy preservation (15.472782ms)
+✔ CV02–04 removed from editor and navigation; Maps kept (0.435606ms)
+✔ CV05 one workspace for both modes and existing tickets protected (0.891084ms)
+✔ CV06–07 scroll observer and closed default (0.336173ms)
+✔ CV08 all shared presentation adapters pass end time (1.526853ms)
+✔ CV11 native city select has a decorative non-intercepting chevron (0.795337ms)
+✔ CAT01 four disjoint groups cover all 23 legacy values (202.379603ms)
+✔ CAT02 canonical cities reject unknown values and preserve legacy addresses (0.647383ms)
+✔ payment cutoff: ended event never writes or calls provider (140.043653ms)
+✔ payment cutoff: invalid end never writes or calls provider (5.674702ms)
+✔ mock provider: ticket remains pending and exact 2% fee (9.465219ms)
+✔ mock provider refusal retains unresolved reservation; no second call (3.71633ms)
+✔ candidate refuses missing or invalid webhook signature with no writes (40.852765ms)
+✔ signed mock settlement can complete a pending payment after end; sequential repeat is idempotent (13.958071ms)
+✔ stale or future webhook rejected without writes (1.864174ms)
+✔ tampered payload, environment and event mismatch rejected (7.538686ms)
+✔ signed incorrect amount rejected by settlement, incorrect currency rejected before settlement (6.316759ms)
+✔ simultaneous repeated requests claim one checkout; linked request resumes (1.972481ms)
+✔ network timeout and reference linkage failure hold reservation, no retry to provider (2.031671ms)
+✔ signed metadata selects recovery RPC for lost reference (12.793963ms)
+✔ malformed signed recovery identifiers refused (2.449368ms)
+✔ local reservation lookup returns only owned reservation status, no provider request (7.355851ms)
+✔ legacy create fills canonical start (42.730224ms)
+✔ canonical create and overnight end (0.949449ms)
+✔ legacy update moves start and preserves end (7.448583ms)
+✔ negative duration and mismatched dual fields rejected (5.650185ms)
+✔ invalid zone and null canonical start rejected (0.63838ms)
+✔ dual input rejects seconds mismatch (0.974896ms)
+✔ end-only edit preserves current start (0.674151ms)
+✔ fractional timestamp preserves matching legacy time on dual write and end-only update (2.955578ms)
+✔ calendar dates and time (3.449942ms)
+✔ paid and free ticket definitions (1.54384ms)
+✔ publication conditions (0.698515ms)
+✔ CAT01 validates canonical and historical categories (1.001988ms)
+✔ stock is not invented when missing or inconsistent (1.685414ms)
+✔ priority only for published future events (79.148921ms)
+✔ reset retains canonical destination and distinct accessible outline style (1.470447ms)
+✔ canonical start wins and overnight event remains live (0.965072ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5729.763245

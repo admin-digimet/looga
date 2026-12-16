@@ -16,3 +16,4 @@ packages/event-ui/favorite-affinity.ts
 packages/event-ui/favorites-migration.ts
 packages/event-ui/recommendations.test.cjs
 packages/event-ui/recommendations.ts
+looga-dashboard/tests/event-validation.cjs
