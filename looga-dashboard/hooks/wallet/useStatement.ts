@@ -42,7 +42,12 @@ export function useStatement(identity: string, org: string) {
           signal: controller.signal,
         })
         if (!active || blocked || controller.signal.aborted) return
-        if ([401, 403].includes(r.status)) return clear()
+        if (
+          r.redirected ||
+          [401, 403].includes(r.status) ||
+          (r.ok && !r.headers.get('content-type')?.includes('application/json'))
+        )
+          return clear()
         if (!r.ok) throw Error()
         const next: Snapshot = await r.json()
         if (!active || blocked || controller.signal.aborted) return
@@ -95,7 +100,12 @@ export function useStatement(identity: string, org: string) {
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || (session && session.user.id !== identity)) clear()
+      if (
+        (event === 'INITIAL_SESSION' && !session) ||
+        event === 'SIGNED_OUT' ||
+        (session && session.user.id !== identity)
+      )
+        clear()
     })
     const timer = setInterval(() => {
       if (!document.hidden && navigator.onLine && Date.now() - last >= 300000) void load()

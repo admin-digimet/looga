@@ -70,6 +70,8 @@ const snapshot = {
         if (u.pathname === '/api/wallet') {
           calls++
           await new Promise((res) => setTimeout(res, 120))
+          if (status === 307)
+            return r.fulfill({ status: 200, contentType: 'text/html', body: '<html>Connexion</html>' })
           return r.fulfill({ status, json: status === 200 ? payload : {} })
         }
         return r.continue()
@@ -186,6 +188,13 @@ const snapshot = {
       payload = { ...snapshot, org: 'other' }
       await click('Actualiser')
       await p.locator('.fin-card').waitFor({ state: 'hidden' })
+      payload = snapshot
+      await p.reload()
+      await button('Afficher les montants').waitFor()
+      status = 307
+      await click('Actualiser')
+      await p.locator('.fin-card').waitFor({ state: 'hidden' })
+      status = 200
       console.log(width, 'wallet OK, calls', calls, 'tabs 0, online x4 coalesced')
       await goto('/simulation')
       await click('Retrait fictif')
