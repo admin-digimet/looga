@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server'
 import { guarded, reply, deny, uuid } from '@/lib/team-server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { lab, prepare } from '@/lib/org07-media'
-import { fields, proofs, type Profile } from '../../../../../../packages/event-ui/org07'
+import { fields, proofs, type Profile } from '../../../../../packages/event-ui/org07'
 export function POST(req: NextRequest) {
   return guarded(req, async ({ actor }) => {
     if (
