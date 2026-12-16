@@ -24,161 +24,53 @@ async function assertTextResize(wallet){
   assert.deepEqual(result.overflow,[])
 }
 
-/** Production build with disposable auth/data adapter, never real Supabase.
- * Every browser API request is intercepted; the direct GET below targets only the local CI server.
- */
+// FIN01 production build with disposable CI adapters. Never send a payout.
 async function testLiveMvp(browser,report){
-  const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'})
-  const format=n=>n.toLocaleString('fr-FR')+' FCFA'
-  let posts=0,reads=0,responseStatus=200
-  const unexpected=[],errors=[]
-  const paid={id:'ci-paid',amount:200,method:'wave',status:'paid',created_at:'2026-06-08T12:00:00Z',reviewed_at:'2026-06-12T12:00:00Z',paid_at:'2026-06-12T12:00:00Z',phone_number:null,bank_details:null,admin_note:null,masked_destination:'•••• 1234'}
-  let payload={balance:{revenue_total:1600,paid_out:200,locked:0,available:1400},requests:[paid,{...paid,id:'ci-rejected',amount:1200,status:'rejected',created_at:'2026-06-22T12:00:00Z',reviewed_at:'2026-06-22T12:00:00Z',paid_at:null}]}
-  try{
-    // Exercise the actual GET handler with the CI-only database adapter.
-    const api=await context.request.get(origin+'/api/wallet')
-    assert.equal(api.status(),200)
-    assert.match(api.headers()['cache-control'],/no-store/)
-    const actual=await api.json()
-    assert.deepEqual(actual.balance,{revenue_total:1400,paid_out:0,locked:0,available:1400})
-    assert.deepEqual(actual.requests,[])
-    await context.route('**/*',async route=>{
-      const req=route.request(),url=new URL(req.url())
-      if(url.origin!==origin){unexpected.push(url.origin);return route.abort()}
-      if(url.pathname==='/api/wallet'&&req.method()==='GET'){
-        reads++
-        return route.fulfill({status:responseStatus,json:responseStatus===200?payload:{error:'CI unavailable'}})
-      }
-      if(url.pathname==='/api/payouts'&&req.method()==='POST'){
-        posts++
-        assert.deepEqual(req.postDataJSON(),{amount:500,method:'wave',phone_number:'0100001234'})
-        payload={balance:{revenue_total:1600,paid_out:200,locked:500,available:900},requests:[paid,{...paid,id:'ci-pending',amount:500,status:'pending',reviewed_at:null,paid_at:null}]}
-        return route.fulfill({status:201,json:{id:'ci-pending'}})
-      }
-      if(/^\/api\//.test(url.pathname)){unexpected.push(req.method()+' '+url.pathname);return route.abort()}
-      return route.continue()
-    })
-    const page=await context.newPage()
-    page.on('pageerror',e=>errors.push(e.message))
-    const wallet=page.locator('.looga-wallet'),privacy=wallet.getByTestId('wallet-privacy-toggle'),gross=wallet.getByTestId('wallet-gross'),withdraw=wallet.getByRole('button',{name:'Retirer mes fonds',exact:true})
-    const expectGross=async value=>{await page.waitForFunction(v=>document.querySelector('.looga-wallet [data-testid="wallet-gross"]')?.textContent===v,value);assert.equal(await gross.innerText(),value)}
-    const open=async tab=>{
-      const r=await page.goto(origin+'/payouts'+(tab?'?tab='+tab:''),{waitUntil:'domcontentloaded'})
-      assert.equal(r.status(),200)
-      await wallet.getByRole('heading',{name:'Mon portefeuille',exact:true}).waitFor()
-      const nav=wallet.getByRole('navigation',{name:'Navigation du portefeuille'})
-      assert.deepEqual(await nav.getByRole('link').allTextContents(),['Synthèse','Transactions','Reversements','Documents'])
-      assert.equal(await nav.getByRole('link',{name:'Comptes',exact:true}).count(),0)
-      assert.equal(await nav.locator('[aria-current="page"]').count(),1)
-      return nav
-    }
-    let nav=await open('accounts')
-    assert.equal(await nav.locator('[aria-current="page"]').innerText(),'Synthèse')
-    await expectGross('******')
-    assert.equal(await withdraw.isDisabled(),true)
-    assert.equal(await wallet.locator('form,input').count(),0)
-    assert.deepEqual(await wallet.locator('.wallet-kpi dd').allTextContents(),['******','******','******','******'])
-    await privacy.click()
-    await expectGross(format(1400))
-    assert.equal(await wallet.getByTestId('wallet-fee').innerText(),format(112))
-    assert.equal(await wallet.getByTestId('wallet-net').innerText(),format(1288))
-    await page.screenshot({path:path.join(out,'live-mvp-mobile.png'),fullPage:true})
-    assert.equal(await privacy.locator('svg').count(),1)
-    assert.equal(await privacy.innerText(),'')
-    for(const width of [320,390,768,1440]){
-      await page.setViewportSize({width,height:900})
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)
-    }
-    assert.equal(await wallet.locator('.wallet-balance-values').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3)
-    await page.screenshot({path:path.join(out,'live-cv-desktop.png'),fullPage:true})
-    await page.setViewportSize({width:320,height:760})
-    await nav.getByRole('link',{name:'Documents',exact:true}).click()
-    await page.waitForFunction(()=>{const n=document.querySelector('.wallet-live .wallet-navigation'),a=n?.querySelector('[aria-current="page"]');if(a?.textContent!=='Documents')return false;const x=n.getBoundingClientRect(),y=a.getBoundingClientRect();return y.left>=x.left-1&&y.right<=x.right+1})
-    assert.equal(await nav.evaluate(el=>getComputedStyle(el).scrollbarWidth),'none')
-    await nav.getByRole('link',{name:'Reversements',exact:true}).click()
-    await wallet.getByTestId('wallet-payout-history').waitFor()
-    await wallet.getByRole('button',{name:/Effectués/}).click()
-    await wallet.getByText('•••• 1234',{exact:true}).waitFor()
-    assert.doesNotMatch(await wallet.innerText(),/0100001234|SECRET ADMIN NOTE/)
-    assert.equal(await wallet.locator('.wallet-payout-card img').count(),1)
-    await wallet.getByRole('button',{name:/Refusés/}).click()
-    await wallet.getByText('Aucun versement pour cette demande.',{exact:true}).waitFor()
-    assert.equal(await wallet.locator('.wallet-payout-card .wallet-payout-estimates').count(),0)
-    await wallet.getByRole('button',{name:/Effectués/}).click()
-    await wallet.getByText('•••• 1234',{exact:true}).waitFor()
-    await privacy.click()
-    await expectGross('******')
-    assert.equal(await wallet.locator('.wallet-payout-card').count(),0)
-    assert.equal(await withdraw.isDisabled(),true)
-    await privacy.click()
-    await expectGross(format(1400))
-    await withdraw.click()
-    const modal=wallet.locator('dialog')
-    await modal.waitFor()
-    const contrast=await modal.evaluate(el=>{
-      const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number)
-      const lum=s=>rgb(s).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0)
-      const ratio=(a,b)=>{a=lum(a);b=lum(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}
-      const box=el.querySelector('.modal-box'),bg=getComputedStyle(box).backgroundColor
-      const checks=[ratio(getComputedStyle(box.querySelector('h3')).color,bg)]
-      for(const e of box.querySelectorAll('.label-text,.label-text-alt'))checks.push(ratio(getComputedStyle(e).color,bg))
-      for(const e of box.querySelectorAll('button,input')){const s=getComputedStyle(e);checks.push(ratio(s.color,s.backgroundColor));if(e.tagName==='INPUT')checks.push(ratio(getComputedStyle(e,'::placeholder').color,s.backgroundColor))}
-      return Math.min(...checks)
-    })
-    assert.ok(contrast>=4.5,'modal contrast '+contrast)
-    await modal.getByRole('button',{name:'Tout retirer',exact:true}).click()
-    assert.equal(await modal.locator('input[type=number]').inputValue(),'1400')
-    for(const method of [/MTN Mobile Money/,/Orange Money/,/Virement bancaire/,/^Wave(?: Wave)?$/]){
-      await modal.getByRole('button',{name:method}).click()
-      assert.equal(await modal.locator('button[aria-pressed="true"]').count(),2)
-      assert.equal(await modal.locator('input[type=tel]').count(),method.source==='Virement bancaire'?0:1)
-    }
-    await page.screenshot({path:path.join(out,'live-cv-modal-mobile.png'),fullPage:true})
-    await page.setViewportSize({width:1440,height:900})
-    await page.screenshot({path:path.join(out,'live-cv-modal-desktop.png'),fullPage:true})
-    const amount=modal.locator('input[type=number]'),phone=modal.locator('input[type=tel]')
-    await modal.getByRole('button',{name:/^Wave(?: Wave)?$/}).click()
-    await phone.fill('0100001234')
-    await amount.fill('1401')
-    const submit=modal.getByRole('button',{name:'Confirmer la demande',exact:true})
-    assert.equal(await submit.isDisabled(),true)
-    await amount.fill('500')
-    assert.equal(await submit.isEnabled(),true)
-    // Two synchronous submit events; only one intercepted request is allowed.
-    await modal.locator('form').evaluate(form=>{
-      form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))
-      form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))
-    })
-    await expectGross(format(900))
-    assert.equal(posts,1)
-    assert.equal(await modal.count(),0)
-    await nav.getByRole('link',{name:'Documents',exact:true}).click()
-    await wallet.getByRole('heading',{name:'Justificatifs indisponibles'}).waitFor()
-    assert.equal(await wallet.getByRole('button',{name:/Télécharger/}).count(),0)
-    assert.doesNotMatch(await wallet.innerText(),/Relevés financiers|Exports de transactions/)
-    await nav.getByRole('link',{name:'Transactions',exact:true}).click()
-    await wallet.getByTestId('wallet-journal').waitFor()
-    await wallet.getByText('Les transactions sont indisponibles',{exact:true}).waitFor()
-    responseStatus=503
-    await wallet.getByRole('button',{name:'Actualiser',exact:true}).click()
-    await expectGross('—')
-    assert.equal(await withdraw.isDisabled(),true)
-    responseStatus=403
-    await wallet.getByRole('button',{name:'Actualiser',exact:true}).click()
-    await page.waitForFunction(()=>document.querySelector('[data-testid="wallet-privacy-toggle"]')?.disabled===true)
-    assert.equal(await withdraw.isDisabled(),true)
-    assert.equal(posts,1)
-    assert.ok(reads>=4)
-    assert.deepEqual(unexpected,[])
-    assert.deepEqual(errors,[])
-    await context.addCookies([{name:'ci-signed-out',value:'1',url:origin}])
-    const denied=await context.request.get(origin+'/api/wallet')
-    assert.equal(denied.status(),401)
-    await page.goto(origin+'/payouts',{waitUntil:'domcontentloaded'})
-    await page.waitForURL('**/login')
-    assert.equal(await page.locator('.looga-wallet').count(),0)
-    report.push({phase,scenario:'live-mvp-production-route',status:'passed',financialRequests:0,externalRequests:0,interceptedPosts:posts,interceptedReads:reads})
-  }finally{await context.close()}
+ const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'})
+ try{
+  const response=await context.request.get(origin+'/api/wallet')
+  assert.equal(response.status(),200)
+  assert.match(response.headers()['cache-control'],/no-store/)
+  const actual=await response.json()
+  assert.deepEqual(actual.summary,{gross:1400,fees:null,net:null,held:0,paid:0,available:null})
+  assert.equal(actual.entries.length,2)
+  assert.deepEqual(actual.payouts,[])
+  const page=await context.newPage(),errors=[]
+  let reads=0,writes=0
+  page.on('pageerror',error=>errors.push(error.message))
+  await page.route('**/*',route=>{
+   const req=route.request(),url=new URL(req.url())
+   if(url.origin!==origin)return route.abort()
+   if(url.pathname==='/api/wallet'&&req.method()==='GET')reads++
+   if(url.pathname.startsWith('/api/')&&!['GET','HEAD'].includes(req.method())){writes++;return route.abort()}
+   return route.continue()
+  })
+  await page.goto(origin+'/payouts')
+  const card=page.locator('.fin-card')
+  await card.waitFor()
+  assert.equal(await card.getByRole('button',{name:'Retirer mes fonds'}).isDisabled(),true)
+  assert.equal(await page.locator('.fin form,.fin dialog').count(),0)
+  assert.doesNotMatch(await card.innerText(),/1.400/)
+  await card.getByRole('button',{name:'Afficher les montants'}).click()
+  assert.match(await card.innerText(),/1.400/)
+  assert.equal(await card.locator('.fin-amount').innerText(),'Indisponible')
+  for(const tab of ['Transactions','Reversements','Documents','Synthèse']){
+   await page.locator('.fin nav').getByRole('button',{name:tab}).click()
+   assert.equal(await card.getByRole('button',{name:'Retirer mes fonds'}).isDisabled(),true)
+  }
+  assert.equal(reads,1)
+  await page.reload()
+  await card.getByRole('button',{name:'Masquer les montants'}).click()
+  assert.doesNotMatch(await card.innerText(),/1.400/)
+  assert.equal(writes,0)
+  assert.deepEqual(errors,[])
+  await context.addCookies([{name:'ci-signed-out',value:'1',url:origin}])
+  assert.equal((await context.request.get(origin+'/api/wallet')).status(),401)
+  await page.goto(origin+'/payouts')
+  await page.waitForURL('**/login')
+  assert.equal(await page.locator('.fin-card').count(),0)
+  report.push({phase,scenario:'FIN01 frozen production route with CI adapter',reads,writes})
+ }finally{await context.close()}
 }
 
 async function run() {

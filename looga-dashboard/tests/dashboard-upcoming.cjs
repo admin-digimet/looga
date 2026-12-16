@@ -2,7 +2,7 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),ts=require('typescript')
 const load=(name,deps={})=>{const js=ts.transpileModule(fs.readFileSync(path.join(__dirname,'../lib/dashboard/'+name+'.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;const e={};new Function('exports','require',js)(e,id=>{if(!(id in deps))throw Error(id);return deps[id]});return e}
-const k=load('kpis'),u=load('upcoming',{'./kpis':k}),f=load('fixtures')
+const k=load('kpis',{'../events/command-center/contracts':load('../events/command-center/contracts')}),u=load('upcoming',{'./kpis':k}),f=load('fixtures')
 const snap=()=>f.createDemoProvider('active').load().snapshot
 test('upcoming order, no historical, draft, cancelled or already started event',()=>{const s=snap();const e=s.events[0];const events=[...s.events].reverse().concat([{...e,id:'draft',status:'draft'},{...e,id:'cancel',status:'cancelled'},{...e,id:'live',startsAt:s.asOf}]);assert.deepEqual(u.upcomingEvents({...s,events}).map(x=>x.id),['demo-event-1','demo-event-2','demo-event-3'])})
 test('focus uses all confirmed sales, net fee once, calendar day countdown',()=>{const s=snap();const a=u.upcomingEventSummary(s,u.upcomingEvents(s)[0]);assert.equal(a.days,17);assert.equal(a.net,1104000);assert.equal(a.reserved,240);assert.equal(a.fillRate,48)})

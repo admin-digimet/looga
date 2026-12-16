@@ -56,12 +56,3 @@ export type CommandSnapshot =
   | { kind: 'empty'; source: 'demo'; reason: 'no-event'; metrics: null }
   | { kind: 'unavailable'; source: 'demo'; reason: 'provider-unavailable' | 'inconsistent-data'; message: string; metrics: null }
 export type CommandScenario = { id: ScenarioId; label: string; snapshot: CommandSnapshot }
-
-// Commercial quote only. Never substitute this for a booked historical fee.
-export function salesQuote(unit:number,quantity:number){
- const checked=(value:number)=>{if(!Number.isSafeInteger(value)||value<0)throw RangeError('XOF');return value}
- const gross=checked(checked(unit)*checked(quantity))
- const percent=(n:number,rate:number)=>Number((BigInt(n)*BigInt(Math.round(rate*100))+BigInt(50))/BigInt(100))
- const organizerFee=checked(percent(unit,ORGANIZER_COMMISSION_RATE)*quantity)
- return {gross,organizerFee,net:gross-organizerFee,customerTotal:checked(gross+percent(gross,BUYER_FEE_RATE))}
-}
