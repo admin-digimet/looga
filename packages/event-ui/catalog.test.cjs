@@ -13,3 +13,10 @@ test('CAT01: search labels, accents and historical slugs',()=>{
  assert.deepEqual(cat.searchCategoryKeys('théâtre'),['theatre'])
  assert.deepEqual(cat.searchCategoryKeys('x),status.eq.draft'),[])
 })
+test('CAT02: authorized cities, legacy spelling and secret placeholder',()=>{
+ const {CITIES,normalizeCity,splitExistingLocation}=load('city-catalog')
+ assert.deepEqual([...CITIES].sort(),['Abidjan','Assinie','Grand-Bassam'])
+ assert.equal(normalizeCity('Grand Bassam'),'Grand-Bassam')
+ assert.equal(normalizeCity('Bouaké'),'')
+ assert.equal(splitExistingLocation('Lieu tenu secret').city,'')
+})
