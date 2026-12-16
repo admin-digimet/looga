@@ -1,0 +1,7 @@
+# Réserves
+
+- COR02 et COR06. Les commissions historiques ne sont pas enregistrées dans bookings. Les remboursements et ajustements ne disposent pas de journal exhaustif certifié. Obtenir des écritures datées, rapprochées par organisation et par paiement avant de publier les montants concernés. Un zéro repose sur une lecture complète selon FIN01.
+- COR05. Dernière modification de chaque événement et dernière révocation de chaque agent, historique ORG06 et invitations visibles. Pas de reconstruction des actions effacées. Les ventes sont limitées à 20 000 lignes et le tableau refuse les lectures tronquées. La couverture des événements reste limitée par la lecture initiale.
+- COR09. Les dates de début absentes sont placées en fin de liste. Aucun start_at manquant au contrôle agrégé Test. Principal non interrogé.
+- COR11. Le relevé des noms de variables Vercel ne liste aucune variable LOOGA_INVITE_*. Vérifier le domaine exact LOOGA_INVITE_ORIGIN pour les alias, la redirection Auth /auth/agent/confirmed et la confirmation d’adresse. Fournir dans le coffre serveur LOOGA_INVITE_FROM vérifié et LOOGA_INVITE_MAIL_KEY, puis confirmer la gratuité avant LOOGA_INVITE_FREE_MAIL=confirmed. Tester le courrier, l’acceptation unique et l’affectation explicite avec deux comptes synthétiques jusqu’à Scan. Aucune livraison réelle attestée.
+- Recette authentifiée des Previews et vérification de leur cible Supabase à poursuivre. Maintenir les réserves ACC01, ORG04, ORG07 et FIN01. Aucun GO production.

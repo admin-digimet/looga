@@ -15,3 +15,7 @@ V4 et R01–R08 clos techniquement à 0cdeb4d. S09 reste ouvert pour huit des ne
 |09|Sauvegarde intégrale avant migration S10|20 éléments de référence et 11 empreintes, répétition partielle|Après autorisation distincte d’accès, exploitation, sauvegarde chiffrée complète et restauration sur copie avec contrôle des lignes, objets, droits et parcours avant bascule|
 
 06–07 conditionnent le payant. Sans eux, maintenir les entrées payantes fermées et confirmer le traitement des opérations antérieures. Pour chaque levée, consigner date, version, environnement, responsable et preuve dans ce registre.
+
+## Complément COR avant ORG08
+
+Les reports précédents restent ouverts selon leurs propres critères. Voir [les réserves COR](../../../docs/organizer/cor/RESERVES.md) pour le rapprochement FIN01, le parcours d’invitation hébergé et les limites de recette. Aucune ouverture des paiements ou des reversements.
