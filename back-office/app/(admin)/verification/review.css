@@ -1,0 +1,77 @@
+.reviews {
+  color: #22212a;
+  background: #f8f8fa;
+  border-radius: 18px;
+  padding: clamp(12px, 2vw, 28px);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.reviews h1,
+.reviews h2 {
+  font-weight: 750;
+  font-size: 22px;
+  margin: 12px 0;
+}
+.reviews h2 {
+  font-size: 17px;
+}
+.reviews fieldset {
+  min-width: 0;
+}
+.reviews form,
+.reviews article,
+.reviewCounts {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 16px 0;
+}
+.reviews article,
+.reviews form,
+.reviewCounts > div {
+  border: 1px solid #eee;
+  background: white;
+  padding: 16px;
+  border-radius: 14px;
+}
+.reviewCounts > div {
+  flex: 1 1 126px;
+}
+.reviewCounts strong {
+  display: block;
+  font-size: 26px;
+  color: #943700;
+}
+.reviews article > div {
+  flex: 1 1 250px;
+  min-width: 0;
+}
+.reviews :is(select, input, textarea, button) {
+  border: 1px solid #ddd;
+  padding: 10px;
+  border-radius: 9px;
+  max-width: 100%;
+}
+.reviews label,
+.reviews textarea {
+  display: block;
+  width: 100%;
+}
+.reviews button {
+  background: #211c28;
+  color: white;
+  cursor: pointer;
+  margin: 3px;
+}
+.reviews button:disabled {
+  opacity: 0.45;
+}
+.reviews form button:last-child {
+  background: #ff691e;
+  color: #231700;
+  font-weight: bold;
+}
+.reviews [role='alert'] {
+  color: #a12c00;
+}

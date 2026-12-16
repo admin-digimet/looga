@@ -1,4 +1,5 @@
 'use client';
+import {VerifiedHost} from '@/components/VerifiedHost'
 
 import {SecretVenue} from '@/components/SecretVenue';
 import * as React from 'react';
@@ -158,6 +159,7 @@ export default function EventDetailPage() {
           desktopBooking={<EventBookingPanel data={detail} onBook={book}/>}
           mobileBooking={<EventBookingPanel data={detail} onBook={book} mobile/>}
           content={<>
+              {event.organizer?.id&&<VerifiedHost id={event.organizer.id}/>}
               <EventAbout data={{description:event.description}}/>
 
               <EventSchedule title={event.name} date={event.date} time={event.time} startAt={event.startAt} endAt={event.endAt} timezone={event.timezone} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate}/>
