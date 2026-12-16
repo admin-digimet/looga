@@ -8,7 +8,7 @@ import { useVisitorLocation } from '@/hooks/useVisitorLocation';
 import { getNearbyCandidates } from '@/lib/api/events';
 import { nearbyEvents, NEARBY_RADII, DEFAULT_NEARBY_RADIUS, type NearbyRadius } from '../../../packages/event-ui/nearby';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Loader2, Search, SlidersHorizontal } from 'lucide-react';
 import { SearchFilters, CATEGORY_GROUPS } from '@/components/search/SearchFilters';
 import { SearchResults } from '@/components/search/SearchResults';
@@ -27,7 +27,6 @@ function stringifyList(v: string[]): string | null {
 }
 
 function SearchPageContent() {
-  const router = useRouter();
   const params = useSearchParams();
 
   // État dérivé des query params
@@ -84,8 +83,8 @@ function SearchPageContent() {
       next.sort === 'date_asc' ? merged.delete('sort') : merged.set('sort', next.sort);
     }
     const qs = merged.toString();
-    router.replace(qs ? `/search?${qs}` : '/search', { scroll: false });
-  }, [params, router]);
+    window.history.replaceState(null, '', qs ? `/search?${qs}` : '/search');
+  }, [params]);
 
   const openFilters = () => {
     setDraft({ categories: [...categories], cities: [...cities], period, price });
@@ -97,8 +96,8 @@ function SearchPageContent() {
   };
   const handleReset = useCallback(() => {
     location.clear();
-    router.replace('/search', { scroll: false });
-  }, [router, location.clear]);
+    window.history.replaceState(null, '', '/search');
+  }, [location.clear]);
 
   const searchParams = useMemo(() => ({
     q, categories, cities, period, price, sort,
