@@ -18,13 +18,39 @@ async function run(){
  await q(`create role anon;create role authenticated;create role service_role;
  create schema storage;create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table public.profiles(id uuid,name text,is_active boolean,role text);
- create table public.organizers(user_id uuid,is_suspended boolean);
+ create table public.organizers(user_id uuid,is_suspended boolean,id uuid default gen_random_uuid());
+ create table public.staff_accounts(id uuid,organizer_id uuid,user_id uuid,is_active boolean);
+ create table public.event_staff_assignments(staff_id uuid);
+ create table public.tickets(user_id uuid,event_id uuid);
+ create table public.payments(user_id uuid);
+ create table public.payout_requests(organizer_id uuid);
+ create table public.reports(reporter_id uuid,target_id uuid);
+ create table public.support_messages(user_id uuid);
+ create table public.events(id uuid,organizer_id uuid,status text,end_at timestamptz);
+ create schema org05;create table org05.invitations(issuer_id uuid,staff_id uuid,organizer_id uuid);
+ create schema org07;create table org07.requests(applicant uuid);
  insert into public.profiles values('${actor}','Nom historique',true,'organizer');`)
  await q(fs.readFileSync(process.env.SOURCE_ROOT+'/security/acc01/personal.sql','utf8'))
+ await q(fs.readFileSync(process.env.SOURCE_ROOT+'/security/acc01/access.sql','utf8'))
+ const security=async op=>(await q('select public.acc01_security($1,$2,$3) v',[actor,sid,op])).rows[0].v
  const rpc=async(op,x={},session=sid,user=actor)=>(await q('select public.acc01_personal($1,$2,$3,$4) v',[user,session,op,x])).rows[0].v
  for(const role of ['anon','authenticated']){
  await q('set role '+role);await assert.rejects(rpc('read'),{code:'42501'});await assert.rejects(q('select * from acc01.personal'),{code:'42501'})}
  await q('set role service_role')
+ const devices=await security('devices')
+ assert.equal(devices.filter(s=>s.current).length,1);assert.equal(devices.length,2)
+ assert(!JSON.stringify(devices).includes(sid))
+ assert.deepEqual(await security('review'),[])
+ await q('reset role')
+ await q("insert into public.organizers(user_id,is_suspended) values($1,false)",[actor])
+ await q("insert into public.events select gen_random_uuid(),id,'published',now()+interval '1 day' from public.organizers; insert into public.tickets select null,id from public.events;insert into public.payout_requests select id from public.organizers")
+ assert.deepEqual(await security('review'),['owner','balance','events','tickets','payouts'])
+ await q("update public.profiles set role='staff'")
+ await assert.rejects(rpc('read'))
+ await q("insert into public.staff_accounts select gen_random_uuid(),id,$1,true from public.organizers",[actor])
+ assert((await rpc('read')).name)
+ await q("update public.profiles set role='organizer';set role service_role")
+ console.log('OK two sessions, redacted metadata, owner, unknown balance, events, tickets, payouts, staff access')
  const old=await rpc('read');assert.equal(old.name,'Nom historique');assert.equal(old.family,'')
  await assert.rejects(rpc('read',{},id()))
  await assert.rejects(rpc('read',{},sid,id()))
