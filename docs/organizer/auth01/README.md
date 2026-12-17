@@ -6,4 +6,4 @@ L’ancienne inscription appelait auth/register-organizer puis ignorait le résu
 
 [Recette](TESTS.md) · [Matrice](MATRICE.md) · [Accès](SECURITE.md) · [SQL](MIGRATIONS.md) · [Reports](RESERVES.md) · [Repli](REPLI.md) · [Inventaire](FICHIERS.md)
 
-Le développement est testable localement. La politique de confirmation sur Test empêche une inscription hébergée sans messagerie. Aucun envoi ni changement de politique. Principal non synchronisé.
+La création, la première connexion, la persistance et la reconnexion sont validées contre Supabase Test via une sonde synthétique. La recette navigateur complète hébergée reste à faire. Principal non synchronisé.
