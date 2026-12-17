@@ -1,0 +1,12 @@
+{
+  "date_utc":"2026-12-17",
+  "scope":"Supabase Test, sonde serveur temporaire, un compte synthétique conservé",
+  "http":200,
+  "checks":{"created":true,"declared":true,"login":true,"session":true,"phone":true,"acc01":true,"org":true,"role":true,"org07":true,"relogin":true},
+  "probe_after_retirement":410,
+  "persistent_synthetic_profiles_joined":1,
+  "remaining_intents":0,
+  "payout_guards":3,
+  "payout_rls":true,
+  "service_role_direct_dml":false
+}

@@ -6,7 +6,7 @@ const axe=require.resolve('axe-core/axe.min.js')
  for(const width of [320,360,390,767,768,820,1024,1280,1440,1536,1649,1920]){
   const page=await browser.newPage({viewport:{width,height:900}})
   let requests=0
-  await page.route('**/auth/login',async route=>{requests++;await route.fulfill({status:401,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:'{"error":"test"}'})})
+  await page.route('**/auth/v1/token**',async route=>{requests++;await route.fulfill({status:401,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:'{"error":"test"}'})})
   await page.goto('http://127.0.0.1:3100/login');await page.getByRole('heading',{name:'Bon retour.'}).waitFor()
   assert.equal(await page.locator('.ol-features').isVisible(),width>=768)
   await page.evaluate(()=>document.fonts.ready)

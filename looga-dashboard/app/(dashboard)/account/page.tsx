@@ -50,7 +50,7 @@ export default async function AccountPage() {
   const email = accountContact(
     fallback ? (fallback[2].error ? null : fallback[2].data?.email) : undefined,
     user.email,
-    user.email_confirmed_at,
+    user.app_metadata?.auth01_email_unverified ? null : user.email_confirmed_at,
     'email',
     fallback ? !fallback[2].error && !!fallback[2].data : available,
   )
@@ -65,6 +65,9 @@ export default async function AccountPage() {
   const server =
     profile && !error && profile.is_active === true ? await import('@/lib/personal-server') : null
   const ctx = server ? await server.personalContext().catch(() => null) : null
+  const privatePhone = !user.phone && ctx
+    ? (await supabase.rpc('auth01_contact')).data
+    : null
   const base =
     process.env.NEXT_PUBLIC_WEBAPP_URL ||
     (process.env.VERCEL_ENV === 'preview' ? 'https://looga-webapp-git-develop-digi-met.vercel.app' : '')
@@ -92,7 +95,7 @@ export default async function AccountPage() {
         pendingEmail={user.new_email}
         pendingPhone={user.new_phone}
         email={email}
-        phone={phone}
+        phone={privatePhone ? {value:privatePhone,status:'Non vérifié'} : phone}
         providers={providers}
         available={available}
       />

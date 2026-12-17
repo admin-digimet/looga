@@ -1,0 +1,8 @@
+# Finalisation du 17 décembre 2026
+
+- 26/26 dans tests/auth01/flow.cjs, dont création administrative et connexion simulées sous les deux politiques de confirmation, échecs de session et contrôles des champs.
+- 89/89 depuis looga-dashboard avec node --test tests/login-contract.cjs tests/team-org05.cjs tests/team-security-live.cjs tests/fin01.cjs tests/register-model.cjs tests/register-live-contract.cjs tests/register-isolation.cjs. Les six assertions de contrat devenues incompatibles avec AUTH01 sont actualisées. Le proxy historique est rétabli et les 23 contrôles d’isolation passent.
+- Laboratoire local GoTrue et PostgreSQL jetables. Création avec huit caractères, échec transactionnel, refus du doublon et des identifiants incorrects, reconnexion. Les autres schémas du laboratoire sont minimaux.
+- Sur Test, security/auth01/test.sql avec annulation finale. Deux profils, isolation, reprise et cinq rôles demandés par métadonnées sans privilège ni rattachement. Même une intention réelle accompagnée seulement de métadonnées utilisateur est refusée.
+- [Sonde réelle sur Test](preuves/test-heberge.json). Accès temporaire protégé, aucun identifiant réel. L’appel Admin Auth, les deux ouvertures de session par mot de passe, la lecture du téléphone privé, du profil et de l’organisation ont réussi. La sonde ne passe pas par l’interface Next.js. Une jointure de contrôle a retrouvé exactement le compte synthétique attendu. Son mot de passe généré en mémoire n’est pas conservé. Sonde remplacée par HTTP 410 vérifié.
+- Les vingt captures de la première itération proviennent de Chromium local, avec service simulé. Elles ne constituent pas une preuve de connexion de bout en bout sur Vercel.

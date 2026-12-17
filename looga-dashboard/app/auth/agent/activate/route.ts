@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
       const user = login.data.user
       if (
         login.error ||
-        !user?.email_confirmed_at ||
+        !user?.email_confirmed_at || user.app_metadata?.auth01_email_unverified ||
         user.email?.toLowerCase() !== data.email ||
         !login.data.session
       )
