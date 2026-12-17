@@ -1,9 +1,10 @@
 'use client'
-import {useState,useRef,type ReactNode,type KeyboardEvent} from 'react'
+import {useEffect,useState,useRef,type ReactNode,type KeyboardEvent} from 'react'
 import {spaces,nextTabIndex,type Space,type AccessSpace} from '@/lib/events/command-center/navigation'
 type Props=Record<Space extends 'access'?never:Exclude<Space,'access'>,ReactNode>&{entries:ReactNode;team:ReactNode}
 export default function LiveCommandTabs({overview,information,ticketing,participants,entries,team}:Props){
  const [active,setActive]=useState<Space>('overview'),[access,setAccess]=useState<AccessSpace>('entries')
+ useEffect(()=>{if(location.hash==='#ticketing')setActive('ticketing')},[])
  const refs=useRef<(HTMLButtonElement|null)[]>([])
  const panels={overview,information,ticketing,participants}
  function key(e:KeyboardEvent<HTMLButtonElement>,i:number){const next=nextTabIndex(i,spaces.length,e.key);if(next===null)return;e.preventDefault();setActive(spaces[next].id);refs.current[next]?.focus()}

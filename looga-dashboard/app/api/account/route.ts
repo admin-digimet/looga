@@ -154,6 +154,9 @@ export async function POST(req: NextRequest) {
             : 'Déconnexion non confirmée.',
           503,
         )
+      if(process.env.NEXT_PUBLIC_SUPABASE_URL==='https://qkmfnrwqjmecpkgbjfjk.supabase.co'){
+        try{await ctx.revoked()}catch{/* Auth already confirmed */}
+      }
       return reply({
         message:
           op === 'password'

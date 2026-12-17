@@ -107,6 +107,7 @@ export default function SettingsClient({
   const rows = completion(saved),
     score = rows.filter((r) => r[1]).length * 20
   const dirty = JSON.stringify(saved) !== JSON.stringify(p) || !!Object.keys(media).length || legal
+  useEffect(()=>{if(location.hash==='#notifications')select(5);else if(location.hash==='#verification')select(4)},[])
   const op = ['identity', 'brand', 'location', 'links'][tab]
   const valid = tab === 1 || !!fields(op, p)
   const state = saved.requests[0]?.state || 'none'

@@ -1,3 +1,4 @@
+import {InboxProvider,TopBell} from '@/components/notifications/Inbox'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import HybridNavigation from '@/components/layout/HybridNavigation'
@@ -32,7 +33,7 @@ export default async function DashboardLayout({
       <AutoRefresh intervalMs={60_000} />
       <HybridNavigation />
       <main className="looga-pro-content flex flex-col">
-        {children}
+        <InboxProvider uid={user.id} key={user.id}><TopBell/>{children}</InboxProvider>
       </main>
     </div>
   )

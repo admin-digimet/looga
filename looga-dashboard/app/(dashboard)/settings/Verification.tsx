@@ -1,3 +1,4 @@
+import {PreferencesPanel} from '@/components/notifications/Inbox'
 import { useState } from 'react'
 import { kinds, proofs, states, type Profile } from '../../../../packages/event-ui/org07'
 const cards: Record<string, string[]> = {
@@ -166,17 +167,8 @@ export function Preferences() {
   return (
     <>
       <p>Adapte Looga à tes habitudes de travail.</p>
-      <strong>Prochainement disponible</strong>
-      <p>Aperçu des réglages futurs. Aucun choix n’est enregistré.</p>
-      <h3>Notifications</h3>
-      {switches([
-        'Nouvelles ventes',
-        'Activité des événements',
-        'Activité de l’équipe',
-        'Activité financière',
-        'Actualités Looga',
-      ])}
-      <p>Les alertes critiques de sécurité resteront obligatoires.</p>
+      <PreferencesPanel />
+      <strong>Autres préférences · prochainement disponibles</strong>
       <h3>Paramètres régionaux</h3>
       <p>Français · FCFA (XOF) · Africa/Abidjan (UTC+0)</p>
       <h3>Visibilité publique</h3>
