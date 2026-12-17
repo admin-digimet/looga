@@ -49,7 +49,7 @@ export default async function EventDetailPage({params}:Params){
  const capacity=stock?.capacity??null,available=stock?.available??null
  const overview=<div className="lc-stack">
   <div className="lc-kpis">{[['Places vendues',number(sold)],['Ventes brutes',money(gross)],['Capacité commercialisée',number(capacity)],['Stock actif enregistré',number(available)],['Remplissage actif',stock?.fill!=null?Math.round(stock.fill*100)/100+' %':'—'],['Scans enregistrés',number(totalScans)],['Taux d’admission','—']].map(([label,value])=><div className="lc-card lc-kpi" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-  {!report?<Unavailable/>:<LiveStatistics report={report} eventId={id} closed={readOnly} cancelled={ev.status==='cancelled'}/>}
+  <div id="statistics"/>{!report?<Unavailable/>:<LiveStatistics report={report} eventId={id} closed={readOnly} cancelled={ev.status==='cancelled'}/>}
   <section className="lc-card"><h3>Synthèse financière</h3><p>Montant facial des billets confirmés, avant remboursements et reversements. Le solde disponible est consultable dans Mon portefeuille.</p><dl className="lc-grid"><div><dt>Ventes brutes</dt><dd>{money(gross)}</dd></div><div><dt>Solde disponible</dt><dd>—</dd></div></dl><Link className="lc-button" href="/payouts">Mon portefeuille</Link></section>
   <section className="lc-card"><h3>Activité récente</h3><p>20 derniers contrôles au maximum. Un scan n’est pas nécessairement une admission.</p><ScanRows scans={scans}/></section>
  </div>

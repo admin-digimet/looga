@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "payouts": ["payout_received","payout_processing","payout_paid","payout_refused","payout_failed"],
+  "ledger": ["credit","refund","adjustment","hold","release","document"],
+  "security": ["identified_device","abnormal_login","financial_identity","organizer_mfa","account_deleted","advanced_detection"],
+  "events": ["ticketing_open","ticketing_closed"],
+  "verification": ["review_started","renewal_required"]
+}

@@ -29,6 +29,7 @@ export async function personalContext() {
     saved,
     profile,
     security,
+    revoked:()=>admin.rpc('org08_revoked',args),
     storage: admin.storage.from('acc01-photos'),
     path: (key: string) => user.id + '/' + key + '.webp',
   }

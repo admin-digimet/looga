@@ -1,0 +1,93 @@
+✔ historical name not split; composed names and accents (5.111862ms)
+✔ empty name refused (0.89013ms)
+✔ impossible date refused (1.911137ms)
+✔ future date refused (0.320871ms)
+✔ leap date accepted (1.766584ms)
+✔ markup rejected (1.847864ms)
+✔ ten digits +225 (1.356326ms)
+✔ foreign E164 (0.254776ms)
+✔ invalid phone (0.808182ms)
+✔ email format (1.194153ms)
+✔ password rules (5.092304ms)
+✔ private crop and EXIF removal jpeg (89.585315ms)
+✔ private crop and EXIF removal png (67.706349ms)
+✔ private crop and EXIF removal webp (89.905378ms)
+✔ invalid file refused (2.302331ms)
+✔ large file refused (26.738453ms)
+✔ simulation anonymous (281.495026ms)
+✔ simulation foreign origin (115.272725ms)
+✔ simulation reject role (112.579185ms)
+✔ simulation reject actor (171.944895ms)
+✔ simulation reject permissions (38.647848ms)
+✔ simulation reject avatar_url (132.313338ms)
+✔ simulation photos replace remove compensate (256.778694ms)
+✔ simulation rate (140.877156ms)
+✔ simulation email pending and duplicate same response (53.910283ms)
+✔ simulation email resend (61.832612ms)
+✔ simulation sms provider disabled (33.269422ms)
+✔ simulation request and resend OTP (79.380023ms)
+✔ simulation expired OTP (31.275117ms)
+✔ simulation invalid OTP (83.811661ms)
+✔ simulation verified OTP (69.456548ms)
+✔ simulation current password refused (87.415253ms)
+✔ simulation revocation failed (40.598919ms)
+✔ simulation password confirmation and reuse (65.291273ms)
+✔ simulation password changed (103.518564ms)
+✔ simulation permanent closure closed (47.018481ms)
+OK actual handlers and guards: role, suspension, origin, CAS, closed proof, image rotation/removal/compensation, signed TTL, no-store, link whitelist, MFA
+✔ tests/org07/api.cjs (2071.937521ms)
+OK six types, sectors, cities, six scores, six links, lifecycle, crop, WebP, invalid media, specimen hashes, production lock
+✔ tests/org07/unit.cjs (782.985352ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7376.243613
+✔ FIN01 no sales, free, pending, expired and failed (3.98566ms)
+✔ FIN01 recorded payment excludes buyer fee, missing commission unavailable (39.261802ms)
+✔ FIN01 reference 670000 and confirmed transfer once (1.052259ms)
+✔ FIN01 historical commission, multiple events, adjustment counted once (0.851284ms)
+✔ FIN01 En attente (0.293082ms)
+✔ FIN01 En cours (0.115895ms)
+✔ FIN01 Incertain (0.179013ms)
+✔ FIN01 Annulé (0.116218ms)
+✔ FIN01 Refusé (1.989113ms)
+✔ FIN01 anomaly and integer enforcement (3.85171ms)
+✔ FIN01 masked destination and no private note, scope enforcement (0.90843ms)
+✔ FIN01 CSV and Excel escape formulas and XML (90.928958ms)
+✔ FIN01 actual handlers with synthetic auth and database adapters (3423.14472ms)
+✔ FIN01 direct authorized POST and Back Office PATCH remain closed (440.99065ms)
+✔ 05 authorization, CSRF, list, strict input, cancellation and no privilege injection (1598.171832ms)
+✔ 24 delivery ok (332.866724ms)
+✔ 24 delivery network (275.724737ms)
+✔ 24 delivery error (237.308081ms)
+✔ 24 delivery disabled (599.184034ms)
+✔ 24 delivery replay (186.29499ms)
+✔ activation only after matching confirmed login and session, no organizer password (402.274448ms)
+✔ COR11 preview origin is deployment-bound, never inferred from the caller (1411.246582ms)
+✔ SEC01: unauthenticated and non-organizer cannot mutate (3203.753783ms)
+✔ SEC01: session mutation contains owner, identity and previous state filters, foreign agent is unchanged (390.784127ms)
+✔ SEC10: invalid or extra status fields never reach admin (2451.883346ms)
+✔ SEC02: foreign staff read denied even with permissive simulated RLS (283.471067ms)
+✔ statistics error is not zero; technical error is not disclosed (190.748842ms)
+✔ assignments: foreign event denied for every verb; foreign or inactive staff denied for insert (354.781821ms)
+✔ assignments: own staff can be assigned and removed; duplicate and missing rejected (145.857429ms)
+✔ ORG05: direct creation cannot provision, overwrite or remove an identity (567.904007ms)
+✔ legacy page uses authenticated organizer scope and explicit data failure (0.751859ms)
+✔ ORG04: session identity overrides metadata. All protected actions fail before admin (1995.371609ms)
+✔ ORG05: legacy POST rejects role and identity injection before any privileged operation (297.845359ms)
+✔ ORG04: attribution by profile and event owner, independent pagination, historical assignments block activation (510.02346ms)
+✔ ORG04: operational contract, default denial, revoked assignment and existing session (76.673979ms)
+✔ ORG04: proxy denies staff with forged metadata on Team, events, controls, participant exports and statistics (87.975627ms)
+✔ ORG06: owner command, strict body, CSRF and stale deletion (607.844992ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26866.170377

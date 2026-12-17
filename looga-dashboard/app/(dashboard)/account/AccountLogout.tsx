@@ -160,6 +160,7 @@ export function AccountWorkspace(props: Props) {
     [busy, wait] = useState(false),
     [error, fail] = useState(''),
     [notice, say] = useState('')
+  useEffect(()=>{if(location.hash==='#security')select(2)},[])
   const [secrets, edit] = useState<Record<string, string>>({}),
     [visible, reveal] = useState(false),
     [otp, useCode] = useState(false)
