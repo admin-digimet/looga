@@ -107,6 +107,9 @@ export async function proxy(request: NextRequest) {
   }
 
   // Connecté → hors des pages auth
+  if (user && pathname === '/login' && request.nextUrl.searchParams.get('error') === 'not_organizer') {
+    return supabaseResponse
+  }
   if (user && isAuthPage) {
     return NextResponse.redirect(new URL('/', request.url))
   }

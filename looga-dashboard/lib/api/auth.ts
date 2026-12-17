@@ -53,12 +53,18 @@ export async function apiLogin(email: string, password: string): Promise<AuthRes
   const res = await fetch(`${BASE_URL}/auth/login`, {
     method: 'POST',
     headers: baseHeaders(),
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email: email.trim(), password }),
   })
   const data = await res.json()
   if (!res.ok) {
     throw Object.assign(new Error(data.error ?? 'Erreur de connexion'), { status: res.status })
   }
+  if (data?.user?.role !== 'organizer' || !data.organizer ||
+      data.user.is_active === false || data.organizer.is_suspended === true ||
+      (data.organizer.user_id && data.organizer.user_id !== data.user.id)) {
+    throw Object.assign(new Error('Accès refusé'), { status: 403 })
+  }
+  if (!data.user.id || !data.token || !data.refresh_token) throw new Error('Session indisponible')
   return data as AuthResult
 }
 

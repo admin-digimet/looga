@@ -18,15 +18,20 @@ export default async function DashboardLayout({
   // Vérifier le rôle organisateur
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role,is_active')
     .eq('id', user.id)
     .single()
 
+  if (!profile?.is_active) redirect('/login?error=not_organizer')
   if(profile?.role==='staff')redirect('/auth/personal')
   if (!profile || profile.role !== 'organizer') {
-    await supabase.auth.signOut()
+
     redirect('/login?error=not_organizer')
   }
+
+  const { data: organization } = await supabase.from('organizers')
+    .select('id').eq('user_id', user.id).eq('is_suspended', false).single()
+  if (!organization) redirect('/login?error=not_organizer')
 
   return (
     <div className="looga-pro-shell">
