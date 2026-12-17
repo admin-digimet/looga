@@ -1,0 +1,30 @@
+[
+  {
+    "versions": [
+      "20261216234558_org08_core",
+      "20261217001843_org08_sales"
+    ],
+    "triggers": 0,
+    "private": true,
+    "guards": [
+      [
+        "org04_payout_delete",
+        "O",
+        "ec7f7ea8e8d38638c95ded67101cb127"
+      ],
+      [
+        "org04_payout_stop",
+        "O",
+        "ec7f7ea8e8d38638c95ded67101cb127"
+      ],
+      [
+        "org04_payout_update",
+        "O",
+        "ec7f7ea8e8d38638c95ded67101cb127"
+      ]
+    ],
+    "writes": false,
+    "rls": true,
+    "signal": true
+  }
+]

@@ -19,3 +19,7 @@ V4 et R01–R08 clos techniquement à 0cdeb4d. S09 reste ouvert pour huit des ne
 ## Complément COR avant ORG08
 
 Les reports précédents restent ouverts selon leurs propres critères. Voir [les réserves COR](../../../docs/organizer/cor/RESERVES.md) pour le rapprochement FIN01, le parcours d’invitation hébergé et les limites de recette. Aucune ouverture des paiements ou des reversements.
+
+## ORG08 · Notifications internes
+
+Voir [le registre ORG08](../../../docs/organizer/org08/RESERVES.md). Installation Test partielle, aucun déclencheur installé au relevé. Maintenir les réserves de distribution native, de messagerie et les gels financiers antérieurs.

@@ -1,0 +1,38 @@
+OK 1 installation probe with simulated cron metadata
+OK 2 publication
+OK 3 isolation
+OK 4 archive
+OK 5 restore
+OK 6 all
+OK 7 fill50
+OK 8 fill75
+OK 9 fill90
+OK 10 fill100
+OK 11 soldout
+OK 12 digest
+OK 13 no unconfirmed payment or duplicate
+OK 14 preparation
+OK 15 assignment_insert
+OK 16 mission_insert
+OK 17 accepted
+OK 18 welcome
+OK 19 verify_verified
+OK 20 anomaly
+OK 21 phone
+OK 22 agent isolation
+OK 23 MFA, selected, unique
+OK 24 withdrawal
+OK 25 pagination
+OK 26 cancellation
+OK 27 synthetic retention
+OK 28 no worker errors
+OK 29 synthetic paid match and idempotence
+OK 30 optional off
+OK 31 mandatory despite preference
+OK 32 failed delivery and expiration
+OK 33 revoked publisher and retry
+OK 34 retry succeeded once
+OK 35 revoked session
+OK 36 ACL, anon denied
+OK 37 two concurrent publications, one conflict
+OK 38 one shared notification
