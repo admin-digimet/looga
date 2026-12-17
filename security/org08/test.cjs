@@ -1,6 +1,6 @@
 // Disposable local socket only. No network or hosted account.
 const {Client}=require('pg'),fs=require('node:fs'),assert=require('node:assert/strict'),{randomUUID:id}=require('node:crypto')
-assert.equal(process.env.PGHOST,'/dev/shm/o8pg')
+assert.match(process.env.PGHOST,/^\/dev\/shm\/o8pg-[A-Za-z0-9]+$/)
 const client=()=>new Client({host:process.env.PGHOST,user:'postgres',database:'postgres',port:5432})
 const c=client(),sql=async(s,...args)=>(await c.query(s,args)).rows
 const owner=id(),other=id(),staff=id(),org=id(),event=id(),agent=id(),admin=id(),sid=id(),type=id()
@@ -109,6 +109,19 @@ await sql("delete from auth.sessions where user_id=auth.uid()")
 await denied(()=>rpc())
 check(true,'revoked session')
 await sql('set local role authenticated');await denied(()=>sql('select * from org08.recipients'));await sql('reset role;set local role anon');await denied(()=>rpc());check(true,'ACL, anon denied')
-await sql('rollback')
+// The cluster belongs only to this run. Commit so two independent sessions can race.
+await sql('reset role;commit')
+const both=[client(),client()]
+try{
+ await Promise.all(both.map(async db=>{
+  await db.connect()
+  await db.query("select set_config('lab.actor',$1,false), set_config('lab.aal','aal2',false)",[admin])
+ }))
+ const race={...campaign,id:id()}
+ await both[0].query("select public.org08_campaign('create',$1)",[race])
+ const results=await Promise.allSettled(both.map(db=>db.query("select public.org08_campaign('send',$1)",[{...race,confirm:'PUBLIER'}])))
+ check(results.filter(r=>r.status==='fulfilled').length===1 && results.some(r=>r.status==='rejected'&&r.reason.code==='40001'),'two concurrent publications, one conflict')
+ check((await sql('select from org08.notifications where campaign=$1',race.id)).length===1,'one shared notification')
+}finally{await Promise.all(both.map(db=>db.end()))}
 }
 run().catch(e=>{console.error(e.message,e.where,e.position);process.exitCode=1}).finally(()=>c.end())
