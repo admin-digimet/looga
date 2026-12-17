@@ -22,4 +22,4 @@ Les reports précédents restent ouverts selon leurs propres critères. Voir [le
 
 ## ORG08 · Notifications internes
 
-Voir [le registre ORG08](../../../docs/organizer/org08/RESERVES.md). Test synchronisé, neuf déclencheurs actifs dont huit exercés. Restent paiement, rappels en durée réelle, Realtime, MFA et recette authentifiée sur Preview Test. Maintenir les réserves de distribution native, de messagerie et les gels financiers antérieurs.
+Voir [le registre ORG08](../../../docs/organizer/org08/RESERVES.md). Test et Principal synchronisés, neuf déclencheurs actifs dont huit exercés sur Test. Restent paiement, rappels en durée réelle, Realtime, MFA et recette authentifiée sur Preview Test. Maintenir les réserves de distribution native, de messagerie et les gels financiers antérieurs.

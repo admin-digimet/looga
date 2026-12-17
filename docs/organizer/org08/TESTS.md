@@ -15,3 +15,7 @@ Autres assertions SQL réussies sur la sonde de disponibilité, le compteur, la 
 pg_cron 1.6.4 dans PostgreSQL existant. Tâche org08-due chaque minute. Une entrée synthétique expire sans invitation associée, déjà à la tentative 1, insérée à 06:06:43 UTC, a disparu après le passage réussi de 06:07. Au moins deux exécutions réussies. Cette preuve couvre la consommation sans effet d’une tâche obsolète, pas la remise d’un rappel à un utilisateur après panne.
 
 Huit tables privées sous RLS forcée. Aucun accès EXECUTE anonyme aux RPC ORG08. Trois triggers financiers actifs associés à payout_closed, RLS et absence de DML direct service_role sur payout_requests. Publication Realtime confirmée, réception non certifiée. HTTP 200 via connecteur Vercel sur /notifications, /communications et Webapp. Aucune écriture par Preview. Aucun changement applicatif.
+
+## Synchronisation Principal
+
+39 tests Node réussis avec tests/org08/targets.cjs et tests/acc01/api.cjs. Les trois gardes sont exercées avec deux origines autorisées et cinq entrées refusées. Cinq refus SQL vérifiés sur Principal en lecture seule. La recette positive de la section précédente concerne uniquement Test.

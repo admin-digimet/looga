@@ -13,7 +13,7 @@ Lot | Existant | Développement | Preuve | Limite
 09 | Identité Auth | Lecture, restauration, archives | SQL | Deux appareils à vérifier
 10 | Routes Organizer | Résolution typée et navigation | Inspection, écran | Liens de mission limités
 11 | Préférences ORG07 | Révision et contrôles obligatoires | SQL et Chromium | SQL Test validé, navigateur restant
-12 | Supabase | Huit tables, RLS forcée | ACL Test | Principal en attente
+12 | Supabase | Huit tables, RLS forcée | ACL Test et Principal | Recette authentifiée restante
 13 | Realtime | Signal, réconciliation, alertes flottantes | Publication Test, client simulé | Pas de diffusion réelle vérifiée
 14 | Session et MFA | Règles par utilisateur et organisation | Refus SQL synthétiques | Recette distante restante
 15 | Recettes existantes | PostgreSQL, Chromium, compilation | [Résultats](TESTS.md) | Locale et SQL Test
