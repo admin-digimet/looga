@@ -1,0 +1,9 @@
+# Résultats de recette
+
+- 26/26 tests Node dans tests/auth01/flow.cjs. Validation réelle, adaptateurs Auth et API simulés, complétude ORG07.
+- 60/60 contrôles ciblés dans looga-dashboard/tests avec login-contract, team-org05, team-security-live, fin01 et register-model. La première modification de la page login avait cassé son test d’identité. Le composant historique est conservé et les contrôles supplémentaires sont assurés par le client API et le layout.
+- 0/6 dans register-live-contract.cjs. Les assertions historiques figent le périmètre Git et l’ancien composant, le téléphone facultatif, la description et le transport précédent. Aucune assertion supprimée. Réexaminer ce contrat lors de la stabilisation.
+- tests/auth01/local.sh utilise un PostgreSQL jetable, GoTrue 2.177.0 local sans messagerie et des tables métier minimales. Création à huit caractères, annulation sur erreur ORG07, refus d’adresse dupliquée et de mauvais identifiants, puis reconnexion réussie. Ce laboratoire ne reproduit pas les politiques hébergées.
+- security/auth01/test.sql sur Test. Premier essai bloqué par journal, corrigé par la seconde migration. Transaction finale réussie puis annulée. Deux identités synthétiques, profils et rattachements, rejets et atomicité, relecture et modifications ACC01 avec seconde session SQL, ORG07 et isolation. Zéro identité de laboratoire restante. Aucun login GoTrue hébergé.
+- tests/auth01/browser.cjs sur Next local, port 4281. Quatre largeurs 320, 390, 768 et 1440. Retour et conservation des champs, double soumission, absence de débordement global et 20 captures. Réponse de création interceptée. Les captures de bienvenue ne prouvent pas la création hébergée.
+- Les trois builds Next webpack avec TypeScript sont réussis dans une copie temporaire à configuration synthétique, cache webpack désactivé.
