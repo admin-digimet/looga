@@ -13,7 +13,7 @@ const Context=createContext<State|null>(null)
 const zone='Africa/Abidjan'
 const day=(i:Item)=>new Date(i.created).toLocaleDateString('fr-FR',{timeZone:zone,dateStyle:'long'})
 const count=(n:number)=>n>99?'99+':n
-const enabled=process.env.NEXT_PUBLIC_SUPABASE_URL==='https://qkmfnrwqjmecpkgbjfjk.supabase.co'
+const enabled=['https://qkmfnrwqjmecpkgbjfjk.supabase.co', 'https://pqecuknwvwgdjjemfyjk.supabase.co'].includes(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')
 export function destination(agent:boolean,d:string,id?:string){
  if(d==='message')return ''
  if(d==='account')return (agent?'/auth/personal':'/account')+'#security'
