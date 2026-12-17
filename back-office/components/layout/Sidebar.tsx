@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: '/users', label: 'Utilisateurs', icon: Users },
   { href: '/organizers', label: 'Organisateurs', icon: Building2 },
   { href: '/verification', label: 'Vérification des organisateurs', icon: Shield },
+  { href: '/communications', label: 'Communications', icon: MessageSquare },
   { href: '/events', label: 'Événements', icon: Calendar },
   { href: '/reports', label: 'Signalements', icon: Flag },
   { href: '/support', label: 'Messages', icon: MessageSquare },
