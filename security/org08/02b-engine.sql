@@ -1,3 +1,4 @@
+set local lock_timeout='3s';
 create function org08.plan(e public.events) returns void language plpgsql set search_path='' as $$
 declare s timestamptz:=e.start_at; morning timestamptz:=date_trunc('day',s,'Africa/Abidjan')+interval '8 hours';
 begin
@@ -20,7 +21,7 @@ begin
  elsif tg_table_name='events' then
   if tg_op='UPDATE' and (new.status,new.start_at,new.end_at,new.title,new.location_name,new.location_address,new.organizer_id)
     is not distinct from (old.status,old.start_at,old.end_at,old.title,old.location_name,old.location_address,old.organizer_id) then return null;end if;
-  perform org08.plan(new);
+  if tg_op='INSERT' or (old.status,old.start_at,old.end_at,old.organizer_id) is distinct from (new.status,new.start_at,new.end_at,new.organizer_id) then perform org08.plan(new);end if;
   if new.status='cancelled' and old.status is distinct from new.status then typ:='cancel';msg:='Événement annulé';
   elsif new.status='published' and old.status is distinct from new.status then typ:='publish';msg:='Votre événement est en ligne !';
   elsif new.status='published' then typ:='change';msg:='Modification importante de l’événement';

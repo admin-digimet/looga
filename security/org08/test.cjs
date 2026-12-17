@@ -32,12 +32,15 @@ insert into staff_accounts values('${agent}','${org}','${staff}',true);
 insert into auth.sessions select '${sid}',id,'aal2' from profiles;
 set lab.actor='${owner}';set lab.aal='aal1';`)
 for(const file of fs.readdirSync('.').filter(s=>/^0[1-4].*sql$/.test(s)).sort())await sql(fs.readFileSync(file,'utf8'))
+await sql("create schema cron;create table cron.job(jobname text,active bool);insert into cron.job values('org08-due',true)")
+await sql(fs.readFileSync('05-schedule.sql','utf8').split('-- Capability')[1].slice(fs.readFileSync('05-schedule.sql','utf8').split('-- Capability')[1].indexOf('create function')))
 let passed=0
 const check=(b,k)=>{assert.ok(b,k);console.log('OK',++passed,k)}
 const rpc=async(op='list',x={},name='inbox')=>(await sql('select public.org08_'+name+'($1,$2) data',op,x))[0].data
 async function denied(f){await sql('savepoint probe');await assert.rejects(f,e=>['42501','40001'].includes(e.code));await sql('rollback to probe')}
 const act=u=>sql("select set_config('lab.actor',$1,true)",u)
 const kinds=async()=>new Set((await sql('select kind from org08.notifications')).map(x=>x.kind))
+check((await sql('select public.org08_ready() ok'))[0].ok,'installation probe with simulated cron metadata')
 await sql('set constraints all immediate')
 await sql(`insert into events values('${event}','${org}','published','Test',now()+interval '10 days',now()+interval '12 days',null,null,null)`)
 check((await rpc()).unread===1,'publication')
@@ -77,6 +80,34 @@ check(!(await sql("select * from org08.outbox where kind in ('week','today','end
 await sql("update org08.notifications set expires=now() where kind='lab';delete from org08.notifications where id in (select notice from org08.expired())")
 check((await sql('select * from tickets')).length===2&&(await sql('select * from org08.audit')).length>0,'synthetic retention')
 check(!(await sql("select * from org08.outbox where err is not null")).length,'no worker errors')
+
+await rpc('preferences',{key:'frequency',value:'instant',revision:1})
+const next=id(),order=id(),ticket=id(),person=id()
+await sql(`insert into events values('${next}','${org}','published','Lab',now()+interval '10 days',now()+interval '11 days');
+insert into tickets values('${ticket}','${next}','valid',1,1000,now(),null,'${order}','${person}','test-only');
+insert into payments values('${ticket}','${person}','success',now(),'${order}','test-only',1020);
+select org08.sales('${ticket}');`)
+check((await kinds()).has('first')&&(await sql("select from org08.notifications where kind='order'")).length===1,'synthetic paid match and idempotence')
+await rpc('preferences',{key:'sales',value:false,revision:2})
+await sql(`insert into tickets values(gen_random_uuid(),'${next}','valid',1,0,now(),null,null,null,null)`)
+check((await sql("select from org08.notifications where kind='order'")).length===1,'optional off')
+await rpc('preferences',{key:'looga',value:false,revision:3})
+await sql("update org07.requests set state='withdrawn',revision=revision+1")
+check((await kinds()).has('verify_withdrawn'),'mandatory despite preference')
+await sql(`insert into org05.invitations values(gen_random_uuid(),'${org}','pending',1,'failed',null,now()-interval '1 minute');select org08.tick()`)
+check((await kinds()).has('failed')&&(await kinds()).has('expire'),'failed delivery and expiration')
+await act(admin)
+const delayed={...campaign,id:id()}
+await rpc('create',delayed,'campaign')
+await rpc('send',{...delayed,confirm:'PUBLIER',due:'2099-01-01T00:00:00Z'},'campaign')
+await sql("update org08.campaigns set due=now() where state='scheduled';update org08.outbox set due=now() where kind='publish';update profiles set is_active=false where role='super_admin';select org08.tick()")
+check((await sql("select from org08.outbox where err='42501' and attempt=1")).length===1,'revoked publisher and retry')
+await sql("update profiles set is_active=true where role='super_admin';update org08.outbox set due=now() where kind='publish';select org08.tick()")
+check((await sql("select from org08.campaigns where state='live'")).length===1,'retry succeeded once')
+await act(owner)
+await sql("delete from auth.sessions where user_id=auth.uid()")
+await denied(()=>rpc())
+check(true,'revoked session')
 await sql('set local role authenticated');await denied(()=>sql('select * from org08.recipients'));await sql('reset role;set local role anon');await denied(()=>rpc());check(true,'ACL, anon denied')
 await sql('rollback')
 }

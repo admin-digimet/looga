@@ -30,12 +30,18 @@ async function rpc(op:string,x:object){
 }
 export function InboxProvider({uid,agent=false,children}:{uid:string;agent?:boolean;children:ReactNode}){
  const [data,set]=useState<Snapshot>(),[error,fail]=useState(''),[busy,wait]=useState(false),[version,bump]=useState(0),[toasts,show]=useState<Item[]>([])
- const last=useRef<string|null>(null),epoch=useRef(0),lock=useRef(false),stopped=useRef(false)
+ const ready=useRef(false),last=useRef<string|null>(null),epoch=useRef(0),lock=useRef(false),stopped=useRef(false)
  const clear=useCallback(()=>{epoch.current++;set(undefined);show([]);last.current=null;bump(i=>i+1)},[])
  const refresh=useCallback(async()=>{
   if(stopped.current)return
   const n=++epoch.current
   try{
+   if(!enabled)throw Error()
+   if(!ready.current){
+    const probe=await createClient().rpc('org08_ready')
+    if(probe.error||probe.data!==true){fail('Notifications internes en attente de synchronisation.');return}
+    ready.current=true
+   }
    const v:Snapshot=await rpc('list',{})
    if(n!==epoch.current)return
    if(v.uid!==uid||v.agent!==agent){clear();fail('Compte modifié. Recharge la page.');return}
@@ -91,13 +97,14 @@ function Toast({item,close}:{item:Item;close:()=>void}){
  useEffect(()=>{const timer=setTimeout(()=>latest.current(),item.category==='security'?10000:5000);return()=>clearTimeout(timer)},[item.category])
  return <aside><button onClick={()=>ctx.act('open',item.cursor_id)}>{item.title}</button><button aria-label="Fermer" onClick={close}>×</button></aside>
 }
-export function Bell(){
- const ctx=useContext(Context),box=useRef<HTMLDialogElement>(null)
- if(!ctx)return null
+export function Bell({fallback}:{fallback?:ReactNode}={}){
+ const [opened,toggle]=useState(false),ctx=useContext(Context),box=useRef<HTMLDialogElement>(null)
+ if(!ctx)return <>{fallback}</>
+ if(!ctx.data&&fallback)return <>{fallback}</>
  const n=ctx.data?.unread
- return <div className="o8"><button className="o8-bell" id="dash-notifications-trigger" aria-label={'Notifications'+(n===undefined?'':' · '+n+' non lues')} onClick={()=>box.current?.showModal()}>
+ return <div className="o8"><button className="o8-bell" id="dash-notifications-trigger" aria-label={'Notifications'+(n===undefined?'':' · '+n+' non lues')} onClick={()=>{toggle(true);box.current?.showModal()}}>
  <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8"><path d="M5 10a7 7 0 0 1 14 0l2 7H3L5 10ZM9 20q3 4 6 0"/></svg>{!!n&&<b>{count(n)}</b>}</button>
- <dialog ref={box} onClick={e=>{if(e.target===e.currentTarget)box.current?.close()}} aria-label="Notifications"><div><button className="o8-close" aria-label="Fermer" onClick={()=>box.current?.close()}>×</button><Center quick close={()=>box.current?.close()}/></div></dialog></div>
+ <dialog onClose={()=>toggle(false)} ref={box} onClick={e=>{if(e.target===e.currentTarget)box.current?.close()}} aria-label="Notifications"><div><button className="o8-close" aria-label="Fermer" onClick={()=>box.current?.close()}>×</button>{opened&&<Center quick close={()=>box.current?.close()}/>}</div></dialog></div>
 }
 export function PreferencesPanel(){
  const ctx=useContext(Context)
@@ -114,8 +121,24 @@ export function PreferencesPanel(){
 export function Center({quick=false,close}:{quick?:boolean;close?:()=>void}){
  const {agent,data,error,version,act,busy}=useContext(Context)!
  const [filter,state]=useState('all'),[cat,category]=useState(''),[q,search]=useState(''),[list,set]=useState<Item[]>([]),[pending,load]=useState(false),[failed,fail]=useState(false),[limit,more]=useState(20)
+ const restored=useRef(false)
+ useEffect(()=>{
+  const saved=history.state?.org08
+  if(quick||!data||restored.current||!saved||saved.uid!==data.uid||pending||saved.filter!==filter||saved.q!==q||saved.cat!==cat||saved.limit!==limit)return
+  const t=setTimeout(()=>{window.scrollTo(0,saved.y);restored.current=true},350)
+  return()=>clearTimeout(t)
+ },[data,quick,filter,q,limit,cat,pending])
  const basic=filter==='all'&&!cat&&!q&&limit===20
  const items=basic?data?.items??[]:list
+ useEffect(()=>{
+  if(quick)return
+  const saved=history.state?.org08
+  if(saved&&saved.uid===data?.uid){category(saved.cat);state(saved.filter);search(saved.q);more(saved.limit)}
+ },[quick,data?.uid])
+ function open(id:string){
+  if(!quick)history.replaceState({...history.state,org08:{uid:data?.uid,filter,cat,q,limit,y:scrollY}},'')
+  void act('open',id)
+ }
  const route=agent?'/auth/personal/notifications':'/notifications'
  useEffect(()=>{
   if(basic||!data){set([]);fail(false);load(false);return}
@@ -146,7 +169,7 @@ export function Center({quick=false,close}:{quick?:boolean;close?:()=>void}){
  {data&&!error&&!failed&&!pending&&!items.length&&<div className="o8-empty">{basic||filter==='unread'&&!q&&!cat?<><strong>Vous êtes à jour !</strong><p>On vous tient au courant dès qu'il y a du nouveau.</p></>:<p>Aucun résultat.</p>}</div>}
  {data&&items.slice(0,quick?5:items.length).map((i,index)=><div key={i.cursor_id}>
  {(!index||day(items[index-1])!==day(i))&&<h3>{day(i)}</h3>}
- <article data-unread={!i.read_at}><button className="o8-main" disabled={busy} onClick={()=>act('open',i.cursor_id)}>
+ <article data-unread={!i.read_at}><button className="o8-main" disabled={busy} onClick={()=>open(i.cursor_id)}>
  <small>{names[i.category]} · {new Date(i.created).toLocaleTimeString('fr-FR',{timeZone:zone,timeStyle:'short'})} · {i.archived?'Archivée':i.read_at?'Lue':'Non lue'}{i.important?' · Important':''}</small>
  <strong>{i.title}</strong><span>{i.body}</span>
  <em>{new Map([['edit','Finaliser l’événement'],['account','Vérifier les sessions'],['team',i.kind==='expire'?'Renvoyer une invitation':'Consulter l’équipe'],['settings','Consulter la demande'],['wallet','Mon portefeuille'],['tickets','Gérer les billets'],['statistics','Statistiques'],['event','Voir l’événement']]).get(i.destination)}</em>

@@ -1,4 +1,4 @@
-.o8{font-family:var(--font-dm-sans),sans-serif;color:#191919;text-align:left;font-size:14px;min-width:0;line-height:1.5}
+.o8{box-sizing:border-box;font-family:var(--font-dm-sans),sans-serif;color:#191919;text-align:left;font-size:14px;min-width:0;line-height:1.5}
 .o8 *{box-sizing:border-box;overflow-wrap:anywhere}
 .o8 button,.o8 a{cursor:pointer;font:inherit}
 .o8 a,.o8 em{color:#aa3608;font-weight:700;font-style:normal}

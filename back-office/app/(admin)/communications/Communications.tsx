@@ -16,6 +16,9 @@ export default function Communications(){
   if(lock.current)return
   lock.current=true;wait(true);fail('')
   try{
+   if(process.env.NEXT_PUBLIC_SUPABASE_URL!=='https://qkmfnrwqjmecpkgbjfjk.supabase.co')throw Error()
+   const probe=await createClient().rpc('org08_ready')
+   if(probe.error||probe.data!==true)throw Error()
    const result=await createClient().rpc('org08_campaign',{op,x})
    if(result.error||!result.data)throw Error()
    set(result.data);edit(empty);select(undefined);date('')

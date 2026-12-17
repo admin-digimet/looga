@@ -1,3 +1,4 @@
+set local lock_timeout='3s';
 create function org08.sensitive() returns trigger language plpgsql security definer set search_path='' as $$
 declare is_agent boolean; o uuid; k text;
 begin
