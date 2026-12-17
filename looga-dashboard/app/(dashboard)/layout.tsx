@@ -22,16 +22,16 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .single()
 
-  if (!profile?.is_active) redirect('/login?error=not_organizer')
+  if (!profile?.is_active) redirect('/auth/restricted')
   if(profile?.role==='staff')redirect('/auth/personal')
   if (!profile || profile.role !== 'organizer') {
 
-    redirect('/login?error=not_organizer')
+    redirect('/auth/restricted')
   }
 
   const { data: organization } = await supabase.from('organizers')
     .select('id').eq('user_id', user.id).eq('is_suspended', false).single()
-  if (!organization) redirect('/login?error=not_organizer')
+  if (!organization) redirect('/auth/restricted')
 
   return (
     <div className="looga-pro-shell">

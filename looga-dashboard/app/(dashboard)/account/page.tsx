@@ -50,7 +50,7 @@ export default async function AccountPage() {
   const email = accountContact(
     fallback ? (fallback[2].error ? null : fallback[2].data?.email) : undefined,
     user.email,
-    user.email_confirmed_at,
+    user.app_metadata?.auth01_email_unverified ? null : user.email_confirmed_at,
     'email',
     fallback ? !fallback[2].error && !!fallback[2].data : available,
   )

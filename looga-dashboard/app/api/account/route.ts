@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
     const denied = () =>
       fail('Vérification impossible. Vérifie tes informations ou réessaie plus tard.', 403)
     if (op === 'identity') {
-      if (!user.email || !user.email_confirmed_at || (await security(op)).error) return denied()
+      if (!user.email || !user.email_confirmed_at || user.app_metadata?.auth01_email_unverified || (await security(op)).error) return denied()
       const result = await identityClient().auth.signInWithOtp({
         email: user.email,
         options: { shouldCreateUser: false },

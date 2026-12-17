@@ -43,11 +43,6 @@ export async function POST(req: NextRequest) {
     const policy = await settings.json()
     if (policy.disable_signup !== false || policy.external?.email !== true)
       return unavailable()
-    if (policy.mailer_autoconfirm !== true)
-      return reply(
-        503,
-        'La confirmation par e-mail est requise sur cet environnement. Inscription indisponible pour le moment.',
-      )
     const admin = createAdminClient()
     const { email, password, profile } = input
     const { data: k, error } = await admin.rpc('auth01_prepare', {
@@ -57,12 +52,15 @@ export async function POST(req: NextRequest) {
     if (!k)
       return reply(409, 'Une demande est en cours. Patiente quelques instants.')
     try {
-      const result = await db.auth.signUp({
+      // GoTrue login eligibility is distinct from evidence of mailbox ownership.
+      const result = await admin.auth.admin.createUser({
         email,
         password,
-        options: { data: { auth01_intent: k } },
+        email_confirm: true,
+        user_metadata: { auth01_intent: k },
+        app_metadata: { auth01_email_unverified: true },
       })
-      if (result.error || !result.data.session || !result.data.user) {
+      if (result.error || !result.data.user) {
         if (result.error?.status === 429)
           return reply(429, 'Patiente avant une nouvelle tentative.')
         if (result.error?.code === 'weak_password')
@@ -71,6 +69,17 @@ export async function POST(req: NextRequest) {
           409,
           'Inscription non confirmée. Si tu as déjà un compte, connecte-toi.',
         )
+      }
+      if (result.data.user.app_metadata?.auth01_email_unverified !== true)
+        return unavailable()
+      const login = await db.auth.signInWithPassword({ email, password })
+      if (
+        login.error ||
+        !login.data.session ||
+        login.data.user?.id !== result.data.user.id
+      ) {
+        await db.auth.signOut({ scope: 'local' })
+        return reply(503, 'Connexion interrompue. Essaie de te connecter.')
       }
       const user = (await db.auth.getUser()).data.user
       const { data: phone, error: denied } = await db.rpc('auth01_contact')

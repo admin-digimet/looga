@@ -22,13 +22,15 @@ test('legal versions',()=>{
 for(const mode of ['ok','duplicate','expired','busy','email-required','missing-rpc','cross-origin']){
  test('signup '+mode,async()=>{
  process.env.NEXT_PUBLIC_SUPABASE_URL='https://qkmfnrwqjmecpkgbjfjk.supabase.co'
- const user={id:'lab'}
+ const user={id:'lab',app_metadata:{auth01_email_unverified:true}}
  let logged=false,cancel=0,signups=0
- const db={auth:{getUser:async()=>({data:{user:logged&&mode!=='expired'?user:null}}),signOut:async()=>{},signUp:async args=>{
- signups++;assert.deepEqual(Object.keys(args.options.data),['auth01_intent']);logged=true
- return mode==='duplicate'?{error:{status:409}}:{data:{session:{},user}}
- }},rpc:async()=>({data:'+2250102030405'})}
- const admin={rpc:async(fn,args)=>{
+ const db={auth:{getUser:async()=>({data:{user:logged&&mode!=='expired'?user:null}}),signOut:async()=>{},signInWithPassword:async()=>{logged=true;return {data:{session:{},user}}}},rpc:async()=>({data:'+2250102030405'})}
+ const admin={auth:{admin:{createUser:async args=>{
+ signups++;assert.deepEqual(Object.keys(args.user_metadata),['auth01_intent'])
+ assert.equal(args.app_metadata.auth01_email_unverified,true)
+ assert.ok(args.email_confirm)
+ return mode==='duplicate'?{error:{status:409}}:{data:{user}}
+ }}}, rpc:async(fn,args)=>{
  if(fn==='auth01_cancel'){cancel++;return}
  assert.ok(!('password' in args.x))
  return mode==='missing-rpc'?{error:{}}:{data:mode==='busy'?null:'intent'}
@@ -38,14 +40,15 @@ for(const mode of ['ok','duplicate','expired','busy','email-required','missing-r
  const req=new Request('https://example.invalid',{method:'POST',headers:{origin:mode==='cross-origin'?'https://other.invalid':'https://example.invalid','content-type':'application/json'},body:JSON.stringify(valid)})
  req.nextUrl=new URL(req.url)
  const res=await route.POST(req)
- assert.equal(res.status,({ok:201,duplicate:409,busy:409,'cross-origin':403})[mode]??503)
+ assert.equal(res.status,({'email-required':201,ok:201,duplicate:409,busy:409,'cross-origin':403})[mode]??503)
  assert.equal(cancel,signups)
- if(['email-required','missing-rpc','cross-origin','busy'].includes(mode))assert.equal(signups,0)
+ if(['missing-rpc','cross-origin','busy'].includes(mode))assert.equal(signups,0)
  })
 }
 for(const mode of ['historic','invalid','staff','suspended','missing-session'])test('login '+mode,async()=>{
- const api=load('looga-dashboard/lib/api/auth')
- global.fetch=async()=>Response.json({user:{id:'u',role:mode==='staff'?'staff':'organizer'},organizer:{user_id:'u',is_suspended:mode==='suspended'},token:mode==='missing-session'?null:'mock',refresh_token:'mock'},{status:mode==='invalid'?401:200})
+ const db={auth:{signOut:async()=>{},signInWithPassword:async()=>({error:mode==='invalid'?{status:400}:null,data:{user:{id:'u'},session:mode==='missing-session'?null:{access_token:'mock',refresh_token:'mock'}}})},
+ from:table=>({select:()=>({eq:()=>({single:async()=>({data:table==='profiles'?{id:'u',role:mode==='staff'?'staff':'organizer',is_active:true}:{user_id:'u',is_suspended:mode==='suspended'}})})})})}
+ const api=load('looga-dashboard/lib/api/auth',{'@supabase/supabase-js':{createClient:()=>db}})
  const p=api.apiLogin(valid.email,'old')
  if(mode==='historic')assert.equal((await p).user.id,'u')
  else await assert.rejects(p)

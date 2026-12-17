@@ -4,7 +4,7 @@ const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ''
 function baseHeaders() {
   return {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${ANON_KEY}`,
+    Authorization: `Bearer ${ANON_KEY}`,
   }
 }
 
@@ -49,26 +49,61 @@ export interface RegisterOrganizerPayload {
   description?: string
 }
 
-export async function apiLogin(email: string, password: string): Promise<AuthResult> {
-  const res = await fetch(`${BASE_URL}/auth/login`, {
-    method: 'POST',
-    headers: baseHeaders(),
-    body: JSON.stringify({ email: email.trim(), password }),
+export async function apiLogin(
+  email: string,
+  password: string,
+): Promise<AuthResult> {
+  // Isolated password grant. Only hand the session to the browser after both RLS checks.
+  const { createClient } = await import('@supabase/supabase-js')
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, ANON_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
   })
-  const data = await res.json()
-  if (!res.ok) {
-    throw Object.assign(new Error(data.error ?? 'Erreur de connexion'), { status: res.status })
+  const login = await db.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+  })
+  if (login.error || !login.data.session || !login.data.user)
+    throw Object.assign(new Error('Session indisponible'), {
+      status: login.error?.status ?? 503,
+    })
+  const id = login.data.user.id
+  const [profile, owner] = await Promise.all([
+    db.from('profiles').select('id,name,role,is_active').eq('id', id).single(),
+    db
+      .from('organizers')
+      .select('id,user_id,name,is_suspended')
+      .eq('user_id', id)
+      .single(),
+  ])
+  const data = {
+    user: profile.data,
+    organizer: owner.data,
+    token: login.data.session.access_token,
+    refresh_token: login.data.session.refresh_token,
   }
-  if (data?.user?.role !== 'organizer' || !data.organizer ||
-      data.user.is_active === false || data.organizer.is_suspended === true ||
-      (data.organizer.user_id && data.organizer.user_id !== data.user.id)) {
+  if (
+    data?.user?.role !== 'organizer' ||
+    !data.organizer ||
+    data.user.is_active !== true ||
+    data.organizer.is_suspended !== false ||
+    data.user.id !== id ||
+    data.organizer.user_id !== id
+  ) {
+    await db.auth.signOut({ scope: 'local' })
     throw Object.assign(new Error('Accès refusé'), { status: 403 })
   }
-  if (!data.user.id || !data.token || !data.refresh_token) throw new Error('Session indisponible')
+  if (!data.user.id || !data.token || !data.refresh_token)
+    throw new Error('Session indisponible')
   return data as AuthResult
 }
 
-export async function apiRegisterOrganizer(payload: RegisterOrganizerPayload): Promise<AuthResult> {
+export async function apiRegisterOrganizer(
+  payload: RegisterOrganizerPayload,
+): Promise<AuthResult> {
   const res = await fetch(`${BASE_URL}/auth/register-organizer`, {
     method: 'POST',
     headers: baseHeaders(),
@@ -76,7 +111,10 @@ export async function apiRegisterOrganizer(payload: RegisterOrganizerPayload): P
   })
   const data = await res.json()
   if (!res.ok) {
-    throw Object.assign(new Error(data.error ?? "Erreur lors de l'inscription"), { status: res.status })
+    throw Object.assign(
+      new Error(data.error ?? "Erreur lors de l'inscription"),
+      { status: res.status },
+    )
   }
   return data as AuthResult
 }

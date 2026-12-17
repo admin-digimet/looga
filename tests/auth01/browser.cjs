@@ -13,7 +13,7 @@ await page.route('**/*',async r=>{
   requests++;await new Promise(f=>setTimeout(f,250))
   return r.fulfill({status:201,json:{message:'Simulation'}})
  }
- if(u.pathname==='/auth/login')return r.fulfill({status:401,headers:{'access-control-allow-origin':'*'},json:{error:'invalid'}})
+ if(u.pathname==='/auth/v1/token')return r.fulfill({status:401,headers:{'access-control-allow-origin':'*'},json:{error:'invalid'}})
  return r.continue()
 })
 const snap=async name=>{
