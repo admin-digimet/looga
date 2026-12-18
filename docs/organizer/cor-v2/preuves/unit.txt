@@ -1,0 +1,43 @@
+✔ tests/cor-events-guard.cjs (96.900622ms)
+✔ Default server range is seven days (8.718482ms)
+✔ No sales, complete versus missing ledger (230.681381ms)
+✔ ACC01 does not depend on forbidden profiles.phone (8.678182ms)
+✔ ACC01 password boundary (41.190505ms)
+✔ Mobile destination is captured independently of later contact edits (0.405241ms)
+✔ ORG07 0% (0.183262ms)
+✔ ORG07 60% (0.130985ms)
+✔ ORG07 100% (0.103383ms)
+✔ COR01/03/04 7 (16.063375ms)
+✔ COR01/03/04 30 (1.649769ms)
+✔ COR01/03/04 90 (56.13594ms)
+✔ COR04 année et tout (18.922485ms)
+✔ COR02 net nul confirmé, frais inconnus, ajustement et retenue (4.463405ms)
+✔ COR01 date inconnue (0.450078ms)
+✔ FIN01 no sales, free, pending, expired and failed (1.870797ms)
+✔ FIN01 recorded payment excludes buyer fee, missing commission unavailable (1.448881ms)
+✔ FIN01 reference 670000 and confirmed transfer once (0.703665ms)
+✔ FIN01 historical commission, multiple events, adjustment counted once (0.508895ms)
+✔ FIN01 En attente (0.200397ms)
+✔ FIN01 En cours (0.159097ms)
+✔ FIN01 Incertain (0.264863ms)
+✔ FIN01 Annulé (0.320656ms)
+✔ FIN01 Refusé (0.548814ms)
+✔ FIN01 anomaly and integer enforcement (0.643745ms)
+✔ FIN01 masked destination and no private note, scope enforcement (7.330572ms)
+✔ FIN01 CSV and Excel escape formulas and XML (76.207197ms)
+✔ FIN01 actual handlers with synthetic auth and database adapters (4043.045796ms)
+✔ FIN01 direct authorized POST and Back Office PATCH remain closed (394.516845ms)
+✔ IV02-05 historical scope and intact preview (473.954922ms)
+✔ AUTH01 three stages preserve isolated preview and public login (0.866236ms)
+✔ AUTH01 exact private profile payload and session before success (10.207503ms)
+✔ AUTH01 phone mandatory and no out of scope fields (0.338692ms)
+✔ AUTH01 eight characters, confirmation, strict policy and fail closed (0.628332ms)
+✔ CV01-06 historical scope and current access guards (228.62553ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11062.671638

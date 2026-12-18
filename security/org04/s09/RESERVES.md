@@ -23,3 +23,7 @@ Les reports précédents restent ouverts selon leurs propres critères. Voir [le
 ## ORG08 · Notifications internes
 
 Voir [le registre ORG08](../../../docs/organizer/org08/RESERVES.md). Test et Principal synchronisés, neuf déclencheurs actifs dont huit exercés sur Test. Restent paiement, rappels en durée réelle, Realtime, MFA et recette authentifiée sur Preview Test. Maintenir les réserves de distribution native, de messagerie et les gels financiers antérieurs.
+
+## COR vague 2
+
+[Résultats et limites](../../../docs/organizer/cor-v2/README.md). Téléphone privé testé sur Test. Synchronisation Principal soumise à autorisation. Recette authentifiée ACC01 sur Preview Test avec Storage et révocation à terminer. Aucune levée du gel financier ni des réserves historiques.
