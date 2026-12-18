@@ -14,7 +14,7 @@ export default async function AccountPage() {
   if (!user || authError) redirect('/login')
   const { data: profile, error } = await supabase
     .from('profiles')
-    .select('name,phone,avatar_url,role,is_active')
+    .select('name,avatar_url,role,is_active')
     .eq('id', user.id)
     .single()
   if (
@@ -22,52 +22,18 @@ export default async function AccountPage() {
     profile?.is_active === false
   )
     redirect('/login?error=not_organizer')
-  // CV20: isolate optional-field failures, using only the authenticated user's row.
-  const fallback =
-    error || !profile
-      ? await Promise.all([
-          supabase.from('profiles').select('name,role').eq('id', user.id).single(),
-          supabase.from('profiles').select('avatar_url').eq('id', user.id).single(),
-          supabase.from('profiles').select('email').eq('id', user.id).single(),
-          supabase.from('profiles').select('phone').eq('id', user.id).single(),
-        ])
-      : null
-  const identity = fallback?.[0]
-  if (
-    identity &&
-    !identity.error &&
-    identity.data &&
-    !['organizer', 'staff'].includes(identity.data.role)
-  )
-    redirect('/login?error=not_organizer')
-  const available = fallback ? !!identity?.data && !identity.error : !!profile && !error
-  const name = available ? (fallback ? identity?.data?.name : profile?.name)?.trim() || '' : ''
-  const avatar = fallback
-    ? fallback[1].error
-      ? null
-      : (fallback[1].data?.avatar_url ?? null)
-    : (profile?.avatar_url ?? null)
-  const email = accountContact(
-    fallback ? (fallback[2].error ? null : fallback[2].data?.email) : undefined,
-    user.email,
-    user.app_metadata?.auth01_email_unverified ? null : user.email_confirmed_at,
-    'email',
-    fallback ? !fallback[2].error && !!fallback[2].data : available,
-  )
-  const phone = accountContact(
-    user.phone || (fallback ? (fallback[3].error ? null : fallback[3].data?.phone) : profile?.phone),
-    user.phone,
-    user.phone_confirmed_at,
-    'phone',
-    fallback ? !fallback[3].error && !!fallback[3].data : available,
-  )
+  const available = !!profile && !error && profile.is_active === true
+  const name = profile?.name?.trim() || ''
+  const avatar = profile?.avatar_url ?? null
+  const email = accountContact(null,user.email,
+    user.app_metadata?.auth01_email_unverified ? null : user.email_confirmed_at,'email')
   const providers = accountProviders(user.app_metadata?.providers, user.app_metadata?.provider)
-  const server =
-    profile && !error && profile.is_active === true ? await import('@/lib/personal-server') : null
+  const server = available ? await import('@/lib/personal-server') : null
   const ctx = server ? await server.personalContext().catch(() => null) : null
-  const privatePhone = !user.phone && ctx
-    ? (await supabase.rpc('auth01_contact')).data
-    : null
+  const contact = ctx ? await ctx.contact() : null
+  const historical = ctx && contact?.error && profile?.role === 'organizer'
+    ? (await supabase.rpc('auth01_contact')).data : null
+  const phone = accountContact(contact?.data || historical, user.phone, null, 'phone')
   const base =
     process.env.NEXT_PUBLIC_WEBAPP_URL ||
     (process.env.VERCEL_ENV === 'preview' ? 'https://looga-webapp-git-develop-digi-met.vercel.app' : '')
@@ -92,10 +58,8 @@ export default async function AccountPage() {
         web={base}
         sms={!!server?.sms}
         mail={!!server?.mail}
-        pendingEmail={user.new_email}
-        pendingPhone={user.new_phone}
         email={email}
-        phone={privatePhone ? {value:privatePhone,status:'Non vérifié'} : phone}
+        phone={phone} canEditPhone={!!contact && !contact.error}
         providers={providers}
         available={available}
       />

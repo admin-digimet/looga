@@ -57,7 +57,7 @@ export default function AccountLogout() {
   )
 }
 
-import { names, passwordChecks, phoneNumber, validEmail, type Personal } from '@/lib/dashboard/personal'
+import { names, passwordChecks, phoneNumber, type Personal } from '@/lib/dashboard/personal'
 import { reasons } from '@/lib/dashboard/closure'
 type Contact = { value: string; status: string }
 type Props = {
@@ -70,6 +70,7 @@ type Props = {
   role: string
   web: string
   initial?: Personal
+  canEditPhone?: boolean
   pendingEmail?: string
   pendingPhone?: string
   sms: boolean
@@ -138,7 +139,8 @@ function Privacy({ web }: { web: string }) {
 }
 export function AccountWorkspace(props: Props) {
   const router = useRouter()
-  const { email, phone, avatar, role, initial, mail, sms, pendingPhone, pendingEmail } = props
+  const { email, phone, avatar, role, initial } = props
+  const [number, setNumber] = useState(phone.value)
   const [saved, save] = useState(
     initial || {
       family: '',
@@ -160,10 +162,9 @@ export function AccountWorkspace(props: Props) {
     [busy, wait] = useState(false),
     [error, fail] = useState(''),
     [notice, say] = useState('')
-  useEffect(()=>{if(location.hash==='#security')select(2)},[])
+  useEffect(()=>{if(location.hash==='#security')select(2);else if(location.hash==='#contact')select(1)},[])
   const [secrets, edit] = useState<Record<string, string>>({}),
-    [visible, reveal] = useState(false),
-    [otp, useCode] = useState(false)
+    [visible, reveal] = useState(false)
   const [devices, list] = useState<Device[] | null>(null),
     [deviceError, unavailable] = useState(false)
   const [blocks, block] = useState<string[] | null>(null),
@@ -230,7 +231,6 @@ export function AccountWorkspace(props: Props) {
     position(50)
     edit({})
     mode('')
-    useCode(false)
     reveal(false)
     fail('')
     say('')
@@ -279,8 +279,10 @@ export function AccountWorkspace(props: Props) {
       } else if (!['review', 'identity'].includes(action)) {
         for (const [k, v] of Object.entries(secrets)) if (v) f.set(k, v)
       }
+      if(action==='contact') f.set('revision',String(saved.revision))
       const result = await request(action, f)
-      if (action === 'save') {
+      if (action === 'save' || action === 'contact') {
+        if(action==='contact' && result.profile?.revision) setNumber(result.number)
         if (!result.profile?.revision) throw Error()
         save(result.profile)
         reset(result.profile)
@@ -334,16 +336,7 @@ export function AccountWorkspace(props: Props) {
     )
   }
   function sensitive(action: string, label: string) {
-    const ok =
-      action === 'password'
-        ? passwordOK
-        : action === 'email'
-          ? validEmail(secrets.address || '')
-          : action === 'phone'
-            ? !!phoneNumber(secrets.number || '')
-            : action === 'delete'
-              ? secrets.phrase === 'SUPPRIMER'
-              : true
+    const ok = action === 'password' ? passwordOK : action !== 'delete' || secrets.phrase === 'SUPPRIMER'
     return (
       <form
         onSubmit={(e) => {
@@ -351,32 +344,7 @@ export function AccountWorkspace(props: Props) {
           void run(action)
         }}
       >
-        {action !== 'verify' && (
-          <>
-            {otp ? (
-              <>
-                <button type="button" onClick={() => run('identity')}>
-                  Recevoir un code de vérification
-                </button>
-                {field('code', 'Code reçu par e-mail', 'text')}
-              </>
-            ) : (
-              field('current', 'Mot de passe actuel')
-            )}
-            {mail && email.status === 'Vérifié' && (
-              <button
-                type="button"
-                onClick={() => {
-                  edit({})
-                  useCode(!otp)
-                  reveal(false)
-                }}
-              >
-                {otp ? 'Utiliser mon mot de passe' : 'Compte sans mot de passe · vérifier par e-mail'}
-              </button>
-            )}
-          </>
-        )}
+        {field('current','Mot de passe actuel')}
         {action === 'password' && (
           <>
             {field('password', 'Nouveau mot de passe')}
@@ -385,7 +353,7 @@ export function AccountWorkspace(props: Props) {
               <p role="alert">Le nouveau mot de passe ne respecte pas encore tous les critères.</p>
             )}
             <small>Critères remplis · {checks.filter(Boolean).length}/5</small>
-            <p>12 à 128 caractères avec majuscule, minuscule, chiffre et caractère spécial.</p>
+            <p>8 à 128 caractères avec majuscule, minuscule, chiffre et caractère spécial.</p>
             {password && password === secrets.current && (
               <p role="alert">Choisis un mot de passe différent.</p>
             )}
@@ -394,21 +362,9 @@ export function AccountWorkspace(props: Props) {
             )}
           </>
         )}
-        {action === 'email' && field('address', 'Nouvelle adresse e-mail', 'email')}
-        {action === 'phone' &&
-          field('number', 'Nouveau téléphone · +225 par défaut', 'tel', '+225 · 10 chiffres')}
-        {action === 'verify' && field('token', 'Code de confirmation SMS', 'text')}
         {action === 'delete' && field('phrase', 'Saisis SUPPRIMER', 'text')}
-        {!ok && action !== 'password' && (
-          <small>
-            {action === 'phone'
-              ? 'Renseigne dix chiffres ivoiriens ou un numéro international.'
-              : action === 'email'
-                ? 'Renseigne une adresse valide.'
-                : 'Confirmation exacte requise.'}
-          </small>
-        )}
-        {!otp && action !== 'verify' && (
+        {!ok && action === 'delete' && <small>Confirmation exacte requise.</small>}
+        {(
           <button type="button" aria-pressed={visible} onClick={() => reveal(!visible)}>
             {visible ? 'Masquer' : 'Afficher'} les mots de passe
           </button>
@@ -421,7 +377,7 @@ export function AccountWorkspace(props: Props) {
             className={action === 'delete' ? 'danger' : 'primary'}
             disabled={
               !ok ||
-              (action === 'verify' ? !secrets.token : !(otp ? secrets.code : secrets.current)) ||
+              !secrets.current ||
               busy ||
               !initial
             }
@@ -594,66 +550,17 @@ export function AccountWorkspace(props: Props) {
               </form>
             ) : active === 1 ? (
               <>
-                {[email, phone].map((contact, i) => {
-                  const key = i ? 'phone' : 'email',
-                    pending = i ? pendingPhone : pendingEmail,
-                    enabled = i ? sms : mail
-                  return (
-                    <section key={key}>
-                      <h3>{i ? 'Téléphone' : 'Adresse e-mail'}</h3>
-                      <p>{contact.value || 'Non renseigné'}</p>
-                      {contact.status && <span data-status={contact.status}>{contact.status}</span>}
-                      {pending && <p>Confirmation en attente · {pending}</p>}
-                      {!enabled && (
-                        <p>
-                          {i
-                            ? 'Confirmation SMS indisponible. Le numéro actuel reste inchangé.'
-                            : 'Confirmation e-mail indisponible.'}
-                        </p>
-                      )}
-                      {op === key ? (
-                        sensitive(key, 'Demander la modification')
-                      ) : (
-                        <button disabled={!initial || !enabled} onClick={() => start(key)}>
-                          {contact.value ? 'Modifier' : 'Ajouter'}{' '}
-                          {i ? 'le téléphone' : 'l’adresse e-mail'}
-                        </button>
-                      )}
-                      {i === 1 &&
-                        pending &&
-                        (op === 'verify' ? (
-                          sensitive('verify', 'Vérifier le code')
-                        ) : (
-                          <button disabled={!enabled} onClick={() => start('verify')}>
-                            Confirmer le numéro
-                          </button>
-                        ))}
-                      {(pending || (!i && contact.value && contact.status === 'Non vérifié')) &&
-                        (op === (i ? 'retryPhone' : 'resend') ? (
-                          sensitive(op, 'Renvoyer')
-                        ) : (
-                          <button
-                            disabled={!enabled || !initial}
-                            onClick={() => start(i ? 'retryPhone' : 'resend')}
-                          >
-                            Renvoyer la confirmation
-                          </button>
-                        ))}
-                    </section>
-                  )
-                })}
-                <p>
-                  Les coordonnées de connexion restent inchangées jusqu’aux confirmations requises. Si le
-                  lien a expiré, demande un nouvel envoi.
-                </p>
-                <button
-                  onClick={() => {
-                    if (!dirty) router.refresh()
-                  }}
-                  disabled={dirty}
-                >
-                  Actualiser
-                </button>
+                <h3>Adresse e-mail de connexion</h3>
+                <p>{email.value || 'Non renseignée'}</p>
+                <small>Le changement d’adresse sera disponible ultérieurement.</small>
+                <h3>Téléphone personnel</h3>
+                <p>{number || 'Non renseigné'}</p>
+                {op==='contact' ? <form onSubmit={e=>{e.preventDefault();void run('contact')}}>
+                  {field('number','Nouveau téléphone · +225 par défaut','tel','10 chiffres ou numéro international')}
+                  {secrets.number&&!phoneNumber(secrets.number)&&<p role="alert">Renseigne dix chiffres ivoiriens ou un numéro international.</p>}
+                  <div className="acc-actions"><button type="button" onClick={()=>reset()}>Annuler</button>
+                  <button className="primary" disabled={busy||!phoneNumber(secrets.number||'')||phoneNumber(secrets.number||'')===number}>Enregistrer</button></div>
+                </form> : props.canEditPhone && initial ? <button onClick={()=>start('contact')}>{number?'Modifier':'Ajouter'} le téléphone</button> : <small>Modification du téléphone indisponible.</small>}
               </>
             ) : active === 2 ? (
               <>
@@ -686,7 +593,7 @@ export function AccountWorkspace(props: Props) {
                     </section>
                   ))
                 )}
-                <p>Les jetons déjà délivrés peuvent rester valides jusqu’à leur expiration.</p>
+                <p>Après déconnexion, un appareil peut garder accès à ton compte jusqu’à l’expiration de son accès en cours.</p>
                 <button disabled={!devices?.some((d) => !d.current)} onClick={() => start('revoke')}>
                   Déconnecter tous les autres appareils
                 </button>
@@ -695,18 +602,10 @@ export function AccountWorkspace(props: Props) {
               <Privacy web={props.web} />
             ) : (
               <>
-                <p>Garde le contrôle de ton compte Looga.</p>
                 <AccountLogout />
                 <section className="risk">
-                  <h3>Zone de danger</h3>
-                  <strong>Supprimer définitivement mon compte</strong>
-                  <p>
-                    La suppression de ton compte est irréversible. Certaines données pourront être
-                    conservées conformément aux obligations applicables.
-                  </p>
-                  <button disabled={!initial} className="danger" onClick={() => start('review')}>
-                    Supprimer mon compte
-                  </button>
+                  <h3>Suppression du compte</h3>
+                  <p>La suppression définitive de ton compte est actuellement indisponible.</p>
                 </section>
               </>
             )}
