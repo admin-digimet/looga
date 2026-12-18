@@ -84,6 +84,14 @@ export function DashboardRefresh({asOf,complete}:{asOf:string;complete:boolean})
  const [pending,startTransition]=useTransition()
  const [lastGood,setLastGood]=useState<string|null>(complete?asOf:null)
  useEffect(()=>{if(complete)setLastGood(asOf)},[asOf,complete])
+ // Midnight in Abidjan is UTC midnight. Refresh the whole server snapshot together.
+ useEffect(()=>{
+  const day=86400000
+  const next=(Math.floor(Date.parse(asOf)/day)+1)*day
+  if(!Number.isFinite(next))return
+  const timer=setTimeout(()=>router.refresh(),Math.max(1000,next-Date.now()+1000))
+  return ()=>clearTimeout(timer)
+ },[asOf,router])
  const refresh=()=>{if(!pending)startTransition(()=>router.refresh())}
  return <div className="dash-refresh-bar"><div role="status" aria-live="polite"><p>{pending?'Actualisation en cours…':complete?'Données actualisées':'Actualisation partielle'}</p><p className="dash-muted">{lastGood?<>Dernière actualisation complète : <time dateTime={lastGood}>{refreshTimeFormat.format(new Date(lastGood))}</time></>:'Aucune actualisation complète disponible'}</p></div><button type="button" className="dash-button dash-refresh-button" data-variant="secondary" disabled={pending} onClick={refresh}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.8-3L20 9M4 15l2.7 4A7 7 0 0 0 18.5 16"/></svg>{pending?'Actualisation…':'Actualiser'}</button></div>
 }
