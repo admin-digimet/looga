@@ -26,4 +26,4 @@ Voir [le registre ORG08](../../../docs/organizer/org08/RESERVES.md). Test et Pri
 
 ## COR vague 2
 
-[Résultats et limites](../../../docs/organizer/cor-v2/README.md). Téléphone privé testé sur Test. Synchronisation Principal soumise à autorisation. Recette authentifiée ACC01 sur Preview Test avec Storage et révocation à terminer. Aucune levée du gel financier ni des réserves historiques.
+[Résultats et limites](../../../docs/organizer/cor-v2/README.md). Téléphone privé testé sur Test. Synchronisation Principal effectuée en version 20261218123448. Empreintes concordantes avec Test. Recette authentifiée ACC01 sur Preview Test avec Storage et révocation à terminer. Aucune levée du gel financier ni des réserves historiques.

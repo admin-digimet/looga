@@ -22,7 +22,7 @@ Sur Test, authenticated peut lire name, avatar_url, role et is_active. La colonn
 
 Test a reçu 20261218113519_cor_v2_private_contact depuis security/cor-v2/contact.sql. Seul le serveur peut appeler la nouvelle RPC en dehors de son propriétaire. Le serveur déduit l’identité et la session. La RPC réutilise acc01_personal pour contrôler les droits et la révision et inscrit une activité sans numéro. Pas de nouveau droit sur profiles. Les anciens utilisateurs sans numéro privé peuvent l’ajouter. Un numéro Auth historique affiché ne devient pas automatiquement une destination de retrait.
 
-Principal attend une autorisation distincte. Vérifier les signatures et ACL ACC01, la colonne contact_phone et l’absence de conflit avant d’appliquer uniquement contact.sql. Contrôler ensuite l’historique, les permissions et le gel financier. Sans RPC, seule la modification du téléphone reste indisponible en présence des autres dépendances. Ne jamais exécuter test.sql sur Principal. Pour revenir en arrière, rétablir le code précédent puis retirer uniquement la fonction public.cor_v2_contact(uuid,uuid,uuid,text) après vérification des dépendances. Garder les données, révisions et journaux.
+Principal a reçu uniquement la migration 20261218123448_cor_v2_private_contact après autorisation et prévol. Le corps de la fonction sur Test correspond au fichier contact.sql. La comparaison des fonctions, droits, contraintes, colonnes, politiques et déclencheurs financiers concorde après installation. Voir [les empreintes](preuves/sync.json). Sans RPC, seule la modification du téléphone reste indisponible en présence des autres dépendances. Ne jamais exécuter test.sql sur Principal. Pour revenir en arrière, rétablir le code précédent puis retirer uniquement la fonction public.cor_v2_contact(uuid,uuid,uuid,text) après vérification des dépendances. Garder les données, révisions et journaux.
 
 ## Preuves et réserves
 
@@ -33,3 +33,9 @@ La Preview Organizer de 579a07e dirige le visiteur anonyme de /account vers la c
 ## Contrôle complémentaire CV20
 
 Le premier passage des 34 contrôles complémentaires a signalé une régression. Si la projection avec avatar échouait, le nom historique disparaissait. La seconde lecture porte désormais sur name, role et is_active pour le seul utilisateur connecté. Le test CV20 attend cette projection et interdit toute demande de phone. Il contrôle aussi le refus d’un compte inactif et le fonctionnement dégradé sans la nouvelle RPC. Les 34 contrôles passent après correction, soit 110 tests ciblés réussis au total.
+
+## Recette complémentaire sur Test
+
+La transaction de security/cor-v2/test.sql a réussi puis a été annulée. Deux organisateurs synthétiques distincts ont servi à contrôler le refus de lecture et d’écriture avec une session étrangère. Une identité au format historique sans ligne privée a conservé son nom et reçu un premier numéro puis un numéro modifié. Le profil AUTH01 a récupéré les nouveaux nom, prénom et date de naissance depuis une deuxième session SQL. La référence UUID de la photo a été ajoutée et retirée. Deux sessions ont été dénombrées.
+
+Ces sessions ont été créées comme données de laboratoire SQL. Aucune connexion GoTrue hébergée, écriture Storage, révocation de session ou modification de mot de passe sur Preview n’est attestée. La Preview de la branche utilise Principal. La recette complète nécessite une Preview isolée raccordée à Test. Aucun compte réel ni historique modifié.
