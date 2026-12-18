@@ -35,7 +35,7 @@
 .o8.o8-prefs label.notice-choice{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;border-bottom:1px solid #eee9e4;text-align:left;cursor:pointer}
 .o8.o8-prefs .notice-choice small{display:block;font-weight:400;font-size:12px;color:#645f59}
 .o8.o8-prefs .notice-choice>small{max-width:60px;text-align:right}
-.o8.o8-prefs .notice-choice input[type=checkbox]{appearance:none;display:block;width:42px;height:24px;background:#8b8782;border:0;border-radius:20px;padding:3px;margin:0;cursor:pointer}
+.o8.o8-prefs .notice-choice input[type=checkbox]{appearance:none;display:block;width:42px;min-height:24px;height:24px;background:#8b8782;border:0;border-radius:20px;padding:3px;margin:0;cursor:pointer}
 .o8.o8-prefs .notice-choice input:checked{background:#ff5c1a}
 .o8.o8-prefs .notice-choice input:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white}
 .o8.o8-prefs .notice-choice input:checked:before{transform:translateX(18px)}

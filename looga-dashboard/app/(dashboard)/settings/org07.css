@@ -227,7 +227,7 @@
 
 .org7 .regional-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #eee;padding:10px 0}
 .org7 .regional-row dd{margin:0;font-weight:600}
-.org7 .regional-row input[type=checkbox]{width:20px;height:20px;flex:none}
+.org7 .regional-row input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none}
 .org7 article.pro-completion{color:white;background:#181818;gap:12px}
 .org7 .pro-completion h2{color:white}
 .org7 .pro-completion strong{color:#ff671f;font-size:28px}
