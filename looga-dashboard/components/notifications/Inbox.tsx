@@ -106,6 +106,14 @@ export function Bell({fallback}:{fallback?:ReactNode}={}){
  <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8"><path d="M5 10a7 7 0 0 1 14 0l2 7H3L5 10ZM9 20q3 4 6 0"/></svg>{!!n&&<b>{count(n)}</b>}</button>
  <dialog onClose={()=>toggle(false)} ref={box} onClick={e=>{if(e.target===e.currentTarget)box.current?.close()}} aria-label="Notifications"><div><button className="o8-close" aria-label="Fermer" onClick={()=>box.current?.close()}>×</button>{opened&&<Center quick close={()=>box.current?.close()}/>}</div></dialog></div>
 }
+const categories = {
+ sales:['M3 20h18 M6 16v-4 M12 16V8 M18 16V4','Commandes et seuils de remplissage'],
+ events:['M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4','Publications et rappels'],
+ finance:['M20 7H4V5l13-2v4 M4 7v13h16V7 M20 12h-6v4h6','Mouvements du portefeuille'],
+ team:['M3 20v-2a6 6 0 0 1 12 0v2 M5 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0 M16 4a4 4 0 0 1 0 7 M17 13q5 1 4 7','Invitations et missions'],
+ security:['M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-6','Protection de ton compte'],
+ looga:['M3 10l16-6v16L3 14z M6 15l2 6h4l-2-5','Actualités et communications'],
+}
 export function PreferencesPanel(){
  const ctx=useContext(Context)
  if(!ctx)return null
@@ -114,8 +122,11 @@ export function PreferencesPanel(){
  return <section className="o8 o8-prefs" id="notifications"><h3>Notifications internes</h3>
  {error&&<p role="alert">{error}</p>}
  {data&&<fieldset disabled={busy}>{Object.entries(names).filter(([k])=>!agent||['team','security','looga'].includes(k)).map(([k,v])=>
- <label key={k}>{v}{k==='security'?' · obligatoire':''}<input type="checkbox" role="switch" checked={data.settings[k]!==false} disabled={k==='security'} onChange={e=>save(k,e.target.checked)}/></label>)}
- {!agent&&<label>Ventes ordinaires<select value={String(data.settings.frequency??'instant')} onChange={e=>save('frequency',e.target.value)}><option value="instant">Instantané</option><option value="group">Toutes les 15 minutes</option><option value="off">Désactivé</option></select></label>}</fieldset>}
+ <label key={k} className="notice-choice">
+ <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ff5c1a" strokeWidth="1.8" strokeLinejoin="round"><path d={categories[k as Category][0]}/></svg>
+ <span>{v}<small>{categories[k as Category][1]}</small></span>
+ {k==='security'?<small>Toujours actives</small>:<input type="checkbox" aria-label={v} role="switch" checked={data.settings[k]!==false} onChange={e=>save(k,e.target.checked)}/>}</label>)}
+ {!agent&&<label>Fréquence des alertes de vente<select value={String(data.settings.frequency??'instant')} onChange={e=>save('frequency',e.target.value)}><option value="instant">Instantané</option><option value="group">Toutes les 15 minutes</option><option value="off">Désactivé</option></select></label>}</fieldset>}
  <p>Les alertes obligatoires restent actives. E-mail et push bientôt disponibles.</p></section>
 }
 export function Center({quick=false,close}:{quick?:boolean;close?:()=>void}){

@@ -159,7 +159,7 @@ export function Verification({
 export function Preferences() {
   const switches = (labels: string[]) =>
     labels.map((label, i) => (
-      <label key={label} className="toggle">
+      <label key={label} className="regional-row">
         {label}
         <input type="checkbox" role="switch" disabled checked={i !== 4} />
       </label>
@@ -168,10 +168,10 @@ export function Preferences() {
     <>
       <p>Adapte Looga à tes habitudes de travail.</p>
       <PreferencesPanel />
-      <strong>Autres préférences · prochainement disponibles</strong>
+
       <h3>Paramètres régionaux</h3>
-      <p>Français · FCFA (XOF) · Africa/Abidjan (UTC+0)</p>
-      <h3>Visibilité publique</h3>
+      <dl>{[['Langue','Français'],['Devise','FCFA (XOF)'],['Fuseau horaire','Abidjan (UTC+0)']].map(([k,v])=><div key={k} className="regional-row"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <h3>Visibilité publique</h3><p>Aperçu uniquement. Ces options ne sont pas encore enregistrées.</p>
       {switches(['Afficher mes réseaux sociaux', 'Afficher ma localisation'])}
     </>
   )
