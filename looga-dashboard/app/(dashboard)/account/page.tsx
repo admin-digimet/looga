@@ -12,11 +12,15 @@ export default async function AccountPage() {
     error: authError,
   } = await supabase.auth.getUser()
   if (!user || authError) redirect('/login')
-  const { data: profile, error } = await supabase
+  const primary = await supabase
     .from('profiles')
     .select('name,avatar_url,role,is_active')
     .eq('id', user.id)
     .single()
+  // CV20: an optional avatar must not prevent loading the authenticated identity.
+  const {data:profile,error} = primary.error || !primary.data
+    ? await supabase.from('profiles').select('name,role,is_active').eq('id',user.id).single()
+    : primary
   if (
     (!error && profile && !['organizer', 'staff'].includes(profile.role)) ||
     profile?.is_active === false
@@ -24,7 +28,7 @@ export default async function AccountPage() {
     redirect('/login?error=not_organizer')
   const available = !!profile && !error && profile.is_active === true
   const name = profile?.name?.trim() || ''
-  const avatar = profile?.avatar_url ?? null
+  const avatar = primary.error ? null : primary.data?.avatar_url ?? null
   const email = accountContact(null,user.email,
     user.app_metadata?.auth01_email_unverified ? null : user.email_confirmed_at,'email')
   const providers = accountProviders(user.app_metadata?.providers, user.app_metadata?.provider)
@@ -33,7 +37,7 @@ export default async function AccountPage() {
   const contact = ctx ? await ctx.contact() : null
   const historical = ctx && contact?.error && profile?.role === 'organizer'
     ? (await supabase.rpc('auth01_contact')).data : null
-  const phone = accountContact(contact?.data || historical, user.phone, null, 'phone')
+  const phone = accountContact(contact?.data || historical, user.phone, null, 'phone', !!contact && !contact.error)
   const base =
     process.env.NEXT_PUBLIC_WEBAPP_URL ||
     (process.env.VERCEL_ENV === 'preview' ? 'https://looga-webapp-git-develop-digi-met.vercel.app' : '')
