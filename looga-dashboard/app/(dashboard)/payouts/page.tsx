@@ -1,3 +1,4 @@
+import {mobileSnapshot} from '@/lib/wallet/mobile-destination'
 import {authorizeFinancial} from '@/lib/financial-server'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
@@ -13,6 +14,8 @@ export default async function PayoutsPage({searchParams}:{searchParams:Promise<{
   if(!user)redirect('/login')
   const context=await authorizeFinancial("financial.read").catch(()=>null)
   if(!context||context.actor.uid!==user.id)return <p role="alert">Portefeuille indisponible ou accès restreint.</p>
+  const contact = await supabase.rpc('auth01_contact')
+  const destination = contact.error ? null : mobileSnapshot(contact.data)
   const {tab}=await searchParams
-  return <LiveWalletShell key={user.id+context.actor.org.id} org={context.actor.org.id} identity={user.id} active={resolveLiveWalletTab(tab)}/>
+  return <LiveWalletShell destination={destination ? "•••• "+destination.phone.slice(-4) : null} key={user.id+context.actor.org.id} org={context.actor.org.id} identity={user.id} active={resolveLiveWalletTab(tab)}/>
 }

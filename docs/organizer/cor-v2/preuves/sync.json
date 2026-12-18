@@ -1,0 +1,199 @@
+{
+  "principalBefore": {
+    "ver": null,
+    "funcs": {
+      "acc01_personal": [
+        "a1b2fa4f279e297325bbbda7cf1e5209",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "acc01_security": [
+        "99f3c3456387c1888cf156759c8c0255",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "auth01_contact": [
+        "656a3dd27fd96787178c8d55b063b321",
+        "{postgres=X/postgres,authenticated=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ]
+    },
+    "tables": {
+      "activity": [
+        true,
+        true,
+        "58141c2dee5301ae68952cc5f0abc09a"
+      ],
+      "personal": [
+        true,
+        true,
+        "58141c2dee5301ae68952cc5f0abc09a"
+      ],
+      "payout_requests": [
+        true,
+        false,
+        "90cd6c80d4a7b426d59cda22598aac32"
+      ]
+    },
+    "constraints": "3c10ef8e3c524512df4936dd93481c6c",
+    "policies": "ff4052bd046180d7b8dbefc702a4741d",
+    "cols": "actor:uuid,family:text,given_names:text,birth:date,photo:uuid,override_photo:boolean,revision:uuid,contact_phone:text",
+    "locks": {
+      "org04_payout_stop": "dde6fbf5727acda4e977f0c2cc44ccca",
+      "org04_payout_delete": "24794e8976389f707e1c91b37455198b",
+      "org04_payout_update": "97bf3c735a75e42068c2bc4e8e4dcd03"
+    },
+    "writes": false
+  },
+  "test": {
+    "ver": "20261218113519",
+    "funcs": {
+      "acc01_personal": [
+        "a1b2fa4f279e297325bbbda7cf1e5209",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "acc01_security": [
+        "99f3c3456387c1888cf156759c8c0255",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "auth01_contact": [
+        "656a3dd27fd96787178c8d55b063b321",
+        "{postgres=X/postgres,authenticated=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "cor_v2_contact": [
+        "063999048ddc83c956fa2badcb8a6b01",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ]
+    },
+    "tables": {
+      "activity": [
+        true,
+        true,
+        "58141c2dee5301ae68952cc5f0abc09a"
+      ],
+      "personal": [
+        true,
+        true,
+        "58141c2dee5301ae68952cc5f0abc09a"
+      ],
+      "payout_requests": [
+        true,
+        false,
+        "90cd6c80d4a7b426d59cda22598aac32"
+      ]
+    },
+    "constraints": "3c10ef8e3c524512df4936dd93481c6c",
+    "policies": "ff4052bd046180d7b8dbefc702a4741d",
+    "cols": "actor:uuid,family:text,given_names:text,birth:date,photo:uuid,override_photo:boolean,revision:uuid,contact_phone:text",
+    "locks": {
+      "org04_payout_stop": "dde6fbf5727acda4e977f0c2cc44ccca",
+      "org04_payout_delete": "24794e8976389f707e1c91b37455198b",
+      "org04_payout_update": "97bf3c735a75e42068c2bc4e8e4dcd03"
+    },
+    "writes": false
+  },
+  "principalAfter": {
+    "ver": "20261218123448",
+    "funcs": {
+      "acc01_personal": [
+        "a1b2fa4f279e297325bbbda7cf1e5209",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "acc01_security": [
+        "99f3c3456387c1888cf156759c8c0255",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "auth01_contact": [
+        "656a3dd27fd96787178c8d55b063b321",
+        "{postgres=X/postgres,authenticated=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ],
+      "cor_v2_contact": [
+        "063999048ddc83c956fa2badcb8a6b01",
+        "{postgres=X/postgres,service_role=X/postgres}",
+        true,
+        [
+          "search_path=\"\""
+        ]
+      ]
+    },
+    "tables": {
+      "activity": [
+        true,
+        true,
+        "58141c2dee5301ae68952cc5f0abc09a"
+      ],
+      "personal": [
+        true,
+        true,
+        "58141c2dee5301ae68952cc5f0abc09a"
+      ],
+      "payout_requests": [
+        true,
+        false,
+        "90cd6c80d4a7b426d59cda22598aac32"
+      ]
+    },
+    "constraints": "3c10ef8e3c524512df4936dd93481c6c",
+    "policies": "ff4052bd046180d7b8dbefc702a4741d",
+    "cols": "actor:uuid,family:text,given_names:text,birth:date,photo:uuid,override_photo:boolean,revision:uuid,contact_phone:text",
+    "locks": {
+      "org04_payout_stop": "dde6fbf5727acda4e977f0c2cc44ccca",
+      "org04_payout_delete": "24794e8976389f707e1c91b37455198b",
+      "org04_payout_update": "97bf3c735a75e42068c2bc4e8e4dcd03"
+    },
+    "writes": false
+  },
+  "principalGrants": {
+    "anon": false,
+    "client": false,
+    "server": true,
+    "rls_hash": "4b2e82182f870e297cfcb8c74c677da9"
+  },
+  "testGrants": {
+    "anon": false,
+    "client": false,
+    "server": true,
+    "rls_hash": "4b2e82182f870e297cfcb8c74c677da9"
+  },
+  "testTransaction": {
+    "passed": true,
+    "rollback": true
+  }
+}

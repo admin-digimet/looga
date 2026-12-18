@@ -8,7 +8,7 @@ export type Personal = {
   override: boolean
 }
 export const passwordChecks = (s: string) => [
-  s.length >= 12 && s.length <= 128,
+  s.length >= 8 && s.length <= 128,
   /[A-Z]/.test(s),
   /[a-z]/.test(s),
   /[0-9]/.test(s),

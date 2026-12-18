@@ -89,10 +89,12 @@ function Help() {
   )
 }
 export default function LiveWalletShell({
+  destination,
   identity,
   org,
   active,
 }: {
+  destination?: string | null
   identity: string
   org: string
   active: LiveWalletTab
@@ -169,7 +171,12 @@ export default function LiveWalletShell({
           </nav>
           {tab === 'overview' && <Summary data={data} hidden={hidden} />}
           {tab === 'transactions' && <Movements data={data} hidden={hidden} stale={error || busy} />}
-          {tab === 'payouts' && <Transfers data={data} hidden={hidden} stale={error || busy} />}
+          {tab === 'payouts' && <><section className="fin-panel">
+            <h2>Mobile Money</h2>
+            <p>{destination && !hidden ? 'Téléphone personnel · '+destination : destination ? 'Numéro masqué' : 'Aucun numéro disponible'}</p>
+            <a href="/account#contact">Gérer mon numéro dans Mon compte →</a>
+            <p>Les retraits et les virements bancaires sont indisponibles.</p>
+          </section><Transfers data={data} hidden={hidden} stale={error || busy} /></>}
           {tab === 'documents' && <Documents />}
         </>
       )}

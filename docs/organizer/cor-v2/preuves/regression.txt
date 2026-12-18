@@ -1,0 +1,42 @@
+✔ initials and missing name (1.087503ms)
+✔ verification requires matching authenticated contact (0.89614ms)
+✔ known providers only, never infer password or OTP (0.26241ms)
+✔ unknown verification is distinct from pending or verified (0.182291ms)
+✔ CV20 optional projection failure recovers only the authenticated personal name (101.456084ms)
+✔ default and rolling ranges: exact adjacent durations, inclusive reference instant (0.967175ms)
+✔ year begins January 1 UTC; comparison same elapsed duration (0.123183ms)
+✔ new year and leap day (0.225014ms)
+✔ all time has no comparison and includes future event capacity (29.706652ms)
+✔ period filter changes revenues; situation remains invariant (0.5999ms)
+✔ empty account and invalid clock (0.321136ms)
+✔ series reconciles exactly with KPI totals in every period and metric (42.39972ms)
+✔ empty account and all-time empty range remain finite (0.324301ms)
+✔ comparison buckets align in duration and never overlap current (1.174343ms)
+✔ stock is not invented when missing or inconsistent (1.635887ms)
+✔ priority only for published future events (25.030554ms)
+✔ reset retains canonical destination and distinct accessible outline style (0.975057ms)
+✔ canonical start wins and overnight event remains live (0.519672ms)
+✔ four live tabs; V2 and malformed paths cannot resolve to accounts (2.286122ms)
+✔ legacy gross amounts preserved; safe destination and no admin note or raw coordinates (1.328531ms)
+✔ incomplete, duplicate, invalid or overflowed data fail closed (0.449377ms)
+✔ real zero distinct from deficit; withdrawal fails closed when masked, restricted, refreshing, invalid or zero (0.860346ms)
+✔ default authenticated route, four tabs, FIN01 frozen shell, pure read API (1.45524ms)
+✔ live CV14 mask is fixed and amount shortcuts do not impose commercial limits (0.51196ms)
+✔ review is immutable, exact R23.12 estimate and masked destination only (3.48395ms)
+✔ invalid amount or destination cannot prepare review (0.216031ms)
+✔ consent and valid review required; duplicate lock persists after settlement until reset (0.210212ms)
+✔ cancel invalidates late response, including after a new attempt (0.193907ms)
+✔ default simulator has no payload and only a local outcome (0.122962ms)
+✔ only ready reconciled XOF gross with explicit permissions and positive balance (2.537736ms)
+✔ gross, fee, net and remaining derived once, including full withdrawal (0.496437ms)
+✔ reject invalid amounts and changing balance (0.29638ms)
+✔ all mobile methods accept syntax only, project last four digits (0.526612ms)
+✔ bank fields required, limited and masked; method change clears previous fields (0.400375ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4219.567831

@@ -1,8 +1,8 @@
 'use client'
 
 import {
-  BarChart,
-  Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -39,25 +39,25 @@ export default function RevenueChart({ data }: RevenueChartProps) {
     billets: d.tickets_sold,
   }))
 
-  const axisWidth=Math.max(44,formatPrice(Math.max(...data.map(d=>d.revenue))*1.25).length*7+8)
-  const minimumWidth=axisWidth+chartData.length*104+12
+  const axisWidth=Math.max(44,formatPrice(Math.max(...data.flatMap(d=>[Math.abs(d.revenue),Math.abs(d.previous??0)]))*1.25).length*7+8)
+  const minimumWidth=0
   return (
     <div className="dash-revenue-scroll" style={{maxWidth:'100%',overflowX:'auto'}} tabIndex={0} role="region" aria-label="Performance des ventes">
     <div style={{minWidth:minimumWidth}}>
     <ResponsiveContainer width="100%" height={220}>
-      <BarChart data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+      <LineChart data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
         <XAxis
           dataKey="eventId"
           allowDuplicatedCategory={false}
-          interval={0}
+          interval="preserveStartEnd" minTickGap={32} padding={{left:18,right:24}}
           height={48}
           tick={(props:any)=>{const {x,y,payload}=props;const row=chartData.find(d=>d.eventId===payload?.value);if(!row)return <g/>;return <g transform={`translate(${x},${y})`}><text data-revenue-category={row.eventId} textAnchor="middle" fill="rgba(26,26,26,0.7)" fontSize={10}><tspan x="0" dy="10">{row.name}</tspan><tspan x="0" dy="12" fontSize={9}>{row.date}</tspan></text></g>}}
           axisLine={false}
           tickLine={false}
         />
         <YAxis
-          tickFormatter={formatPrice}
+          allowDecimals={false} domain={[(min:number)=>Math.min(0,min),(max:number)=>Math.max(1,max)]} tickFormatter={formatPrice}
           tick={(props)=>{const {x,y,payload}=props;const value=Number(payload?.value);if(!Number.isFinite(value))return <g/>;return <text x={x} y={y} dy="0.32em" textAnchor="end" fontSize={11} fill="rgba(26,26,26,0.5)" data-revenue-axis-tick={value}>{formatPrice(value)}</text>}}
           axisLine={false}
           tickLine={false}
@@ -76,9 +76,9 @@ export default function RevenueChart({ data }: RevenueChartProps) {
             overflowWrap: 'anywhere',
           }}
         />
-        <Bar isAnimationActive={false} dataKey="revenue" fill="#FF5C1A" radius={[6, 6, 0, 0]} maxBarSize={48} />
-      {data[0]?.previous!==undefined&&<Bar isAnimationActive={false} dataKey="previous" fill="#7051AB" radius={[6,6,0,0]} maxBarSize={48}/>}
-      </BarChart>
+        {data[0]?.previous!==undefined&&<Line isAnimationActive={false} dataKey="previous" stroke="#7051AB" strokeDasharray="5 5" strokeWidth={2} dot={false}/>}
+        <Line isAnimationActive={false} dataKey="revenue" stroke="#FF5C1A" strokeWidth={3} dot={data.length<10?{r:3}:false}/>
+      </LineChart>
     </ResponsiveContainer>
     </div>
     </div>

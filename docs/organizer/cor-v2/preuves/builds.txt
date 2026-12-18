@@ -1,0 +1,12 @@
+looga-dashboard exit 0
+✓ Compiled successfully in 35.4s
+  Finished TypeScript in 20.4s ...
+✓ Generating static pages using 2 workers (28/28) in 718ms
+looga-webapp exit 0
+✓ Compiled successfully in 10.0s
+  Finished TypeScript in 5.0s ...
+✓ Generating static pages using 2 workers (26/26) in 1094ms
+back-office exit 0
+✓ Compiled successfully in 10.2s
+  Finished TypeScript in 6.6s ...
+✓ Generating static pages using 2 workers (34/34) in 540ms

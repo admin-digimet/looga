@@ -224,3 +224,16 @@
 .org7 .visual.logo {
   width: 106px;
 }
+
+.org7 .regional-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #eee;padding:10px 0}
+.org7 .regional-row dd{margin:0;font-weight:600}
+.org7 .regional-row input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none}
+.org7 article.pro-completion{color:white;background:#181818;gap:12px}
+.org7 .pro-completion h2{color:white}
+.org7 .pro-completion strong{color:#ff671f;font-size:28px}
+.org7 .pro-completion p,.org7 .pro-completion small{color:#dedbd7}
+.org7 .pro-completion [role=progressbar]{width:100%;height:7px;grid-template-columns:repeat(5,1fr);gap:5px}
+.org7 .pro-completion i{background:#484645;border-radius:10px;width:100%;height:7px}
+.org7 .pro-completion i[data-filled=true]{background:#ff5c1a}
+.org7 .pro-completion button{display:flex;gap:8px;align-items:center;background:#302f2e;color:white}
+.org7 .pro-completion svg{color:#ff671f}

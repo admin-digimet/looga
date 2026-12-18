@@ -70,6 +70,7 @@ function adapter() {
     audit = []
   const config = { sms: true, mail: true, valid: true, active: true }
   const ctx = {
+    contact: async (revision, number) => ({ data: { ...saved, revision: crypto.randomUUID() } }),
     user,
     saved,
     path: (key) => user.id + '/' + key + '.webp',
@@ -213,4 +214,17 @@ mock('password changed', async ({ call, audit }) => {
 mock('permanent closure closed', async ({ call }) => {
   assert.equal((await call('delete', { phrase: 'SUPPRIMER' })).status, 403)
   assert.equal((await call('review')).data.eligible, false)
+})
+mock('private contact without SMS', async ({call, config})=>{
+  // No password, Auth phone change or OTP involved.
+  const result=await call('contact',{number:'0000000001',revision:'v1'})
+  assert.equal(result.status,200)
+  assert.equal(result.data.number,'+2250000000001')
+  assert.notEqual(result.data.profile.revision,'v1')
+})
+mock('private contact rejects stale revision, invalid phone and alternate identity', async ({call})=>{
+  const data={number:'0000000001',revision:'v1'}
+  assert.equal((await call('contact',{...data,revision:'stale'})).status,409)
+  assert.equal((await call('contact',{...data,number:'+2251'})).status,422)
+  assert.equal((await call('contact',{...data,actor:'other'})).status,422)
 })

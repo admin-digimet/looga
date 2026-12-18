@@ -2,11 +2,11 @@
 import {useState,useId,useEffect,useRef,useTransition} from 'react'
 import Link from 'next/link'
 import {useRouter} from 'next/navigation'
-import type {ReactNode,ComponentType} from 'react'
+import type {ReactNode} from 'react'
 import type {LiveAlert} from './DashboardLiveHeader'
-import type {DatedRevenue} from './RevenueChart'
+import RevenueChart from './RevenueChart'
 import {periods,variation,type Period,type Analysis} from '@/lib/dashboard/period'
-export function LivePeriod({period='Tout'}:{period?:Period}){
+export function LivePeriod({period='7J'}:{period?:Period}){
  const router=useRouter(),[pending,change]=useTransition()
  const [expanded,setExpanded]=useState(false),id=useId()
  return <section className="dash-period-filter" aria-label="Période d’analyse"><h2>Vue d’ensemble</h2><div className="dash-period-controls dash-period-segmented" role="group" aria-label="Choisir la période">{periods.map(label=><button key={label} type="button" className="dash-period-button" disabled={pending} aria-pressed={label===period} onClick={()=>change(()=>router.push('/?period='+encodeURIComponent(label),{scroll:false}))}>{label}</button>)}</div><div className="dash-period-caption"><p className="dash-muted">{pending?'Chargement…':period==='Tout'?'Depuis le début':period==='Année'?'Depuis le 1er janvier':period+' · aujourd’hui inclus'}</p><button type="button" className="dash-period-info" aria-label="Informations sur la période" aria-controls={id} aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div id={id} hidden={!expanded} className="dash-period-details"><p>Achats enregistrés à l’heure d’Abidjan. Le solde et le remplissage restent actuels.</p></div></section>
@@ -65,42 +65,17 @@ export function LiveActivity({rows:source,unavailable,asOf}:{rows:ScanRow[];unav
  }
  return <section className="dash-panel dash-stack"><div className="dash-upcoming-heading dash-section-heading"><h2>Activité récente</h2>{rows.length>5&&<button type="button" className="dash-button" data-variant="ghost" aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)}>{expanded?'Voir moins':'Voir tout'}</button>}</div><div className="dash-period-controls dash-activity-filters" role="group" aria-label="Catégorie d’activité">{filters.map(f=><button key={f.id} type="button" className="dash-period-button"  aria-pressed={filter===f.id} onClick={()=>{setFilter(f.id);setExpanded(false)}}>{f.label}</button>)}</div><p className="dash-muted dash-kpi-caption">Dix dernières activités par catégorie · Heure d’Abidjan</p>{unavailable&&<p>Sources partiellement indisponibles.</p>}{rows.length===0?<p className="dash-chart-space">Aucune activité à afficher.</p>:<div className="dash-activity-list">{[...groups].map(([key,group])=><section className="dash-activity-day" key={key}><h3 className="dash-activity-day-label">{group.label}</h3>{group.rows.map(s=><div className="dash-activity-row" key={s.id}><span className="dash-activity-icon" data-scan-status={s.status}><LiveIcon name={s.status}/></span><div className="dash-activity-copy"><strong>{s.label||(s.status==='valid'?'Entrée validée':s.status==='already_used'?'Billet déjà utilisé':'Contrôle invalide')}</strong><span className="dash-muted">{s.title}</span></div><time className="dash-activity-time" dateTime={s.scannedAt}>{Number.isFinite(new Date(s.scannedAt).getTime())?activityTimeFormat.format(new Date(s.scannedAt)):'—'}</time></div>)}</section>)}</div>}</section>
 }
-function DeferredRevenueChart({data}:{data:DatedRevenue[]}){
- const anchor=useRef<HTMLDivElement>(null)
- const [requested,setRequested]=useState(false)
- const [attempt,setAttempt]=useState(0)
- const [failed,setFailed]=useState(false)
- const [Chart,setChart]=useState<ComponentType<{data:DatedRevenue[]}>|null>(null)
- useEffect(()=>{
-  if(requested)return
-  const node=anchor.current
-  if(!node||typeof IntersectionObserver==='undefined'){setRequested(true);return}
-  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setRequested(true);observer.disconnect()}},{rootMargin:'160px'})
-  observer.observe(node)
-  return ()=>observer.disconnect()
- },[requested])
- useEffect(()=>{
-  if(!requested||Chart)return
-  let active=true
-  import('./RevenueChart').then(module=>{if(active)setChart(()=>module.default)}).catch(()=>{if(active)setFailed(true)})
-  return ()=>{active=false}
- },[requested,attempt,Chart])
- return <div ref={anchor} className="dash-deferred-chart" data-chart-state={Chart?'ready':failed?'failed':requested?'loading':'deferred'} style={{minHeight:220,minWidth:0}}>
-  {Chart?<Chart data={data}/>:<div className="dash-chart-placeholder" style={{height:220,display:'grid',placeItems:'center',textAlign:'center'}} role="status">{failed?<div><p>Graphique indisponible. Les valeurs détaillées restent accessibles.</p><button type="button" className="dash-button" onClick={()=>{setFailed(false);setAttempt(a=>a+1)}}>Réessayer le graphique</button></div>:<span className="dash-muted">{requested?'Chargement du graphique…':'Graphique disponible au défilement'}</span>}</div>}
- </div>
-}
-
 export function LiveChart({report,unavailable}:{report?:Analysis|null;unavailable:boolean}){
  const [metric,set]=useState<'tickets'|'gross'|'net'>('tickets')
  const a=report?.current[metric],b=report?.previous?.[metric]
  const unit=metric==='tickets'?'billets':'FCFA'
  return <section className="dash-panel dash-stack"><h2>Performance des ventes</h2>
  <div className="dash-period-controls dash-chart-segmented">{(['tickets','gross','net'] as const).map((m,i)=><button key={m} className="dash-period-button" aria-pressed={metric===m} onClick={()=>set(m)}>{['Billets','Brut','Net'][i]}</button>)}</div>
- {unavailable?<DashboardRetry message="Ventes indisponibles."/>:a==null?<p>Net non certifié · commissions ou ajustements à vérifier.</p>:<>
+ {unavailable?<DashboardRetry message="Impossible de charger les ventes."/>:!report?<p>Données indisponibles.</p>:a==null?<p>Net non certifié · commissions ou ajustements à vérifier.</p>:<>
  <strong>{a.toLocaleString('fr-FR')} {unit}</strong>
- <p className="dash-muted">{!report?.previous?'Historique complet sans période précédente':b==null?'Comparaison non certifiée':'Orange · période choisie / Violet · précédente ('+b.toLocaleString('fr-FR')+' '+unit+') · '+variation(a,b)}</p>
- {!report?.series.length||(!report.current.tickets&&!report.previous?.tickets&&metric!=='net')?<p>Aucune vente enregistrée.</p>:
- <DeferredRevenueChart data={report.series.map((v,i)=>({event_id:String(i),title:v.label,revenue:v.current[metric]!,previous:b==null?undefined:v.previous[metric]!,tickets_sold:v.current.tickets,unit}))}/>}</>}
+ <p className="dash-muted">{!report?.previous?'Historique complet sans période précédente':b==null?'Comparaison non certifiée':'Orange · période choisie / Pointillés · précédente ('+b.toLocaleString('fr-FR')+' '+unit+') · '+variation(a,b)}</p>
+ {metric!=='net'&&report.current.tickets===0&&<p>Aucune vente enregistrée.</p>}
+ <RevenueChart data={report.series.map((v,i)=>({event_id:String(i),title:v.label,revenue:v.current[metric]!,previous:b==null?undefined:v.previous[metric]!,tickets_sold:v.current.tickets,unit}))}/></>}
  </section>
 }
 
@@ -109,6 +84,14 @@ export function DashboardRefresh({asOf,complete}:{asOf:string;complete:boolean})
  const [pending,startTransition]=useTransition()
  const [lastGood,setLastGood]=useState<string|null>(complete?asOf:null)
  useEffect(()=>{if(complete)setLastGood(asOf)},[asOf,complete])
+ // Midnight in Abidjan is UTC midnight. Refresh the whole server snapshot together.
+ useEffect(()=>{
+  const day=86400000
+  const next=(Math.floor(Date.parse(asOf)/day)+1)*day
+  if(!Number.isFinite(next))return
+  const timer=setTimeout(()=>router.refresh(),Math.max(1000,next-Date.now()+1000))
+  return ()=>clearTimeout(timer)
+ },[asOf,router])
  const refresh=()=>{if(!pending)startTransition(()=>router.refresh())}
  return <div className="dash-refresh-bar"><div role="status" aria-live="polite"><p>{pending?'Actualisation en cours…':complete?'Données actualisées':'Actualisation partielle'}</p><p className="dash-muted">{lastGood?<>Dernière actualisation complète : <time dateTime={lastGood}>{refreshTimeFormat.format(new Date(lastGood))}</time></>:'Aucune actualisation complète disponible'}</p></div><button type="button" className="dash-button dash-refresh-button" data-variant="secondary" disabled={pending} onClick={refresh}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.8-3L20 9M4 15l2.7 4A7 7 0 0 0 18.5 16"/></svg>{pending?'Actualisation…':'Actualiser'}</button></div>
 }

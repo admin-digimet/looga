@@ -16,7 +16,7 @@ type Row={created_at:string;updated_at:string;id:string;title:string;event_date:
 type Ticket={purchased_at:string;event_id:string;quantity:number;total_price:number}
 export default async function DashboardPage({searchParams}:{searchParams:Promise<{period?:string}>}){
  const requested=(await searchParams).period as Period
- const period=periods.includes(requested)?requested:'Tout'
+ const period=periods.includes(requested)?requested:'7J'
  const supabase=await createClient()
  const {data:{user}}=await supabase.auth.getUser()
  if(!user)redirect('/login')
