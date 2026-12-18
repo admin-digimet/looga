@@ -43,6 +43,7 @@ export function analysis(rows:Ticket[],ledger:Snapshot|null,period:Period,now:nu
   if(e.type==='Reversement')continue
   for(const v of targets(e.date))v.net=v.net===null||e.net===null?null:v.net+e.net
  }
+ if(all&&!buckets.size)bucket(year)
  const series=[...buckets].sort(([a],[b])=>a-b).map(([i,v])=>({
   label:all?String(i):new Date(annual?Date.UTC(year,i):start+i*day).toLocaleDateString('fr-FR',{timeZone:'Africa/Abidjan',month:'short',day:annual?undefined:'numeric'}),...v}))
  return {current,previous:all?null:previous,series}
