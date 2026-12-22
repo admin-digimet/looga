@@ -5,3 +5,19 @@
 
 /* Reset is an action, not a status filter. */
 .real-statuses .real-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#FFFFFF;border:1px solid #FF5C1A;color:#C4420B;font-weight:600;white-space:nowrap}.real-statuses .real-reset:hover{background:#FFF0E8}.real-statuses .real-reset:focus-visible{outline:2px solid #C4420B;outline-offset:2px}.real-statuses .real-reset svg{flex:none}
+
+.event-view{display:flex;justify-content:flex-end;gap:4px;margin:0 0 12px}
+.event-view button{border-radius:10px;padding:10px 18px;font-weight:650;background:white;color:#181818;cursor:pointer}
+.event-view button[aria-pressed=true]{background:#ff5c1a}
+.event-grid .real-columns section{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.event-grid .real-event-card{display:flex;flex-direction:column}
+.event-grid .real-event-head{flex-direction:column;align-items:stretch}
+.event-grid .real-poster{width:100%;aspect-ratio:4/5;object-fit:contain;background:#f5f3ef;max-height:430px}
+.event-grid .real-card-body{margin-top:auto}
+.real-events .real-event-head,.real-events .real-identity,.real-events .real-card-body{min-width:0}
+@media(min-width:900px){
+ .event-list .real-event-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,42%);align-items:center}
+ .event-list .real-poster{width:clamp(80px,10vw,124px)}
+ .event-list .real-card-body{gap:5px}
+}
+@media(max-width:600px){.event-grid .real-columns section{grid-template-columns:minmax(0,1fr)}}

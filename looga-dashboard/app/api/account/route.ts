@@ -49,6 +49,7 @@ async function save(ctx: Context, f: FormData) {
 }
 const allowed: Record<string, string[]> = {
   save: ['revision', 'family', 'given', 'birth', 'photo', 'crop'],
+  contact: ['revision','number'],
   devices: [],
   review: [],
   identity: [],
@@ -79,6 +80,14 @@ export async function POST(req: NextRequest) {
     )
       return invalid()
     if (op === 'save') return await save(ctx, f)
+    if (op === 'contact') {
+      const number = phoneNumber(v('number'))
+      if (!number) return invalid()
+      if (String(ctx.saved.revision) !== v('revision')) return fail('Profil modifié ailleurs. Actualise la page.',409)
+      const {data,error} = await ctx.contact(ctx.saved.revision,number)
+      if (error || !data?.revision) return fail('Enregistrement impossible. Actualise ton profil et réessaie.',409)
+      return reply({profile:data,number})
+    }
     if (op === 'devices') {
       const { data, error } = await security('devices')
       return !error && Array.isArray(data) ? reply({ devices: data }) : unavailable()
@@ -133,6 +142,7 @@ export async function POST(req: NextRequest) {
       return invalid()
     if (op === 'email' && !validEmail(v('address').trim())) return invalid()
     if (op === 'phone' && !phoneNumber(v('number'))) return invalid()
+    if (!mail && v('code')) return invalid()
     if (!(await recent(ctx, v('current'), v('code')))) {
       await security('refused')
       return denied()
@@ -161,7 +171,7 @@ export async function POST(req: NextRequest) {
         message:
           op === 'password'
             ? 'Mot de passe modifié. Les autres sessions ne peuvent plus être renouvelées.'
-            : 'Renouvellement des autres sessions révoqué.',
+            : 'Les autres appareils devront se reconnecter à la fin de leur session.',
       })
     }
     const options = { emailRedirectTo: req.nextUrl.origin + '/auth/callback?next=/auth/personal' }

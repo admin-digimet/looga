@@ -2,10 +2,9 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { createClient as isolated } from '@supabase/supabase-js'
 import { uuid } from '@/lib/team-server'
 import type { Personal } from '@/lib/dashboard/personal'
-export const sms = process.env.ACC01_SMS_CONFIRMED_FREE === 'true'
-export const mail =
-  process.env.ACC01_EMAIL_CONFIRMED === 'true' ||
-  process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://qkmfnrwqjmecpkgbjfjk.supabase.co'
+// MSG01 is deferred for every deployment, including Preview.
+export const sms = false
+export const mail = false
 export async function personalContext() {
   const db = await createClient()
   const {
@@ -29,6 +28,8 @@ export async function personalContext() {
     saved,
     profile,
     security,
+    contact: (revision:string|null=null, phone:string|null=null) =>
+      admin.rpc('cor_v2_contact', {...args,p_revision:revision,p_phone:phone}),
     revoked:()=>admin.rpc('org08_revoked',args),
     storage: admin.storage.from('acc01-photos'),
     path: (key: string) => user.id + '/' + key + '.webp',

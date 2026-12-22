@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { SettingsNavigation } from '@/components/settings/SettingsNavigation'
+import { SettingsNavigation, PreferenceIcon } from '@/components/settings/SettingsNavigation'
 import { organizationSections } from '@/lib/dashboard/settings'
 import { CATEGORY_GROUPS } from '../../../../packages/event-ui/category-catalog'
 import { CITIES, COUNTRY } from '../../../../packages/event-ui/city-catalog'
@@ -242,46 +242,23 @@ export default function SettingsClient({
   }
   return (
     <div className="org7">
-      <article className="summary">
+      <article className="pro-completion">
         <div className="row">
-          <div
-            role="progressbar"
-            aria-label="Complétude confirmée du profil"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={score}
-            style={{ background: 'conic-gradient(#ff621e ' + score + '%, #eee ' + score + '%)' }}
-          >
-            <b>{score} %</b>
-          </div>
-          <div>
-            <h2>Complète ton profil</h2>
-            <p>
-              {score === 100
-                ? 'Ton profil est complet !'
-                : 'Présente ton organisation sous son meilleur jour.'}
-            </p>
-          </div>
-          {url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              Voir mon profil public ↗
-            </a>
-          ) : (
-            <small>Profil public indisponible</small>
-          )}
+          <div><small>LOOGA PRO</small><h2>{score===100?'Profil complet':'Complétude du profil'}</h2></div>
+          <strong>{score} %</strong>
+          {url && <a href={url} target="_blank" rel="noopener noreferrer">Voir mon profil public ↗</a>}
         </div>
-        <div className="checks">
-          {rows.map(([label, done, index]) => (
-            <div key={label}>
-              {label}
-              {done ? (
-                <small>✓ Renseigné</small>
-              ) : (
-                <button onClick={() => navigate(index)}>Compléter</button>
-              )}
-            </div>
-          ))}
+        <div role="progressbar" aria-label="Complétude confirmée du profil" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score}>
+          {rows.map(([label],i)=><i key={label} data-filled={i*20<score}/>)}
         </div>
+        <p>{score/20} sur 5 informations renseignées</p>
+        {score<100 && <div className="row">{rows.filter(r=>!r[1]).map(([label,,index])=>
+          <button type="button" key={label} disabled={busy} onClick={()=>{
+            if(index!==tab && dirty && !confirm('Abandonner les modifications non enregistrées ?'))return
+            if(index!==tab){reset();select(index)}
+            requestAnimationFrame(()=>document.querySelector('.org7 .preferences-layout article')?.scrollIntoView({block:'start'}))
+          }}><PreferenceIcon name={organizationSections[index]}/>{label} →</button>)}</div>}
+        {score>0 && <small>✓ {rows.filter(r=>r[1]).map(r=>r[0]).join(' · ')}</small>}
       </article>
       <div className="preferences-layout">
         <SettingsNavigation
