@@ -979,3 +979,22 @@ test('DF07 authorized cross-app delta and continued financial isolation',()=>{
  assert.deepEqual(diff('looga-webapp','looga-client','looga-scan','back-office','packages'),approved)
  assert.deepEqual(diff('looga-dashboard/app/api/payouts','looga-dashboard/lib/payouts.ts','looga-dashboard/lib/supabase','looga-dashboard/app/(dashboard)/wallet-preview','looga-dashboard/app/(dashboard)/payouts','looga-dashboard/app/api/wallet','looga-dashboard/components/wallet','looga-dashboard/hooks/wallet','looga-dashboard/lib/wallet'),[])
 })
+
+test('ORG10 cross-app changes stay within the reviewed ticketing perimeter',()=>{
+ // Historical approvals must not authorize new changes to those paths.
+ const org10Delta=[
+  'looga-webapp/app/events/[id]/page.tsx',
+  'looga-webapp/components/TicketModal.tsx',
+  'looga-webapp/lib/api/advanced-ticketing.ts',
+  'looga-webapp/lib/api/events.ts',
+  'looga-webapp/lib/api/ticket-offers.ts',
+  'looga-webapp/types/index.ts',
+  'packages/event-ticketing/index.ts',
+  'packages/event-ui/event-card.ts',
+  'packages/event-ui/event-tickets.ts',
+  'packages/event-ui/styles/event-tickets.css',
+ ].sort()
+ const current=execFileSync('git',['diff','--name-only','77ec9b3fcb0ac0b877d106066e8f3fa6f08a73b','HEAD','--',
+  'looga-webapp','looga-client','looga-scan','back-office','packages'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort()
+ assert.deepEqual(current,org10Delta)
+})

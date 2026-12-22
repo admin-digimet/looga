@@ -35,8 +35,8 @@ jobs:
           done
           node tests/org10/unit.cjs
           node tests/org09/unit.cjs
-          node --test packages/event-time/event-time.test.cjs packages/event-time/payment-attempt.test.cjs
-          (cd looga-dashboard && node --test tests/wallet-isolation.cjs)
+          node looga-dashboard/node_modules/typescript/bin/tsc --strict --target ES2017 --lib ESNext,DOM --module commonjs --outDir "$RUNNER_TEMP/event-time-build" packages/event-time/*.ts
+          EVENT_TIME_BUILD="$RUNNER_TEMP/event-time-build/index.js" node --test packages/event-time/event-time.test.cjs packages/event-time/payment-attempt.test.cjs
       - name: Build Organizer Webapp and Back Office
         run: |
           for app in looga-dashboard looga-webapp back-office; do
@@ -72,3 +72,18 @@ jobs:
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.24.3
           "$(go env GOPATH)/bin/gitleaks" git --log-opts='77ec9b3fcb0ac0b877d106066e8f3fa6f08a73b8..HEAD' --redact --no-banner
+  historical-wallet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify historical financial isolation
+        working-directory: looga-dashboard
+        run: |
+          npm ci --no-audit --no-fund
+          node --test tests/wallet-isolation.cjs
