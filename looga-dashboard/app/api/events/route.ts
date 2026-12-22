@@ -7,6 +7,7 @@ import { validateEventCreate } from '@/lib/api/validateEvent'
 import { normalizeEventWrite } from '@/lib/api/eventTemporalWrite'
 import type { CreateEventPayload } from '@/types'
 import { emptyStudio, STUDIO_BUCKET } from '../../../../packages/event-studio'
+import { validateCapacity, validateTicketConfig } from '../../../../packages/event-ticketing'
 
 // GET /api/events — liste des événements de l'organisateur
 export async function GET() {
@@ -76,6 +77,16 @@ export async function POST(request: NextRequest) {
   if (!coordinates.ok) return NextResponse.json({ error: 'Coordonnées GPS invalides.' }, { status: 422 })
   const validationError = validateEventCreate(body)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })
+  if (body.org10_capacity !== undefined) {
+    const issue = validateCapacity(body.org10_capacity) ||
+      body.ticket_types.map(t => t.config ? validateTicketConfig(t.config,t.price) : 'Configuration de billet manquante.').find(Boolean)
+    if (issue) return NextResponse.json({error:issue},{status:422})
+    const {error: schemaError} = await supabase.from('events').select('org10_capacity').limit(0)
+    if (schemaError) return NextResponse.json({error:'Billetterie ORG10 indisponible sur cette base.'},{status:503})
+    const {data:profile,error:profileError}=await supabase.from('profiles').select('role,is_active').eq('id',user.id).single()
+    if(profileError||!profile?.is_active||profile.role!=='organizer')
+      return NextResponse.json({error:'Accès organisateur requis.'},{status:403})
+  }
 
   const admin = createAdminClient()
 
@@ -124,6 +135,7 @@ export async function POST(request: NextRequest) {
       image_url: body.image_url,
       status: 'draft',
       min_price: minPrice,
+      ...(body.org10_capacity !== undefined ? {org10_capacity:body.org10_capacity} : {}),
     })
     .select()
     .single()
@@ -154,6 +166,7 @@ export async function POST(request: NextRequest) {
       stock_total: t.stock_total,
       stock_remaining: t.stock_total,
       advantages: t.advantages,
+      ...(t.config ? {org10_config:t.config} : {}),
     }))
 
     const { error: ttError } = await admin.from('ticket_types').insert(ticketTypesData)

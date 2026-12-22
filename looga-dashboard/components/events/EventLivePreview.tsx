@@ -6,7 +6,7 @@ import {createPortal} from 'react-dom'
 
 import * as React from 'react'
 import { useRef, useState, useEffect } from 'react'
-import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, createEventCheckout, galleryPhotos, type TicketPresentation, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
+import { createEventCard, createEventDetail, createEventAbout, createEventSchedule, createEventArtists, createEventProgram, createEventGallery, createEventTickets, createEventCheckout, galleryPhotos, canChooseTicket, type TicketPresentation, type GalleryPhoto, visibleProgram, type ProgramActivity, orderedArtists, type ArtistProfile, hasEventAbout, type ScheduleData, type EventAboutData, type EventDetailData } from '@looga/event-ui'
 const { CheckoutPreview } = createEventCheckout(React)
 const { TicketList, TicketBasketPreview } = createEventTickets(React)
 const { EventGallery, EventLightbox } = createEventGallery(React)
@@ -35,16 +35,20 @@ function PreviewContent({ data, mode }: { data: LivePreviewProps; mode: Mode }) 
   const [activePhoto,setActivePhoto]=useState<string|null>(null)
   const { title, category, image, date, time, location, description, tickets } = data
   const available = tickets.filter(t => t.name.trim() && Number.isSafeInteger(t.price) && t.price >= 0 && Number.isSafeInteger(t.stock_total) && t.stock_total > 0)
-  const previewTickets:TicketPresentation[]=available.map((t,i)=>({id:'ticket-'+i,name:t.name,price:t.price,stock:t.stock_total,stockTotal:t.stock_total,description:t.description,advantages:t.advantages}))
+  const previewTickets:TicketPresentation[]=available.map((t,i)=>({id:'ticket-'+i,name:t.name,price:t.price,stock:t.stock_total,stockTotal:t.stock_total,description:t.description,advantages:t.advantages,
+    style:t.config?.style,benefits:t.config?.benefits,saleStart:t.config?.saleStart??undefined,saleEnd:t.config?.saleEnd??undefined,
+    accessDays:t.config?.days,accessMode:t.config?.entry==='multiple'?'multi':'single',conditions:t.config?.conditions,
+    accessType:t.config?.access,timezone:data.timezone??undefined,state:t.config?.suspended||(t.config&&(t.config.access!=='classic'||t.config.entry!=='single'))?'suspended':undefined}))
+  const bookable=previewTickets.filter(t=>canChooseTicket(t))
   const artists=orderedArtists(data.artists||[])
   const headliner=artists.find(a=>a.headliner)
-  const detail:EventDetailData={title,category,image,date,time,startAt:data.startAt,endAt:data.endAt,timezone:data.timezone,place:location,organizer:data.organizerName,tickets:available.map(t=>({price:t.price,stock:t.stock_total})),pricePublished:available.length>0,headliner:headliner?{name:headliner.name,image:headliner.image}:undefined}
+  const detail:EventDetailData={title,category,image,date,time,startAt:data.startAt,endAt:data.endAt,timezone:data.timezone,place:location,organizer:data.organizerName,tickets:bookable.map(t=>({price:t.price,stock:t.stock})),pricePublished:bookable.length>0,headliner:headliner?{name:headliner.name,image:headliner.image}:undefined}
   if(mode==='card') return <div className="mx-auto max-w-[380px]"><EventCardView preview data={detail}/></div>
   const about={...data.about,description}
   const activities=visibleProgram(data.activities||[])
   const gallery=galleryPhotos(image,data.photos||[])
   const sections=[...(hasEventAbout(about)?[{id:'a-propos',label:'À propos'}]:[]),...(date?[{id:'dates',label:'Dates'}]:[]),...(artists.length?[{id:'artistes',label:'Artistes'}]:[]),...(activities.length?[{id:'programme',label:'Programme'}]:[]),...(gallery.some(p=>p.src!==image)?[{id:'galerie',label:'Galerie'}]:[]),...(location?[{id:'lieu',label:'Lieu'}]:[]),...(available.length?[{id:'billetterie',label:'Billets'}]:[])]
-  const book=()=>{if(previewTickets.length)setBasket(previewTickets[0].id)}
+  const book=()=>{if(bookable.length)setBasket(bookable[0].id)}
   return <div className="min-w-0">
     <EventDetailView preview header={<EventDetailHeader data={detail} preview now={now} onExpand={image?()=>setActivePhoto('hero'):undefined}/>} overlayOpen={activePhoto!==null||basket!==null||artistOverlay||programOverlay} sections={sections}
       desktopBooking={<EventBookingPanel data={detail} preview onBook={book}/>} mobileBooking={<EventBookingPanel data={detail} preview mobile onBook={book}/>}

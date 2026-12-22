@@ -1,152 +1,185 @@
-'use client';
+'use client'
 
-import * as React from 'react';
-import { useEffect, useState, useRef } from 'react';
-import { createEventTickets, canChooseTicket } from '@looga/event-ui';
-const { TicketCard, TicketSummary } = createEventTickets(React);
-import { useRouter } from 'next/navigation';
-import { X, ChevronRight, ChevronLeft, ChevronDown, Minus, Plus, Loader2, Info, LockKeyhole, Check } from 'lucide-react';
-import { useAuthStore } from '@/lib/store/authStore';
-import { useInitPayment, useInitFreeTicket } from '@/hooks/usePurchase';
-import { formatPrice } from '@/lib/utils';
-import type { Event, TicketType } from '@/types';
-import type { AxiosError } from 'axios';
+import * as React from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { X } from 'lucide-react'
+import { createEventTickets, canChooseTicket, ticketMoney } from '@looga/event-ui'
+import { useAuthStore } from '@/lib/store/authStore'
+import { useInitFreeTicket, useInitPayment } from '@/hooks/usePurchase'
+import { cartKey, resumeKey, quoteTickets, reserveFreeTickets, startTicketSimulation, finishTicketSimulation,
+  type CartItem, type TicketQuote, type TicketSimulation } from '@/lib/api/advanced-ticketing'
+import type { Event, TicketType } from '@/types'
 
-interface Props { event: Event; onClose: () => void; initialTicketId?:string|null; }
-type Step = 'select' | 'payment' | 'redirecting';
+const { TicketCard, TicketSummary } = createEventTickets(React)
+type Step = 'select' | 'review' | 'simulation'
+export function TicketModal({ event, onClose, initialTicketId }: {event:Event;onClose:()=>void;initialTicketId?:string|null}) {
+  const router=useRouter()
+  const {isAuthenticated,logout,user}=useAuthStore()
+  const free=useInitFreeTicket(), payment=useInitPayment()
+  const [quantities,setQuantities]=useState<Record<string,number>>({})
+  const [ready,setReady]=useState(false)
+  const [step,setStep]=useState<Step>('select')
+  const [quote,setQuote]=useState<TicketQuote|null>(null)
+  const [accepted,setAccepted]=useState(false)
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  const [sim,setSim]=useState<TicketSimulation|null>(null)
+  const [clockOffset,setClockOffset]=useState(0)
+  const [now,setNow]=useState(0)
+  const lock=useRef(false)
+  const limit=event.ticketTypes.find(t=>t.orderLimit!==undefined)?.orderLimit??10
+  const selected=event.ticketTypes.filter(t=>(quantities[t.id]??0)>0&&canChooseTicket(t))
+  const items:CartItem[]=selected.map(t=>({id:t.id,quantity:quantities[t.id]})).sort((a,b)=>a.id.localeCompare(b.id))
+  const count=items.reduce((n,x)=>n+x.quantity,0)
+  const hasOffers=event.ticketTypes.some(t=>t.maxPerOrder!==undefined)
+  const paid=selected.some(t=>t.price>0)
+  const legacyPaid=paid&&selected.length===1&&count===1&&!selected[0].managed
+  const simulation=paid&&!legacyPaid
 
-export function TicketModal({ event, onClose, initialTicketId }: Props) {
-  const router = useRouter();
-  const { isAuthenticated, logout } = useAuthStore();
-  const initPaymentMutation = useInitPayment();
-  const initFreeTicketMutation = useInitFreeTicket();
-  const availableTypes = event.ticketTypes.filter(type=>canChooseTicket(type));
-  const [step, setStep] = useState<Step>('select');
-  const [selectedTypeId, setSelectedTypeId] = useState<string | null>(availableTypes.find(t=>t.id===initialTicketId)?.id ?? availableTypes[0]?.id ?? null);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [expanded, setExpanded] = useState(false);
-  const selectedType: TicketType | null = event.ticketTypes.find((type) => type.id === selectedTypeId && canChooseTicket(type)) ?? null;
-  const quantity = selectedType ? Math.min(selectedType.stock,10,quantities[selectedType.id] ?? 1) : 0;
-  const total = selectedType ? selectedType.price * quantity : 0;
-  // This mirrors the existing payment initiation calculation; the provider/server remains authoritative.
-  const serviceFee = total > 0 ? Math.round(total * 0.02) : 0;
-  const grandTotal = total + serviceFee;
-  const isFree = total === 0;
-  const isPending = initPaymentMutation.isPending || initFreeTicketMutation.isPending;
-  const error = initPaymentMutation.error ?? initFreeTicketMutation.error;
+  useEffect(()=>{
+    let saved:Record<string,number>={}
+    try { saved=JSON.parse(sessionStorage.getItem(cartKey(event.id))||'{}') } catch {}
+    const next:Record<string,number>={}
+    let remaining=limit
+    for(const t of event.ticketTypes) {
+      if(!canChooseTicket(t))continue
+      const n=Number(saved[t.id]??0)
+      if(Number.isSafeInteger(n)&&n>0){next[t.id]=Math.min(n,t.maxPerOrder??t.stock,remaining);remaining-=next[t.id]}
+    }
+    if(!Object.values(next).some(Boolean)&&initialTicketId&&event.ticketTypes.some(t=>t.id===initialTicketId&&canChooseTicket(t)))next[initialTicketId]=1
+    setQuantities(next);setReady(true)
+  // A new event opens a new cart.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[event.id])
+  useEffect(()=>{if(ready)try{sessionStorage.setItem(cartKey(event.id),JSON.stringify(quantities))}catch{}},[ready,quantities,event.id])
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!lock.current)onClose()}
+    window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
+  },[onClose])
+  useEffect(()=>{
+    if(step!=='simulation')return
+    const timer=window.setInterval(()=>setNow(Date.now()+clockOffset),1000)
+    return()=>window.clearInterval(timer)
+  },[step,clockOffset])
 
-  useEffect(() => {
-    const onEscape = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isPending) onClose(); };
-    window.addEventListener('keydown', onEscape);
-    return () => window.removeEventListener('keydown', onEscape);
-  }, [isPending, onClose]);
-
-  function setActiveQuantity(type: TicketType, next: number) {
-    if (!canChooseTicket(type) || isPending) return;
-    if(next<=0){setSelectedTypeId(null);setQuantities(previous=>({...previous,[type.id]:0}));return;}
-    setSelectedTypeId(type.id);
-    setQuantities((previous) => ({ ...previous, [type.id]: Math.max(1, Math.min(10, type.stock, next)) }));
+  const simulationKey=()=> 'looga-ticket-simulation:'+user?.id+':'+event.id+':'+JSON.stringify(items)
+  function showSimulation(result:TicketSimulation) {
+    const offset=Date.parse(result.serverNow)-Date.now()
+    setClockOffset(offset);setNow(Date.now()+offset);setSim(result);setQuote(result.quote);setStep('simulation')
+  }
+  async function resolveSimulation(outcome:'pending'|'confirmed'|'failed') {
+    if(!sim||lock.current)return
+    lock.current=true;setBusy(true);setError('')
+    try{showSimulation(await finishTicketSimulation(sim.reservation_id,outcome))}
+    catch(e){setError(e instanceof Error?e.message:'Simulation indisponible.')}
+    finally{lock.current=false;setBusy(false)}
   }
 
-  const handleSessionMaybeExpired = (err: unknown): boolean => {
-    if ((err as AxiosError)?.response?.status !== 401) return false;
-    void logout();
-    router.push(`/auth/login?redirect=/events/${event.id}`);
-    return true;
-  };
-
-  const getErrorMessage = (err: unknown): string => {
-    const e = err as AxiosError<{ message?: string; error?: string | { message?: string }; reservationId?: string }>;
-    const status = e?.response?.status;
-    if (status === 401) return 'Session expirée. Reconnecte-toi puis réessaie.';
-    if (status === 422) return e.response?.data?.message ?? 'Données invalides.';
-    if (status === 409 && e.response?.data?.reservationId) return 'Paiement en cours de vérification. Ne recommence pas un nouvel achat.';
-    const detail=e?.response?.data?.error;
-    if(typeof detail==='string')return detail;
-    if(detail?.message)return detail.message;
-    if(status===409)return 'Réservation indisponible.';
-    if (e?.response?.data?.message) return e.response.data.message;
-    if (!e?.response) return 'Impossible de se connecter. Vérifie ta connexion internet.';
-    return 'Une erreur est survenue. Réessaie.';
-  };
-
-  const handleContinue = () => {
-    if (!selectedType || quantity<1 || isPending) return;
-    if (isFree) { void handleSubmit(); return; }
-    setStep('payment');
-  };
-
-  const handleSubmit = async () => {
-    if (!selectedType || isPending) return;
-    if (!isAuthenticated) {
-      router.push(`/auth/login?redirect=/events/${event.id}`);
-      return;
-    }
-    const payload = { eventId: event.id, ticketTypeId: selectedType.id, quantity };
-    setStep('redirecting');
-    if (isFree) {
-      initFreeTicketMutation.mutate(payload, {
-        onSuccess: () => { onClose(); router.push('/tickets'); },
-        onError: (err) => { setStep('select'); handleSessionMaybeExpired(err); },
-      });
-    } else {
-      initPaymentMutation.mutate(payload, {
-        onSuccess: ({ checkoutUrl, reference }) => {
-          if (reference) sessionStorage.setItem('looga_last_payment_ref', reference);
-          window.location.href = checkoutUrl;
-        },
-        onError: (err) => { setStep('payment'); handleSessionMaybeExpired(err); },
-      });
-    }
-  };
-
-  const recap=<TicketSummary tickets={selectedType?[selectedType]:[]} quantities={selectedType?{[selectedType.id]:quantity}:{}} perTicket={false}/>;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center sm:px-4" onClick={(e) => { if (e.target === e.currentTarget && !isPending) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label="Choix des billets" className="looga-event-theme flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[#4A3657] bg-[#160B23] text-white shadow-2xl sm:max-w-xl sm:rounded-[24px]">
-        <div className="flex shrink-0 items-center justify-between border-b border-[#3F2C4C] px-5 py-4 sm:px-6">
-          <div><h2 className="font-heading text-xl font-extrabold">Obtenir des billets</h2><p className="mt-1 text-xs text-[#BDAFC8]">Billets <span className="mx-1 text-[#FF5C1A]">→</span> Paiement <span className="mx-1 text-[#FF5C1A]">→</span> Confirmation</p></div>
-          <button type="button" onClick={onClose} disabled={isPending} className="rounded-full p-2 text-[#D0C4D8] hover:bg-[#30203D] disabled:opacity-50" aria-label="Fermer"><X className="h-5 w-5" /></button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
-          {step === 'redirecting' ? (
-            <div className="flex flex-col items-center py-14 text-center"><Loader2 className="mb-5 h-12 w-12 animate-spin text-[#FF5C1A]"/><h3 className="text-lg font-bold">{isFree ? 'Création du billet…' : 'Préparation du paiement…'}</h3><p className="mt-2 text-sm text-[#BDAFC8]">{isFree ? 'Ton billet est en cours de génération.' : 'Tu vas être redirigé vers le paiement proposé par notre prestataire.'}</p></div>
-          ) : (
-            <div className="space-y-5">
-              {step === 'payment' && <button type="button" onClick={() => setStep('select')} className="flex items-center gap-2 text-sm text-[#FF5C1A]"><ChevronLeft className="h-4 w-4"/>Modifier mes billets</button>}
-              <div className="flex items-center gap-3 rounded-2xl border border-[#483451] bg-[#24152F] p-3">
-                {event.image && <img src={event.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />}
-                <div className="min-w-0"><p className="truncate font-bold">{event.name}</p><p className="mt-1 truncate text-xs text-[#BDAFC8]">{event.location}</p></div>
-              </div>
-              {step === 'select' ? <>
-                <div><h3 className="mb-3 font-heading text-base font-bold">Choisis tes billets</h3>
-                  <div className="space-y-3">
-                    {event.ticketTypes.map(type=><TicketCard key={type.id} ticket={type} quantity={selectedTypeId===type.id?quantity:0} disabled={isPending} onQuantity={n=>setActiveQuantity(type,n)}/>)} 
-                  </div>
-                  <p className="mt-3 text-xs leading-relaxed text-[#BAABCA]">Pour le moment, une seule catégorie peut être réservée par transaction. La sélection de plusieurs catégories sera proposée après vérification du système.</p>
-                </div>
-                {availableTypes.length === 0 && <p className="rounded-xl bg-[#2F2038] p-4 text-sm">Tous les billets sont épuisés.</p>}
-                {selectedType && <div className="hidden rounded-2xl border border-[#493752] bg-[#251731] p-4 sm:block"><h3 className="mb-3 font-bold">Récapitulatif</h3>{recap}</div>}
-              </> : <>
-                <div className="rounded-2xl border border-[#493752] bg-[#251731] p-4"><h3 className="mb-3 font-heading font-bold">Récapitulatif de ta réservation</h3>{recap}</div>
-                <div className="rounded-2xl border border-[#493752] bg-[#251731] p-4"><h3 className="mb-2 font-heading font-bold">Paiement</h3><div className="flex items-center justify-between gap-3 rounded-xl border border-[#FF5C1A] bg-[#35213D] p-3"><div><p className="font-semibold">Paiement via notre prestataire</p><p className="mt-1 text-xs text-[#BDAFC8]">Choisis ton moyen de paiement sur la page sécurisée du prestataire.</p></div><Check className="h-5 w-5 shrink-0 text-[#FF5C1A]" /></div></div>
-                <p className="text-xs leading-relaxed text-[#BDAFC8]">Le montant final est calculé selon les règles actuelles. Vérifie le montant présenté par le prestataire avant de confirmer.</p>
-              </>}
-              {!isAuthenticated && <p className="rounded-xl border border-[#FF5C1A]/40 bg-[#FF5C1A]/10 p-3 text-sm text-[#FFB08E]">Tu dois être connecté pour finaliser la réservation.</p>}
-              {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-950/30 p-3 text-sm text-red-200">{getErrorMessage(error)}</p>}
-            </div>
-          )}
-        </div>
-        {step !== 'redirecting' && <div className="shrink-0 border-t border-[#493752] bg-[#1D1128] px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 sm:px-6">
-          {step === 'select' && selectedType && <button type="button" onClick={() => setExpanded(!expanded)} className="mb-3 flex w-full items-center justify-between text-left text-sm" aria-expanded={expanded}><span className="font-medium">{quantity} billet{quantity > 1 ? 's' : ''} · <span className="text-[#FF5C1A] font-bold">{formatPrice(grandTotal)}</span></span><span className="flex items-center gap-1 text-[#BDAFC8]">Détails <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}/></span></button>}
-          {step === 'select' && expanded && selectedType && <div className="mb-3 rounded-xl bg-[#2C1B37] p-3">{recap}</div>}
-          <button type="button" onClick={step === 'select' ? handleContinue : () => void handleSubmit()} disabled={!selectedType || quantity<1 || isPending} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-3 font-bold text-white hover:bg-[#F15313] disabled:cursor-not-allowed disabled:opacity-45">
-            {!isAuthenticated ? 'Se connecter pour continuer' : step === 'payment' ? <> <LockKeyhole className="h-4 w-4"/> Payer {formatPrice(grandTotal)}</> : isFree ? 'Obtenir le billet gratuit' : 'Réserver'}
-            {step === 'select' && <ChevronRight className="h-4 w-4"/>}
-          </button>
-        </div>}
+  function change(t:TicketType,n:number) {
+    const current=quantities[t.id]??0
+    const max=Math.min(t.maxPerOrder??Math.min(t.stock,1),limit-count+current)
+    setQuantities(prev=>({...prev,[t.id]:Math.max(0,Math.min(max,n))}))
+    setQuote(null);setAccepted(false);setError('')
+  }
+  async function review() {
+    if(!count||lock.current)return
+    lock.current=true;setBusy(true);setError('')
+    try {
+      if(hasOffers)setQuote(await quoteTickets(event.id,items))
+      setStep('review')
+    } catch(e){setError(e instanceof Error?e.message:'Panier indisponible.')}
+    finally{lock.current=false;setBusy(false)}
+  }
+  function signIn() {
+    try{sessionStorage.setItem(resumeKey(event.id),'1')}catch{}
+    router.push('/auth/login?redirect='+encodeURIComponent('/events/'+event.id))
+  }
+  async function confirm() {
+    if(!accepted||lock.current||!count)return
+    if(!isAuthenticated){signIn();return}
+    lock.current=true;setBusy(true);setError('')
+    try {
+      if(simulation) {
+        const key=simulationKey()
+        let intent=sessionStorage.getItem(key)
+        if(!intent){intent=crypto.randomUUID();sessionStorage.setItem(key,intent)}
+        showSimulation(await startTicketSimulation(event.id,items,intent));return
+      }
+      if(paid&&legacyPaid) {
+        const result=await payment.mutateAsync({eventId:event.id,ticketTypeId:selected[0].id,quantity:1})
+        sessionStorage.setItem('looga_last_payment_ref',result.reference)
+        window.location.href=result.checkoutUrl
+        return
+      }
+      if(paid)throw new Error('Paiement réel indisponible pour ce panier.')
+      if(hasOffers) {
+        const key='looga-ticket-intent:'+event.id+':'+JSON.stringify(items)
+        let intent=sessionStorage.getItem(key)
+        if(!intent){intent=crypto.randomUUID();sessionStorage.setItem(key,intent)}
+        await reserveFreeTickets(event.id,items,intent)
+        sessionStorage.removeItem(key)
+      } else {
+        if(count!==1||selected.length!==1)throw new Error('Ce parcours ne prend pas en charge ce panier.')
+        await free.mutateAsync({eventId:event.id,ticketTypeId:selected[0].id,quantity:1})
+      }
+      sessionStorage.removeItem(cartKey(event.id));sessionStorage.removeItem(resumeKey(event.id))
+      onClose();router.push('/tickets')
+    } catch(e) {
+      if((e as {status?:number})?.status===401){await logout();signIn()}
+      else setError(e instanceof Error?e.message:'Réservation indisponible.')
+    } finally {lock.current=false;setBusy(false)}
+  }
+  const remaining=sim?Math.max(0,Math.ceil((Date.parse(sim.expiresAt)-now)/1000)):0
+  return <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center sm:px-4"
+    onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose()}}>
+    <div role="dialog" aria-modal="true" aria-label="Choix des billets"
+      className="looga-event-theme flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[#4A3657] bg-[#160B23] text-white shadow-2xl sm:max-w-xl sm:rounded-[24px]">
+      <header className="flex items-center justify-between border-b border-[#3F2C4C] px-5 py-4">
+        <div><h2 className="font-heading text-xl font-extrabold">Obtenir des billets</h2><p className="text-xs text-[#BDAFC8]">{event.name}</p></div>
+        <button type="button" onClick={onClose} disabled={busy} aria-label="Fermer"><X className="h-5 w-5"/></button>
+      </header>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+        {step==='select' ? <>
+          <h3 className="font-bold">Choisis tes billets</h3>
+          {event.ticketTypes.map(t=><TicketCard key={t.id} ticket={t} quantity={quantities[t.id]??0}
+            disabled={busy} onQuantity={n=>change(t,n)}/>)}
+          <TicketSummary tickets={event.ticketTypes} quantities={quantities}/>
+        </> : step==='review' ? <>
+          <button type="button" className="text-sm text-[#FF5C1A]" disabled={busy} onClick={()=>{setStep('select');setAccepted(false)}}>Modifier mes billets</button>
+          <h3 className="font-bold">Récapitulatif</h3>
+          {quote ? <div className="space-y-2 rounded-xl bg-[#251731] p-4">
+            {quote.lines.map(l=><p key={l.id}>{event.ticketTypes.find(t=>t.id===l.id)?.name} × {l.quantity} · {ticketMoney(l.unitPrice*l.quantity)}</p>)}
+            <p>Frais acheteur · {ticketMoney(quote.buyerFee)}</p>
+            <strong>Total · {ticketMoney(quote.total)}</strong>
+          </div> : <TicketSummary tickets={event.ticketTypes} quantities={quantities}/>}
+          {simulation&&<p className="text-sm text-[#BDAFC8]">Ce panier sera simulé sur le serveur sans blocage de stock réel ni paiement.</p>}
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/>
+            J’accepte les conditions de réservation.</label>
+        </> : <>
+          <h3 className="font-bold">Simulation de réservation</h3>
+          <p>Aucune place réelle n’est bloquée. Aucun paiement n’a été effectué.</p>
+          <p role="status">{sim?.state==='confirmed'?'Confirmation simulée':sim?.state==='failed'?'Échec simulé':
+            sim?.state==='expired'||!remaining?'Simulation expirée':String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')}</p>
+          {quote&&<p>Total simulé · {ticketMoney(quote.total)}</p>}
+          {sim?.state==='pending'&&remaining>0&&<div className="flex flex-wrap gap-3">
+            {(['pending','confirmed','failed'] as const).map((s,i)=><button type="button" key={s} disabled={busy}
+              className="rounded-lg border border-[#493752] px-3 py-2" onClick={()=>void resolveSimulation(s)}>
+              {['En attente','Confirmer la simulation','Simuler un échec'][i]}</button>)}
+          </div>}
+          {sim&&(sim.state!=='pending'||!remaining)&&<button type="button" className="text-[#FF5C1A]"
+            onClick={()=>{sessionStorage.removeItem(simulationKey());setSim(null);setAccepted(false);setStep('review')}}>Nouvelle simulation</button>}
+          <button type="button" className="text-[#FF5C1A]" onClick={()=>setStep('select')}>Retour au panier</button>
+        </>}
+        {error&&<p role="alert" className="text-sm text-red-300">{error}</p>}
       </div>
+      {step!=='simulation'&&<footer className="border-t border-[#493752] p-5">
+        <button type="button" className="w-full rounded-xl bg-[#FF5C1A] px-4 py-3 font-bold disabled:opacity-45"
+          disabled={busy||!count||(step==='review'&&!accepted)} onClick={()=>void (step==='select'?review():confirm())}>
+          {busy?'Vérification…':step==='select'?'Vérifier le panier':!isAuthenticated?'Se connecter pour continuer':
+            simulation?'Simuler la réservation':paid?'Continuer vers le paiement':'Confirmer la réservation gratuite'}
+        </button>
+      </footer>}
     </div>
-  );
+  </div>
 }

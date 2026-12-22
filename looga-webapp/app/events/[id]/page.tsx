@@ -15,6 +15,7 @@ import { ReportEventModal } from '@/components/ReportEventModal';
 import { useEvent, useSimilarEvents } from '@/hooks/useEvents';
 import { useSavedStore } from '@/lib/store/savedStore';
 import { formatEventDate, formatPrice } from '@/lib/utils';
+import { resumeKey } from '@/lib/api/advanced-ticketing';
 
 const { EventDetailHeader, EventBookingPanel, EventDetailView } = createEventDetail(React);
 
@@ -73,6 +74,15 @@ export default function EventDetailPage() {
     const interval = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(interval);
   }, []);
+  useEffect(()=>{
+    if(!event)return
+    try {
+      if(sessionStorage.getItem(resumeKey(event.id))) {
+        sessionStorage.removeItem(resumeKey(event.id))
+        setInitialTicket(null);setShowModal(true)
+      }
+    } catch {}
+  },[event])
 
   useEffect(() => {
     if (isLoading || !event || typeof IntersectionObserver === 'undefined') return;

@@ -10,6 +10,7 @@ import { userOwnsEvent } from '@/lib/api/ownership'
 import { validateEventCreate } from '@/lib/api/validateEvent'
 import { validateStudio, studioPaths, STUDIO_BUCKET, type StudioContent } from '../../../../../packages/event-studio'
 import { eventHasEnded } from '../../../../../packages/event-time'
+import { validateCapacity, validateTicketConfig } from '../../../../../packages/event-ticketing'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -48,7 +49,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
   const body = await request.json().catch(() => null)
   if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ error: 'Événement invalide.' }, { status: 422 })
-  const { ticket_types, expected_updated_at, is_location_secret, city: requestedCity, ...eventFields } = body
+  const { ticket_types, org10_capacity, expected_updated_at, is_location_secret, city: requestedCity, ...eventFields } = body
   const city = normalizeCity(requestedCity !== undefined ? requestedCity : (typeof eventFields.location_address === 'string' ? splitExistingLocation(eventFields.location_address).city : ''))
   if (requestedCity !== undefined && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
   if ('category' in eventFields && !categoryGroup(eventFields.category)) return NextResponse.json({ error: 'Catégorie inconnue.' }, { status: 422 })
@@ -97,6 +98,15 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
   const validationError = validateTicketTypes(ticket_types, false)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })
+  if (org10_capacity !== undefined) {
+    const issue = validateCapacity(org10_capacity) || validateTicketTypes(ticket_types, true) ||
+      (Array.isArray(ticket_types) ? ticket_types.map(t => t.config ? validateTicketConfig(t.config,t.price) : 'Configuration manquante.').find(Boolean) : 'Billetterie invalide.')
+    if (issue) return NextResponse.json({error:issue},{status:422})
+    if (expected_updated_at === undefined) return NextResponse.json({error:'Version requise.'},{status:409})
+    const {data:profile,error:profileError}=await supabase.from('profiles').select('role,is_active').eq('id',user.id).single()
+    if(profileError||!profile?.is_active||profile.role!=='organizer')
+      return NextResponse.json({error:'Accès organisateur requis.'},{status:403})
+  }
 
   const keys = ['location_name','location_address','location_url','latitude','longitude']
   let version = current.updated_at
@@ -128,6 +138,16 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       { error: "Impossible de mettre à jour l'événement. Vérifie les informations saisies et réessaie." },
       { status: 500 },
     )
+  }
+
+  if (org10_capacity !== undefined) {
+    const {data: saved,error: ticketError} = await supabase.rpc('org10_save_ticketing',{
+      p_event_id:id,p_version:data.updated_at,p_types:ticket_types,p_capacity:org10_capacity,
+    })
+    if (ticketError) return NextResponse.json({
+      error:'Événement enregistré, billetterie non enregistrée. Recharge la page avant de réessayer.',
+    },{status:409})
+    return NextResponse.json({...data,updated_at:saved.updated_at})
   }
 
   if (Array.isArray(ticket_types)) {
@@ -190,9 +210,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     for (const rid of [...currentIds].filter((rid) => !keptIds.has(rid))) {
       const { error: delErr } = await admin.from('ticket_types').delete().eq('id', rid)
       if (delErr) {
-        // FK violation : des billets ont été vendus → désactiver (stock = 0) plutôt que supprimer
+        // Preserve issued tickets and any pending reservation.
         const { data: tt } = await admin.from('ticket_types').select('name').eq('id', rid).single()
-        await admin.from('ticket_types').update({ stock_total: 0 }).eq('id', rid)
+        const {error:disableError}=await admin.from('ticket_types').update({is_active:false}).eq('id',rid).eq('event_id',id)
+        if(disableError)return NextResponse.json({error:'Catégorie conservée. Une réservation peut être en cours.'},{status:409})
         if (tt?.name) deactivated.push(tt.name)
       }
     }
@@ -201,7 +222,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       const names = deactivated.join(', ')
       return NextResponse.json({
         ...data,
-        warning: `Des billets ont déjà été émis pour : ${names}. Ces types ne peuvent pas être supprimés. Ils ont été désactivés (0 place restante) — les billets existants restent valides mais personne ne peut en prendre de nouveaux.`,
+        warning: `Des billets existent pour : ${names}. Ces catégories ont été suspendues et les billets restent valides.`,
       })
     }
   }

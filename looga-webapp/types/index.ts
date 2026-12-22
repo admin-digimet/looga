@@ -34,6 +34,19 @@ export interface TicketType {
   stock: number;
   soldOut: boolean;
   active?: boolean;
+  style?: import('../../packages/event-ticketing').TicketStyle;
+  benefits?: string[];
+  conditions?: string;
+  saleStart?: string;
+  saleEnd?: string;
+  accessDays?: string[];
+  accessMode?: 'single' | 'multi';
+  accessType?: import('../../packages/event-ticketing').TicketAccess;
+  state?: import('../../packages/event-ticketing').OfferState;
+  maxPerOrder?: number;
+  orderLimit?: number;
+  timezone?: string;
+  managed?: boolean;
 }
 
 export type Artist = import('@looga/event-ui').ArtistProfile

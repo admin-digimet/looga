@@ -33,10 +33,11 @@ export default async function EditEventPage({ params }: Params) {
     Object.assign(event,venue)
   }
   const studio = await readStudioView(event.studio_content as Parameters<typeof readStudioView>[0])
+  const {data:stats,error:statsError}=await supabase.rpc('org10_admin_stats',{p_event_id:id})
 
   return (
     <div className="pro-event-studio w-full min-w-0" style={{ fontFamily: 'var(--font-dm-sans, sans-serif)' }}>
-      <EventForm mode="edit" event={event as Event} studio={studio} organizerName={owner.name} />
+      <EventForm mode="edit" event={event as Event} studio={studio} organizerName={owner.name} ticketStats={statsError?null:stats} />
     </div>
   )
 }

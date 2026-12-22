@@ -817,6 +817,12 @@ test('authorized live MVP delta is exact; preserve legacy financial API, Supabas
 test('DF07 authorized cross-app delta and continued financial isolation',()=>{
  const before='d692af64cd21ef98934194ceec625ab122ef9594'
  const approved=[
+  // ORG10 public ticket selection, server offers and shared ticket contracts.
+  "looga-webapp/lib/api/advanced-ticketing.ts",
+  "looga-webapp/lib/api/ticket-offers.ts",
+  "packages/event-ticketing/index.ts",
+  "packages/event-ui/event-tickets.ts",
+  "packages/event-ui/styles/event-tickets.css",
   // ORG09: public event presentation and private studio media contracts only.
   "looga-webapp/app/layout.tsx",
   "looga-webapp/app/organisateur/[id]/ProfileView.tsx",

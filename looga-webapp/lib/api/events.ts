@@ -1,11 +1,13 @@
 import { parseCoordinates } from '../../../packages/event-ui/coordinates';
 import { normalizeCity, splitExistingLocation } from '../../../packages/event-ui/city-catalog';
 import { categoryKeys, searchCategoryKeys } from '../../../packages/event-ui/category-catalog';
-import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHasEnded } from '../../../packages/event-time';
+import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHasEnded, localParts } from '../../../packages/event-time';
 import { apiClient } from '@/lib/api/client';
 import { ENDPOINTS, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
 import type { Event, EventCategory, PaginatedEvents } from '@/types';
 import { fetchEventRows, hydrateEventStudios } from '@/lib/api/event-studio';
+import { hydrateTicketOffers, type PublicOffer } from '@/lib/api/ticket-offers';
+import { canBuyOffer } from '../../../packages/event-ticketing';
 
 const STRUCTURED_CITY = process.env.NEXT_PUBLIC_LOOGA_STRUCTURED_CITY !== 'false';
 const withCity = (select: string) => `is_location_secret,city,studio_content,${select}`;
@@ -30,8 +32,31 @@ function transformTicketType(raw: any) {
   };
 }
 
+function eventDays(start:string|null,end:string|null,zone:string):string[] {
+  if(!start||!end)return []
+  const a=localParts(Date.parse(start),zone),b=localParts(Date.parse(end),zone)
+  if(!a||!b)return []
+  const days:string[]=[]
+  for(let ms=Date.parse(a.date+'T00:00:00Z'),last=Date.parse(b.date+'T00:00:00Z');ms<=last&&days.length<366;ms+=86400000)
+    days.push(new Date(ms).toISOString().slice(0,10))
+  return days
+}
+function transformOffer(o: PublicOffer,days:string[],timezone:string) {
+  const available=canBuyOffer(o)
+  return {id:o.id,name:o.name,description:o.description??undefined,price:o.price,advantages:o.advantages??undefined,
+    stock:available?o.maxPerOrder:0,soldOut:o.state==='sold',active:true,style:o.config.style,
+    benefits:o.config.benefits,conditions:o.config.conditions,saleStart:o.config.saleStart??undefined,
+    saleEnd:o.config.saleEnd??undefined,accessDays:o.config.access==='full'?days:o.config.days,accessMode:o.config.entry==='multiple'?'multi' as const:'single' as const,
+    accessType:o.config.access,state:o.state,maxPerOrder:o.maxPerOrder,orderLimit:o.orderLimit,managed:o.managed,timezone}
+}
+async function hydratePublicEvents(rows:any[],full=false) {
+  return hydrateTicketOffers(await hydrateEventStudios(rows,full))
+}
+
 function transformEvent(raw: any): Event {
   const rawOrganizer = raw.organizer ?? null;
+  const offers:PublicOffer[]|undefined=raw.__ticketOffers
+  const available=offers?.filter(canBuyOffer)
   return {
     id: raw.id,
     name: raw.title ?? raw.name ?? '',
@@ -61,9 +86,9 @@ function transformEvent(raw: any): Event {
           website: rawOrganizer.website ?? null,
         }
       : null,
-    ticketTypes: (raw.ticket_types ?? raw.ticketTypes ?? []).map(transformTicketType),
-    isSoldOut: Boolean((raw.is_sold_out ?? raw.isSoldOut) || (raw.ticket_types?.length && raw.ticket_types.every((t: {is_active?:boolean;stock_remaining?:number})=>t.is_active===false||t.stock_remaining===0))),
-    minPrice: raw.min_price ?? raw.minPrice ?? 0,
+    ticketTypes: offers ? offers.map(o=>transformOffer(o,eventDays(raw.start_at,raw.end_at,raw.timezone??'Africa/Abidjan'),raw.timezone??'Africa/Abidjan')) : (raw.ticket_types ?? raw.ticketTypes ?? []).map(transformTicketType),
+    isSoldOut: offers ? offers.length>0 && offers.every(o=>o.state==='sold') : Boolean((raw.is_sold_out ?? raw.isSoldOut) || (raw.ticket_types?.length && raw.ticket_types.every((t: {is_active?:boolean;stock_remaining?:number})=>t.is_active===false||t.stock_remaining===0))),
+    minPrice: available ? (available.length?Math.min(...available.map(o=>o.price)):0) : raw.min_price ?? raw.minPrice ?? 0,
     createdAt: raw.created_at ?? raw.createdAt ?? '',
     viewsCount: typeof raw.views_count === 'number' && Number.isFinite(raw.views_count) && raw.views_count >= 0 ? raw.views_count : null,
     // Ces champs ne s'affichent que si l'API les transmet réellement.
@@ -71,7 +96,7 @@ function transformEvent(raw: any): Event {
     status: raw.status ?? undefined,
     rescheduledDate: raw.rescheduled_date ?? raw.rescheduledDate ?? undefined,
     isSponsored: raw.is_sponsored ?? raw.isSponsored ?? false,
-    pricePublished: raw.price_published ?? raw.pricePublished ?? (raw.min_price != null || raw.minPrice != null || (raw.ticket_types ?? raw.ticketTypes ?? []).length > 0),
+    pricePublished: available ? available.length>0 : raw.price_published ?? raw.pricePublished ?? (raw.min_price != null || raw.minPrice != null || (raw.ticket_types ?? raw.ticketTypes ?? []).length > 0),
     locationUrl: raw.is_location_secret ? '' : raw.location_url ?? raw.locationUrl ?? '',
   };
 }
@@ -81,7 +106,7 @@ export async function getEvents(params: GetEventsParams = {}): Promise<Paginated
   const { data } = await apiClient.get<any>(ENDPOINTS.events, { params });
   const raw = Array.isArray(data) ? data : (data.data ?? []);
   return {
-    data: (await hydrateEventStudios(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})),
+    data: (await hydratePublicEvents(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})),
     nextPage: data.nextPage ?? data.next_page ?? null,
     total: data.total ?? raw.length,
   };
@@ -112,7 +137,7 @@ export async function getSimilarEvents(params: {
     throw new Error(`Le chargement des événements similaires a échoué (HTTP ${res.status}).`);
   }
   const raw = await res.json();
-  return Array.isArray(raw) ? (await hydrateEventStudios(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
+  return Array.isArray(raw) ? (await hydratePublicEvents(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
 }
 
 export type PricePreset = 'all' | 'free' | 'paid';
@@ -193,8 +218,8 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
     search.set('or', `(${(cityTerms.length ? cityTerms : keywordTerms).join(',')})`);
   }
 
-  if (price === 'free') search.set('min_price', 'eq.0');
-  if (price === 'paid') search.set('min_price', 'gt.0');
+  if (price === 'free') search.set('org10_min_price', 'eq.0');
+  if (price === 'paid') search.set('org10_min_price', 'gt.0');
 
   const temporalFilter=periodFilter(period);
   if(temporalFilter) andGroups.push(temporalFilter);
@@ -203,8 +228,8 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   // Trier aussi par heure, puis par identifiant pour stabiliser la pagination.
   const order =
     sort === 'date_desc' ? 'event_date.desc,event_time.desc,id.desc'
-    : sort === 'price_asc' ? 'min_price.asc,event_date.asc,event_time.asc,id.asc'
-    : sort === 'price_desc' ? 'min_price.desc,event_date.asc,event_time.asc,id.asc'
+    : sort === 'price_asc' ? 'org10_min_price.asc.nullslast,event_date.asc,event_time.asc,id.asc'
+    : sort === 'price_desc' ? 'org10_min_price.desc.nullslast,event_date.asc,event_time.asc,id.asc'
     : 'event_date.asc,event_time.asc,id.asc';
   search.set('order', order);
 
@@ -214,7 +239,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
 
   const url = `${SUPABASE_URL}/rest/v1/events?${search.toString()}`;
 
-  const res = await fetchEventRows(url, {
+  const request:RequestInit = {
     cache: 'no-store',
     signal: params.signal,
     headers: {
@@ -223,7 +248,20 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
       Range: `${from}-${to}`,
       Prefer: 'count=exact',
     },
-  });
+  };
+  let res = await fetchEventRows(url,request);
+  if(!res.ok && search.toString().includes('org10_min_price')) {
+    const error=await res.clone().json().catch(()=>null)
+    if(error && ['42703','PGRST204','PGRST202'].includes(error.code) && String(error.message).includes('org10_min_price')) {
+      const legacy=new URL(url)
+      const filter=legacy.searchParams.get('org10_min_price')
+      legacy.searchParams.delete('org10_min_price')
+      if(filter)legacy.searchParams.set('min_price',filter)
+      const ordering=legacy.searchParams.get('order')
+      if(ordering)legacy.searchParams.set('order',ordering.replace('org10_min_price','min_price').replace('.nullslast',''))
+      res=await fetchEventRows(legacy.toString(),request)
+    }
+  }
 
   if (!res.ok) {
     throw new Error(`La recherche des événements a échoué (HTTP ${res.status}).`);
@@ -232,7 +270,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const contentRange = res.headers.get('Content-Range') ?? '';
   const total = Number(contentRange.split('/')[1] ?? 0) || 0;
   const raw = await res.json();
-  const data: Event[] = Array.isArray(raw) ? (await hydrateEventStudios(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
+  const data: Event[] = Array.isArray(raw) ? (await hydratePublicEvents(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
   if (params.locatedOnly && (!/^\d+$/.test(contentRange.split('/')[1] ?? '') || (total > from && (!Array.isArray(raw) || raw.length < Math.min(pageSize,total-from))))) throw new Error('Pagination géographique incomplète.');
   const nextPage = to + 1 < total ? page + 1 : null;
 
@@ -259,7 +297,7 @@ export async function getEventById(id: string): Promise<Event> {
     throw Object.assign(new Error(text || 'Event introuvable'), { status: res.status });
   }
 
-  const [row]=await hydrateEventStudios([await res.json()],true);
+  const [row]=await hydratePublicEvents([await res.json()],true);
   return transformEvent(row);
 }
 
