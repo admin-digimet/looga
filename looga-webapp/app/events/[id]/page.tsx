@@ -139,7 +139,7 @@ export default function EventDetailPage() {
   }
 
   // Uniquement les médias effectivement transmis par l'API.
-  const gallery=galleryPhotos(event.image||'',(event.images||[]).map((src,i)=>({id:'photo-'+i,src})));
+  const gallery=galleryPhotos(event.image||'',event.gallery||(event.images||[]).map((src,i)=>({id:'photo-'+i,src})));
   const hasGallery=gallery.some(p=>p.src!==event.image);
   const detail:EventDetailData = { title:event.name,category:event.category,image:event.image,date:event.date,time:event.time,startAt:event.startAt,endAt:event.endAt,timezone:event.timezone,place:event.location,organizer:event.organizer?.name||event.organizerName,organizerLogo:event.organizer?.logo_url||undefined,organizerDescription:event.organizer?.description||undefined,organizerWebsite:event.organizer?.website||undefined,status:event.status,rescheduledDate:event.rescheduledDate,tickets:event.ticketTypes,minPrice:event.minPrice,pricePublished:event.pricePublished,isSoldOut:event.isSoldOut };
   const cardState=getEventCardState(detail);
@@ -162,11 +162,11 @@ export default function EventDetailPage() {
               {event.organizer?.id&&<VerifiedHost id={event.organizer.id}/>}
               <EventAbout data={{description:event.description}}/>
 
-              <EventSchedule title={event.name} date={event.date} time={event.time} startAt={event.startAt} endAt={event.endAt} timezone={event.timezone} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate}/>
+              <EventSchedule title={event.name} date={event.date} time={event.time} startAt={event.startAt} endAt={event.endAt} timezone={event.timezone} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate} extras={event.schedule}/>
               {event.secretLocation ? <SecretVenue id={event.id}/> : <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>}
 
               <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>
-              <EventProgram activities={event.program||[]} artists={event.artists||[]} onOverlayChange={setProgramOverlay}/>
+              <EventProgram activities={event.program||[]} artists={event.artists||[]} recurring={event.schedule?.kind==='recurring'} onOverlayChange={setProgramOverlay}/>
 
               <EventGallery photos={gallery} main={event.image} onOpen={setActivePhoto}/>
 

@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import EventDeleteButton from '@/components/events/EventDeleteButton'
 import type { Event } from '@/types'
 import { stockMetrics, eventStart, realLifecycle } from '@/lib/events/real-list'
+import { readStudioCovers } from '@/lib/events/studio-read'
 import './events-list.css'
 
 const PAGE_SIZE=20
@@ -57,7 +58,7 @@ export default async function EventsPage({searchParams}:{searchParams:Promise<{s
  if(category)query=query.in('category',categoryKeys(category))
  if(price==='free')query=query.eq('min_price',0);else if(price==='paid')query=query.gt('min_price',0)
  const {data,error,count}=await query.order('start_at',{ascending:sort==='oldest',nullsFirst:false}).order('event_date',{ascending:sort==='oldest'}).order('event_time',{ascending:sort==='oldest'}).order('id').range((requested-1)*PAGE_SIZE,requested*PAGE_SIZE-1)
- const events=(data??[]) as Event[],pages=Math.max(1,Math.ceil((count??0)/PAGE_SIZE))
+ const events=await readStudioCovers((data??[]) as Event[]),pages=Math.max(1,Math.ceil((count??0)/PAGE_SIZE))
  if(!error&&requested>pages)redirect(href(status,pages))
  return <div className="real-events">
   <header className="real-hero"><div><span>LOOGA PRO</span><h1>Mes événements</h1><p>Gère et suis tes événements.</p></div><Link className="real-create" href="/events/new">+ Créer un événement</Link></header>

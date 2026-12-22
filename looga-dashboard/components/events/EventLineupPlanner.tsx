@@ -2,23 +2,22 @@
 
 import { useState } from 'react'
 import { validActivity, programConflict, type ArtistProfile, type ProgramActivity } from '@looga/event-ui'
+import type { StudioArtist } from '../../../packages/event-studio'
 
-type Artist = ArtistProfile & { role:string; bio:string; social:string; headliner:boolean }
+type Artist = StudioArtist
 type Activity = ProgramActivity
 
-export default function EventLineupPlanner({ date, dates, onPendingChange, onArtistsChange, onActivitiesChange }: { date: string; dates:string[]; onPendingChange: (pending: boolean) => void; onArtistsChange:(artists:ArtistProfile[])=>void; onActivitiesChange:(items:ProgramActivity[])=>void }) {
-  const [artists, setArtists] = useState<Artist[]>([])
-  const [activities, setActivities] = useState<Activity[]>([])
+export default function EventLineupPlanner({ date, dates, initialArtists, initialActivities, onArtistsChange, onActivitiesChange }: { date: string; dates:string[]; initialArtists:Artist[]; initialActivities:Activity[]; onArtistsChange:(artists:Artist[])=>void; onActivitiesChange:(items:ProgramActivity[])=>void }) {
+  const [artists, setArtists] = useState<Artist[]>(initialArtists)
+  const [activities, setActivities] = useState<Activity[]>(initialActivities)
   const sorted = [...activities].sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start))
   function updateArtists(next: Artist[]) {
     setArtists(next)
     onArtistsChange(next)
-    onPendingChange(next.length > 0 || activities.length > 0)
   }
   function updateActivities(next: Activity[]) {
     setActivities(next)
     onActivitiesChange(next)
-    onPendingChange(artists.length > 0 || next.length > 0)
   }
   function editArtist(id: string, patch: Partial<Artist>) {
     updateArtists(artists.map(a => a.id === id ? { ...a, ...patch } : patch.headliner === true ? { ...a, headliner: false } : a))
@@ -34,7 +33,6 @@ export default function EventLineupPlanner({ date, dates, onPendingChange, onArt
     onArtistsChange(next)
     setActivities(nextActivities)
     onActivitiesChange(nextActivities)
-    onPendingChange(next.length > 0 || nextActivities.length > 0)
   }
   function moveArtist(index: number, delta: number) {
     const next = [...artists]
@@ -43,20 +41,25 @@ export default function EventLineupPlanner({ date, dates, onPendingChange, onArt
     ;[next[index], next[target]] = [next[target], next[index]]
     updateArtists(next)
   }
+  function moveActivity(id:string,delta:number){
+    const index=sorted.findIndex(a=>a.id===id),a=sorted[index],b=sorted[index+delta]
+    if(!a||!b||a.date!==b.date||a.start!==b.start)return
+    const next=[...activities],i=next.findIndex(x=>x.id===a.id),j=next.findIndex(x=>x.id===b.id)
+    ;[next[i],next[j]]=[next[j],next[i]]
+    updateActivities(next)
+  }
   function clearPlanning() {
-    if (!window.confirm('Effacer tous les artistes et activités de cette maquette locale ?')) return
+    if (!window.confirm('Retirer tous les artistes et activités ?')) return
     setArtists([])
     onArtistsChange([])
     setActivities([])
     onActivitiesChange([])
-    onPendingChange(false)
   }
   return <>
     <section id="studio-lineup" className="card bg-base-200 border border-base-300">
       <div className="card-body gap-4">
         <h2 className="font-heading font-bold text-lg">Artistes et intervenants</h2>
         <p className="text-sm text-[#57534E]">Facultatif · Prépare les profils et sélectionne au maximum une tête d’affiche.</p>
-        <div className="alert alert-warning text-sm">Maquette locale : ces données ne sont ni enregistrées ni publiées. La sauvegarde de l’événement est bloquée tant que cette maquette contient des éléments. Une migration est nécessaire.</div>
         {artists.length === 0 && <p className="text-sm text-[#78716C]">Aucun artiste ou intervenant ajouté.</p>}
         {artists.map((a, i) => <div key={a.id} className="rounded-xl border border-[#E4E1DC] p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -74,8 +77,8 @@ export default function EventLineupPlanner({ date, dates, onPendingChange, onArt
             <label className="form-control md:col-span-2"><span className="label-text">Lien social</span><input type="text" className="input input-bordered w-full" placeholder="https://..." value={a.social} onChange={e => editArtist(a.id,{social:e.target.value})} /></label>
           </div>
           <label className="form-control"><span className="label-text">Type de profil</span><select className="select select-bordered" value={a.kind||'artist'} onChange={e=>editArtist(a.id,{kind:e.target.value as ArtistProfile['kind']})}><option value="artist">Artiste</option><option value="speaker">Intervenant</option></select></label>
-          <label className="form-control"><span className="label-text">Portrait local (JPEG, PNG, WebP · 2 Mo max)</span><input type="file" accept="image/jpeg,image/png,image/webp" className="file-input file-input-bordered w-full" onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>2*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type)){window.alert('Image non valide ou trop volumineuse.');return}const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string')editArtist(a.id,{image:reader.result})};reader.readAsDataURL(f)}}/></label>
-          {a.image&&<div className="flex items-center gap-2"><img src={a.image} alt="" className="w-16 aspect-[3/4] object-cover rounded"/><button type="button" className="btn btn-outline" onClick={()=>editArtist(a.id,{image:undefined})}>Retirer le portrait</button></div>}
+          <label className="form-control"><span className="label-text">Portrait (JPEG, PNG, WebP · 2 Mo max)</span><input type="file" accept="image/jpeg,image/png,image/webp" className="file-input file-input-bordered w-full" onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(!f.size||f.size>2*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type)){window.alert('Image non valide ou trop volumineuse.');return}const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string')editArtist(a.id,{image:reader.result,portraitPath:undefined})};reader.readAsDataURL(f);e.target.value=''}}/></label>
+          {a.image&&<div className="flex items-center gap-2"><img src={a.image} alt="" className="w-16 aspect-[3/4] object-cover rounded"/><button type="button" className="btn btn-outline" onClick={()=>editArtist(a.id,{image:undefined,portraitPath:undefined})}>Retirer le portrait</button></div>}
           <label className="flex items-center gap-2"><input type="checkbox" className="checkbox checkbox-primary" checked={a.headliner} onChange={e => editArtist(a.id,{headliner:e.target.checked})} /> Tête d’affiche</label>
           {(!a.name.trim()) && <p className="text-xs text-[#78716C]">Le nom est nécessaire pour compléter ce profil.</p>}
         </div>)}
@@ -85,12 +88,15 @@ export default function EventLineupPlanner({ date, dates, onPendingChange, onArt
     <section id="studio-program" className="card bg-base-200 border border-base-300">
       <div className="card-body gap-4">
         <h2 className="font-heading font-bold text-lg">Programmation</h2>
-        <p className="text-sm text-[#57534E]">Facultatif · Programme local, trié par journée et heure. Les scènes sont saisies librement.</p>
+        <p className="text-sm text-[#57534E]">Facultatif · Programme trié par journée et heure.</p>
         {activities.length === 0 && <p className="text-sm text-[#78716C]">Aucune activité programmée.</p>}
-        {sorted.map(a => {
+        {sorted.map((a,i) => {
           const conflict = activities.some(b => programConflict(a,b))
           return <div key={a.id} className="rounded-xl border border-[#E4E1DC] p-4 flex flex-col gap-3">
-            <div className="flex justify-between items-center"><span className="font-semibold">{a.name || 'Nouvelle activité'}</span><button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => updateActivities(activities.filter(b => b.id !== a.id))}>Retirer</button></div>
+            <div className="flex flex-wrap justify-between items-center gap-2"><span className="font-semibold">{a.name || 'Nouvelle activité'}</span><div className="flex gap-2">
+              <button type="button" className="btn btn-ghost btn-sm" aria-label="Monter l’activité à horaire égal" disabled={!sorted[i-1]||sorted[i-1].date!==a.date||sorted[i-1].start!==a.start} onClick={()=>moveActivity(a.id,-1)}>↑</button>
+              <button type="button" className="btn btn-ghost btn-sm" aria-label="Descendre l’activité à horaire égal" disabled={!sorted[i+1]||sorted[i+1].date!==a.date||sorted[i+1].start!==a.start} onClick={()=>moveActivity(a.id,1)}>↓</button>
+              <button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => updateActivities(activities.filter(b => b.id !== a.id))}>Retirer</button></div></div>
             <label className="form-control"><span className="label-text">Nom *</span><input className="input input-bordered w-full" value={a.name} onChange={e => editActivity(a.id,{name:e.target.value})} /></label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="form-control"><span className="label-text">Début *</span><input type="time" className="input input-bordered w-full" value={a.start} onChange={e => editActivity(a.id,{start:e.target.value})} /></label>
@@ -108,7 +114,7 @@ export default function EventLineupPlanner({ date, dates, onPendingChange, onArt
           </div>
         })}
         <button type="button" className="btn btn-outline btn-primary" onClick={() => updateActivities([...activities,{id:crypto.randomUUID(),name:'',date,start:'',end:'',stage:'',artistIds:[],description:''}])}>+ Ajouter une activité</button>
-        {(artists.length > 0 || activities.length > 0) && <button type="button" className="btn btn-ghost text-error" onClick={clearPlanning}>Effacer la maquette locale</button>}
+        {(artists.length > 0 || activities.length > 0) && <button type="button" className="btn btn-ghost text-error" onClick={clearPlanning}>Retirer le programme et les profils</button>}
       </div>
     </section>
   </>

@@ -8,6 +8,7 @@ export type Upcoming = {
   event_date: string
   event_time: string
   status: string
+  image?: string|null
 }
 export default function ProfileView({ org: p, events }: { org: PublicOrg; events: Upcoming[] }) {
   return (
@@ -46,6 +47,7 @@ export default function ProfileView({ org: p, events }: { org: PublicOrg; events
         {events.length ? (
           events.map((e) => (
             <a className="listing" key={e.id} href={'/events/' + e.id}>
+              {e.image&&<img className="listing-cover" src={e.image} alt=""/>}
               {e.title} · {new Date(e.event_date + 'T12:00:00Z').toLocaleDateString('fr-FR')} ↗
             </a>
           ))

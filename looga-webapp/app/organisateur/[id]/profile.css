@@ -63,6 +63,7 @@
   display: block;
   padding: 20px;
 }
+.looga-public .listing-cover { width: 64px; height: 48px; border-radius: 8px; margin-right: 12px; vertical-align: middle; }
 .looga-public a:hover {
   text-decoration: underline;
 }

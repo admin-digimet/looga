@@ -1,0 +1,71 @@
+name: ORG09 event creation
+on:
+  push:
+    branches: [feature/org09-event-creation]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recipe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-local-key
+      SUPABASE_SERVICE_ROLE_KEY: synthetic-local-key
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install application dependencies
+        run: |
+          npm ci --prefix looga-dashboard --no-audit --no-fund
+          npm ci --prefix looga-webapp --no-audit --no-fund
+          npm ci --prefix back-office --no-audit --no-fund
+      - name: Validate types and studio contracts
+        run: |
+          node looga-dashboard/node_modules/typescript/bin/tsc --noEmit -p looga-dashboard
+          node looga-webapp/node_modules/typescript/bin/tsc --noEmit -p looga-webapp
+          node back-office/node_modules/typescript/bin/tsc --noEmit -p back-office
+          node tests/org09/unit.cjs
+      - name: Build the three applications
+        run: |
+          npm run build --prefix looga-dashboard
+          npm run build --prefix looga-webapp
+          npm run build --prefix back-office
+      - name: Install isolated Chromium tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/org09-tools" --no-audit --no-fund esbuild@0.25.12 playwright-core@1.56.1 playwright@1.56.1
+          "$RUNNER_TEMP/org09-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run synthetic responsive recipe
+        run: |
+          export ORG09_TOOLS="$RUNNER_TEMP/org09-tools"
+          export ORG09_SCREENSHOTS="$RUNNER_TEMP/org09-screenshots"
+          export CHROME_PATH="$(node -p "require('$ORG09_TOOLS/node_modules/playwright').chromium.executablePath()")"
+          node tests/org09/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: org09-responsive
+          path: ${{ runner.temp }}/org09-screenshots
+          if-no-files-found: warn
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Scan ORG09 changes with Gitleaks
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.24.3
+          "$(go env GOPATH)/bin/gitleaks" git --log-opts='a4e53a7daf6cd7194d4f515544f3ae87ef174e24..HEAD' --redact --no-banner

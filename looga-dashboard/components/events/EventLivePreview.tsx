@@ -20,7 +20,7 @@ import type { CreateTicketTypePayload } from '@/types'
 
 type Mode = 'card' | 'mobile' | 'tablet' | 'desktop'
 export type LivePreviewProps = {
-  title: string; category: string; image: string; photos?: GalleryPhoto[]; date: string; time: string; startAt?: string|null; endAt?: string|null; timezone?: string|null;
+  title: string; category: string; organizerName?:string; image: string; photos?: GalleryPhoto[]; date: string; time: string; startAt?: string|null; endAt?: string|null; timezone?: string|null;
   location: string; description?: string; about?: EventAboutData; schedule?: ScheduleData; artists?: ArtistProfile[]; activities?: ProgramActivity[]; tickets: CreateTicketTypePayload[]
 }
 const modes: { id: Mode; label: string; width:number }[] = [{id:'card',label:'Carte',width:360},{id:'mobile',label:'Mobile',width:390},{id:'tablet',label:'Tablette',width:820},{id:'desktop',label:'Desktop',width:1440}]
@@ -38,7 +38,7 @@ function PreviewContent({ data, mode }: { data: LivePreviewProps; mode: Mode }) 
   const previewTickets:TicketPresentation[]=available.map((t,i)=>({id:'ticket-'+i,name:t.name,price:t.price,stock:t.stock_total,stockTotal:t.stock_total,description:t.description,advantages:t.advantages}))
   const artists=orderedArtists(data.artists||[])
   const headliner=artists.find(a=>a.headliner)
-  const detail:EventDetailData={title,category,image,date,time,startAt:data.startAt,endAt:data.endAt,timezone:data.timezone,place:location,tickets:available.map(t=>({price:t.price,stock:t.stock_total})),pricePublished:available.length>0,headliner:headliner?{name:headliner.name,image:headliner.image}:undefined}
+  const detail:EventDetailData={title,category,image,date,time,startAt:data.startAt,endAt:data.endAt,timezone:data.timezone,place:location,organizer:data.organizerName,tickets:available.map(t=>({price:t.price,stock:t.stock_total})),pricePublished:available.length>0,headliner:headliner?{name:headliner.name,image:headliner.image}:undefined}
   if(mode==='card') return <div className="mx-auto max-w-[380px]"><EventCardView preview data={detail}/></div>
   const about={...data.about,description}
   const activities=visibleProgram(data.activities||[])

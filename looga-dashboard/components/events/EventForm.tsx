@@ -2,12 +2,13 @@
 import LocationPicker from './LocationPicker'
 import { coordinateWrite } from '../../../packages/event-ui/coordinates'
 import EventGalleryEditor from './EventGalleryEditor'
-import type { GalleryPhoto } from '@looga/event-ui'
-import type { ArtistProfile, ProgramActivity } from '@looga/event-ui'
+import type { ProgramActivity } from '@looga/event-ui'
 import EventScheduleEditor from './EventScheduleEditor'
-import { hasScheduleExtras, type ScheduleData } from '@looga/event-ui'
+import type { ScheduleData } from '@looga/event-ui'
+import type { StudioArtist, StudioView } from '../../../packages/event-studio'
+import { buildStudioContent, uploadStudioImage } from '@/lib/events/studio-media'
 import { CITIES, COUNTRY, cityKey, normalizeCity, splitExistingLocation } from '@/lib/events/cities'
-import { CATEGORY_GROUPS as CATEGORIES, categoryGroup, categoryValue, categoryLabel } from '../../../packages/event-ui/category-catalog'
+import { CATEGORY_GROUPS as CATEGORIES, categoryGroup, categoryValue, categoryLabel, categoryKeyLabel } from '../../../packages/event-ui/category-catalog'
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -22,6 +23,8 @@ interface EventFormProps {
   event?: Event
   mode: 'create' | 'edit'
   draftOwnerId?: string
+  studio?: StudioView
+  organizerName?:string
 }
 
 const emptyTicketType: CreateTicketTypePayload = {
@@ -32,10 +35,12 @@ const emptyTicketType: CreateTicketTypePayload = {
   advantages: '',
 }
 
-export default function EventForm({ event, mode, draftOwnerId }: EventFormProps) {
+export default function EventForm({ event, mode, draftOwnerId, studio, organizerName }: EventFormProps) {
   const router = useRouter()
   const submitLock = useRef(false)
+  const createdDraft = useRef<{id:string;version:string;tickets:string}|null>(null)
   const savedOnServer = useRef(false)
+  const creationId = useRef<string | null>(null)
   const [online, setOnline] = useState(true)
   const [recoveryReady, setRecoveryReady] = useState(false)
   const [localStatus, setLocalStatus] = useState('Initialisation de la sauvegarde locale…')
@@ -43,20 +48,20 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
-  const [photos,setPhotos]=useState<GalleryPhoto[]>([])
-  const [galleryBusy,setGalleryBusy]=useState(false)
-  const pendingGallery=photos.length>0||galleryBusy
+  const [recoveryEventId,setRecoveryEventId]=useState<string|null>(null)
+  const [photos,setPhotos]=useState<StudioView['gallery']>(studio?.gallery||[])
+  const [coverPath,setCoverPath]=useState(studio?.coverPath)
   const [imageFile, setImageFile] = useState<File | null>(null)
-  const [imagePreview, setImagePreview] = useState<string>(event?.image_url ?? '')
+  const [imagePreview, setImagePreview] = useState<string>(studio?.coverUrl || event?.image_url || '')
   const [uploading, setUploading] = useState(false)
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [dateError, setDateError] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
-  const [pendingPlanning, setPendingPlanning] = useState(false)
-  const [artists,setArtists]=useState<ArtistProfile[]>([])
-  const [activities,setActivities]=useState<ProgramActivity[]>([])
-  const [schedule,setSchedule]=useState<ScheduleData>({})
-  const pendingSchedule=hasScheduleExtras(schedule)
+  const [artists,setArtists]=useState<StudioArtist[]>(studio?.artists||[])
+  const [activities,setActivities]=useState<ProgramActivity[]>(studio?.activities||[])
+  const [schedule,setSchedule]=useState<ScheduleData>(studio?.schedule||{})
+  const initialStudio=useRef(JSON.stringify({photos,artists,activities,schedule,coverPath}))
+  const studioDirty=JSON.stringify({photos,artists,activities,schedule,coverPath})!==initialStudio.current
   const [ticketError, setTicketError] = useState<string | null>(null)
   const [secret,setSecret] = useState(event?.is_location_secret === true)
   const [initialLocation] = useState(() => event ? {...splitExistingLocation(event.location_address ?? ''), city: normalizeCity(event.city) || splitExistingLocation(event.location_address ?? '').city} : {city:'Abidjan',address:''})
@@ -106,9 +111,9 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const protectedTicket = (index:number) => {const id=ticketTypes[index]?.id;return Boolean(id && issuedTypeIds.has(id))}
   const ticketsChanged = JSON.stringify(ticketTypes) !== initialTickets.current
   const initialForm = useRef(JSON.stringify(form))
-  const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || locationChanged || coordinatesChanged || Boolean(imageFile) || pendingPlanning || pendingSchedule || pendingGallery)
+  const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || locationChanged || coordinatesChanged || Boolean(imageFile) || studioDirty)
 
-  type LocalDraft = { form: typeof form; tickets: typeof ticketTypes; city: string; country: string; hadImage: boolean; hadPlanning: boolean }
+  type LocalDraft = { form: typeof form; tickets: typeof ticketTypes; city: string; country: string; hadImage: boolean; hadPlanning: boolean; creationId?:string }
   const [recovery, setRecovery] = useState<LocalDraft | null>(null)
 
   useEffect(() => {
@@ -139,21 +144,22 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   useEffect(() => {
     if (!draftKey || !recoveryReady || savedOnServer.current) return
     try {
-      localStorage.setItem(draftKey, JSON.stringify({ form: {...form, location_name:'', location_address:'', location_url:'', image_url:'', status:'draft'}, tickets:ticketTypes, city, country, hadImage:Boolean(imageFile), hadPlanning:pendingPlanning }))
+      localStorage.setItem(draftKey, JSON.stringify({ form: {...form, location_name:'', location_address:'', location_url:'', image_url:'', status:'draft'}, tickets:ticketTypes, city, country, hadImage:Boolean(imageFile), hadPlanning:studioDirty, creationId:creationId.current }))
       setLocalStatus('Saisies hors lieu précis sauvegardées sur cet appareil.')
     } catch { setLocalStatus('Sauvegarde locale impossible : stockage indisponible ou plein.') }
-  }, [draftKey, recoveryReady, form, ticketTypes, city, country, imageFile, pendingPlanning])
+  }, [draftKey, recoveryReady, form, ticketTypes, city, country, imageFile, studioDirty])
 
   useEffect(() => {
     function warn(e: BeforeUnloadEvent) {
-      if (!savedOnServer.current && (imageFile || pendingPlanning || pendingSchedule || pendingGallery || submitLock.current || (mode === 'create' && !draftKey && form.title.trim()) || editDirty)) { e.preventDefault(); e.returnValue = '' }
+      if (!savedOnServer.current && (imageFile || studioDirty || submitLock.current || (mode === 'create' && form.title.trim()) || editDirty)) { e.preventDefault(); e.returnValue = '' }
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [mode, imageFile, pendingPlanning, pendingSchedule, pendingGallery, draftKey, form.title, editDirty])
+  }, [mode, imageFile, studioDirty, form.title, editDirty])
 
   function restoreDraft() {
     if (!recovery) return
+    if(recovery.creationId && /^[0-9a-f-]{36}$/.test(recovery.creationId))creationId.current=recovery.creationId
     setLocationRevision(n=>n+1);setLatitude('');setLongitude('');
     setForm({...recovery.form, location_url:'', image_url:'', status:'draft'})
     setTicketTypes(recovery.tickets.map(t=>({name:t.name,price:t.price,stock_total:t.stock_total,description:t.description,advantages:t.advantages})))
@@ -187,6 +193,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     setMediaError(null)
     if (imagePreview.startsWith('blob:')) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
+    setCoverPath(undefined)
     setImagePreview(URL.createObjectURL(file))
   }
 
@@ -202,6 +209,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     if (imagePreview.startsWith('blob:')) URL.revokeObjectURL(imagePreview)
     setImagePreview('')
     setImageFile(null)
+    setCoverPath(undefined)
     setMediaError(null)
     setForm(prev => ({ ...prev, image_url: '' }))
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -247,6 +255,14 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
   const endAt = form.end_date && form.end_time ? toEventTimestamp(form.end_date, form.end_time, eventZone) : null
   const hasEndInput = Boolean(form.end_date || form.end_time)
   const temporalError = !startAt ? 'Renseigne une date de début valide.' : hasEndInput && !endAt ? 'Renseigne une date et une heure de fin valides.' : !validateEventDuration(startAt,endAt) ? 'La fin doit être postérieure au début.' : null
+  const eventDates:string[]=[]
+  if(/^\d{4}-\d{2}-\d{2}$/.test(form.event_date)){
+    const day=new Date(form.event_date+'T00:00:00Z')
+    const last=form.end_date||form.event_date
+    while(Number.isFinite(day.getTime())&&day.toISOString().slice(0,10)<=last&&eventDates.length<366){
+      eventDates.push(day.toISOString().slice(0,10));day.setUTCDate(day.getUTCDate()+1)
+    }
+  }
   const fullAddress = mode === 'edit' && !locationChanged ? (event?.location_address ?? '') : [form.location_address.trim(), city.trim(), country.trim()].filter(Boolean).join(', ')
   const mapQuery = latitude && longitude ? `${latitude},${longitude}` : [form.location_name.trim(), fullAddress].filter(Boolean).join(', ')
   const googleLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)
@@ -298,13 +314,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
 
   const publicationChecks = [
     { label: 'Informations générales', id: 'studio-info', ready: Boolean(form.title.trim() && form.title.length <= 100 && form.description.trim() && form.category) },
-    { label: 'Image principale', id: 'studio-media', ready: Boolean(imageFile || form.image_url.trim()) },
+    { label: 'Image principale', id: 'studio-media', ready: Boolean(imageFile || coverPath || form.image_url.trim()) },
     { label: 'Dates et horaires', id: 'studio-dates', ready: !temporalError && !!endAt },
     { label: 'Localisation', id: 'studio-location', ready: locationReady && validLocationLink(form.location_url) },
     { label: 'Billetterie', id: 'studio-tickets', ready: !validateTicketTypes(ticketTypes, true) },
   ]
   const completedChecks = publicationChecks.filter(check => check.ready).length
-  const canPublish = completedChecks === publicationChecks.length && !pendingPlanning && !pendingSchedule && !pendingGallery
+  const canPublish = completedChecks === publicationChecks.length
   const busy = loading || uploading || cropping
 
   function validLocationLink(value: string) {
@@ -326,27 +342,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     setError(null)
     setWarning(null)
 
-    if (pendingGallery) {
-      setError('Les photos supplémentaires sont en aperçu local uniquement. Efface-les avant de sauvegarder ou publier.')
-      return
-    }
-    if (pendingSchedule) {
-      setError('Le calendrier et les indications avancées sont en aperçu local. Efface-les avant de sauvegarder ou publier.')
-      return
-    }
-    if (pendingPlanning) {
-      setError('Les artistes et activités de la maquette locale ne peuvent pas encore être enregistrés. Efface la maquette avant de continuer.')
-      document.getElementById('studio-lineup')?.scrollIntoView({ block: 'start' })
-      return
-    }
-
     if (mode === 'create' && (!form.title.trim() || form.title.length > 100 || (requestedStatus === 'published' && !form.description.trim()))) {
       setError('Renseigne un titre de 100 caractères maximum et, pour publier, une description.')
       document.getElementById('studio-info')?.scrollIntoView({ block: 'start' })
       return
     }
 
-    if (mode === 'create' && requestedStatus === 'published' && !imageFile && !form.image_url.trim()) {
+    if (mode === 'create' && requestedStatus === 'published' && !imageFile && !coverPath && !form.image_url.trim()) {
       setMediaError('Ajoute une image principale avant de publier.')
       document.getElementById('studio-media')?.scrollIntoView({ block: 'start' })
       return
@@ -396,66 +398,65 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       }
     }
 
-    if (mode === 'create' && requestedStatus === 'published') {
+    if (requestedStatus === 'published' && (mode==='create'||event?.status==='draft')) {
       if (!canPublish) { setError('Complète les éléments obligatoires avant de publier.'); return }
       if (!window.confirm('Publier cet événement maintenant ? Il deviendra visible sur Looga.')) return
     }
     submitLock.current = true
     setLoading(true)
+    setRecoveryEventId(null)
     try {
-    let finalImageUrl = form.image_url
-
-    if (imageFile) {
-      setUploading(true)
-      try {
-        const { createClient } = await import('@/lib/supabase/client')
-        const imageCompression = (await import('browser-image-compression')).default
-        const compressed = await imageCompression(imageFile, {
-          maxSizeMB: 1,
-          maxWidthOrHeight: 1200,
-          useWebWorker: true,
-          fileType: 'image/webp',
-        })
-        const supabase = createClient()
-        const { data: { user: sbUser } } = await supabase.auth.getUser()
-        if (!sbUser) throw new Error('Session expirée')
-        const path = `${sbUser.id}/${Date.now()}.webp`
-        const { error: uploadError } = await supabase.storage
-          .from('events')
-          .upload(path, compressed, { upsert: true, contentType: 'image/webp' })
-        if (uploadError) {
-          setError("Erreur lors de l'upload de l'image. Réessaie.")
-          setLoading(false)
-          setUploading(false)
-          return
-        }
-        const { data: { publicUrl } } = supabase.storage.from('events').getPublicUrl(path)
-        finalImageUrl = publicUrl
-      } catch {
-        setError('Impossible de préparer ou de téléverser l’image. Réessaie.')
-        setLoading(false)
-        return
-      } finally {
-        setUploading(false)
-      }
-    }
-
     const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
-    const submitForm = { ...legacyForm, is_location_secret:secret, expected_updated_at:event?.updated_at, ...(coordinateResult.ok ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: finalImageUrl, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && !coordinatesChanged && form.location_url === (event?.location_url ?? '') ? form.location_url || googleLink : googleLink }
+    const submitForm = { ...legacyForm, is_location_secret:secret, expected_updated_at:event?.updated_at, ...(coordinateResult.ok ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: form.image_url, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && !coordinatesChanged && form.location_url === (event?.location_url ?? '') ? form.location_url || googleLink : googleLink }
     const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
 
+    let eventId=event?.id
+    let version=event?.updated_at
+    if(mode==='create'){
+      if(createdDraft.current){
+        if(createdDraft.current.tickets!==JSON.stringify(ticketTypes))
+          throw new Error('Billetterie modifiée après création du brouillon. Ouvre le brouillon pour la modifier.')
+        eventId=createdDraft.current.id
+        version=createdDraft.current.version
+      } else {
+      if(!creationId.current)creationId.current=crypto.randomUUID()
+      const res=await fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...payload,creation_id:creationId.current,status:'draft',image_url:''})})
+      const data=await res.json().catch(()=>null)
+      if(!res.ok||!data?.id||!data?.updated_at){
+        if(data?.eventId)setRecoveryEventId(data.eventId)
+        throw new Error(data?.error||'Création du brouillon non confirmée.')
+      }
+      eventId=data.id
+      version=data.updated_at
+      createdDraft.current={id:data.id,version:data.updated_at,tickets:JSON.stringify(ticketTypes)}
+      setRecoveryEventId(eventId||null)
+      if(draftKey)try{const local=JSON.parse(localStorage.getItem(draftKey)||'{}');localStorage.setItem(draftKey,JSON.stringify({...local,creationId:creationId.current}))}catch{/* local storage unavailable */}
+      }
+    }
+    if(!eventId)throw new Error('Identifiant du brouillon manquant.')
+    setUploading(true)
+    let finalCover=coverPath
+    if(imageFile){
+      finalCover=await uploadStudioImage(eventId,imageFile)
+      setCoverPath(finalCover);setImageFile(null)
+    }
+    const content=await buildStudioContent(eventId,{coverPath:finalCover,gallery:photos,artists,activities,schedule})
+    setPhotos(previous=>previous.map(p=>{const saved=content.gallery.find(g=>g.id===p.id);return saved?{...p,path:saved.path,file:undefined}:p}))
+    setArtists(previous=>previous.map(a=>{const saved=content.artists.find(g=>g.id===a.id);return saved?{...a,portraitPath:saved.portraitPath}:a}))
+    setUploading(false)
     const patch: Record<string, unknown> = {...submitForm}
+    patch.expected_updated_at=version
+    patch.studio_content=content
+    if(finalCover)patch.image_url=''
     if (mode === 'edit' && !locationChanged && !coordinatesChanged && secret === !!event?.is_location_secret) {
       for (const field of ['city','location_name','location_address','location_url','latitude','longitude','is_location_secret'])
         delete patch[field]
     }
-    const url = mode === 'create' ? '/api/events' : `/api/events/${event!.id}`
-    const method = mode === 'create' ? 'POST' : 'PATCH'
-
-    const res = await fetch(url, {
-      method,
+    const res = await fetch('/api/events/'+eventId, {
+      method:'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(mode === 'create' ? payload : { ...patch, ...(ticketsChanged ? {ticket_types:ticketTypes} : {}) }),
+      body: JSON.stringify({ ...patch, ...(mode==='edit'&&ticketsChanged ? {ticket_types:ticketTypes} : {}) }),
     })
 
     const data = await res.json().catch(() => null)
@@ -474,14 +475,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       return
     }
 
-    const eventId = data.id ?? event?.id
-    if (!eventId) throw new Error('Identifiant de confirmation manquant')
+    if (!data.id) throw new Error('Identifiant de confirmation manquant')
     savedOnServer.current = true
     try { if (draftKey) localStorage.removeItem(draftKey) } catch { /* storage unavailable */ }
     router.push(`/events/${eventId}`)
     router.refresh()
-    } catch {
-      setError('La réponse du serveur n’a pas été confirmée. Vérifie Mes événements avant de réessayer pour éviter un doublon.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Enregistrement non confirmé. Vérifie le brouillon avant de réessayer.')
     } finally {
       submitLock.current = false
       setLoading(false)
@@ -506,6 +506,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
           {error}
         </div>
       )}
+      {recoveryEventId&&error&&<p><a className="link" href={'/events/'+recoveryEventId+'/edit'}>Reprendre le brouillon enregistré</a></p>}
       {warning && (
         <div className="alert alert-warning text-sm">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
@@ -536,6 +537,13 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <span className="mt-1 text-xs text-[#78716C]">{form.title.length} / 100 caractères</span>
             </label>
 
+            {(categoryGroup(form.category)?.keys.length??0)>1&&<label className="form-control md:col-span-2">
+              <span className="label-text font-medium">Type d’événement</span>
+              <select className="select select-bordered w-full" name="category" value={form.category} onChange={handleFieldChange}>
+                {categoryGroup(form.category)?.keys.map(key=><option key={key} value={key}>{categoryKeyLabel(key)}</option>)}
+              </select>
+            </label>}
+
             <label className="form-control md:col-span-2">
               <div className="label"><span className="label-text font-medium">Catégorie *</span></div>
               <select name="category" required className="select select-bordered w-full" value={categoryValue(form.category)} onChange={handleFieldChange}>
@@ -551,7 +559,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
               <textarea
                 name="description"
                 placeholder="Décris ton événement..."
-                required={mode==='create'||form.status==='published'} className="textarea textarea-bordered w-full min-h-40 resize-y"
+                required={mode==='edit'&&form.status==='published'} className="textarea textarea-bordered w-full min-h-40 resize-y"
                 value={form.description}
                 onChange={handleFieldChange}
               />
@@ -601,7 +609,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             {uploading && <p role="status" className="text-sm">Compression et téléversement en cours…</p>}
           </div>
         </div>
-      <div className="px-4 pb-4"><EventGalleryEditor photos={photos} onChange={setPhotos} onBusy={setGalleryBusy} disabled={loading||uploading||cropping}/></div>
+      <div className="px-4 pb-4"><EventGalleryEditor photos={photos} onChange={setPhotos} disabled={loading||uploading||cropping}/></div>
       </section>
       <section id="studio-dates" className="card bg-base-200 border border-base-300">
         <div className="card-body gap-4">
@@ -685,7 +693,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
           </div>
         </div>
       </section>
-      <EventLineupPlanner date={form.event_date} onPendingChange={setPendingPlanning} onArtistsChange={setArtists} dates={(schedule.days||[]).map(d=>d.date)} onActivitiesChange={setActivities} />
+      <EventLineupPlanner date={form.event_date} dates={eventDates} initialArtists={studio?.artists||[]} initialActivities={studio?.activities||[]} onArtistsChange={setArtists} onActivitiesChange={setActivities} />
 
       {/* Types de billets */}
       <div id="studio-tickets" className="card bg-base-200 border border-base-300">
@@ -824,9 +832,6 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => document.getElementById(check.id)?.scrollIntoView({block:'start'})}>{check.ready?'Vérifier':'Compléter'}</button>
               </li>)}
             </ul>
-            {pendingGallery && <p role="alert" className="text-sm text-error">Efface les photos supplémentaires de démonstration avant de sauvegarder ou publier.</p>}
-            {pendingSchedule && <p role="alert" className="text-sm text-error">Efface le calendrier et les indications avancées de démonstration avant de sauvegarder ou publier.</p>}
-             {pendingPlanning && <p role="alert" className="text-sm text-error">Les éléments de programmation locale ne peuvent pas encore être enregistrés. Retire-les avant de sauvegarder ou publier.</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Brouillon</p><p className="text-xs text-[#57534E]">Non visible sur Looga. Le stockage actuel exige encore les informations de base, la date, le lieu et la billetterie.</p></div>
               <div className="rounded-lg border border-[#E4E1DC] p-3"><p className="font-semibold">Publication immédiate</p><p className="text-xs text-[#57534E]">Visible après enregistrement réussi et confirmation.</p></div>
@@ -834,7 +839,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => router.back()}>Annuler</button>
-              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online || pendingPlanning || pendingSchedule || pendingGallery}>Enregistrer en brouillon</button>
+              <button type="submit" value="draft" className="btn btn-outline" disabled={busy || !online}>Enregistrer en brouillon</button>
               <button type="submit" value="published" className="btn btn-primary" disabled={busy || !online || !canPublish}>Publier maintenant</button>
             </div>
             {busy && <p role="status" className="text-sm">{uploading?'Téléversement de l’image…':cropping?'Recadrage…':'Enregistrement en cours…'}</p>}
@@ -845,10 +850,9 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
         <section id="studio-publication" className="card bg-base-200 border border-base-300"><div className="card-body gap-4">
           <h2 className="font-heading font-bold text-lg">Enregistrement et publication</h2>
           <label className="form-control"><span className="label-text font-medium">Statut</span><select name="status" className="select select-bordered w-full" value={form.status} onChange={handleFieldChange}><option value="published">Publié (visible sur l’app)</option><option value="draft">Brouillon (non visible)</option><option value="cancelled">Annulé</option>{form.status==='past'&&<option value="past">Terminé</option>}</select></label>
-          {pendingGallery || pendingPlanning || pendingSchedule ? <p role="alert" className="text-sm text-error">Retire les éléments d’aperçu local non enregistrables avant de sauvegarder.</p>:null}
           <div className="flex flex-wrap justify-end gap-3">
           <button type="button" onClick={() => {if(!editDirty || window.confirm('Quitter sans enregistrer les modifications ?')) router.back()}} className="btn btn-ghost">Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={busy || !online || pendingGallery || pendingPlanning || pendingSchedule}>{busy?'Enregistrement…':'Enregistrer les modifications'}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy || !online}>{busy?'Enregistrement…':'Enregistrer les modifications'}</button>
           </div></div></section>
       )}
       </>}
@@ -859,9 +863,10 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
     <EventStudioWorkspace
       mode={mode}
       status={form.status}
-      dirty={editDirty}
+      dirty={editDirty || (mode==='create' && (!!form.title || studioDirty || !!imageFile))}
       title={form.title}
       category={categoryLabel(form.category)}
+      organizerName={organizerName}
       image={imagePreview}
       photos={photos}
       date={form.event_date}
@@ -869,7 +874,7 @@ export default function EventForm({ event, mode, draftOwnerId }: EventFormProps)
       startAt={startAt}
       endAt={endAt}
       timezone={eventZone}
-      location={[form.location_name.trim(), fullAddress].filter(Boolean).join(' · ')}
+      location={secret?['Lieu secret',city].filter(Boolean).join(' · '):[form.location_name.trim(), fullAddress].filter(Boolean).join(' · ')}
       description={form.description}
       schedule={schedule}
       artists={artists}

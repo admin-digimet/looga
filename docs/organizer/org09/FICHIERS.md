@@ -1,0 +1,55 @@
+# ORG09 — Fichiers livrés
+
+Liste exacte des fichiers modifiés ou ajoutés depuis la référence.
+
+- `.github/workflows/org09-event-creation.yml`
+- `docs/organizer/org09/FICHIERS.md`
+- `docs/organizer/org09/preuves/apres-1440.png`
+- `docs/organizer/org09/preuves/apres-320.png`
+- `docs/organizer/org09/preuves/apres-390.png`
+- `docs/organizer/org09/preuves/apres-768.png`
+- `docs/organizer/org09/preuves/avant-1440.png`
+- `docs/organizer/org09/preuves/avant-320.png`
+- `docs/organizer/org09/preuves/avant-390.png`
+- `docs/organizer/org09/preuves/avant-768.png`
+- `docs/organizer/org09/README.md`
+- `docs/organizer/org09/RECETTE.md`
+- `docs/organizer/org09/RESERVES.md`
+- `docs/organizer/org09/SQL.md`
+- `looga-dashboard/app/(dashboard)/events/[id]/edit/page.tsx`
+- `looga-dashboard/app/(dashboard)/events/new/event-studio.css`
+- `looga-dashboard/app/(dashboard)/events/new/page.tsx`
+- `looga-dashboard/app/(dashboard)/events/page.tsx`
+- `looga-dashboard/app/api/events/[id]/route.ts`
+- `looga-dashboard/app/api/events/route.ts`
+- `looga-dashboard/components/events/EventForm.tsx`
+- `looga-dashboard/components/events/EventGalleryEditor.tsx`
+- `looga-dashboard/components/events/EventLineupPlanner.tsx`
+- `looga-dashboard/components/events/EventLivePreview.tsx`
+- `looga-dashboard/components/events/EventScheduleEditor.tsx`
+- `looga-dashboard/components/events/EventStudioWorkspace.tsx`
+- `looga-dashboard/lib/events/studio-media.ts`
+- `looga-dashboard/lib/events/studio-read.ts`
+- `looga-dashboard/tests/wallet-isolation.cjs`
+- `looga-webapp/app/events/[id]/page.tsx`
+- `looga-webapp/app/layout.tsx`
+- `looga-webapp/app/organisateur/[id]/page.tsx`
+- `looga-webapp/app/organisateur/[id]/profile.css`
+- `looga-webapp/app/organisateur/[id]/ProfileView.tsx`
+- `looga-webapp/lib/api/event-studio.ts`
+- `looga-webapp/lib/api/events.ts`
+- `looga-webapp/package-lock.json`
+- `looga-webapp/package.json`
+- `looga-webapp/types/index.ts`
+- `packages/event-studio/index.ts`
+- `packages/event-ui/category-catalog.ts`
+- `packages/event-ui/event-schedule.ts`
+- `security/org09/202612220001_org09_event_studio.sql`
+- `security/org09/202612220002_org09_studio_guards.sql`
+- `security/org09/202612220003_org09_typed_content.sql`
+- `security/org09/verify-rollback.sql`
+- `tests/org09/browser.cjs`
+- `tests/org09/compression.jsx`
+- `tests/org09/lab.jsx`
+- `tests/org09/mock.jsx`
+- `tests/org09/unit.cjs`

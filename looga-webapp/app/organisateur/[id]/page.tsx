@@ -1,7 +1,9 @@
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { PublicHeader } from '@/components/PublicHeader'
-import { organization, readPublic } from '@/lib/api/organization'
+import { organization } from '@/lib/api/organization'
+import { fetchEventRows, hydrateEventStudios } from '@/lib/api/event-studio'
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants'
 import { getEventLifecycle, publicActiveFilter } from '../../../../packages/event-time'
 import ProfileView, { type Upcoming } from './ProfileView'
 export const dynamic = 'force-dynamic'
@@ -22,11 +24,15 @@ export default async function Page({ params }: Props) {
   const paramsEvents = new URLSearchParams({
     organizer_id: 'eq.' + id,
     status: 'eq.published',
-    select: 'id,title,event_date,event_time,start_at,end_at,timezone,status',
+    select: 'studio_content,id,title,event_date,event_time,start_at,end_at,timezone,status,image_url',
     and: '(' + publicActiveFilter(now) + ')',
     order: 'event_date.asc,event_time.asc',
   })
-  const rows: Upcoming[] = await readPublic('events?' + paramsEvents)
+  const response=await fetchEventRows(SUPABASE_URL+'/rest/v1/events?'+paramsEvents,{
+    headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},cache:'no-store',
+  })
+  if(!response.ok)throw new Error('Événements indisponibles.')
+  const rows: Upcoming[] = (await hydrateEventStudios(await response.json())).map((r:any)=>({...r,image:r.__studio?.coverUrl||r.image_url}))
   return (
     <>
       <PublicHeader />
