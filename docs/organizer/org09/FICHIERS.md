@@ -32,11 +32,14 @@ Liste exacte des fichiers modifiés ou ajoutés depuis la référence.
 - `looga-dashboard/lib/events/studio-read.ts`
 - `looga-dashboard/tests/wallet-isolation.cjs`
 - `looga-webapp/app/events/[id]/page.tsx`
+- `looga-webapp/app/layout.tsx`
 - `looga-webapp/app/organisateur/[id]/page.tsx`
 - `looga-webapp/app/organisateur/[id]/profile.css`
 - `looga-webapp/app/organisateur/[id]/ProfileView.tsx`
 - `looga-webapp/lib/api/event-studio.ts`
 - `looga-webapp/lib/api/events.ts`
+- `looga-webapp/package-lock.json`
+- `looga-webapp/package.json`
 - `looga-webapp/types/index.ts`
 - `packages/event-studio/index.ts`
 - `packages/event-ui/category-catalog.ts`

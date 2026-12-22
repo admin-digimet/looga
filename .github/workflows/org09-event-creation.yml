@@ -67,5 +67,5 @@ jobs:
           go-version: '1.24'
       - name: Scan ORG09 changes with Gitleaks
         run: |
-          go install github.com/gitleaks/gitleaks/v8@v8.24.3
+          go install github.com/zricethezav/gitleaks/v8@v8.24.3
           "$(go env GOPATH)/bin/gitleaks" git --log-opts='a4e53a7daf6cd7194d4f515544f3ae87ef174e24..HEAD' --redact --no-banner

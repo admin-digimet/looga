@@ -818,6 +818,7 @@ test('DF07 authorized cross-app delta and continued financial isolation',()=>{
  const before='d692af64cd21ef98934194ceec625ab122ef9594'
  const approved=[
   // ORG09: public event presentation and private studio media contracts only.
+  "looga-webapp/app/layout.tsx",
   "looga-webapp/app/organisateur/[id]/ProfileView.tsx",
   "looga-webapp/app/organisateur/[id]/page.tsx",
   "looga-webapp/app/organisateur/[id]/profile.css",
