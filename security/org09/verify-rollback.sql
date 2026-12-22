@@ -31,6 +31,10 @@ begin
   if not exists(select 1 from public.events where id=event_id) then raise exception 'Owner cannot read draft'; end if;
   reset role;
   missing_path:=event_id::text||'/'||gen_random_uuid()::text||'.webp';
+  update public.events set studio_content=empty_studio||jsonb_build_object(
+    'coverPath',missing_path,'artists','[{"id":"a","name":"Artiste","kind":"artist"}]'::jsonb,
+    'activities','[{"id":"p","name":"Concert","date":"2099-01-01","start":"22:00","artistIds":["a"]}]'::jsonb)
+    where id=event_id;
   update public.events set studio_content=empty_studio||jsonb_build_object('coverPath',missing_path) where id=event_id;
   begin
     update public.events set status='published' where id=event_id;
@@ -44,6 +48,19 @@ begin
     update public.events set studio_content=empty_studio||'{"schedule":{"verifiedAddress":"private"}}'::jsonb where id=event_id;
     raise exception 'Private field accepted';
   exception when check_violation then null; end;
+  begin
+    update public.events set studio_content=empty_studio||'{"artists":[{"id":"a","name":{"bad":true}}]}'::jsonb where id=event_id;
+    raise exception 'Malformed artist accepted';
+  exception when check_violation then null; end;
+  begin
+    update public.events set studio_content=empty_studio||'{"artists":[{"id":"a","name":"A"},{"id":"a","name":"B"}]}'::jsonb where id=event_id;
+    raise exception 'Duplicate artist accepted';
+  exception when check_violation then null; end;
+  begin
+    update public.events set studio_content=empty_studio||'{"activities":[{"id":"a","name":"Concert","date":"2099-01-01","start":"22:00","artistIds":[]}]}'::jsonb,
+      status='published' where id=event_id;
+    raise exception 'Out-of-range activity accepted';
+  exception when invalid_parameter_value then null; end;
   if not public.org09_media_referenced(jsonb_build_object('coverPath',missing_path),missing_path) then
     raise exception 'Reference check failed';
   end if;
