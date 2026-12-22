@@ -5,9 +5,10 @@ import { getEventPeriodBounds, getLegacyEventFields, publicActiveFilter, eventHa
 import { apiClient } from '@/lib/api/client';
 import { ENDPOINTS, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/constants';
 import type { Event, EventCategory, PaginatedEvents } from '@/types';
+import { fetchEventRows, hydrateEventStudios } from '@/lib/api/event-studio';
 
 const STRUCTURED_CITY = process.env.NEXT_PUBLIC_LOOGA_STRUCTURED_CITY !== 'false';
-const withCity = (select: string) => `is_location_secret,city,${select}`;
+const withCity = (select: string) => `is_location_secret,city,studio_content,${select}`;
 
 interface GetEventsParams {
   page?: number;
@@ -45,7 +46,11 @@ function transformEvent(raw: any): Event {
     location: raw.is_location_secret ? ['Lieu secret',normalizeCity(raw.city)].filter(Boolean).join(' · ') : raw.location_name ?? raw.location ?? '',
     ...((!raw.is_location_secret ? parseCoordinates(raw.latitude, raw.longitude) : null) ?? {latitude:null, longitude:null}),
     city: normalizeCity(raw.city) || (!raw.is_location_secret && splitExistingLocation(typeof raw.location_address === 'string' ? raw.location_address : '').city) || null,
-    image: raw.image_url ?? raw.image ?? '',
+    image: raw.__studio?.coverUrl || raw.image_url || raw.image || '',
+    gallery: raw.__studio?.gallery,
+    artists: raw.__studio?.artists,
+    program: raw.__studio?.program,
+    schedule: raw.__studio?.schedule,
     organizerName: rawOrganizer?.name ?? raw.organizer_name ?? raw.organizerName ?? '',
     organizer: rawOrganizer
       ? {
@@ -76,7 +81,7 @@ export async function getEvents(params: GetEventsParams = {}): Promise<Paginated
   const { data } = await apiClient.get<any>(ENDPOINTS.events, { params });
   const raw = Array.isArray(data) ? data : (data.data ?? []);
   return {
-    data: raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})),
+    data: (await hydrateEventStudios(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})),
     nextPage: data.nextPage ?? data.next_page ?? null,
     total: data.total ?? raw.length,
   };
@@ -95,7 +100,7 @@ export async function getSimilarEvents(params: {
   const group=categoryKeys(category);
   if (group.length) url += `&category=in.(${group.join(',')})`;
 
-  const res = await fetch(url, {
+  const res = await fetchEventRows(url, {
     cache: 'no-store',
     headers: {
       apikey: SUPABASE_ANON_KEY,
@@ -107,7 +112,7 @@ export async function getSimilarEvents(params: {
     throw new Error(`Le chargement des événements similaires a échoué (HTTP ${res.status}).`);
   }
   const raw = await res.json();
-  return Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
+  return Array.isArray(raw) ? (await hydrateEventStudios(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
 }
 
 export type PricePreset = 'all' | 'free' | 'paid';
@@ -209,7 +214,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
 
   const url = `${SUPABASE_URL}/rest/v1/events?${search.toString()}`;
 
-  const res = await fetch(url, {
+  const res = await fetchEventRows(url, {
     cache: 'no-store',
     signal: params.signal,
     headers: {
@@ -227,7 +232,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const contentRange = res.headers.get('Content-Range') ?? '';
   const total = Number(contentRange.split('/')[1] ?? 0) || 0;
   const raw = await res.json();
-  const data: Event[] = Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
+  const data: Event[] = Array.isArray(raw) ? (await hydrateEventStudios(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
   if (params.locatedOnly && (!/^\d+$/.test(contentRange.split('/')[1] ?? '') || (total > from && (!Array.isArray(raw) || raw.length < Math.min(pageSize,total-from))))) throw new Error('Pagination géographique incomplète.');
   const nextPage = to + 1 < total ? page + 1 : null;
 
@@ -240,7 +245,7 @@ export async function getEventById(id: string): Promise<Event> {
   const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,location_url,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers!inner(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
   const url = `${SUPABASE_URL}/rest/v1/events?status=eq.published&organizer.is_suspended=eq.false&id=eq.${id}&select=${encodeURIComponent(withCity(select))}`;
 
-  const res = await fetch(url, {
+  const res = await fetchEventRows(url, {
     cache: 'no-store',
     headers: {
       apikey: SUPABASE_ANON_KEY,
@@ -254,7 +259,8 @@ export async function getEventById(id: string): Promise<Event> {
     throw Object.assign(new Error(text || 'Event introuvable'), { status: res.status });
   }
 
-  return transformEvent(await res.json());
+  const [row]=await hydrateEventStudios([await res.json()],true);
+  return transformEvent(row);
 }
 
 export async function getNearbyCandidates(params: SearchEventsParams, signal?: AbortSignal): Promise<Event[]> {

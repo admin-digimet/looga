@@ -7,6 +7,9 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { validateTicketTypes } from '@/lib/api/validateEvent'
 import { normalizeEventWrite } from '@/lib/api/eventTemporalWrite'
 import { userOwnsEvent } from '@/lib/api/ownership'
+import { validateEventCreate } from '@/lib/api/validateEvent'
+import { validateStudio, studioPaths, STUDIO_BUCKET, type StudioContent } from '../../../../../packages/event-studio'
+import { eventHasEnded } from '../../../../../packages/event-time'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -16,6 +19,8 @@ export async function GET(_request: NextRequest, { params }: Params) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  if (!(await userOwnsEvent(createAdminClient(),user.id,id)))
+    return NextResponse.json({error:'Accès refusé.'},{status:403,headers:{'Cache-Control':'private, no-store'}})
 
   const { data: event, error } = await supabase
     .from('events')
@@ -24,7 +29,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
     .single()
 
   if (error || !event) return NextResponse.json({ error: 'Événement introuvable' }, { status: 404 })
-  return NextResponse.json(event)
+  return NextResponse.json(event,{headers:{'Cache-Control':'private, no-store'}})
 }
 
 // PATCH /api/events/[id]
@@ -47,10 +52,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const city = normalizeCity(requestedCity !== undefined ? requestedCity : (typeof eventFields.location_address === 'string' ? splitExistingLocation(eventFields.location_address).city : ''))
   if (requestedCity !== undefined && !city) return NextResponse.json({ error: 'Ville non autorisée.' }, { status: 422 })
   if ('category' in eventFields && !categoryGroup(eventFields.category)) return NextResponse.json({ error: 'Catégorie inconnue.' }, { status: 422 })
-  const allowed = ['title','description','category','event_date','event_time','start_at','end_at','timezone','location_name','location_address','location_url','latitude','longitude','image_url','status']
+  const allowed = ['title','description','category','event_date','event_time','start_at','end_at','timezone','location_name','location_address','location_url','latitude','longitude','image_url','status','studio_content']
   if (Object.keys(eventFields).some(key => !allowed.includes(key))) return NextResponse.json({ error: 'Champ de modification non autorisé.' }, { status: 422 })
   const { data: current, error: currentError } = await admin.from('events')
-    .select('event_date,event_time,start_at,end_at,timezone,updated_at,is_location_secret,status')
+    .select('*')
     .eq('id', id).single()
   if (currentError || !current) return NextResponse.json({ error: 'Impossible de charger les dates de l’événement.' }, { status: 409 })
   if ('latitude' in eventFields || 'longitude' in eventFields) {
@@ -60,6 +65,35 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
   const temporal = normalizeEventWrite(eventFields, current)
   if (!temporal.ok) return NextResponse.json({ error: temporal.error }, { status: 422 })
+
+  if (['cancelled','past','completed'].includes(current.status) || (current.status!=='draft' && eventHasEnded(current)))
+    return NextResponse.json({error:'Cet événement est en lecture seule.'},{status:409})
+  const nextStatus = eventFields.status ?? current.status
+  if (!(current.status === 'draft' ? ['draft','published','cancelled'] : ['published','cancelled']).includes(String(nextStatus)))
+    return NextResponse.json({error:'Transition de statut interdite.'},{status:422})
+  const content = eventFields.studio_content ?? current.studio_content
+  if ('studio_content' in eventFields && (expected_updated_at !== current.updated_at || !content))
+    return NextResponse.json({error:'Version du brouillon modifiée.'},{status:409})
+  if (content) {
+    const issue = validateStudio(content,id,{start:temporal.fields.start_at,end:temporal.fields.end_at,zone:temporal.fields.timezone},nextStatus==='published')
+    if (issue) return NextResponse.json({error:issue},{status:422})
+    const paths = studioPaths(content as StudioContent)
+    if (paths.length) {
+      const {data:urls,error:mediaError} = await supabase.storage.from(STUDIO_BUCKET).createSignedUrls(paths,60)
+      if (mediaError || !urls || urls.some(u=>u.error || !u.signedUrl))
+        return NextResponse.json({error:'Un média est absent ou inaccessible.'},{status:422})
+    }
+  }
+  if (nextStatus === 'published') {
+    const {data:storedTypes,error:typesError} = await admin.from('ticket_types').select('*').eq('event_id',id)
+    if (typesError) return NextResponse.json({error:'Billetterie indisponible.'},{status:500})
+    const merged = {...current,...eventFields,...temporal.fields,status:'published',ticket_types:ticket_types ?? storedTypes}
+    const issue = validateEventCreate({...merged,image_url:content?.coverPath || merged.image_url})
+    if (issue || !temporal.fields.end_at || (!content?.coverPath && !merged.image_url))
+      return NextResponse.json({error:issue || 'Fin et affiche requises pour publier.'},{status:422})
+    if (current.status==='draft' && Date.parse(temporal.fields.start_at)<Date.now())
+      return NextResponse.json({error:'La publication d’un événement passé est interdite.'},{status:422})
+  }
 
   const validationError = validateTicketTypes(ticket_types, false)
   if (validationError) return NextResponse.json({ error: validationError }, { status: 422 })

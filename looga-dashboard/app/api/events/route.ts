@@ -6,6 +6,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { validateEventCreate } from '@/lib/api/validateEvent'
 import { normalizeEventWrite } from '@/lib/api/eventTemporalWrite'
 import type { CreateEventPayload } from '@/types'
+import { emptyStudio, STUDIO_BUCKET } from '../../../../packages/event-studio'
 
 // GET /api/events — liste des événements de l'organisateur
 export async function GET() {
@@ -55,6 +56,16 @@ export async function POST(request: NextRequest) {
 
   const raw = await request.json().catch(() => null)
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return NextResponse.json({ error: 'Événement invalide.' }, { status: 422 })
+  const creationId = raw.creation_id
+  if (creationId !== undefined && (typeof creationId !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(creationId) || raw.status !== 'draft'))
+    return NextResponse.json({error:'Identifiant de brouillon invalide.'},{status:422})
+  // Check the additive schema before creating anything. A preview connected to
+  // an unsynchronised database must never leave a partial event behind.
+  if (creationId) {
+    const {error: schemaError} = await supabase.from('events').select('studio_content').limit(0)
+    if (schemaError) return NextResponse.json({error:'Studio ORG09 indisponible sur cette base.'},{status:503})
+  }
   const temporal = normalizeEventWrite(raw)
   if (!temporal.ok) return NextResponse.json({ error: temporal.error }, { status: 422 })
   const body: CreateEventPayload = { ...raw, ...temporal.fields }
@@ -85,6 +96,17 @@ export async function POST(request: NextRequest) {
 
   if (!organizer) return NextResponse.json({ error: 'Organisateur introuvable' }, { status: 404 })
 
+  if (creationId) {
+    const {data: existing,error: lookupError} = await admin.from('events')
+      .select('id,organizer_id,status,studio_content').eq('id',creationId).maybeSingle()
+    if (lookupError) return NextResponse.json({error:'Vérification du brouillon impossible.'},{status:500})
+    if (existing) {
+      if (existing.organizer_id !== organizer.id || existing.status !== 'draft')
+        return NextResponse.json({error:'Brouillon indisponible.'},{status:409})
+      return NextResponse.json({error:'Ce brouillon existe déjà. Ouvre-le pour reprendre la saisie.',eventId:existing.id},{status:409})
+    }
+  }
+
   const minPrice = body.ticket_types.length > 0
     ? Math.min(...body.ticket_types.map((t) => t.price))
     : 0
@@ -92,6 +114,7 @@ export async function POST(request: NextRequest) {
   const { data: event, error: eventError } = await admin
     .from('events')
     .insert({
+      ...(creationId ? {id:creationId} : {}),
       organizer_id: organizer.id,
       title: body.title,
       description: body.description,
@@ -144,7 +167,7 @@ export async function POST(request: NextRequest) {
   }
 
   const {data: saved,error} = await admin.from('events')
-    .update({status:body.status ?? 'published'}).eq('id',event.id).eq('status','draft')
+    .update({status:body.status ?? 'published', ...(creationId ? {studio_content:emptyStudio()} : {})}).eq('id',event.id).eq('status','draft')
     .eq('is_location_secret',body.is_location_secret ?? false).select().single()
   if (error) return NextResponse.json({error:'Publication impossible. Vérifie le brouillon.'},{status:409})
   return NextResponse.json(saved, { status: 201 })

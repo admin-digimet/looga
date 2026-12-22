@@ -195,7 +195,7 @@
 }
 @container (max-width: 760px) {
   .studio-workspace { display: flex; flex-direction: column; align-items: stretch; }
-  .studio-navigation { position: static; max-height: none; display: flex; overflow-x: auto; gap: 8px; flex-basis: auto !important; }
+  .studio-navigation { position: static; width: 100%; max-width: 100%; box-sizing: border-box; max-height: none; display: flex; overflow-x: auto; gap: 8px; flex-basis: auto !important; }
   .studio-nav-group { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
   .studio-nav-group + .studio-nav-group { border: 0; padding: 0; margin: 0; }
   .studio-nav-heading { display: none; }

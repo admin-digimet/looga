@@ -36,11 +36,7 @@ export interface TicketType {
   active?: boolean;
 }
 
-export interface Artist {
-  id: string;
-  name: string;
-  image?: string;
-}
+export type Artist = import('@looga/event-ui').ArtistProfile
 
 export interface OtherShow {
   id: string;
@@ -80,6 +76,8 @@ export interface Event {
   ticketTypes: TicketType[];
   artists?: Artist[];
   program?: import('@looga/event-ui').ProgramActivity[];
+  gallery?: import('@looga/event-ui').GalleryPhoto[];
+  schedule?: import('@looga/event-ui').ScheduleData;
   isSoldOut: boolean;
   minPrice: number;
   createdAt?: string;
