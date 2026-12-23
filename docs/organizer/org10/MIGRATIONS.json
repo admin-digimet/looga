@@ -1,0 +1,70 @@
+{
+  "mode": "offline",
+  "migrations": [
+    {
+      "file": "20261222213528_org10_ticketing.sql",
+      "version": "20261222213528",
+      "sha256": "d672bacee37394c2faa7f445df79aec11b87f27e6c9072ca4cb7ffd84a5271f4"
+    },
+    {
+      "file": "20261222213910_org10_admin_stats.sql",
+      "version": "20261222213910",
+      "sha256": "6e5c9b4847e22a97c42c206d5d34af8b947dd1f47d6ad68a0acc0335d0a612b1"
+    },
+    {
+      "file": "20261222214406_org10_offer_compatibility.sql",
+      "version": "20261222214406",
+      "sha256": "b9765f5a5d11697683b6803ebef572e39a683f4426886ceffe9059007d11e974"
+    },
+    {
+      "file": "20261222214538_org10_order_limit.sql",
+      "version": "20261222214538",
+      "sha256": "6c71500051109ad0ac400497e6d967f3170ed3551ee973f8b93bd5d99ea31385"
+    },
+    {
+      "file": "20261222215035_org10_catalog_price.sql",
+      "version": "20261222215035",
+      "sha256": "47b27a562c96e0798125048f37cfd9c459919ae1cd0722056ccd1108bfea0e76"
+    },
+    {
+      "file": "20261222215429_org10_checkout_simulation.sql",
+      "version": "20261222215429",
+      "sha256": "ad2fb25c1c4a4042ba60e9076f324e2f894218f79e0b720a85d1fd3cac7c53e9"
+    },
+    {
+      "file": "20261222215733_org10_offer_validation.sql",
+      "version": "20261222215733",
+      "sha256": "afe3ab26a1457ad12cc9cd1dd869b8f763ed5f861baa370e78dc9ac7aacce0b4"
+    },
+    {
+      "file": "20261222220516_org10_draft_visibility.sql",
+      "version": "20261222220516",
+      "sha256": "26839592ed530a747b33e5398688aebbc87ce17fafaf9424b3fa35c1f27b8926"
+    },
+    {
+      "file": "20261222223517_org10_bis_inventory.sql",
+      "version": "20261222223517",
+      "sha256": "e6f7e0d73fa1eb397694445245cd876fde83ab9fad4f6b3854016cf98b490f48"
+    },
+    {
+      "file": "20261223065542_org10_bis_grouping.sql",
+      "version": "20261223065542",
+      "sha256": "0ac6610047e5e5d6778babd9c352462277ffefde1703576a7d8d85b3e9d7c81a"
+    },
+    {
+      "file": "20261223070849_org10_bis_safety.sql",
+      "version": "20261223070849",
+      "sha256": "24473df6e4c288ff2a877d5a26812c84eeff3997df8d9f62998b4590bb6c7f8e"
+    },
+    {
+      "file": "20261223071232_org10_bis_shared_capacity.sql",
+      "version": "20261223071232",
+      "sha256": "3b6e0d8642df0137360d6bd8af771bd12fd207b749bb0f7f19a30f33b5b1c5fe"
+    },
+    {
+      "file": "20261223071412_org10_bis_occurrence_quote_fix.sql",
+      "version": "20261223071412",
+      "sha256": "ea41c4f6825a3e0f1447cbbbd90cb8aa825faa3690af0d460b870f8dc1363be2"
+    }
+  ]
+}

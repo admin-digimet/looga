@@ -65,9 +65,11 @@ export interface TicketType {
   stock_remaining: number
   is_active: boolean
   created_at: string
+  org10_config?: import('../../packages/event-ticketing').TicketConfig | null
 }
 
 export interface Event {
+  org10_capacity?: import('../../packages/event-ticketing').TicketCapacity | null
   start_at?: string | null
   end_at?: string | null
   timezone?: string | null
@@ -154,6 +156,7 @@ export interface RevenueByEvent {
 }
 
 export interface CreateEventPayload {
+  org10_capacity?: import('../../packages/event-ticketing').TicketCapacity
   start_at?: string | null
   end_at?: string | null
   timezone?: string | null
@@ -180,4 +183,5 @@ export interface CreateTicketTypePayload {
   price: number
   stock_total: number
   advantages?: string
+  config?: import('../../packages/event-ticketing').TicketConfig
 }

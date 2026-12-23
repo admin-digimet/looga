@@ -14,6 +14,9 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
 import EventLineupPlanner from './EventLineupPlanner'
+import { TicketConfigEditor, CapacityEditor } from './TicketingEditors'
+import type { CapacityUsage } from './OccurrenceManager'
+import { defaultTicketConfig, defaultTicketCapacity, validateTicketConfig, validateCapacity, unitFees, type TicketCapacity } from '../../../packages/event-ticketing'
 import { validateEventDateTime, validateTicketTypes } from '@/lib/api/validateEvent'
 import { DEFAULT_TIMEZONE, getLegacyEventFields, toEventTimestamp, validateEventDuration } from '../../../packages/event-time'
 import type { Event, EventCategory, EventStatus, CreateEventPayload, CreateTicketTypePayload } from '@/types'
@@ -25,6 +28,8 @@ interface EventFormProps {
   draftOwnerId?: string
   studio?: StudioView
   organizerName?:string
+  ticketStats?: {id:string;initial:number;issued:number;held:number;available:number}[] | null
+  capacityUsage?: CapacityUsage | null
 }
 
 const emptyTicketType: CreateTicketTypePayload = {
@@ -33,9 +38,10 @@ const emptyTicketType: CreateTicketTypePayload = {
   price: 0,
   stock_total: 100,
   advantages: '',
+  config: defaultTicketConfig(),
 }
 
-export default function EventForm({ event, mode, draftOwnerId, studio, organizerName }: EventFormProps) {
+export default function EventForm({ event, mode, draftOwnerId, studio, organizerName, ticketStats, capacityUsage }: EventFormProps) {
   const router = useRouter()
   const submitLock = useRef(false)
   const createdDraft = useRef<{id:string;version:string;tickets:string}|null>(null)
@@ -103,17 +109,22 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
       price: t.price,
       stock_total: t.stock_total,
       advantages: t.advantages ?? '',
+      config: t.org10_config ?? defaultTicketConfig(),
     })) ?? [{ ...emptyTicketType }],
   )
+  const [capacity,setCapacity]=useState<TicketCapacity>(event?.org10_capacity ?? defaultTicketCapacity())
+  const initialCapacity=useRef(JSON.stringify(capacity))
+  const capacityChanged=JSON.stringify(capacity)!==initialCapacity.current
 
   const initialTickets = useRef(JSON.stringify(ticketTypes))
   const issuedTypeIds = new Set((event?.ticket_types ?? []).filter(t=>t.stock_remaining<t.stock_total).map(t=>t.id))
   const protectedTicket = (index:number) => {const id=ticketTypes[index]?.id;return Boolean(id && issuedTypeIds.has(id))}
+  const lockedTicket = (index:number) => protectedTicket(index)||Boolean(ticketStats?.some(s=>s.id===ticketTypes[index]?.id&&(s.issued>0||s.held>0)))
   const ticketsChanged = JSON.stringify(ticketTypes) !== initialTickets.current
   const initialForm = useRef(JSON.stringify(form))
-  const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || locationChanged || coordinatesChanged || Boolean(imageFile) || studioDirty)
+  const editDirty = mode === 'edit' && (JSON.stringify(form) !== initialForm.current || ticketsChanged || capacityChanged || locationChanged || coordinatesChanged || Boolean(imageFile) || studioDirty)
 
-  type LocalDraft = { form: typeof form; tickets: typeof ticketTypes; city: string; country: string; hadImage: boolean; hadPlanning: boolean; creationId?:string }
+  type LocalDraft = { form: typeof form; tickets: typeof ticketTypes; capacity?:TicketCapacity; city: string; country: string; hadImage: boolean; hadPlanning: boolean; creationId?:string }
   const [recovery, setRecovery] = useState<LocalDraft | null>(null)
 
   useEffect(() => {
@@ -144,10 +155,10 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
   useEffect(() => {
     if (!draftKey || !recoveryReady || savedOnServer.current) return
     try {
-      localStorage.setItem(draftKey, JSON.stringify({ form: {...form, location_name:'', location_address:'', location_url:'', image_url:'', status:'draft'}, tickets:ticketTypes, city, country, hadImage:Boolean(imageFile), hadPlanning:studioDirty, creationId:creationId.current }))
+      localStorage.setItem(draftKey, JSON.stringify({ form: {...form, location_name:'', location_address:'', location_url:'', image_url:'', status:'draft'}, tickets:ticketTypes, capacity, city, country, hadImage:Boolean(imageFile), hadPlanning:studioDirty, creationId:creationId.current }))
       setLocalStatus('Saisies hors lieu précis sauvegardées sur cet appareil.')
     } catch { setLocalStatus('Sauvegarde locale impossible : stockage indisponible ou plein.') }
-  }, [draftKey, recoveryReady, form, ticketTypes, city, country, imageFile, studioDirty])
+  }, [draftKey, recoveryReady, form, ticketTypes, capacity, city, country, imageFile, studioDirty])
 
   useEffect(() => {
     function warn(e: BeforeUnloadEvent) {
@@ -162,7 +173,8 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
     if(recovery.creationId && /^[0-9a-f-]{36}$/.test(recovery.creationId))creationId.current=recovery.creationId
     setLocationRevision(n=>n+1);setLatitude('');setLongitude('');
     setForm({...recovery.form, location_url:'', image_url:'', status:'draft'})
-    setTicketTypes(recovery.tickets.map(t=>({name:t.name,price:t.price,stock_total:t.stock_total,description:t.description,advantages:t.advantages})))
+    setTicketTypes(recovery.tickets.map(t=>({name:t.name,price:t.price,stock_total:t.stock_total,description:t.description,advantages:t.advantages,config:t.config??defaultTicketConfig()})))
+    if(recovery.capacity&&!validateCapacity(recovery.capacity))setCapacity(recovery.capacity)
     setCity(CITIES.find(c => cityKey(c) === cityKey(recovery.city)) ?? '')
     if (cityKey(recovery.country) !== cityKey(COUNTRY)) setWarning('Vérifie la ville et le pays du brouillon récupéré.')
     if (recovery.hadImage || recovery.hadPlanning) setWarning('Saisies récupérées. Réimporte l’image et reconstitue la programmation locale si nécessaire.')
@@ -270,14 +282,14 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
   const locationReady = Boolean(form.location_name.trim() && (CITIES.includes(city) || (mode === 'edit' && !locationChanged && !coordinatesChanged && secret === !!event?.is_location_secret)))
 
   function handleTicketChange(index: number, field: keyof CreateTicketTypePayload, value: string | number) {
-    if (protectedTicket(index) && (field==='price'||field==='stock_total')) return
     setTicketError(null)
     setTicketTypes((prev) => prev.map((t, i) => i === index ? { ...t, [field]: value } : t))
   }
 
   function addTicketType(preset = '') {
     setTicketError(null)
-    setTicketTypes(prev => [...prev, { ...emptyTicketType, name: preset }])
+    const style = preset==='VIP'?'vip':preset==='Early Bird'?'early':preset==='Gratuit'?'free':preset==='Standard'?'standard':'custom'
+    setTicketTypes(prev => [...prev, { ...emptyTicketType, name: preset, config:{...defaultTicketConfig(),style} }])
   }
 
   function duplicateTicket(index: number) {
@@ -285,7 +297,7 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
       const source = prev[index]
       if (!source) return prev
       const next = [...prev]
-      next.splice(index + 1, 0, { name: source.name ? source.name + ' (copie)' : '', description: source.description, price: source.price, stock_total: source.stock_total, advantages: source.advantages })
+      next.splice(index + 1, 0, { name: source.name ? source.name + ' (copie)' : '', description: source.description, price: source.price, stock_total: source.stock_total, advantages: source.advantages, config:structuredClone(source.config??defaultTicketConfig()) })
       return next
     })
     setTicketError(null)
@@ -397,6 +409,8 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
         return
       }
     }
+    const ticketIssue=validateCapacity(capacity)||ticketTypes.map(t=>validateTicketConfig(t.config??defaultTicketConfig(),t.price)).find(Boolean)
+    if(ticketIssue){setTicketError(ticketIssue);document.getElementById('studio-tickets')?.scrollIntoView({block:'start'});return}
 
     if (requestedStatus === 'published' && (mode==='create'||event?.status==='draft')) {
       if (!canPublish) { setError('Complète les éléments obligatoires avant de publier.'); return }
@@ -408,13 +422,13 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
     try {
     const { end_date: _endDate, end_time: _endTime, ...legacyForm } = form
     const submitForm = { ...legacyForm, is_location_secret:secret, expected_updated_at:event?.updated_at, ...(coordinateResult.ok ? coordinateResult.fields : {}), ...(city ? {city} : {}), start_at: startAt, end_at: endAt, timezone: eventZone, status: requestedStatus, image_url: form.image_url, location_name: form.location_name.trim(), location_address: fullAddress, location_url: mode === 'edit' && !locationChanged && !coordinatesChanged && form.location_url === (event?.location_url ?? '') ? form.location_url || googleLink : googleLink }
-    const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes }
+    const payload: CreateEventPayload = { ...submitForm, ticket_types: ticketTypes, org10_capacity:capacity }
 
     let eventId=event?.id
     let version=event?.updated_at
     if(mode==='create'){
       if(createdDraft.current){
-        if(createdDraft.current.tickets!==JSON.stringify(ticketTypes))
+        if(createdDraft.current.tickets!==JSON.stringify({ticketTypes,capacity}))
           throw new Error('Billetterie modifiée après création du brouillon. Ouvre le brouillon pour la modifier.')
         eventId=createdDraft.current.id
         version=createdDraft.current.version
@@ -429,7 +443,7 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
       }
       eventId=data.id
       version=data.updated_at
-      createdDraft.current={id:data.id,version:data.updated_at,tickets:JSON.stringify(ticketTypes)}
+      createdDraft.current={id:data.id,version:data.updated_at,tickets:JSON.stringify({ticketTypes,capacity})}
       setRecoveryEventId(eventId||null)
       if(draftKey)try{const local=JSON.parse(localStorage.getItem(draftKey)||'{}');localStorage.setItem(draftKey,JSON.stringify({...local,creationId:creationId.current}))}catch{/* local storage unavailable */}
       }
@@ -456,7 +470,7 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
     const res = await fetch('/api/events/'+eventId, {
       method:'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...patch, ...(mode==='edit'&&ticketsChanged ? {ticket_types:ticketTypes} : {}) }),
+      body: JSON.stringify({ ...patch, ...(mode==='edit'&&(ticketsChanged||capacityChanged) ? {ticket_types:ticketTypes,org10_capacity:capacity} : {}) }),
     })
 
     const data = await res.json().catch(() => null)
@@ -711,7 +725,7 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
           {mode === 'create' && <>
             <p className="text-sm text-[#57534E]">Configure les catégories de billets, les tarifs et les quantités. Un prix de 0 FCFA correspond à un billet gratuit.</p>
             <div className="flex flex-wrap gap-2">
-              {['Standard', 'VIP', 'Early Bird', 'Gratuit'].map(preset => <button key={preset} type="button" className="btn btn-outline btn-sm" onClick={() => addTicketType(preset)}>+ {preset}</button>)}
+              {['Standard', 'VIP', 'Early Bird', 'Gratuit', 'Personnalisé'].map(preset => <button key={preset} type="button" className="btn btn-outline btn-sm" onClick={() => addTicketType(preset)}>+ {preset}</button>)}
             </div>
             <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#F4F3EF] p-3">
               <div><p className="text-xs text-[#57534E]">Catégories</p><p className="text-xl font-semibold">{ticketTypes.length}</p></div>
@@ -719,6 +733,7 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
             </div>
           </>}
           {ticketError && <p role="alert" className="text-sm text-error">{ticketError}</p>}
+          <CapacityEditor value={capacity} onChange={setCapacity} usage={capacityUsage}/>
           <div className="flex flex-col gap-4">
             {ticketTypes.map((ticket, idx) => (
               <div key={(ticket as { id?: string }).id ?? `new-${idx}`} className="bg-base-100 rounded-xl p-4 border border-base-300">
@@ -739,7 +754,9 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
                     Supprimer
                   </button>
                 </div>
-                {protectedTicket(idx) && <p className="text-xs text-[#57534E] mb-2">Des places ont déjà été attribuées : prix, stock et suppression protégés dans ce formulaire.</p>}
+                {ticket.id && <p className="text-xs text-[#57534E] mb-2">
+                  {ticketStats?.find(s=>s.id===ticket.id) ? (()=>{const s=ticketStats.find(s=>s.id===ticket.id)!;return 'Émis '+s.issued+' · Bloqués '+s.held+' · Disponibles '+s.available})() : 'Statistiques de stock indisponibles.'}
+                </p>}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <label className="form-control md:col-span-2">
                     <div className="label"><span className="label-text text-xs font-medium">Nom *</span></div>
@@ -748,6 +765,7 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
                       placeholder="Standard"
                       className="input input-bordered input-sm"
                       value={ticket.name}
+                      disabled={lockedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'name', e.target.value)}
                       required
                     />
@@ -762,11 +780,11 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
                     <input
                       type="number"
                       min={0}
-                      step={mode === 'create' ? 1 : "any"}
+                      step={1}
+                      max={2147483647}
                       placeholder="0 = gratuit, sinon montant"
                       className="input input-bordered input-sm"
                       value={ticket.price}
-                      disabled={protectedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'price', Number(e.target.value))}
                       required
                     />
@@ -781,7 +799,6 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
                       placeholder="100"
                       className="input input-bordered input-sm"
                       value={ticket.stock_total}
-                      disabled={protectedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'stock_total', Number(e.target.value))}
                       required
                     />
@@ -793,28 +810,32 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
                       placeholder="Accès général à l'événement"
                       className="input input-bordered input-sm"
                       value={ticket.description}
+                      disabled={lockedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'description', e.target.value)}
                     />
                   </label>
-                  <label className="form-control md:col-span-2">
-                    <div className="label"><span className="label-text text-xs font-medium">Avantages</span></div>
+                  {ticket.advantages && <label className="form-control md:col-span-2">
+                    <div className="label"><span className="label-text text-xs font-medium">Avantages existants</span></div>
                     <input
                       type="text"
                       placeholder="Open bar inclus"
                       className="input input-bordered input-sm"
                       value={ticket.advantages}
+                      disabled={lockedTicket(idx)}
                       onChange={(e) => handleTicketChange(idx, 'advantages', e.target.value)}
                     />
-                  </label>
+                  </label>}
                 </div>
+                {Number.isSafeInteger(ticket.price)&&ticket.price>=0&&ticket.price<=2147483647&&
+                  <p className="mt-2 text-xs text-[#57534E]">Frais acheteur {unitFees(ticket.price).buyer} FCFA · Commission {unitFees(ticket.price).organizer} FCFA · Net {ticket.price-unitFees(ticket.price).organizer} FCFA</p>}
+                <TicketConfigEditor value={ticket.config??defaultTicketConfig()} zone={eventZone} firstDay={form.event_date}
+                  rightsLocked={lockedTicket(idx)}
+                  onChange={config=>setTicketTypes(prev=>prev.map((t,i)=>i===idx?{...t,config,...(config.style==='free'?{price:0}:{})}:t))}/>
               </div>
             ))}
           </div>
         </div>
       </div>
-
-      {mode === 'create' && <p className="text-xs text-[#78716C]">Les périodes de vente, accès par journée, billets privés, limites par commande et ordre d’affichage public nécessitent une évolution du stockage et du parcours d’achat. Early Bird est actuellement un nom de catégorie, sans fermeture programmée.</p>}
-
 
       {/* Actions */}
       {mode === 'create' ? (

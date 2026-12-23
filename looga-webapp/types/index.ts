@@ -34,6 +34,19 @@ export interface TicketType {
   stock: number;
   soldOut: boolean;
   active?: boolean;
+  style?: import('../../packages/event-ticketing').TicketStyle;
+  benefits?: string[];
+  conditions?: string;
+  saleStart?: string;
+  saleEnd?: string;
+  accessDays?: string[];
+  accessMode?: 'single' | 'multi';
+  accessType?: import('../../packages/event-ticketing').TicketAccess;
+  state?: import('../../packages/event-ticketing').OfferState;
+  maxPerOrder?: number;
+  orderLimit?: number;
+  timezone?: string;
+  managed?: boolean;
 }
 
 export type Artist = import('@looga/event-ui').ArtistProfile
@@ -55,6 +68,7 @@ export interface EventOrganizer {
 }
 
 export interface Event {
+  nextOccurrence?: {id:string;startsAt:string;endsAt:string;salesOpen:boolean} | null;
   startAt?: string | null;
   endAt?: string | null;
   timezone?: string | null;
@@ -141,6 +155,9 @@ export type TicketStatus = 'pending' | 'valid' | 'used' | 'expired' | 'cancelled
 export type PaymentMethod = 'mtn_momo' | 'orange_money' | 'wave' | 'card';
 
 export interface Ticket {
+  reservationId?: string | null;
+  rights?: {eventId:string;occurrenceId:string|null;access:import('../../packages/event-ticketing').TicketAccess;
+    entry:'single'|'multiple';days:string[];conditions:string;benefits:string[]} | null;
   eventStartAt?: string | null;
   eventEndAt?: string | null;
   eventTimezone?: string | null;

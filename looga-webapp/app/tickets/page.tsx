@@ -17,13 +17,12 @@ type PastFilter = 'all' | 'used' | 'unused' | 'cancelled';
 
 type TicketGroup = { id: string; tickets: Ticket[] };
 
-// Une référence de paiement commune est le seul indice de réservation disponible.
-// Sans référence, on conserve des cartes distinctes plutôt que de fusionner deux achats.
+// Les anciens billets sans référence de réservation conservent le regroupement historique.
 function groupTickets(tickets: Ticket[]): TicketGroup[] {
   const groups = new Map<string, TicketGroup>();
   for (const ticket of tickets) {
     const ref = ticket.paymentRef?.trim();
-    const key = ref ? `payment:${ref}:event:${ticket.eventId}` : `ticket:${ticket.id}`;
+    const key = ticket.reservationId ? `reservation:${ticket.reservationId}` : ref ? `payment:${ref}:event:${ticket.eventId}` : `ticket:${ticket.id}`;
     const existing = groups.get(key);
     if (existing) existing.tickets.push(ticket);
     else groups.set(key, { id: key, tickets: [ticket] });

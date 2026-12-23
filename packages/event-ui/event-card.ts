@@ -2,7 +2,7 @@ import { categoryLabel } from "./category-catalog";
 import { formatEventHours, eventHasEnded } from '../event-time';
 import type * as React from "@looga/react-types";
 
-export type CardTicket = { price: number; stock: number; active?: boolean; soldOut?: boolean; stockTotal?: number; earlyBird?: boolean };
+export type CardTicket = { price: number; stock: number; active?: boolean; soldOut?: boolean; stockTotal?: number; earlyBird?: boolean; state?: 'available'|'low'|'sold'|'soon'|'closed'|'suspended' };
 export type EventCardData = {
   title: string; category: string; image?: string; date?: string; time?: string; startAt?:string|null; endAt?:string|null; timezone?:string|null;
   place?: string; city?: string; organizer?: string; status?: string; rescheduledDate?: string;
@@ -15,7 +15,7 @@ export function getEventCardState(data: EventCardData, now = Date.now()) {
   const ended = data.status === "past" || eventHasEnded({end_at:data.endAt},now);
   const postponed = data.status === "postponed";
   const available = data.tickets.filter(t => t.active !== false && !t.soldOut && t.stock > 0 && Number.isFinite(t.price) && t.price >= 0);
-  const soldOut = !cancelled && !postponed && (!!data.isSoldOut || (data.tickets.length > 0 && !available.length));
+  const soldOut = !cancelled && !postponed && (!!data.isSoldOut || (data.tickets.length > 0 && !available.length && data.tickets.every(t=>!t.state||t.state==='sold')));
   const prices = available.map(t => t.price);
   const fallback = data.minPrice;
   const price = data.pricePublished === false ? null : prices.length ? Math.min(...prices) : !data.tickets.length && typeof fallback === "number" && Number.isFinite(fallback) && fallback >= 0 ? fallback : null;
