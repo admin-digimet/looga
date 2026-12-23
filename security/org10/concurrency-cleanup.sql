@@ -11,6 +11,7 @@ begin
     then raise exception 'Nettoyage refusé, vérifier les identifiants de recette'; end if;
   delete from org10.hold_items where hold_id in(select id from org10.holds where event_id=ev);
   delete from org10.holds where event_id=ev;
+  delete from public.ticket_types where event_id=ev and id in(md5(r::text||':day')::uuid,md5(r::text||':pass')::uuid);
   delete from public.ticket_types where event_id=ev and id=md5(r::text||':type')::uuid;
   delete from public.events where id=ev;
   delete from public.organizers where id=org0 and user_id=owner0;
