@@ -1,11 +1,9 @@
 # Résultats locaux anonymisés
 
-- TypeScript des cinq applications réussi.
-- Compilations Organizer, Webapp et Back Office réussies avec configuration Supabase synthétique.
-- ORG10 cinq tests unitaires réussis. ORG09 six tests unitaires réussis.
-- Module temporel et simulations de paiement vingt-trois tests réussis.
-- Chromium synthétique réussi à 320, 390, 768 et 1 440 px pour l'éditeur et le panier.
-- Recette SQL Test réussie avec annulation des données synthétiques. Deux sessions ont confirmé l'exclusion mutuelle du verrou partagé.
-- Wallet complet trente réussites et six échecs après normalisation des fins de ligne Windows. Au commit de référence, la recette historique compte vingt-neuf réussites et les six mêmes échecs.
+Les cinq contrôles TypeScript et les trois compilations Organizer, Webapp et Back Office ont réussi. La configuration des compilations était synthétique.
 
-Les captures PNG associées utilisent des données synthétiques et ne prouvent pas une session hébergée authentifiée.
+Les huit tests ORG10 et ORG10-BIS, les six tests ORG09 et les vingt-trois tests temporels et de simulation ont réussi. Chromium a vérifié les écrans synthétiques aux quatre largeurs demandées. Les captures PNG utilisent ces mêmes données synthétiques.
+
+Les vérifications SQL ont réussi sur Test. Deux sessions indépendantes ont vérifié le verrou des dernières places. Voir [preuves transactionnelles](TRANSACTIONS.md).
+
+Wallet présente 30 réussites et six échecs historiques après normalisation des fins de ligne Windows. La référence `934b3b14` présente les mêmes résultats. Les assertions financières restent actives.

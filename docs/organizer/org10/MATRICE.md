@@ -1,20 +1,34 @@
-# Matrice ORG10
+# Matrice consolidée
 
-| Lot | État | Réalisation et réserve |
+## ORG10
+
+| Lot | État | Résultat |
 | --- | --- | --- |
-| 01 | Validé localement | Audit du formulaire, des composants, SQL, RLS, stocks, ORG04 et FIN01. Le brief sert de référence pour W09/W10. |
-| 02 | Réalisé | Modèles, noms, prix, stocks, conditions, dates, limites et suspension dans le formulaire réel. |
-| 03 | Réalisé | Jusqu'à dix avantages, modification et ordre, quatre affichés initialement. |
-| 04 | Partiel | Gratuit atomique multicatégories et présentation mixte. Paiement avancé simulé uniquement. |
-| 05 | Réalisé | États calculés côté serveur et dates de vente avec suspension réversible. |
-| 06 | Partiel | Stock et engagements contrôlés sous verrou. Les réservations payantes avancées restent simulées. |
-| 07 | Partiel | Capacité globale et plafonds journaliers conservateurs. Pas de consommation différenciée des journées pour les pass. |
-| 08 | Préparé | Types et droits configurables. Vente avancée fermée jusqu'au contrôle sécurisé dans Scan. |
-| 09 | Préparé | Type occurrence identifié et fermé à la vente. Isolation et prix par occurrence non livrés. |
-| 10 | Réalisé | Panier multicatégories, limites et conservation locale durant l'authentification. Recette hébergée à effectuer. |
-| 11 | Réalisé pour le devis | Calcul indépendant par unité côté SQL. Les écritures historiques et FIN01 restent inchangées. Règlement avancé non raccordé. |
-| 12 | Partiel | Simulation privée de dix minutes, idempotence et expiration, commande gratuite atomique. Aucun blocage payant réel avancé. |
-| 13 | Réalisé | Contrôle des engagements, prix prospectifs, suspension et journal de modification. |
-| 14 | Réalisé localement | Interfaces réelles et composants partagés. Recette Chromium synthétique aux quatre dimensions. |
-| 15 | Validé sur Test | Migrations additives, droits, RLS et vérification SQL avec données synthétiques annulées. Principal exclu. |
-| 16 | Partiel | Tests locaux et SQL Test. Recette authentifiée hébergée et intégration finale à confirmer. |
+| 01 | Validé localement | Audit des formulaires, SQL, droits et protections financières. |
+| 02 | Développé | Catégories, styles, prix, périodes, limites et suspension. |
+| 03 | Développé | Avantages ordonnés et affichage initial de quatre avantages. |
+| 04 | Fonctionnel gratuit, simulé payant | Panier mixte et commande gratuite atomique. |
+| 05 | Fonctionnel | États de vente calculés côté serveur. |
+| 06 | Validé sur Test | Stock disponible calculé avec engagements et réservations. |
+| 07 | Validé sur Test | Plafonds globaux, journaliers et par catégorie appliqués ensemble. |
+| 08 | Préparé | Droits et journées enregistrés, vente avancée fermée. |
+| 09 | Préparé | Occurrences isolées et dates futures, vente fermée. |
+| 10 | Développé | Panier multicatégories et reprise locale après connexion. |
+| 11 | Validé sur Test | Calcul serveur par billet, montants historiques conservés. |
+| 12 | Validé sur Test | Réservation temporaire, expiration et états simulés isolés. |
+| 13 | Validé sur Test | Engagements et droits protégés, contrôle de version. |
+| 14 | Développé et testé localement | Organizer, Webapp, états et regroupement. |
+| 15 | Validé sur Test | Migrations différentielles et contrôles d’accès. |
+| 16 | Partiel | Tests locaux et SQL réussis. Recette authentifiée hébergée reportée. |
+
+## ORG10-BIS
+
+| Lot | État | Résultat |
+| --- | --- | --- |
+| 01 | Validé sur Test | Plafonds simultanés, consommations par journée et test concurrent à deux sessions. |
+| 02 | Préparé et testé | Droits des pass et journées conservés. Vente avancée fermée. |
+| 03 | Préparé et testé | Occurrences stables, prix et stock par catégorie d’occurrence. Vente fermée. |
+| 04 | Validé sur Test | Réservations de dix minutes, idempotence et libération. Succès et échec payants simulés. |
+| 05 | Préparé pour ORG11 | Contrat de droits et instantané d’émission. Contrôle Scan à réaliser dans ORG11. |
+| 06 | Validé sur Test | Billets individuels regroupés, QR distincts et accès propriétaire. Six échecs Wallet historiques documentés. |
+| 07 | Partiel | Recette SQL et locale exécutée. CI et Previews suivies dans la PR. Recette hébergée authentifiée à confirmer. |

@@ -1,10 +1,9 @@
-# Sécurité
+# Sécurité et intégrité
 
-- Les RPC d'administration contrôlent la session, le propriétaire de l'organisation et l'état actif. Les écritures de configuration passent par une transaction avec contrôle de version.
-- Les RPC de commande gratuite contrôlent l'identité, le statut de l'événement, les droits commercialisables, les limites et les stocks sous verrou.
-- Les champs de prix fournis par le client sont refusés. Les montants sont relus des catégories.
-- Les tables de suivi, de simulation et de journalisation sont privées, avec RLS activée et privilèges retirés aux rôles applicatifs.
-- Une politique restrictive protège les catégories de brouillons des accès publics et interorganisateurs. Le propriétaire et les détenteurs autorisés conservent les accès prévus.
-- Les droits et conditions liés aux billets émis ne peuvent être modifiés silencieusement. Les stocks ne peuvent passer sous les engagements.
-- Les scripts SQL de vérification utilisent des données synthétiques annulées. Les contrôles de sécurité et financiers existants restent actifs.
-- Aucun retour navigateur ne confirme un paiement. Les simulations sont séparées des billets et des écritures financières.
+- Les RPC d’administration vérifient la session, le propriétaire de l’organisation et son état actif. Les tests SQL utilisent deux organisateurs et deux acheteurs distincts.
+- Les tables privées de réservations, droits, occurrences et paramètres ont RLS activée et aucun accès direct pour les rôles applicatifs. Les RPC exposées ont des droits explicites.
+- Les prix sont relus côté serveur. Un panier avec un prix fourni par le client est refusé. Les droits avancés ne peuvent pas être réservés par la RPC publique.
+- Le verrou partagé protège les stocks et capacités. Les droits et prix engagés ne sont pas modifiables silencieusement. Les billets historiques et la contrainte unique sont conservés.
+- La simulation ne crée aucun paiement, crédit ou billet payant. La confirmation gratuite refuse un total non nul. GeniusPay et les reversements restent gelés.
+- Les fonctions et protections ORG04 et FIN01 sont conservées. Les assertions financières historiques restent actives.
+- Les tests SQL synthétiques sont annulés ou nettoyés avec un contrôle des identifiants de recette. Aucune donnée historique n’est supprimée.

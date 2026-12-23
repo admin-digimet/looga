@@ -1,19 +1,23 @@
-# ORG10 — Billetterie avancée
+# ORG10 et ORG10-BIS — Billetterie avancée
 
-## État
+Le développement reprend la branche existante et la [PR nº 18](https://github.com/admin-digimet/looga/pull/18). La matrice distingue les seize lots ORG10 et les sept lots complémentaires.
 
-Développement sur feature/org10-advanced-ticketing à partir de 77ec9b3fcb0ac0b877d106066e8f3fa6f08a73b8.
+## État de livraison
 
-**GO limité** pour la revue et la recette sur Test. **NO GO** pour une clôture complète et la fusion tant que les parcours payants multicatégories, les droits avancés et les capacités journalières transactionnelles ne sont pas opérationnels de bout en bout. Aucun déploiement en production ni changement de Principal.
+**GO pour la revue technique et la recette sur Test. NO GO pour la fusion vers un environnement dont le schéma reste incompatible ou inconnu.** Aucun déploiement en production. Principal n’a été ni consulté ni modifié.
 
-## Réalisation
+Les catégories, capacités différenciées, occurrences préparées et réservations temporaires utilisent les fonctions SQL de Test. Les ventes des droits avancés restent fermées côté serveur en attendant leur contrôle dans ORG11. La simulation payante bloque temporairement des places sur Test sans paiement, crédit ou émission de billet payant.
 
-Organizer permet de gérer les catégories, leurs avantages, les périodes, la suspension, les limites et les capacités. Les contrôles serveur protègent les changements après émission. La Webapp affiche les offres, les frais, les droits et les états, et propose un panier multicatégories. Les commandes gratuites utilisent une fonction SQL atomique. Les paniers payants avancés disposent uniquement d'une simulation isolée. Les parcours financiers historiques restent en place.
+Les billets gratuits sont émis individuellement par le mécanisme existant. Leur regroupement utilise une référence privée commune et conserve la contrainte historique de `tickets.reservation_id`.
 
-Les droits journaliers, multijours, récurrents et les entrées multiples peuvent être préparés. Leur vente reste fermée tant que Scan et les mécanismes d'occurrences ne garantissent pas leur contrôle. La réservation simulée ne bloque aucun stock réel. Voir BILLETTERIE et RESERVES.
+## Dossier
 
-## Validation
+- [Matrice](MATRICE.md) et [règles](REGLES-METIER.md)
+- [Billetterie](BILLETTERIE.md) et [tarification](TARIFICATION.md)
+- [Contrat préparé pour ORG11](CONTRAT-ORG11.md)
+- [Recette](RECETTE.md) et [sécurité](SECURITE.md)
+- [SQL](SQL.md) et [manifeste SHA-256](MIGRATIONS.json)
+- [Repli](REPLI.md), [réserves](RESERVES.md) et [fichiers](FICHIERS.md)
+- [Preuves transactionnelles](preuves/TRANSACTIONS.md) et captures synthétiques dans `preuves/`
 
-RECETTE détaille les tests locaux et SQL Test. SQL décrit les huit migrations additives appliquées sur Test et leur ordre. Principal n'a pas été consulté ni modifié. Les contrôles hébergés et liens exacts sont communiqués dans la demande de fusion et le bilan de livraison. Les captures de preuves sont issues de Chromium avec données synthétiques.
-
-Aucun paiement réel, reversement, changement GeniusPay ou modification des protections ORG04 et FIN01. Les historiques restent intacts.
+Les tests locaux, SQL Test, simulations et vérifications hébergées ont des périmètres distincts. Les résultats CI et les liens des Previews sont indiqués dans la PR.

@@ -1,17 +1,21 @@
 # Catégories, accès et stocks
 
-Les modèles Standard, Early Bird, VIP, Gratuit et Personnalisé sont indépendants du droit d'accès et des avantages. Une catégorie possède un stock initial, un prix, des conditions, une période et une limite de commande. Le serveur calcule les états en fonction de son horloge et de l'événement.
+Les styles Standard, Early Bird, VIP, Gratuit et Personnalisé sont indépendants du droit d’accès et des avantages. Le style Gratuit impose un prix nul.
 
-## Stocks
+## Capacités
 
-Les contrôles utilisent les billets valides, utilisés et en attente. Les écritures concernées partagent le verrou transactionnel ORG04. Le stock disponible tient compte des engagements et des plafonds globaux. Les plafonds journaliers sont appliqués de manière conservatrice à tous les billets classiques. Aucun pass journalier ou multijour n'est commercialisé avant le raccordement de son contrôle de droits.
+Le verrou transactionnel partagé ORG04 protège les contrôles et les écritures. Chaque catégorie a son stock. Le plafond global compte chaque billet une fois. Les plafonds journaliers comptent chaque billet sur les journées couvertes. Un billet classique couvre les journées de l’événement pour le calcul de capacité. Un billet journalier couvre une journée, un pass personnalisé ses journées choisies et un pass intégral toutes les journées. Les occurrences utilisent leur propre capacité et participent aux plafonds de l’événement.
 
-Les quantités de simulation sont séparées des stocks réels. La confirmation gratuite utilise une transaction et une clé d'intention. Chaque nouveau billet a une quantité de un et un QR individuel. Le regroupement est enregistré dans org10.reservation_items avec une référence commune. Le champ historique tickets.reservation_id conserve son unicité ORG04 et DF07. Les anciennes quantités multiples restent intactes.
+Les réservations actives et non expirées sont incluses. Une commande de trois pass sur deux journées consomme trois places sur chacune. Les contrôles portent sur le panier entier avant création. Les modifications ne peuvent réduire un plafond sous les engagements.
 
-## Accès
+## Occurrences et droits
 
-Le billet classique à entrée unique reste compatible avec le contrôle existant. Les billets journaliers, pass personnalisés, pass intégraux, occurrences et sorties avec retour peuvent être préparés et affichés comme fermés. Leur commercialisation attend un contrôle serveur et Scan approprié. Une occurrence n'a pas encore de stock ou de prix isolé opérationnel.
+Organizer permet de créer une occurrence future et d’y associer des catégories dédiées. Une catégorie ne peut appartenir qu’à une occurrence. Les prix et stocks restent propres à la catégorie. Les modifications utilisent une version et préservent les dates et droits engagés. Une occurrence engagée peut être fermée aux ventes, sans annulation silencieuse.
 
-## Panier
+Le contrat de droits conserve événement, occurrence éventuelle, type, mode d’entrée, journées, conditions et avantages. Les nouveaux billets disposent d’un instantané privé. La Webapp affiche les journées et la prochaine occurrence prévue. Les droits avancés et les occurrences restent fermés à la vente jusqu’à leur contrôle par Scan.
 
-Les offres et le devis sont relus au serveur. La sélection est conservée dans la session du navigateur pendant l'authentification. Les commandes gratuites sont réelles sur une base configurée et autorisée. Pour les paniers payants avancés, la simulation privée illustre l'expiration, l'idempotence et les états sans paiement ni blocage réel. Le parcours historique de paiement reste inchangé.
+## Réservations
+
+Après identification et acceptation, Test crée une intention idempotente de dix minutes. Le rafraîchissement ne prolonge pas l’échéance. Annulation, échec et expiration libèrent les places. La confirmation gratuite émet les billets dans la même transaction. Un résultat simulé libère le stock sans émettre de billet payant ni créer d’écriture financière.
+
+Chaque nouveau billet gratuit a une quantité de un, un QR et un numéro propres. `org10.reservation_items` relie les billets à une référence commune. Les anciennes lignes restent inchangées.

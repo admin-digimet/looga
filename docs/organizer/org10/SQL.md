@@ -1,26 +1,31 @@
-# Synchronisation SQL
+# SQL et synchronisation
 
 ## Test
 
-Projet qkmfnrwqjmecpkgbjfjk. Les migrations additives ci-dessous ont été appliquées dans cet ordre. Leurs sources exactes se trouvent dans security/org10.
+Projet `qkmfnrwqjmecpkgbjfjk`. Les huit migrations ORG10 préexistantes ont été vérifiées avant les cinq migrations différentielles. Le manifeste `MIGRATIONS.json` contient les noms exacts et les SHA-256 des fichiers SQL UTF-8 normalisés en fins de ligne LF.
 
-| Version | Contenu |
-| --- | --- |
-| 20261222213528 | Configuration, capacités, contrôles, devis et commande gratuite |
-| 20261222213910 | Statistiques propriétaire et contrôle de capacité |
-| 20261222214406 | Compatibilité des offres historiques |
-| 20261222214538 | Limites de commande |
-| 20261222215035 | Prix minimum du catalogue |
-| 20261222215429 | Simulations privées |
-| 20261222215733 | Validation des offres et bornes |
-| 20261222220516 | Visibilité des catégories de brouillon et protection des droits |
+| Ordre | Version | Objet |
+| --- | --- | --- |
+| 1 | 20261222213528 | Billetterie, devis et gratuit |
+| 2 | 20261222213910 | Statistiques et capacités |
+| 3 | 20261222214406 | Compatibilité des offres |
+| 4 | 20261222214538 | Limites de commande |
+| 5 | 20261222215035 | Prix catalogue |
+| 6 | 20261222215429 | Simulations privées |
+| 7 | 20261222215733 | Validation des offres |
+| 8 | 20261222220516 | Visibilité des brouillons |
+| 9 | 20261222223517 | Capacités différenciées, occurrences et réservations |
+| 10 | 20261223065542 | Regroupement et prochaine occurrence |
+| 11 | 20261223070849 | Protection des occurrences engagées |
+| 12 | 20261223071232 | Plafonds communs aux occurrences |
+| 13 | 20261223071412 | Correction du calcul de capacité d’occurrence |
 
-verify.sql exécute une recette synthétique avec annulation des données. verify-readonly.sql fournit les contrôles de version, RLS, droits et déclencheurs en lecture seule.
+Le paramètre de réservation est désactivé par défaut dans le schéma. Il a été activé sur Test pour la recette autorisée. Les scripts de vérification et de repli ne sont pas des migrations.
 
-Depuis la racine, node security/org10/prepare-sync.cjs affiche le manifeste et les empreintes SHA-256. Ajouter --out suivi du chemin d'un nouveau répertoire exporte les huit sources et le manifeste. Ce script ne se connecte à aucun projet. Conserver l'ordre des migrations lors d'une synchronisation autorisée.
+`node security/org10/prepare-sync.cjs` produit le manifeste local. L’option `--out` suivie d’un nouveau répertoire exporte les sources normalisées et le manifeste sans connexion.
 
 ## Principal
 
-Principal n'a pas été consulté ni modifié. Préparer une autorisation spécifique avant toute vérification ou synchronisation. Les huit fichiers doivent être revus et appliqués dans l'ordre à une base compatible avec ORG04 et FIN01. Contrôler les versions et privilèges avant de rattacher une Preview à cette base. Une synchronisation future doit préserver les données historiques et les protections financières.
+Principal n’a été ni consulté ni modifié. Toute synchronisation requiert une autorisation spécifique. Vérifier alors les versions, dépendances ORG04 et FIN01, droits et données historiques. Appliquer uniquement les migrations manquantes dans l’ordre du manifeste après comparaison des empreintes. La migration laisse les réservations désactivées. Leur activation demande une décision explicite et une recette sur l’environnement autorisé.
 
-Une Preview requiert la même version de schéma que celle utilisée pour sa recette. Ne pas fusionner tant que la compatibilité de l'environnement cible reste inconnue.
+Avant fusion, confirmer la base réellement utilisée par chaque Preview et sa compatibilité avec le code. Maintenir la PR ouverte si cette preuve manque.

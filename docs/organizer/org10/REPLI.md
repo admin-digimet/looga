@@ -1,8 +1,9 @@
 # Repli conservant les données
 
-1. Suspendre les nouvelles ventes dans Organizer pour les catégories concernées et conserver les billets déjà émis.
-2. En cas d'incident nécessitant une suspension globale, faire examiner puis exécuter manuellement security/org10/rollback-suspend.sql sur le seul projet explicitement autorisé. Le script exige la variable de session looga.org10.rollback à la valeur suspend-managed-sales. Il conserve une copie des configurations et prend le verrou partagé.
-3. Revenir à une version applicative compatible avec le schéma enrichi. Garder les colonnes, les tables, le journal et les fonctions. Aucun effacement de réservation ou de billet.
-4. Vérifier les permissions, le stock et les accès aux billets existants. Toute reprise doit vérifier la configuration actuelle et les engagements avant de lever la suspension.
+1. Suspendre les ventes concernées dans Organizer.
+2. Pour un incident lié aux réservations BIS, faire examiner `security/org10/rollback-bis.sql`. Le script exige le paramètre de session `looga.org10.rollback` égal à `suspend-bis-holds`. Il désactive les nouvelles réservations et annule les réservations actives sous le verrou partagé. Il conserve leur historique et les billets.
+3. Pour suspendre aussi les ventes gérées, le script distinct `rollback-suspend.sql` exige `suspend-managed-sales`. Il conserve une copie des configurations.
+4. Revenir à une version applicative compatible avec le schéma enrichi. Conserver les tables, colonnes, fonctions, réservations, droits et journaux.
+5. Vérifier les accès, engagements et stocks avant toute reprise autorisée.
 
-Le script de repli n'est jamais lancé automatiquement. Il n'annule aucune opération financière et ne remplace pas les protections existantes.
+Aucun script de repli n’est exécuté automatiquement. Aucun remboursement ni changement financier n’est effectué.
