@@ -3,6 +3,7 @@
 import { localParts, toEventTimestamp } from '../../../packages/event-time'
 import { accessSupported, type TicketConfig, type TicketCapacity } from '../../../packages/event-ticketing'
 import { useState } from 'react'
+import type { CapacityUsage } from './OccurrenceManager'
 
 const suggestions = ['Parking', 'Accès backstage', 'Accueil dédié', 'Place assise', 'Cadeau']
 const styles = [['standard','Standard'],['early','Early Bird'],['vip','VIP'],['free','Gratuit'],['custom','Personnalisé']] as const
@@ -94,10 +95,13 @@ export function TicketConfigEditor({ value:c, onChange, zone, firstDay, rightsLo
   </div>
 }
 
-export function CapacityEditor({value,onChange}: {value:TicketCapacity;onChange:(c:TicketCapacity)=>void}) {
+export function CapacityEditor({value,onChange,usage}: {value:TicketCapacity;onChange:(c:TicketCapacity)=>void;usage?:CapacityUsage|null}) {
   const [newDay,setNewDay]=useState('')
   return <div className="space-y-3 rounded-lg border border-base-300 p-3">
     <h3 className="font-semibold">Capacités et limites</h3>
+    {usage&&<div className="space-y-1 text-sm"><p>Engagements globaux · {usage.global.used}</p>
+      {usage.daily.map(d=><p key={d.day}>{d.day} · {d.used} engagés{d.limit===null?'':` / ${d.limit}`}</p>)}</div>}
+    {usage===null&&<p role="alert" className="text-sm">Capacités engagées indisponibles.</p>}
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="form-control"><span className="label-text">Capacité globale</span>
         <input className="input input-bordered input-sm" type="number" min={1} max={999999999} placeholder="Sans plafond"

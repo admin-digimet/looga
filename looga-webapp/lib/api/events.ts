@@ -46,7 +46,7 @@ function transformOffer(o: PublicOffer,days:string[],timezone:string) {
   return {id:o.id,name:o.name,description:o.description??undefined,price:o.price,advantages:o.advantages??undefined,
     stock:available?o.maxPerOrder:0,soldOut:o.state==='sold',active:true,style:o.config.style,
     benefits:o.config.benefits,conditions:o.config.conditions,saleStart:o.config.saleStart??undefined,
-    saleEnd:o.config.saleEnd??undefined,accessDays:o.config.access==='full'?days:o.config.days,accessMode:o.config.entry==='multiple'?'multi' as const:'single' as const,
+    saleEnd:o.config.saleEnd??undefined,accessDays:o.days??(o.config.access==='full'?days:o.config.days),accessMode:o.config.entry==='multiple'?'multi' as const:'single' as const,
     accessType:o.config.access,state:o.state,maxPerOrder:o.maxPerOrder,orderLimit:o.orderLimit,managed:o.managed,timezone}
 }
 async function hydratePublicEvents(rows:any[],full=false) {
@@ -65,6 +65,7 @@ function transformEvent(raw: any): Event {
     startAt: raw.start_at ?? raw.startAt ?? null,
     endAt: raw.end_at ?? raw.endAt ?? null,
     timezone: raw.timezone ?? null,
+    nextOccurrence: raw.__nextOccurrence??null,
     date: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_date : null) ?? raw.event_date ?? raw.date ?? '',
     time: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_time : null) ?? raw.event_time ?? raw.time ?? '',
     secretLocation: raw.is_location_secret === true,

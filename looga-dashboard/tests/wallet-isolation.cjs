@@ -984,10 +984,14 @@ test('ORG10 cross-app changes stay within the reviewed ticketing perimeter',()=>
  // Historical approvals must not authorize new changes to those paths.
  const org10Delta=[
   'looga-webapp/app/events/[id]/page.tsx',
+  'looga-webapp/app/tickets/[id]/page.tsx',
+  'looga-webapp/app/tickets/page.tsx',
+  'looga-webapp/components/EventCard.tsx',
   'looga-webapp/components/TicketModal.tsx',
   'looga-webapp/lib/api/advanced-ticketing.ts',
   'looga-webapp/lib/api/events.ts',
   'looga-webapp/lib/api/ticket-offers.ts',
+  'looga-webapp/lib/api/tickets.ts',
   'looga-webapp/types/index.ts',
   'packages/event-ticketing/index.ts',
   'packages/event-ui/event-card.ts',

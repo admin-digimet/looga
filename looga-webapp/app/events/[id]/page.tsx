@@ -173,6 +173,7 @@ export default function EventDetailPage() {
               <EventAbout data={{description:event.description}}/>
 
               <EventSchedule title={event.name} date={event.date} time={event.time} startAt={event.startAt} endAt={event.endAt} timezone={event.timezone} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate} extras={event.schedule}/>
+              {event.nextOccurrence&&<p className="text-sm text-[#C8BBD2]">Prochaine occurrence prévue · {new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short',timeZone:event.timezone||'Africa/Abidjan'}).format(new Date(event.nextOccurrence.startsAt))} · Vente fermée</p>}
               {event.secretLocation ? <SecretVenue id={event.id}/> : <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>}
 
               <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>

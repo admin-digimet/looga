@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation'
 import EventStudioWorkspace from './EventStudioWorkspace'
 import EventLineupPlanner from './EventLineupPlanner'
 import { TicketConfigEditor, CapacityEditor } from './TicketingEditors'
+import type { CapacityUsage } from './OccurrenceManager'
 import { defaultTicketConfig, defaultTicketCapacity, validateTicketConfig, validateCapacity, unitFees, type TicketCapacity } from '../../../packages/event-ticketing'
 import { validateEventDateTime, validateTicketTypes } from '@/lib/api/validateEvent'
 import { DEFAULT_TIMEZONE, getLegacyEventFields, toEventTimestamp, validateEventDuration } from '../../../packages/event-time'
@@ -28,6 +29,7 @@ interface EventFormProps {
   studio?: StudioView
   organizerName?:string
   ticketStats?: {id:string;initial:number;issued:number;held:number;available:number}[] | null
+  capacityUsage?: CapacityUsage | null
 }
 
 const emptyTicketType: CreateTicketTypePayload = {
@@ -39,7 +41,7 @@ const emptyTicketType: CreateTicketTypePayload = {
   config: defaultTicketConfig(),
 }
 
-export default function EventForm({ event, mode, draftOwnerId, studio, organizerName, ticketStats }: EventFormProps) {
+export default function EventForm({ event, mode, draftOwnerId, studio, organizerName, ticketStats, capacityUsage }: EventFormProps) {
   const router = useRouter()
   const submitLock = useRef(false)
   const createdDraft = useRef<{id:string;version:string;tickets:string}|null>(null)
@@ -731,7 +733,7 @@ export default function EventForm({ event, mode, draftOwnerId, studio, organizer
             </div>
           </>}
           {ticketError && <p role="alert" className="text-sm text-error">{ticketError}</p>}
-          <CapacityEditor value={capacity} onChange={setCapacity}/>
+          <CapacityEditor value={capacity} onChange={setCapacity} usage={capacityUsage}/>
           <div className="flex flex-col gap-4">
             {ticketTypes.map((ticket, idx) => (
               <div key={(ticket as { id?: string }).id ?? `new-${idx}`} className="bg-base-100 rounded-xl p-4 border border-base-300">

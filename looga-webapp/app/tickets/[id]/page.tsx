@@ -22,7 +22,8 @@ export default function ReservationDetailPage() {
   const group = useMemo(() => {
     const anchor = tickets?.find(t => t.id === params.id);
     if (!anchor) return [];
-    return anchor.paymentRef ? (tickets || []).filter(t => t.paymentRef === anchor.paymentRef && t.eventId === anchor.eventId) : [anchor];
+    return anchor.reservationId ? (tickets || []).filter(t=>t.reservationId===anchor.reservationId) :
+      anchor.paymentRef ? (tickets || []).filter(t => t.paymentRef === anchor.paymentRef && t.eventId === anchor.eventId) : [anchor];
   }, [tickets, params.id]);
   useEffect(() => { if (!authLoading && !isAuthenticated) router.replace('/auth/login'); }, [authLoading, isAuthenticated, router]);
   const ticket = group[index] || group[0];
@@ -51,7 +52,9 @@ export default function ReservationDetailPage() {
           </div>
         </div>{group.length > 1 && <button type="button" disabled={index === group.length - 1} onClick={() => setIndex(n => n + 1)} aria-label="Billet suivant" className="rounded-full bg-white/10 p-2 disabled:opacity-30"><ChevronRight/></button>}</div>
       <div className="mt-4 grid gap-2"><button disabled={!canShowQr} onClick={() => setQrOpen(true)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] font-semibold text-[#191919] disabled:opacity-40"><QrCode className="h-4 w-4"/>Afficher le QR code</button><button disabled={ticket.status === 'pending'} onClick={async () => { setPdfError(''); try { await downloadTicketPdf(ticket, index + 1, group.length); } catch { setPdfError('Impossible de générer le PDF.'); } }} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#FF5C1A] font-semibold disabled:opacity-40"><Download className="h-4 w-4"/>Télécharger le PDF</button>{pdfError && <p className="text-amber-200 text-xs">{pdfError}</p>}</div>
-      <details className="mt-6 rounded-2xl border border-white/10 bg-[#24162F] p-4"><summary className="cursor-pointer font-semibold">Détails de la réservation</summary><div className="mt-4 space-y-2 text-sm text-[#D0C3D8]"><p>Référence : {ticket.paymentRef || ticket.ticketNumber || ticket.id}</p><p>Événement : {ticket.eventName}</p><p>Catégorie : {ticket.ticketTypeName || 'Non renseignée'}</p><p>Statut : {displayStatus(ticket.status)}</p></div></details>
+      <details className="mt-6 rounded-2xl border border-white/10 bg-[#24162F] p-4"><summary className="cursor-pointer font-semibold">Détails de la réservation</summary><div className="mt-4 space-y-2 text-sm text-[#D0C3D8]"><p>Référence : {ticket.reservationId || ticket.paymentRef || ticket.ticketNumber || ticket.id}</p><p>Événement : {ticket.eventName}</p><p>Catégorie : {ticket.ticketTypeName || 'Non renseignée'}</p><p>Statut : {displayStatus(ticket.status)}</p>
+        {ticket.rights&&<><p>Journées autorisées · {ticket.rights.days.join(' · ')}</p><p>{ticket.rights.entry==='multiple'?'Sorties et retours autorisés':'Entrée unique'}</p>{ticket.rights.conditions&&<p>{ticket.rights.conditions}</p>}</>}
+      </div></details>
       {qrOpen && canShowQr && <TicketQRModal ticket={activeQr[0]} tickets={activeQr} onClose={() => setQrOpen(false)}/>}
     </>}
   </main><PublicFooter/></div>;

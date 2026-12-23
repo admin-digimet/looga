@@ -34,6 +34,8 @@ jobs:
             node "$app/node_modules/typescript/bin/tsc" --noEmit --incremental false -p "$app/tsconfig.json"
           done
           node tests/org10/unit.cjs
+          node tests/org10/bis.cjs
+          node security/org10/prepare-sync.cjs > "$RUNNER_TEMP/org10-manifest.json"
           node tests/org09/unit.cjs
           node looga-dashboard/node_modules/typescript/bin/tsc --strict --target ES2017 --lib ESNext,DOM --module commonjs --outDir "$RUNNER_TEMP/event-time-build" packages/event-time/*.ts
           EVENT_TIME_BUILD="$RUNNER_TEMP/event-time-build/index.js" node --test packages/event-time/event-time.test.cjs packages/event-time/payment-attempt.test.cjs

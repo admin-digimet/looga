@@ -68,6 +68,7 @@ export interface EventOrganizer {
 }
 
 export interface Event {
+  nextOccurrence?: {id:string;startsAt:string;endsAt:string;salesOpen:boolean} | null;
   startAt?: string | null;
   endAt?: string | null;
   timezone?: string | null;
@@ -154,6 +155,9 @@ export type TicketStatus = 'pending' | 'valid' | 'used' | 'expired' | 'cancelled
 export type PaymentMethod = 'mtn_momo' | 'orange_money' | 'wave' | 'card';
 
 export interface Ticket {
+  reservationId?: string | null;
+  rights?: {eventId:string;occurrenceId:string|null;access:import('../../packages/event-ticketing').TicketAccess;
+    entry:'single'|'multiple';days:string[];conditions:string;benefits:string[]} | null;
   eventStartAt?: string | null;
   eventEndAt?: string | null;
   eventTimezone?: string | null;

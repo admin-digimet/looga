@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
 import { createEventTickets, canChooseTicket, ticketMoney } from '@looga/event-ui'
 import { useAuthStore } from '@/lib/store/authStore'
-import { useInitFreeTicket, useInitPayment } from '@/hooks/usePurchase'
-import { cartKey, resumeKey, quoteTickets, reserveFreeTickets, startTicketSimulation, finishTicketSimulation,
+import { useInitFreeTicket } from '@/hooks/usePurchase'
+import { cartKey, resumeKey, quoteTickets, startTicketHold, finishTicketHold, confirmFreeHold, reserveFreeTickets,
   type CartItem, type TicketQuote, type TicketSimulation } from '@/lib/api/advanced-ticketing'
 import type { Event, TicketType } from '@/types'
 
@@ -16,7 +16,7 @@ type Step = 'select' | 'review' | 'simulation'
 export function TicketModal({ event, onClose, initialTicketId }: {event:Event;onClose:()=>void;initialTicketId?:string|null}) {
   const router=useRouter()
   const {isAuthenticated,logout,user}=useAuthStore()
-  const free=useInitFreeTicket(), payment=useInitPayment()
+  const free=useInitFreeTicket()
   const [quantities,setQuantities]=useState<Record<string,number>>({})
   const [ready,setReady]=useState(false)
   const [step,setStep]=useState<Step>('select')
@@ -34,8 +34,7 @@ export function TicketModal({ event, onClose, initialTicketId }: {event:Event;on
   const count=items.reduce((n,x)=>n+x.quantity,0)
   const hasOffers=event.ticketTypes.some(t=>t.maxPerOrder!==undefined)
   const paid=selected.some(t=>t.price>0)
-  const legacyPaid=paid&&selected.length===1&&count===1&&!selected[0].managed
-  const simulation=paid&&!legacyPaid
+  const simulation=paid
 
   useEffect(()=>{
     let saved:Record<string,number>={}
@@ -63,15 +62,15 @@ export function TicketModal({ event, onClose, initialTicketId }: {event:Event;on
     return()=>window.clearInterval(timer)
   },[step,clockOffset])
 
-  const simulationKey=()=> 'looga-ticket-simulation:'+user?.id+':'+event.id+':'+JSON.stringify(items)
+  const simulationKey=()=> 'looga-ticket-hold:'+user?.id+':'+event.id+':'+JSON.stringify(items)
   function showSimulation(result:TicketSimulation) {
     const offset=Date.parse(result.serverNow)-Date.now()
     setClockOffset(offset);setNow(Date.now()+offset);setSim(result);setQuote(result.quote);setStep('simulation')
   }
-  async function resolveSimulation(outcome:'pending'|'confirmed'|'failed') {
+  async function resolveSimulation(outcome:'active'|'confirmed_sim'|'failed'|'cancelled') {
     if(!sim||lock.current)return
     lock.current=true;setBusy(true);setError('')
-    try{showSimulation(await finishTicketSimulation(sim.reservation_id,outcome))}
+    try{showSimulation(await finishTicketHold(sim.reservation_id,outcome))}
     catch(e){setError(e instanceof Error?e.message:'Simulation indisponible.')}
     finally{lock.current=false;setBusy(false)}
   }
@@ -100,26 +99,30 @@ export function TicketModal({ event, onClose, initialTicketId }: {event:Event;on
     if(!isAuthenticated){signIn();return}
     lock.current=true;setBusy(true);setError('')
     try {
-      if(simulation) {
+      if(hasOffers) {
         const key=simulationKey()
         let intent=sessionStorage.getItem(key)
         if(!intent){intent=crypto.randomUUID();sessionStorage.setItem(key,intent)}
-        showSimulation(await startTicketSimulation(event.id,items,intent));return
-      }
-      if(paid&&legacyPaid) {
-        const result=await payment.mutateAsync({eventId:event.id,ticketTypeId:selected[0].id,quantity:1})
-        sessionStorage.setItem('looga_last_payment_ref',result.reference)
-        window.location.href=result.checkoutUrl
-        return
-      }
-      if(paid)throw new Error('Paiement réel indisponible pour ce panier.')
-      if(hasOffers) {
-        const key='looga-ticket-intent:'+event.id+':'+JSON.stringify(items)
-        let intent=sessionStorage.getItem(key)
-        if(!intent){intent=crypto.randomUUID();sessionStorage.setItem(key,intent)}
-        await reserveFreeTickets(event.id,items,intent)
+        let hold:TicketSimulation
+        try {hold=await startTicketHold(event.id,items,intent)}
+        catch(e) {
+          // A database without the additive RPC still supports the existing free flow.
+          if(!paid&&(e as {code?:string}).code==='PGRST202') {
+            await reserveFreeTickets(event.id,items,intent)
+            sessionStorage.removeItem(key);sessionStorage.removeItem(cartKey(event.id));sessionStorage.removeItem(resumeKey(event.id))
+            onClose();router.push('/tickets');return
+          }
+          throw e
+        }
+        if(simulation){showSimulation(hold);return}
+        if(hold.state!=='active'&&hold.state!=='consumed'){
+          sessionStorage.removeItem(key)
+          throw new Error('Réservation expirée. Réessaie.')
+        }
+        await confirmFreeHold(hold.reservation_id)
         sessionStorage.removeItem(key)
       } else {
+        if(paid)throw new Error('Paiement réel indisponible pour ce panier.')
         if(count!==1||selected.length!==1)throw new Error('Ce parcours ne prend pas en charge ce panier.')
         await free.mutateAsync({eventId:event.id,ticketTypeId:selected[0].id,quantity:1})
       }
@@ -153,21 +156,22 @@ export function TicketModal({ event, onClose, initialTicketId }: {event:Event;on
             <p>Frais acheteur · {ticketMoney(quote.buyerFee)}</p>
             <strong>Total · {ticketMoney(quote.total)}</strong>
           </div> : <TicketSummary tickets={event.ticketTypes} quantities={quantities}/>}
-          {simulation&&<p className="text-sm text-[#BDAFC8]">Ce panier sera simulé sur le serveur sans blocage de stock réel ni paiement.</p>}
+          {simulation&&<p className="text-sm text-[#BDAFC8]">Les places seront réservées temporairement pour la simulation. Aucun paiement ne sera effectué.</p>}
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/>
             J’accepte les conditions de réservation.</label>
         </> : <>
           <h3 className="font-bold">Simulation de réservation</h3>
-          <p>Aucune place réelle n’est bloquée. Aucun paiement n’a été effectué.</p>
-          <p role="status">{sim?.state==='confirmed'?'Confirmation simulée':sim?.state==='failed'?'Échec simulé':
+          <p>Les places sont bloquées temporairement. Aucun paiement ni billet payant ne sera émis.</p>
+          <p role="status">{sim?.state==='confirmed_sim'?'Confirmation simulée':sim?.state==='failed'?'Échec simulé':
+            sim?.state==='cancelled'?'Réservation annulée':
             sim?.state==='expired'||!remaining?'Simulation expirée':String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')}</p>
           {quote&&<p>Total simulé · {ticketMoney(quote.total)}</p>}
-          {sim?.state==='pending'&&remaining>0&&<div className="flex flex-wrap gap-3">
-            {(['pending','confirmed','failed'] as const).map((s,i)=><button type="button" key={s} disabled={busy}
+          {sim?.state==='active'&&remaining>0&&<div className="flex flex-wrap gap-3">
+            {(['active','confirmed_sim','failed','cancelled'] as const).map((s,i)=><button type="button" key={s} disabled={busy}
               className="rounded-lg border border-[#493752] px-3 py-2" onClick={()=>void resolveSimulation(s)}>
-              {['En attente','Confirmer la simulation','Simuler un échec'][i]}</button>)}
+              {['En attente','Confirmer la simulation','Simuler un échec','Annuler la réservation'][i]}</button>)}
           </div>}
-          {sim&&(sim.state!=='pending'||!remaining)&&<button type="button" className="text-[#FF5C1A]"
+          {sim&&(sim.state!=='active'||!remaining)&&<button type="button" className="text-[#FF5C1A]"
             onClick={()=>{sessionStorage.removeItem(simulationKey());setSim(null);setAccepted(false);setStep('review')}}>Nouvelle simulation</button>}
           <button type="button" className="text-[#FF5C1A]" onClick={()=>setStep('select')}>Retour au panier</button>
         </>}
