@@ -1,4 +1,6 @@
 'use client';
+import {readChoice} from '@/lib/experience/selection'
+import {useAuthStore} from '@/lib/store/authStore'
 import {EventMap} from '@/components/search/EventMap'
 import {VerifiedHost} from '@/components/VerifiedHost'
 
@@ -52,6 +54,10 @@ export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { data: event, isLoading, isError,error,refetch } = useEvent(id);
+  const account=useAuthStore(s=>s.isAuthenticated?s.user?.id:null);
+  useEffect(()=>{
+    if(account&&event?.id===id&&readChoice(id,account)?.resume)setShowModal(true);
+  },[account,event?.id,id]);
   const [showModal, setShowModal] = useState(false);
   const [initialTicket,setInitialTicket]=useState<string|null>(null);
   const [artistOverlay,setArtistOverlay]=useState(false);

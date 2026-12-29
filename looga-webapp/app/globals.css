@@ -134,3 +134,10 @@ html:has(.participant) {scroll-padding-block:6rem 9rem}
  .participant .looga-detail-hero {grid-row:2/4;aspect-ratio:5/4}
  .participant .looga-detail-heading,.participant .looga-detail-status {grid-column:2}
 }
+dialog.booking {position:fixed;inset:0;margin:auto;width:100%;height:100dvh;max-height:100dvh;max-width:100%;padding:env(safe-area-inset-top) 0 0;overflow:hidden;background:#180e24;color:white}
+.booking::backdrop {background:#130d1cbf}
+.booking .looga-ticket-quantity button {width:48px;height:48px}
+.booking>div>div:last-child {max-height:42dvh;overflow:auto}
+@media(min-width:640px) {
+ dialog.booking {width:min(36rem,94vw);height:min(48rem,92dvh);border-radius:var(--ux-panel)}
+}
