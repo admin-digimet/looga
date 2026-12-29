@@ -71,7 +71,10 @@ function transformEvent(raw: any): Event {
     status: raw.status ?? undefined,
     rescheduledDate: raw.rescheduled_date ?? raw.rescheduledDate ?? undefined,
     isSponsored: raw.is_sponsored ?? raw.isSponsored ?? false,
-    pricePublished: raw.price_published ?? raw.pricePublished ?? (raw.min_price != null || raw.minPrice != null || (raw.ticket_types ?? raw.ticketTypes ?? []).length > 0),
+    pricePublished: (raw.price_published ?? raw.pricePublished ?? true) &&
+      ((raw.ticket_types ?? raw.ticketTypes ?? []).length
+        ? (raw.ticket_types ?? raw.ticketTypes).every((ticket: {price?:number}) => ticket.price != null)
+        : (raw.min_price ?? raw.minPrice) != null),
     locationUrl: raw.is_location_secret ? '' : raw.location_url ?? raw.locationUrl ?? '',
   };
 }

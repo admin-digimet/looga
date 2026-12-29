@@ -8,3 +8,11 @@ test('navigation publique et largeur du footer',()=>{
  assert.doesNotMatch(header,/geolocation/)
  assert.doesNotMatch(read('components/PublicFooter.tsx'),/w-screen/)
 })
+test('carte sans lieu secret et coeur indépendant',()=>{
+ const card=read('components/EventCard.tsx')
+ assert.match(card,/secretLocation\s*\?\s*['"]Lieu secret/)
+ assert.ok(card.indexOf('</Link>')<card.indexOf('<button'))
+ assert.match(card,/aria-pressed/)
+ assert.match(card,/Prix non renseigné/)
+ for(const file of ['EventCard','EventCardSkeleton']) for(const ratio of ['16/10','4/5'])assert.ok(read('components/'+file+'.tsx').includes(ratio))
+})
