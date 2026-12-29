@@ -16,3 +16,9 @@ test('carte sans lieu secret et coeur indépendant',()=>{
  assert.match(card,/Prix non renseigné/)
  for(const file of ['EventCard','EventCardSkeleton']) for(const ratio of ['16/10','4/5'])assert.ok(read('components/'+file+'.tsx').includes(ratio))
 })
+test('accueil réel, raccourcis et recommandations',()=>{
+ const page=read('app/page.tsx')
+ assert.doesNotMatch(page,/ABIDJAN NE/)
+ for(const key of ['period=tonight','period=weekend','price=free','cities=Abidjan','C’EST QUOI TON MOOD ?','Événements à découvrir'])assert.ok(page.includes(key))
+ assert.match(read('components/home/Recommendations.tsx'),/EventCard portrait/)
+})
