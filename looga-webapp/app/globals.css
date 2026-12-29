@@ -98,3 +98,13 @@ body :is(.looga-experience,.fusion-nav,.participant,.booking) button,
   html:focus-within {scroll-behavior:auto}
   :is(.looga-experience,.participant,.booking,.fusion-nav,.ux-card) * {animation:none!important; transition:none!important; scroll-behavior:auto!important}
 }
+.suggestions {position:absolute;z-index:5;left:0;top:calc(100% + 6px);width:100%;max-height:42dvh;overflow:auto;background:white;box-shadow:var(--ux-elevation);border-radius:var(--ux-control);padding:.75rem}
+.fusion-nav .suggestions :is(button,a) {display:flex;width:100%;justify-content:start;text-align:left}
+.suggestions :is(button,a):hover {color:var(--ux-brand)}
+.fusion-nav nav [aria-current] {box-shadow:inset 0 3px var(--ux-brand);animation:arrival .18s ease-out}
+@keyframes arrival {from {transform:translateY(3px)}}
+@media(min-height:620px) {
+ .looga-experience .fusion-nav {position:sticky;top:0;box-shadow:0 2px 8px #35185009}
+ .fusion-nav[data-compact=true]>div {padding-block:.25rem}
+ html:has(.looga-experience) {scroll-padding-top:13rem}
+}

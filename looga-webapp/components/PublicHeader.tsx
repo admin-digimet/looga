@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suggestions } from './experience/Suggestions';
+import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -19,7 +20,24 @@ import { CITIES } from '../../packages/event-ui/city-catalog';
 function SearchBox({ initial, cities }: { initial: string; cities: string }) {
   const [value, setValue] = useState(initial);
   const router = useRouter();
+  const account=useAuthStore(s=>s.user?.id);
+  const key='looga.recent.'+(account||'guest');
+  const [recent,setRecent]=useState<string[]>([]);
+  const [open,setOpen]=useState(false);
+  useEffect(()=>{
+    setOpen(false);
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(key)||'[]');
+      setRecent(Array.isArray(saved)?saved.filter(v=>typeof v==='string').slice(0,5):[]);
+    }catch{setRecent([])}
+  },[key]);
+  function remember(next:string[]){
+    setRecent(next);
+    try{ sessionStorage.setItem(key,JSON.stringify(next)); }catch{}
+  }
   function submit(city = cities, query = value) {
+    setOpen(false);
+    if(query.trim())remember([query.trim(),...recent.filter(v=>v!==query.trim())].slice(0,5));
     const params = new URLSearchParams(
       location.pathname === '/search' ? location.search : '',
     );
@@ -47,14 +65,15 @@ function SearchBox({ initial, cities }: { initial: string; cities: string }) {
       }}
       className="flex min-w-0 flex-1 flex-wrap gap-2"
     >
-      <div className="flex min-w-0 flex-[2_1_12rem] items-center rounded-xl bg-[#F8F7FA] pl-3">
+      <div onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}} onKeyDown={e=>{if(e.key==='Escape'){e.currentTarget.querySelector('input')?.focus();setOpen(false)}}} className="relative flex min-w-0 flex-[2_1_12rem] items-center rounded-xl bg-[#F8F7FA] pl-3">
         <input
           aria-label="Rechercher un événement"
           placeholder="Rechercher"
           className="min-w-0 flex-1 placeholder:text-[#665B70]"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          autoComplete="off" onFocus={()=>setOpen(true)} onChange={(e) => {setValue(e.target.value);setOpen(true)}}
         />
+        {open && <Suggestions term={value.trim()} cities={cities} recent={recent} clear={()=>remember([])} choose={v=>{setValue(v);submit(cities,v)}}/>}
         {value && (
           <button
             type="button"
@@ -103,6 +122,12 @@ export function PublicHeader() {
   const path = usePathname();
   const { isAuthenticated, isLoading } = useAuthStore();
   const account = isAuthenticated ? '/profile' : '/auth/login';
+  const [compact,setCompact]=useState(false);
+  useEffect(()=>{
+    const update=()=>setCompact(scrollY>90);
+    update();window.addEventListener('scroll',update,{passive:true});
+    return ()=>window.removeEventListener('scroll',update);
+  },[]);
   const tabs = [
     ['/', 'Accueil', Home],
     ['/search', 'Explorer', Search],
@@ -111,7 +136,7 @@ export function PublicHeader() {
     [account, 'Compte', UserRound],
   ] as const;
   return (
-    <header className="fusion-nav relative z-40 bg-white text-sm font-semibold text-[#261B31]">
+    <header data-compact={compact} className="fusion-nav relative z-40 bg-white text-sm font-semibold text-[#261B31]">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-4 py-3 lg:gap-5 lg:px-9">
         <Link
           href="/"
@@ -143,7 +168,7 @@ export function PublicHeader() {
           <ProfileMenu />
         ) : (
           <Link href={account} aria-label="Se connecter">
-            <UserRound />
+            <UserRound /><span className="hidden xl:inline">Connexion</span>
           </Link>
         )}
       </div>
