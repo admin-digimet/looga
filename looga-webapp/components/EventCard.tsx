@@ -58,15 +58,18 @@ export function EventCard({
 
   const data = toCardData(event);
   const [failed, setFailed] = React.useState<string>();
+  const price = cardPrice(event);
+  const unavailable = ['Annulé','Terminé','Reporté','Complet','Billetterie fermée'].includes(price);
   return (
-    <article className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
+    <article className="ux-card relative h-full flex min-w-0 flex-col [overflow-wrap:anywhere]">
       <Link href={href} className="group flex-1">
         <div
-          className={`relative grid place-items-center overflow-hidden rounded-xl bg-[#eeeaf2] text-[#665B70] ${portrait ? 'aspect-[4/5]' : 'aspect-[16/10]'}`}
+          className={`relative grid place-items-center overflow-hidden rounded-2xl bg-[#eeeaf2] text-[#665B70] ${portrait ? 'aspect-[4/5]' : 'aspect-[16/10]'}`}
         >
           {event.image && failed !== event.image ? (
             <img
               className="absolute inset-0 size-full object-contain"
+              onLoad={e=>{const img=e.currentTarget;img.parentElement!.style.backgroundColor=img.naturalWidth>img.naturalHeight?'#eeeaf2':'#e6dff0'}}
               alt=""
               loading="lazy"
               src={event.image}
@@ -77,7 +80,7 @@ export function EventCard({
           )}
         </div>
         <div className="grid gap-1 pt-3">
-          <h3 className="text-xl font-bold group-hover:underline">
+          <h3 className="line-clamp-2 text-xl font-bold group-hover:underline">
             {event.name}
           </h3>
           <span className="text-sm">{data.place || 'Lieu à confirmer'}</span>
@@ -85,10 +88,10 @@ export function EventCard({
         </div>
       </Link>
       <div className="flex items-center justify-between gap-2">
-        <strong>{cardPrice(event)}</strong>
+        <strong className={unavailable?"rounded-lg bg-[#f1e9ff] px-2 py-1 text-[#351850]":"text-lg"}>{price}</strong>
         <button
           type="button"
-          className="grid size-11 shrink-0 place-items-center aria-pressed:text-[#bf4119]"
+          className="absolute right-2 top-2 grid size-12 rounded-full bg-white text-[#351850] place-items-center aria-pressed:text-[#bf4119]"
           aria-label={
             (saved ? 'Retirer des favoris • ' : 'Ajouter aux favoris • ') +
             event.name
@@ -119,5 +122,5 @@ export function cardPrice(event: Event) {
   if (s.mixed) return 'Gratuit et payant';
   return s.price === 0
     ? 'Gratuit'
-    : new Intl.NumberFormat('fr-FR').format(s.price) + ' FCFA';
+    : (event.ticketTypes.some(t=>t.active!==false && !t.soldOut && t.stock>0 && t.price>(s.price??0)) ? 'À partir de ' : '')+new Intl.NumberFormat('fr-FR').format(s.price) + ' FCFA';
 }
