@@ -43,7 +43,8 @@ export default function HomePage() {
               <>
                 <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-9">
                   {feature && (
-                    <section className="mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2">
+                    <section className="relative isolate mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2">
+                      <img aria-hidden="true" alt="" src={feature.image} className="absolute inset-0 -z-10 size-full object-cover opacity-30 blur-3xl"/>
                       <img
                         src={feature.image}
                         alt=""
@@ -142,7 +143,7 @@ export default function HomePage() {
                   </div>
                 </section>
 
-                <section className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
+                {(events.length>0||isLoading||isError||!feature)&&<section className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                     <h2>Événements à découvrir</h2>
                     <Link
@@ -171,12 +172,12 @@ export default function HomePage() {
                         ))
                       ) : (
                         <p className="col-span-full">
-                          Aucun autre événement pour le moment.
+                          Aucune sortie disponible pour le moment. Essaie une autre ville ou reviens plus tard.
                         </p>
                       )}
                     </div>
                   )}
-                </section>
+                </section>}
               </>
             );
           }}
