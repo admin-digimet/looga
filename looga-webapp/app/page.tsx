@@ -43,17 +43,24 @@ export default function HomePage() {
               <>
                 <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-9">
                   {feature && (
-                    <section className="relative isolate mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2">
+                    <section
+                      key={feature.id}
+                      className="relative isolate mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2"
+                    >
                       <img
                         aria-hidden="true"
                         alt=""
                         src={feature.image || undefined}
-                        onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                        onError={(e) => {
+                          e.currentTarget.style.visibility = 'hidden';
+                        }}
                         className="absolute inset-0 -z-10 size-full object-cover opacity-20 blur-xl"
                       />
                       <img
                         src={feature.image || undefined}
-                        onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                        onError={(e) => {
+                          e.currentTarget.style.visibility = 'hidden';
+                        }}
                         alt=""
                         className="h-[clamp(13rem,68vw,19rem)] w-full object-contain md:h-96"
                       />
@@ -82,7 +89,7 @@ export default function HomePage() {
                         </p>
                         <strong>{cardPrice(feature)}</strong>
                         <Link
-                          className="exp-button"
+                          className="exp-button max-w-full whitespace-normal! text-center"
                           data-variant="primary"
                           href={'/events/' + encodeURIComponent(feature.id)}
                         >

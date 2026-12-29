@@ -234,8 +234,12 @@ export default function EventDetailPage() {
     event.status === 'closed' ||
     (event.ticketTypes.length > 0 &&
       event.ticketTypes.every((t) => t.active === false));
-  const freeOnly = event.ticketTypes.length > 0 && event.ticketTypes.every(t=>t.price===0);
-  const hasPaid = event.ticketTypes.some(t=>Number.isFinite(t.price)&&t.price>0);
+  const freeOnly =
+    event.ticketTypes.length > 0 &&
+    event.ticketTypes.every((t) => t.price === 0);
+  const hasPaid = event.ticketTypes.some(
+    (t) => Number.isFinite(t.price) && t.price > 0,
+  );
   const bookingBlocked =
     closed ||
     cardState.cancelled ||
@@ -371,13 +375,26 @@ export default function EventDetailPage() {
               {event.ticketTypes.some((t) => !Number.isFinite(t.price)) && (
                 <p>Les billets sans tarif publié sont indisponibles.</p>
               )}
-              {event.ticketTypes.some(t=>Number.isFinite(t.price)) && (
+              {event.ticketTypes.some((t) => Number.isFinite(t.price)) && (
                 <section id="billetterie" className="looga-ticket-list">
                   <h2>Billets disponibles</h2>
-                  {event.ticketTypes.filter(t=>Number.isFinite(t.price)).map(t=>
-                    <TicketCard key={t.id} ticket={t} blocked={bookingBlocked} onChoose={()=>chooseTicket(t.id)}/>
-                  )}
-                  <p className="looga-ticket-note">{freeOnly?'Gratuit · Aucun frais':hasPaid?'Billets payants · 2 % de frais de service en supplément.':'Aucun frais sur les billets gratuits.'}</p>
+                  {event.ticketTypes
+                    .filter((t) => Number.isFinite(t.price))
+                    .map((t) => (
+                      <TicketCard
+                        key={t.id}
+                        ticket={t}
+                        blocked={bookingBlocked}
+                        onChoose={() => chooseTicket(t.id)}
+                      />
+                    ))}
+                  <p className="looga-ticket-note">
+                    {freeOnly
+                      ? 'Gratuit · Aucun frais'
+                      : hasPaid
+                        ? 'Billets payants · 2 % de frais de service en supplément.'
+                        : 'Aucun frais sur les billets gratuits.'}
+                  </p>
                 </section>
               )}
 
@@ -396,10 +413,16 @@ export default function EventDetailPage() {
                     answer:
                       'Une fois ta réservation confirmée, retrouve ton billet directement dans la rubrique « Mes billets » de ton compte Looga. Tu pourras le présenter à l’entrée de l’événement grâce à son QR code.',
                   },
-                  ...(hasPaid ? [{
-                    question: 'Quels moyens de paiement puis-je utiliser ?',
-                    answer: 'Les paiements en ligne sont actuellement indisponibles.',
-                  }] : []),
+                  ...(hasPaid
+                    ? [
+                        {
+                          question:
+                            'Quels moyens de paiement puis-je utiliser ?',
+                          answer:
+                            'Les paiements en ligne sont actuellement indisponibles.',
+                        },
+                      ]
+                    : []),
                   {
                     question: 'Dois-je imprimer mon billet pour entrer ?',
                     answer:

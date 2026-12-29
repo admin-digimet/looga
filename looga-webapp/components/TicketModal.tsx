@@ -244,19 +244,22 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
     }
   }
 
-  const recap = isFree && selectedType ? (
-    <div className="looga-ticket-summary">
-      <p>{selectedType.name} × {quantity}</p>
-      <p>Gratuit · Aucun frais</p>
-      <strong>Total · 0 FCFA</strong>
-    </div>
-  ) : (
-    <TicketSummary
-      tickets={selectedType ? [selectedType] : []}
-      quantities={selectedType ? { [selectedType.id]: quantity } : {}}
-      perTicket={false}
-    />
-  );
+  const recap =
+    isFree && selectedType ? (
+      <div className="looga-ticket-summary">
+        <p>
+          {selectedType.name} × {quantity}
+        </p>
+        <p>Gratuit · Aucun frais</p>
+        <strong>Total · 0 FCFA</strong>
+      </div>
+    ) : (
+      <TicketSummary
+        tickets={selectedType ? [selectedType] : []}
+        quantities={selectedType ? { [selectedType.id]: quantity } : {}}
+        perTicket={false}
+      />
+    );
 
   return (
     <dialog
@@ -352,8 +355,14 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
                           />
                         ))}
                     </div>
-                    {availableTypes.length>1 && <p className="mt-3 text-xs leading-relaxed text-[#BAABCA]">Une seule catégorie par réservation.</p>}
-                    {isFree && <p className="sm:hidden">Gratuit · Aucun frais</p>}
+                    {availableTypes.length > 1 && (
+                      <p className="mt-3 text-xs leading-relaxed text-[#BAABCA]">
+                        Une seule catégorie par réservation.
+                      </p>
+                    )}
+                    {isFree && (
+                      <p className="sm:hidden">Gratuit · Aucun frais</p>
+                    )}
                   </div>
                   {availableTypes.length === 0 && (
                     <p className="rounded-xl bg-[#2F2038] p-4 text-sm">
@@ -390,9 +399,7 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
                     </div>
                   </div>
                   <p className="text-xs leading-relaxed text-[#BDAFC8]">
-                    Le montant final est calculé selon les règles actuelles.
-                    Vérifie le montant présenté par le prestataire avant de
-                    confirmer.
+                    Le récapitulatif inclut les frais de service.
                   </p>
                 </>
               )}

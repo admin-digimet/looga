@@ -1,6 +1,5 @@
 'use client';
 
-
 import { formatDistance } from '../../../packages/event-ui/nearby';
 import { SearchX, Loader2 } from 'lucide-react';
 import { EventCard } from '@/components/EventCard';

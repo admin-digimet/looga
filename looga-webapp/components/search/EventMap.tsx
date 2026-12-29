@@ -34,37 +34,87 @@ export function EventMap({ events }: { events: Event[] }) {
         if (!rows.length) return;
         const point = (e: Event) => [e.latitude!, e.longitude!];
         const layer = L.layerGroup().addTo(map);
-        map.fitBounds(L.latLngBounds(rows.map(point)), {padding:[25,25],maxZoom:16});
+        map.fitBounds(L.latLngBounds(rows.map(point)), {
+          padding: [25, 25],
+          maxZoom: 16,
+        });
+        let pendingFocus: string | undefined;
         const redraw = () => {
           layer.clearLayers();
-          for (const {items} of groupPoints(rows,e=>map.project(point(e)))) {
-            const first=items[0], count=items.length;
-            const same=items.every(e=>e.latitude===first.latitude && e.longitude===first.longitude);
-            const title=count===1?first.name:count+(same?' événements au même endroit':' événements à proximité');
-            const marker=L.marker(point(first),{title,keyboard:true,icon:L.divIcon({
-              className:'ux-pin',iconSize:[48,48],html:'<span aria-hidden="true">'+(count>1?count:'●')+'</span>'
-            })}).addTo(layer);
-            marker.getElement()?.setAttribute('aria-label',title);
-            if(!same && map.getZoom()<map.getMaxZoom()){
-              marker.on('click',()=>map.setView(point(first),Math.min(map.getMaxZoom(),map.getZoom()+2)));
+          for (const { items } of groupPoints(rows, (e) =>
+            map.project(point(e)),
+          )) {
+            const first = items[0],
+              count = items.length;
+            const same = items.every(
+              (e) =>
+                e.latitude === first.latitude &&
+                e.longitude === first.longitude,
+            );
+            const title =
+              count === 1
+                ? first.name
+                : count +
+                  (same
+                    ? ' événements au même endroit'
+                    : ' événements à proximité');
+            const marker = L.marker(point(first), {
+              title,
+              keyboard: true,
+              icon: L.divIcon({
+                className: 'ux-pin',
+                iconSize: [48, 48],
+                html:
+                  '<span aria-hidden="true">' +
+                  (count > 1 ? count : '●') +
+                  '</span>',
+              }),
+            }).addTo(layer);
+            marker.getElement()?.setAttribute('aria-label', title);
+            if (pendingFocus === first.id) {
+              marker.getElement()?.focus({ preventScroll: true });
+              pendingFocus = undefined;
+            }
+            if (!same && map.getZoom() < map.getMaxZoom()) {
+              marker.on('click', () => {
+                pendingFocus = first.id;
+                map.setView(
+                  point(first),
+                  Math.min(map.getMaxZoom(), map.getZoom() + 2),
+                );
+              });
               continue;
             }
-            const list=document.createElement('div');
-            for(const e of items){
-              const link=document.createElement('a');
-              link.href='/events/'+encodeURIComponent(e.id);
-              link.textContent=[e.name,eventDate(e),cardPrice(e)].filter(Boolean).join(' · ');
-              link.style.cssText='display:block;padding:12px 0';
+            const list = document.createElement('div');
+            for (const e of items) {
+              const link = document.createElement('a');
+              link.href = '/events/' + encodeURIComponent(e.id);
+              link.textContent = [e.name, eventDate(e), cardPrice(e)]
+                .filter(Boolean)
+                .join(' · ');
+              link.style.cssText = 'display:block;padding:12px 0';
               list.append(link);
             }
-            marker.bindPopup(list,{maxHeight:180}).on('popupopen',()=>list.querySelector('a')?.focus({preventScroll:true}))
-              .on('popupclose',()=>{if(!disposed)marker.getElement()?.focus({preventScroll:true})});
-            list.onkeydown=e=>{if(e.key==='Escape')map.closePopup()};
+            marker
+              .bindPopup(list, { maxHeight: 180 })
+              .on('popupopen', () =>
+                list.querySelector('a')?.focus({ preventScroll: true }),
+              )
+              .on('popupclose', () => {
+                if (!disposed)
+                  marker.getElement()?.focus({ preventScroll: true });
+              });
+            list.onkeydown = (e) => {
+              if (e.key === 'Escape') map.closePopup();
+            };
           }
         };
-        map.on('zoomend resize',redraw);
+        map.on('zoomend resize', redraw);
         redraw();
-        remove=()=>{map.off('zoomend resize',redraw);map.remove()};
+        remove = () => {
+          map.off('zoomend resize', redraw);
+          map.remove();
+        };
       })
       .catch(() => {
         if (!disposed) setFailed(true);

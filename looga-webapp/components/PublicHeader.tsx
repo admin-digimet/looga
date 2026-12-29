@@ -134,13 +134,18 @@ function SearchBox({ initial, cities }: { initial: string; cities: string }) {
           className="h-11 min-w-0 flex-1"
         >
           <option value="">Toutes les villes</option>
-          {cities.includes(',') && <option value={cities}>{cities.split(',').length} villes</option>}
+          {cities.includes(',') && (
+            <option value={cities}>{cities.split(',').length} villes</option>
+          )}
           {CITIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
       </label>
-      <button aria-label="Rechercher" className="relative size-12 shrink-0 rounded-xl bg-[#622CBD] text-white max-lg:col-span-full max-lg:row-start-2 max-lg:justify-self-end">
+      <button
+        aria-label="Rechercher"
+        className="relative size-12 shrink-0 rounded-xl bg-[#622CBD] text-white max-lg:col-span-full max-lg:row-start-2 max-lg:justify-self-end"
+      >
         <Search size={19} />
       </button>
     </form>
@@ -159,12 +164,19 @@ export function PublicHeader() {
   const account = isAuthenticated ? '/profile' : '/auth/login';
   const [compact, setCompact] = useState(false);
   useEffect(() => {
-    const update = () => setCompact(scrollY > 90);
+    const update = () =>
+      setCompact((previous) => scrollY > (previous ? 70 : 90));
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, []);
-  const hasTabs = ['/', '/search', '/favorites', '/profile', '/tickets'].includes(path);
+  const hasTabs = [
+    '/',
+    '/search',
+    '/favorites',
+    '/profile',
+    '/tickets',
+  ].includes(path);
   const tabs = [
     ['/', 'Accueil', Home],
     ['/search', 'Explorer', Search],
@@ -180,7 +192,7 @@ export function PublicHeader() {
       <div className="mx-auto grid max-w-[1400px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 py-2 lg:flex lg:gap-4 lg:px-9">
         <Link
           href="/"
-          className="font-heading mr-auto text-[30px] font-extrabold tracking-[-2px] text-[#FF5C1A]"
+          className="font-heading mr-auto text-[23px] min-[390px]:text-[30px] font-extrabold tracking-[-2px] text-[#FF5C1A]"
           aria-label="Looga — Accueil"
         >
           looga.
@@ -188,9 +200,13 @@ export function PublicHeader() {
         <Link className="max-lg:hidden!" href="/search">
           Découvrir
         </Link>
-        <Link className="max-lg:hidden!" href="/organisateur">Organisateurs</Link>
+        <Link className="max-lg:hidden!" href="/organisateur">
+          Organisateurs
+        </Link>
         <div className="min-w-0 max-lg:contents lg:flex-1">
-          <Suspense>
+          <Suspense
+            fallback={<div className="col-span-full row-start-2 h-12" />}
+          >
             <SearchControls />
           </Suspense>
         </div>
@@ -203,16 +219,16 @@ export function PublicHeader() {
           </Link>
         </div>
         <div className={hasTabs ? 'max-lg:hidden' : 'row-start-1 col-start-3'}>
-        {isLoading ? (
-          <span className="size-11" />
-        ) : isAuthenticated ? (
-          <ProfileMenu />
-        ) : (
-          <Link href={account} aria-label="Se connecter">
-            <UserRound />
-            <span className="hidden xl:inline">Connexion</span>
-          </Link>
-        )}
+          {isLoading ? (
+            <span className="block size-12" />
+          ) : isAuthenticated ? (
+            <ProfileMenu />
+          ) : (
+            <Link href={account} aria-label="Se connecter">
+              <UserRound />
+              <span className="hidden xl:inline">Connexion</span>
+            </Link>
+          )}
         </div>
       </div>
       {hasTabs && (
