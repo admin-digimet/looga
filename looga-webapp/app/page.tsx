@@ -38,7 +38,7 @@ export default function HomePage() {
       <main>
         <h1 className="sr-only">Découvrir les événements Looga</h1>
         <Recommendations discovery={data?.data ?? []}>
-          {(feature, events) => {
+          {(feature, events, preferredCity) => {
             return (
               <>
                 <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-9">
@@ -178,8 +178,19 @@ export default function HomePage() {
                           ))
                         ) : (
                           <p className="col-span-full">
-                            Aucune sortie disponible pour le moment. Essaie une
-                            autre ville ou reviens plus tard.
+                            Aucune sortie disponible pour le moment.{' '}
+                            {preferredCity && (
+                              <Link
+                                className="underline"
+                                href={
+                                  '/search?cities=' +
+                                  encodeURIComponent(preferredCity)
+                                }
+                              >
+                                Voir le catalogue à {preferredCity}
+                              </Link>
+                            )}{' '}
+                            Essaie une autre ville ou reviens plus tard.
                           </p>
                         )}
                       </div>

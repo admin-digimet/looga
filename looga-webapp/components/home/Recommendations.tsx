@@ -23,7 +23,11 @@ export function Recommendations({
   children,
 }: {
   discovery: Event[];
-  children: (feature: Event | undefined, picks: Event[]) => React.ReactNode;
+  children: (
+    feature: Event | undefined,
+    picks: Event[],
+    preferredCity?: string,
+  ) => React.ReactNode;
 }) {
   const { preferences, ready, accountKey } = useRecommendationPreferences();
   const accountId = useAuthStore((s) =>
@@ -152,7 +156,11 @@ export function Recommendations({
   ];
   return (
     <>
-      {children(feature, picks)}
+      {children(
+        feature,
+        picks,
+        personalized ? preferences.cities[0] : undefined,
+      )}
       <div className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12 grid gap-8">
         <div className="flex flex-wrap items-center gap-5">
           <details className="min-w-0">

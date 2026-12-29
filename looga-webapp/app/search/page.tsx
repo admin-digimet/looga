@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {
   RangeFields,
   empty,
@@ -342,6 +343,7 @@ function SearchPageContent() {
     {
       label: 'Tous',
       active:
+        !keys.some((k) => bounds[k]) &&
         period === 'all' &&
         price === 'all' &&
         categories.length === 0 &&
@@ -497,7 +499,7 @@ function SearchPageContent() {
             aria-expanded={mapOpen}
             onClick={() => setMapOpen((v) => !v)}
           >
-            {mapOpen ? 'Masquer la carte' : 'Afficher la carte'}
+            {mapOpen ? 'Revenir à la liste' : 'Afficher la carte'}
           </button>
           {mapOpen &&
             (candidates.isError ? (
@@ -526,40 +528,67 @@ function SearchPageContent() {
                 onReset={handleReset}
               />
             </div>
-            <SearchResults
-              events={events}
-              total={total}
-              nearby={nearby}
-              isLoading={
-                nearby
-                  ? candidates.isFetching
-                  : priceMode
-                    ? byPrice.isLoading
-                    : isLoading
-              }
-              isError={
-                nearby
-                  ? candidates.isError
-                  : priceMode
-                    ? byPrice.isError
-                    : isError
-              }
-              isFetchNextPageError={!nearby && isFetchNextPageError}
-              hasNextPage={
-                nearby || priceMode
-                  ? nearbyLimit < ordered.length
-                  : !!hasNextPage
-              }
-              isFetchingNextPage={!nearby && isFetchingNextPage}
-              sort={sort}
-              onSortChange={(s) => updateUrl({ sort: s })}
-              onLoadMore={() => {
-                if (nearby || priceMode) setNearbyLimit((n) => n + 18);
-                else void fetchNextPage();
-              }}
-              onResetFilters={handleReset}
-              activeFiltersCount={activeFiltersCount}
-            />
+            {mapOpen && mapRows.length > 0 ? (
+              <div className="min-w-0 flex-1">
+                <h2>
+                  {mapRows.length} événement{mapRows.length > 1 ? 's' : ''} avec
+                  lieu public
+                </h2>
+                <p className="exp-muted">
+                  Sélectionne un repère ou un lieu dans la liste accessible.
+                </p>
+                <ul className="divide-y divide-[#ded6e5]">
+                  {mapRows.map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 py-3"
+                        href={'/events/' + encodeURIComponent(e.id)}
+                      >
+                        <strong>{e.name}</strong>
+                        <span>
+                          {e.location} · {e.date}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <SearchResults
+                events={events}
+                total={total}
+                nearby={nearby}
+                isLoading={
+                  nearby
+                    ? candidates.isFetching
+                    : priceMode
+                      ? byPrice.isLoading
+                      : isLoading
+                }
+                isError={
+                  nearby
+                    ? candidates.isError
+                    : priceMode
+                      ? byPrice.isError
+                      : isError
+                }
+                isFetchNextPageError={!nearby && isFetchNextPageError}
+                hasNextPage={
+                  nearby || priceMode
+                    ? nearbyLimit < ordered.length
+                    : !!hasNextPage
+                }
+                isFetchingNextPage={!nearby && isFetchingNextPage}
+                sort={sort}
+                onSortChange={(s) => updateUrl({ sort: s })}
+                onLoadMore={() => {
+                  if (nearby || priceMode) setNearbyLimit((n) => n + 18);
+                  else void fetchNextPage();
+                }}
+                onResetFilters={handleReset}
+                activeFiltersCount={activeFiltersCount}
+              />
+            )}
           </div>
         </main>
         {drawerOpen && (

@@ -31,6 +31,8 @@ export function EventMap({ events }: { events: Event[] }) {
           .addTo(map);
         const bounds = L.latLngBounds([]);
         const groups = new Map<string, HTMLDivElement>();
+        const points = new Map<string, number[]>();
+        const names = new Map<string, string>();
         for (const event of events) {
           if (
             event.secretLocation ||
@@ -45,17 +47,8 @@ export function EventMap({ events }: { events: Event[] }) {
             list = document.createElement('div');
             groups.set(key, list);
             bounds.extend(point);
-            L.marker(point, {
-              title: event.name,
-              keyboard: true,
-              icon: L.divIcon({
-                className: 'ux-pin',
-                iconSize: [48, 48],
-                html: '<span aria-hidden="true">●</span>',
-              }),
-            })
-              .addTo(map)
-              .bindPopup(list, { maxHeight: 180 });
+            points.set(key, point);
+            names.set(key, event.name);
           }
           const link = document.createElement('a');
           link.href = '/events/' + encodeURIComponent(event.id);
@@ -70,6 +63,26 @@ export function EventMap({ events }: { events: Event[] }) {
           link.style.padding = '12px 0';
           link.style.display = 'block';
           list.append(link);
+        }
+        for (const [key, list] of groups) {
+          const count = list.childElementCount;
+          const title =
+            count > 1 ? count + ' événements au même endroit' : names.get(key);
+          L.marker(points.get(key), {
+            title,
+            alt: title,
+            keyboard: true,
+            icon: L.divIcon({
+              className: 'ux-pin',
+              iconSize: [48, 48],
+              html:
+                '<span aria-hidden="true">' +
+                (count > 1 ? count : '●') +
+                '</span>',
+            }),
+          })
+            .addTo(map)
+            .bindPopup(list, { maxHeight: 180 });
         }
         if (bounds.isValid())
           map.fitBounds(bounds, { padding: [25, 25], maxZoom: 16 });

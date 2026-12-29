@@ -70,7 +70,7 @@ export async function getEvents(params: GetEventsParams = {}): Promise<Paginated
 }
 
 const EVENT_SELECT =
-  'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
+  'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,price,stock_remaining,is_active)';
 
 function pgrstHeaders(extra?: Record<string, string>) {
   return {
@@ -94,7 +94,7 @@ export async function getSimilarEvents(params: {
   const res = await fetch(url, { headers: pgrstHeaders() });
   if (!res.ok) return [];
   const raw = await res.json();
-  return Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
+  return Array.isArray(raw) ? (await addPublicVenues(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
 }
 
 export type PricePreset = 'all' | 'free' | 'paid';
@@ -125,7 +125,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
 
   const search = new URLSearchParams();
   search.set('status', 'eq.published');
-  search.set('select', withCity(EVENT_SELECT));
+  search.set('select', withCity(params.locatedOnly?'location_name,latitude,longitude,'+EVENT_SELECT:EVENT_SELECT));
   if (params.locatedOnly) { search.set('is_location_secret','eq.false');search.set('latitude','not.is.null'); search.set('longitude','not.is.null'); }
 
   const canonicalCities = [...new Set((cities ?? []).map(normalizeCity).filter(Boolean))];
@@ -139,11 +139,11 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const groups = [publicActiveFilter()];
   if (!STRUCTURED_CITY && canonicalCities.length) {
     const variants = canonicalCities.flatMap(c=>c==='Grand-Bassam'?['Grand-Bassam','Grand Bassam']:c==='Assinie'?['Assinie','Assinié']:[c]);
-    groups.push(`or(${variants.flatMap(c=>[`location_name.ilike.*${c}*`,`location_address.ilike.*${c}*`]).join(',')})`);
+    groups.push(`or(${variants.flatMap(c=>[`and(is_location_secret.is.false,location_name.ilike.*${c}*)`,`and(is_location_secret.is.false,location_address.ilike.*${c}*)`]).join(',')})`);
   }
   if (q && q.trim()) {
     const safe = q.trim().replace(/[*,().]/g, '');
-    if (safe) groups.push(`or(title.ilike.*${safe}*,description.ilike.*${safe}*,location_name.ilike.*${safe}*)`);
+    if (safe) groups.push(`or(title.ilike.*${safe}*,description.ilike.*${safe}*,and(is_location_secret.is.false,location_name.ilike.*${safe}*))`);
   }
 
   if (price === 'free') search.set('min_price', 'eq.0');
@@ -168,7 +168,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const contentRange = res.headers.get('Content-Range') ?? '';
   const total = Number(contentRange.split('/')[1] ?? 0) || 0;
   const raw = await res.json();
-  const data: Event[] = Array.isArray(raw) ? raw.map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
+  const data: Event[] = Array.isArray(raw) ? (await addPublicVenues(raw)).map(transformEvent).filter((e:Event)=>!eventHasEnded({end_at:e.endAt})) : [];
   if (params.locatedOnly && (!/^\d+$/.test(contentRange.split('/')[1] ?? '') || !Array.isArray(raw) || raw.length !== Math.max(0,Math.min(pageSize,total-from)))) throw new Error('Pagination géographique incomplète.');
   const nextPage = to + 1 < total ? page + 1 : null;
 
@@ -178,7 +178,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
 export async function getEventById(id: string): Promise<Event> {
   // PostgREST direct : event + organizer + ticket_types en un round-trip.
   // Lecture publique → on n'utilise QUE l'anon key (le user token peut être expiré → 401).
-  const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,location_name,location_address,latitude,longitude,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
+  const select = 'id,organizer_id,title,description,category,event_date,event_time,start_at,end_at,timezone,image_url,status,is_sold_out,min_price,views_count,created_at,organizer:organizers(id,name,description,logo_url,website),ticket_types(id,name,description,price,advantages,stock_total,stock_remaining,is_active)';
   const url = `${SUPABASE_URL}/rest/v1/events?id=eq.${id}&select=${encodeURIComponent(withCity(select))}`;
 
   const res = await fetch(url, {
@@ -194,7 +194,7 @@ export async function getEventById(id: string): Promise<Event> {
     throw Object.assign(new Error(text || 'Event introuvable'), { status: res.status });
   }
 
-  return transformEvent(await res.json());
+  return transformEvent((await addPublicVenues([await res.json()]))[0]);
 }
 
 export async function getCategories(): Promise<EventCategory[]> {
@@ -226,4 +226,21 @@ export async function getRecommendationCandidates(signal?: AbortSignal): Promise
   }
   if(signal?.aborted)throw new Error('Recherche annulée');
   return [...rows.values()];
+}
+
+// Keep private venue fields out of mixed PostgREST responses.
+async function addPublicVenues(rows:any[]){
+  const ids=rows.filter(r=>r.is_location_secret===false&&r.latitude===undefined&&/^[a-z0-9_-]+$/i.test(r.id)).map(r=>r.id);
+  if(!ids.length)return rows;
+  const params=new URLSearchParams({id:'in.('+ids.join(',')+')',status:'eq.published',is_location_secret:'eq.false',select:'id,is_location_secret,location_name,location_address,latitude,longitude'});
+  try{
+    const response=await fetch(SUPABASE_URL+'/rest/v1/events?'+params,{headers:pgrstHeaders()});
+    if(!response.ok)return rows;
+    const locations=new Map();
+    for(const r of await response.json())if(r.is_location_secret===false){
+      const {location_name,location_address,latitude,longitude}=r;
+      locations.set(r.id,{location_name,location_address,latitude,longitude});
+    }
+    return rows.map(row=>row.is_location_secret===false?{...row,...locations.get(row.id)}:row);
+  }catch{return rows}
 }
