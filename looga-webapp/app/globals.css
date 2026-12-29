@@ -53,3 +53,48 @@ html:has(.fusion-nav nav) { scroll-padding-bottom:calc(5rem + env(safe-area-inse
 @media (max-width: 26rem) {
   .fusion-nav form:has(button[type=button]) > div { flex-basis:100% }
 }
+
+/* Participant surfaces. The EXP01 reference preview retains its original fonts. */
+@font-face {
+  font-family: "Participant Inter";
+  src:url("/experience/fonts/inter-variable.woff2") format("woff2");
+  font-display:swap;
+  font-weight:400 700;
+}
+:root {
+  --ux-brand:#622cbd;
+  --ux-night:#351850;
+  --ux-action:#bf4119;
+  --ux-paper:#f8f7fa;
+  --ux-ink:#261b31;
+  --ux-gap:clamp(1rem,2vw,2rem);
+  --ux-control:12px;
+  --ux-card:16px;
+  --ux-panel:24px;
+  --ux-elevation:0 8px 28px #3518501a;
+  --ux-body:"Participant Inter",system-ui,sans-serif;
+}
+body :is(.looga-experience,.fusion-nav,.participant,.ux-card,.booking,.looga-detail-root,footer) {
+  --exp-font-heading:var(--font-syne),system-ui,sans-serif;
+  --exp-font-body:var(--ux-body);
+  --exp-touch:48px;
+  font-family:var(--ux-body);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body :is(.looga-experience,.participant,.ux-card,.booking,.looga-detail-root) :is(h1,h2,h3,h4) {
+  font-family:var(--font-syne),system-ui,sans-serif;
+  text-wrap:balance;
+}
+body :is(.looga-experience,.fusion-nav,.participant,.booking,.ux-card,footer) :focus-visible {
+ outline:3px solid var(--ux-brand); outline-offset:2px; box-shadow:0 0 0 6px white;
+}
+body :is(.looga-experience,.fusion-nav,.participant,.booking) button,
+.fusion-nav :is(a,select,input) { min-height:48px }
+.fusion-nav button,.booking button { min-width:48px }
+:where(.looga-experience,.participant,.fusion-nav) :is(a,button,summary):not(:disabled) {cursor:pointer; transition:background-color .16s,color .16s,transform .16s}
+.looga-experience [role=alert] { padding:var(--ux-gap);border-left:4px solid var(--ux-action);background:white;color:var(--ux-ink) }
+@media(prefers-reduced-motion:reduce) {
+  html:focus-within {scroll-behavior:auto}
+  :is(.looga-experience,.participant,.booking,.fusion-nav,.ux-card) * {animation:none!important; transition:none!important; scroll-behavior:auto!important}
+}
