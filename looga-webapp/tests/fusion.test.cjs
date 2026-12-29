@@ -1,0 +1,10 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const read=file=>require('fs').readFileSync(file,'utf8')
+test('navigation publique et largeur du footer',()=>{
+ const header=read('components/PublicHeader.tsx')
+ for(const route of ['/tickets','/profile','/favorites','/search','/auth/login','/organisateur']) assert.ok(header.includes(route))
+ assert.match(header,/city-catalog/)
+ assert.doesNotMatch(header,/geolocation/)
+ assert.doesNotMatch(read('components/PublicFooter.tsx'),/w-screen/)
+})

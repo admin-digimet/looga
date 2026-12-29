@@ -31,3 +31,16 @@ h1, h2, h3, h4, h5, h6 {
 :where(a, button):is([class~="bg-[#FF5C1A]"], [class~="bg-[#ff5c1a]"], [class~="bg-[#ff791f]"], [class~="bg-[#FF791F]"], [class~="bg-[#ff631c]"], [class~="bg-[#ff781f]"], [class~="bg-orange"])[class~="text-white"]:not(:disabled) {
   color: #191919;
 }
+
+.fusion-nav :is(a,button) {
+  min-width:44px;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  overflow-wrap:anywhere;
+}
+.fusion-nav :focus-visible { outline:3px solid #622cbd; outline-offset:2px }
+@media(max-width: 63.99rem) {
+  body:has(.fusion-nav nav) { padding-bottom:calc(4rem + env(safe-area-inset-bottom)) }
+}
