@@ -114,3 +114,6 @@ body .ux-card h3 {font-size:1.12rem;line-height:1.24;min-height:2.48em}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .ux-card > a:hover > div:first-child {transform:translateY(-3px)}
 }
+.ux-pin {display:grid;place-items:center;color:white}
+.ux-pin span {background:var(--ux-brand);border-radius:50%;border:3px solid white;padding:4px 9px;box-shadow:var(--ux-elevation)}
+.catalog aside {min-width:0}

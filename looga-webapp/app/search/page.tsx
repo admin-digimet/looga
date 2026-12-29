@@ -1,4 +1,5 @@
 'use client';
+import {RangeFields,empty,labels,keys,type Bounds} from '@/components/search/RangeFields';
 import { ExperienceScope } from '@/components/experience/controls';
 import { searchEvents } from '@/lib/api/events';
 import { eventCardState } from '@/components/EventCard';
@@ -51,6 +52,16 @@ function SearchPageContent() {
 
   const location = useVisitorLocation();
   const [radius, setRadius] = useState<NearbyRadius>(DEFAULT_NEARBY_RADIUS);
+  const bounds={...empty};
+  for(const k of keys)bounds[k]=params.get(k)??'';
+  const [draftBounds,setDraftBounds]=useState(empty);
+  function matches(event:import('@/types').Event){
+    const day=event.date.slice(0,10);
+    if((bounds.from&&day<bounds.from)||(bounds.until&&(!day||day>bounds.until)))return false;
+    if(!bounds.min&&!bounds.max)return true;
+    const s=eventCardState(event);
+    return !s.soldOut&&!s.cancelled&&!s.ended&&!s.postponed&&event.status!=='closed'&&s.price!==null&&s.price>=Number(bounds.min)&&(!bounds.max||s.price<=Number(bounds.max));
+  }
   const [mapOpen, setMapOpen] = useState(false);
   const [nearbyLimit, setNearbyLimit] = useState(18);
   const nearby = location.status === 'ready' && location.position !== null;
@@ -81,7 +92,7 @@ function SearchPageContent() {
       cities?: string[];
       period?: PeriodPreset;
       price?: PricePreset;
-      sort?: SortPreset;
+      sort?: SortPreset; bounds?:Bounds;
     }) => {
       const merged = new URLSearchParams(params.toString());
       if (next.q !== undefined)
@@ -109,6 +120,9 @@ function SearchPageContent() {
           ? merged.delete('sort')
           : merged.set('sort', next.sort);
       }
+      if(next.bounds)for(const k of keys){
+        if(next.bounds[k])merged.set(k,next.bounds[k]);else merged.delete(k)
+      }
       const qs = merged.toString();
       window.history.replaceState(null, '', qs ? `/search?${qs}` : '/search');
     },
@@ -117,6 +131,7 @@ function SearchPageContent() {
 
   const trigger = useRef<HTMLButtonElement>(null);
   const openFilters = () => {
+    setDraftBounds(bounds);
     setDraft({
       categories: [...categories],
       cities: [...cities],
@@ -126,7 +141,7 @@ function SearchPageContent() {
     setDrawerOpen(true);
   };
   const applyFilters = () => {
-    updateUrl(draft);
+    updateUrl({...draft,bounds:draftBounds});
     setDrawerOpen(false);
   };
   const handleReset = useCallback(() => {
@@ -147,7 +162,7 @@ function SearchPageContent() {
     [q, categories, cities, period, price, sort],
   );
 
-  const priceMode = sort === 'price_asc' || sort === 'price_desc';
+  const priceMode = keys.some(k=>bounds[k]) || sort === 'price_asc' || sort === 'price_desc';
   // Stored minimum can include unavailable tickets. Compare live prices across pages.
   const byPrice = useQuery({
     queryKey: ['catalog-price', searchParams],
@@ -159,7 +174,7 @@ function SearchPageContent() {
       while (page !== null) {
         const batch = await searchEvents({
           ...searchParams,
-          sort: 'date_asc',
+          sort: sort==='date_desc'?'date_desc':'date_asc',
           signal,
           page,
           pageSize: 100,
@@ -179,7 +194,7 @@ function SearchPageContent() {
             : state.price;
         return { event, price };
       })
-        .sort((a, b) => comparePrice(a.price, b.price, sort === 'price_desc'))
+        .sort((a,b)=>!sort.startsWith('price')?0:comparePrice(a.price, b.price, sort === 'price_desc'))
         .map((row) => row.event);
     },
   });
@@ -225,7 +240,7 @@ function SearchPageContent() {
   const unique = new Map(
     data?.pages.flatMap((p) => p.data).map((event) => [event.id, event]),
   );
-  const ordered = nearby ? ranked : (byPrice.data ?? []);
+  const ordered = (nearby ? ranked : (byPrice.data ?? [])).filter(matches);
   const events =
     nearby || priceMode
       ? ordered.slice(0, nearbyLimit)
@@ -233,7 +248,9 @@ function SearchPageContent() {
   const total =
     nearby || priceMode ? ordered.length : (data?.pages[0]?.total ?? 0);
 
+  const mapRows=(nearby?ranked:candidates.data??[]).filter(matches);
   const chips = [
+    ...keys.filter(k=>bounds[k]).map(k=>({label:labels[k]+' '+bounds[k],remove:()=>updateUrl({bounds:{...bounds,[k]:''}})})),
     ...(q ? [{ label: q, remove: () => updateUrl({ q: '' }) }] : []),
     ...cities.map((city) => ({
       label: city,
@@ -443,14 +460,14 @@ function SearchPageContent() {
               <p>Carte indisponible.</p>
             ) : candidates.isPending || candidates.isFetching ? (
               <p>Chargement de la carte…</p>
-            ) : (nearby ? ranked : candidates.data).length ? (
-              <EventMap events={nearby ? ranked : candidates.data} />
+            ) : mapRows.length ? (
+              <EventMap events={mapRows} />
             ) : (
               <p>Aucun événement avec une position publique.</p>
             ))}
           <div className="flex flex-col gap-6 lg:flex-row">
             <div className="hidden lg:block">
-              <SearchFilters
+              <SearchFilters extra={<RangeFields value={bounds} onChange={bounds=>updateUrl({bounds})}/>}
                 categories={categories}
                 cities={cities}
                 period={period}
@@ -514,7 +531,7 @@ function SearchPageContent() {
               aria-label="Filtres des événements"
               className="fixed inset-x-0 top-auto bottom-0 w-full max-w-none flex max-h-[90dvh] flex-col overflow-hidden rounded-t-[24px] border-t border-[#cfc6da] bg-[#FFFFFF] shadow-2xl"
             >
-              <MobileSearchFilters
+              <MobileSearchFilters extra={<RangeFields value={draftBounds} onChange={setDraftBounds}/>}
                 categories={draft.categories}
                 cities={draft.cities}
                 period={draft.period}
@@ -522,13 +539,13 @@ function SearchPageContent() {
                 onChange={(patch) =>
                   setDraft((current) => ({ ...current, ...patch }))
                 }
-                onReset={() =>
+                onReset={() =>{setDraftBounds(empty);
                   setDraft({
                     categories: [],
                     cities: [],
                     period: 'all',
                     price: 'all',
-                  })
+                  })}
                 }
                 onClose={() => setDrawerOpen(false)}
                 onApply={applyFilters}

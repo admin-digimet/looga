@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import type {Event} from '@/types'
+import {cardPrice} from '../EventCard'
 import 'leaflet/dist/leaflet.css'
 
 export function EventMap({events}:{events:Event[]}) {
@@ -29,12 +30,13 @@ export function EventMap({events}:{events:Event[]}) {
           list = document.createElement('div')
           groups.set(key,list)
           bounds.extend(point)
-          L.circleMarker(point,{radius:9,color:'#fff',fillColor:'#ff5c1a',fillOpacity:1})
+          L.marker(point,{title:event.name,keyboard:true,icon:L.divIcon({className:'ux-pin',iconSize:[48,48],html:'<span aria-hidden="true">●</span>'})})
             .addTo(map).bindPopup(list,{maxHeight:180})
         }
         const link = document.createElement('a')
         link.href = '/events/'+encodeURIComponent(event.id)
-        link.textContent = event.name
+        link.textContent = [event.name,event.date,event.time,cardPrice(event)].filter(Boolean).join(' · ')
+        link.style.padding='12px 0'
         link.style.display = 'block'
         list.append(link)
       }

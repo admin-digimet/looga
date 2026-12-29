@@ -25,7 +25,7 @@ const PRICE_OPTIONS: { key: PricePreset; label: string }[] = [
   { key: 'paid', label: 'Payant' },
 ];
 
-interface Props {
+interface Props { extra?: React.ReactNode;
   categories: EventCategory[];
   cities: string[];
   period: PeriodPreset;
@@ -35,7 +35,7 @@ interface Props {
   onClose?: () => void; // Drawer mobile
 }
 
-export function SearchFilters({
+export function SearchFilters({extra,
   categories,
   cities,
   period,
@@ -91,7 +91,8 @@ export function SearchFilters({
       </div>
 
       {/* Période */}
-      <section className="mb-4">
+      {extra}
+        <section className="mb-4">
         <h4 className="text-xs font-bold uppercase tracking-wider text-[#665B70] mb-3">Période</h4>
         <div className="space-y-1">
           {PERIOD_OPTIONS.map((opt) => (

@@ -121,7 +121,7 @@ export function SearchResults({
             onClick={onResetFilters}
             className="inline-block bg-[#622CBD] text-white font-bold py-3 px-7 rounded-xl hover:opacity-90"
           >
-            Voir tous les événements
+            Retirer les filtres et voir tous les événements
           </button>
         </div>
       ) : (
