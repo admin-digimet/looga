@@ -30,7 +30,13 @@ function SearchBox({ initial, cities }: { initial: string; cities: string }) {
       if (v) params.set(key, v);
       else params.delete(key);
     }
-    router.push('/search' + (params.size ? '?' + params : ''));
+    const href = '/search' + (params.size ? '?' + params : '');
+    // Match Explorer's client-side URL updates on the current catalogue.
+    if (location.pathname === '/search') {
+      window.history.pushState(null, '', href);
+    } else {
+      router.push(href);
+    }
   }
   return (
     <form

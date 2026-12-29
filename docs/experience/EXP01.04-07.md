@@ -9,3 +9,5 @@ EXP01.07 — Explorer, filtres CAT02/CAT03 et tri sur le prix disponible. Pagina
 Chromium local avec barre de défilement de 15 px, sur / et /search, à 320, 390, 768, 1024, 1440 et 1920 px. Le footer 100vw centré dépassait de 8 px, contre zéro après correction. En réponse vide contrôlée à 390 px, cumul requête, ville, période et gratuité, retrait, reset, refus de position et redirection invité de /tickets vérifiés. Données réelles et compte connecté à contrôler séparément.
 
 Référence et contrôles Fusion 52/52, suites catalogue, proximité, favoris et recommandations 28/28. EXP01.17 pourra optimiser le chargement du tri tarifaire et la densité des filtres.
+
+Recette EXP01.07 — Sur le premier déploiement, le changement de ville dans Explorer ne mettait pas systématiquement à jour la requête. La barre utilise désormais History sur /search comme les filtres. Les 52 contrôles Webapp et le scénario Chromium local ont été rejoués avec succès.
