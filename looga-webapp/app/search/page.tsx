@@ -39,6 +39,8 @@ import {
   CATEGORY_GROUPS,
 } from '@/components/search/SearchFilters';
 import { SearchResults } from '@/components/search/SearchResults';
+import { publicPoint } from '@/lib/mapGroups';
+import { eventDate } from '@/components/EventCard';
 import { MobileSearchFilters } from '@/components/search/MobileSearchFilters';
 import { useSearchEvents } from '@/hooks/useEvents';
 import type { EventCategory } from '@/types';
@@ -285,7 +287,21 @@ function SearchPageContent() {
   const total =
     nearby || priceMode ? ordered.length : (data?.pages[0]?.total ?? 0);
 
-  const mapRows = (nearby ? ranked : (candidates.data ?? [])).filter(matches);
+  const mapRows = useMemo(()=> (nearby ? ranked : (candidates.data ?? [])).filter(publicPoint).filter(matches),[nearby,ranked,candidates.data,params]);
+  const restore = useRef(false);
+  useEffect(() => {
+    const saved=history.state?.loogaCard;
+    if(!saved || saved.search!==window.location.search || restore.current) return;
+    if(priceMode && nearbyLimit<saved.limit){ setNearbyLimit(saved.limit); return; }
+    const anchor=document.getElementById(saved.id);
+    if(!anchor){
+      if(!priceMode && hasNextPage && !isFetchingNextPage && !isFetchNextPageError && events.length<saved.limit) void fetchNextPage();
+      return;
+    }
+    restore.current=true;
+    requestAnimationFrame(()=>anchor.scrollIntoView({block:'center'}));
+  },[events,priceMode,nearbyLimit,hasNextPage,isFetchingNextPage,isFetchNextPageError,fetchNextPage]);
+
   const chips = [
     ...keys
       .filter((k) => bounds[k])
@@ -387,7 +403,10 @@ function SearchPageContent() {
     <ExperienceScope>
       <div className="catalog min-h-screen flex flex-col">
         <PublicHeader />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-10 pt-10 md:px-8 md:pb-16 md:pt-14">
+        <main onClickCapture={e=>{
+          const card=(e.target as Element).closest('article.ux-card a');
+          if(card && !nearby) history.replaceState({...history.state,loogaCard:{search:window.location.search,id:card.id,limit:events.length}},'');
+        }} className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-10 pt-10 md:px-8 md:pb-16 md:pt-14">
           <div className="mb-7">
             <h1>
               {cities.length
@@ -481,6 +500,8 @@ function SearchPageContent() {
                 </button>
               )}
             </div>
+            </div>
+          <div className="flex flex-wrap gap-2 mb-4">
             <button
               type="button"
               ref={trigger}
@@ -492,15 +513,15 @@ function SearchPageContent() {
               <SlidersHorizontal className="h-4 w-4" /> Filtres{' '}
               {activeFiltersCount > 0 && `(${activeFiltersCount})`}
             </button>
-          </div>
           <button
             type="button"
-            className="rounded-full border px-4 py-2 mb-3"
+            className="rounded-full border px-4 py-2 min-h-12"
             aria-expanded={mapOpen}
             onClick={() => setMapOpen((v) => !v)}
           >
             {mapOpen ? 'Revenir à la liste' : 'Afficher la carte'}
           </button>
+          </div>
           {mapOpen &&
             (candidates.isError ? (
               <p>Carte indisponible.</p>
@@ -546,7 +567,7 @@ function SearchPageContent() {
                       >
                         <strong>{e.name}</strong>
                         <span>
-                          {e.location} · {e.date}
+                          {[e.location,eventDate(e)].filter(Boolean).join(" · ")}
                         </span>
                       </Link>
                     </li>
@@ -585,7 +606,7 @@ function SearchPageContent() {
                   if (nearby || priceMode) setNearbyLimit((n) => n + 18);
                   else void fetchNextPage();
                 }}
-                onResetFilters={handleReset}
+                emptyHint={!chips.length?'Le catalogue est vide pour le moment.':chips.length>1?'Retire un filtre ou utilise « Tout effacer ».':q?'Vérifie l’orthographe ou efface la recherche.':cities.length||nearby?'Change de ville ou élargis la zone.':bounds.from||bounds.until||period!=='all'?'Élargis la période.':'Retire le filtre pour voir les autres événements.'}
                 activeFiltersCount={activeFiltersCount}
               />
             )}

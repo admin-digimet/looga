@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+
 import { formatDistance } from '../../../packages/event-ui/nearby';
 import { SearchX, Loader2 } from 'lucide-react';
 import { EventCard } from '@/components/EventCard';
@@ -26,7 +26,7 @@ interface Props {
   sort: SortPreset;
   onSortChange: (s: SortPreset) => void;
   onLoadMore: () => void;
-  onResetFilters: () => void;
+  emptyHint: string;
   onOpenFilters?: () => void; // pour mobile drawer
   activeFiltersCount: number;
   nearby?: boolean;
@@ -43,7 +43,7 @@ export function SearchResults({
   sort,
   onSortChange,
   onLoadMore,
-  onResetFilters,
+  emptyHint,
   onOpenFilters,
   activeFiltersCount,
   nearby = false,
@@ -102,13 +102,6 @@ export function SearchResults({
       {isError && events.length === 0 ? (
         <div className="text-center py-20">
           <p className="text-[#665B70] mb-4">Une erreur est survenue.</p>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="border border-[#cfc6da] text-[#665B70] font-semibold py-2 px-6 rounded-lg hover:bg-white/10"
-          >
-            Réinitialiser les filtres
-          </button>
         </div>
       ) : isLoading ? (
         <div className="looga-card-grid">
@@ -133,23 +126,8 @@ export function SearchResults({
             Pas de sortie par ici… pour l’instant !
           </h3>
           <p className="text-sm text-[#665B70] mb-6 max-w-sm mx-auto">
-            Essaie une autre date ou élargis la zone de recherche.
+            {emptyHint}
           </p>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="inline-block bg-[#622CBD] text-white font-bold py-3 px-7 rounded-xl hover:opacity-90"
-          >
-            Retirer les filtres et voir tous les événements
-          </button>
-          <div className="mt-4 flex flex-wrap justify-center gap-3 text-[#622cbd]">
-            <Link className="px-3 py-3 underline" href="/search?period=weekend">
-              Ce week-end
-            </Link>
-            <Link className="px-3 py-3 underline" href="/search?price=free">
-              Événements gratuits
-            </Link>
-          </div>
         </div>
       ) : (
         <>

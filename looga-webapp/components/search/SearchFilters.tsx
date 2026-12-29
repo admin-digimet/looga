@@ -68,7 +68,7 @@ export function SearchFilters({extra,
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-heading font-extrabold text-[#261B31] text-lg">Filtres</h3>
         <div className="flex items-center gap-2">
-          {activeCount > 0 && (
+          {onClose && activeCount > 0 && (
             <button
               type="button"
               onClick={onReset}

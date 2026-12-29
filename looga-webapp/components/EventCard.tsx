@@ -37,6 +37,9 @@ function toCardData(event: Event): EventCardData {
     sponsored: event.isSponsored,
   };
 }
+export function eventDate(event: Event) {
+  return cardDate(toCardData(event)).label;
+}
 export function eventCardState(event: Event) {
   return getEventCardState(toCardData(event));
 }
@@ -68,7 +71,7 @@ export function EventCard({
   ].includes(price);
   return (
     <article className="ux-card relative h-full flex min-w-0 flex-col [overflow-wrap:anywhere]">
-      <Link href={href} className="group flex-1">
+      <Link id={"card-"+event.id} href={href} className="group flex-1">
         <div
           className={`relative grid place-items-center overflow-hidden rounded-2xl bg-[#eeeaf2] text-[#665B70] ${portrait ? 'aspect-[4/5]' : 'aspect-[16/10]'}`}
         >

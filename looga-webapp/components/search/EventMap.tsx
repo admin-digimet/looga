@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Event } from '@/types';
-import { cardPrice } from '../EventCard';
+import { groupPoints, publicPoint } from '@/lib/mapGroups';
+import { cardPrice, eventDate } from '../EventCard';
 import 'leaflet/dist/leaflet.css';
 
 export function EventMap({ events }: { events: Event[] }) {
@@ -29,63 +30,41 @@ export function EventMap({ events }: { events: Event[] }) {
             if (!disposed) setFailed(true);
           })
           .addTo(map);
-        const bounds = L.latLngBounds([]);
-        const groups = new Map<string, HTMLDivElement>();
-        const points = new Map<string, number[]>();
-        const names = new Map<string, string>();
-        for (const event of events) {
-          if (
-            event.secretLocation ||
-            event.latitude == null ||
-            event.longitude == null
-          )
-            continue;
-          const point = [event.latitude, event.longitude];
-          const key = point.join(',');
-          let list = groups.get(key);
-          if (!list) {
-            list = document.createElement('div');
-            groups.set(key, list);
-            bounds.extend(point);
-            points.set(key, point);
-            names.set(key, event.name);
+        const rows = events.filter(publicPoint);
+        if (!rows.length) return;
+        const point = (e: Event) => [e.latitude!, e.longitude!];
+        const layer = L.layerGroup().addTo(map);
+        map.fitBounds(L.latLngBounds(rows.map(point)), {padding:[25,25],maxZoom:16});
+        const redraw = () => {
+          layer.clearLayers();
+          for (const {items} of groupPoints(rows,e=>map.project(point(e)))) {
+            const first=items[0], count=items.length;
+            const same=items.every(e=>e.latitude===first.latitude && e.longitude===first.longitude);
+            const title=count===1?first.name:count+(same?' événements au même endroit':' événements à proximité');
+            const marker=L.marker(point(first),{title,keyboard:true,icon:L.divIcon({
+              className:'ux-pin',iconSize:[48,48],html:'<span aria-hidden="true">'+(count>1?count:'●')+'</span>'
+            })}).addTo(layer);
+            marker.getElement()?.setAttribute('aria-label',title);
+            if(!same && map.getZoom()<map.getMaxZoom()){
+              marker.on('click',()=>map.setView(point(first),Math.min(map.getMaxZoom(),map.getZoom()+2)));
+              continue;
+            }
+            const list=document.createElement('div');
+            for(const e of items){
+              const link=document.createElement('a');
+              link.href='/events/'+encodeURIComponent(e.id);
+              link.textContent=[e.name,eventDate(e),cardPrice(e)].filter(Boolean).join(' · ');
+              link.style.cssText='display:block;padding:12px 0';
+              list.append(link);
+            }
+            marker.bindPopup(list,{maxHeight:180}).on('popupopen',()=>list.querySelector('a')?.focus({preventScroll:true}))
+              .on('popupclose',()=>{if(!disposed)marker.getElement()?.focus({preventScroll:true})});
+            list.onkeydown=e=>{if(e.key==='Escape')map.closePopup()};
           }
-          const link = document.createElement('a');
-          link.href = '/events/' + encodeURIComponent(event.id);
-          link.textContent = [
-            event.name,
-            event.date,
-            event.time,
-            cardPrice(event),
-          ]
-            .filter(Boolean)
-            .join(' · ');
-          link.style.padding = '12px 0';
-          link.style.display = 'block';
-          list.append(link);
-        }
-        for (const [key, list] of groups) {
-          const count = list.childElementCount;
-          const title =
-            count > 1 ? count + ' événements au même endroit' : names.get(key);
-          L.marker(points.get(key), {
-            title,
-            alt: title,
-            keyboard: true,
-            icon: L.divIcon({
-              className: 'ux-pin',
-              iconSize: [48, 48],
-              html:
-                '<span aria-hidden="true">' +
-                (count > 1 ? count : '●') +
-                '</span>',
-            }),
-          })
-            .addTo(map)
-            .bindPopup(list, { maxHeight: 180 });
-        }
-        if (bounds.isValid())
-          map.fitBounds(bounds, { padding: [25, 25], maxZoom: 16 });
+        };
+        map.on('zoomend resize',redraw);
+        redraw();
+        remove=()=>{map.off('zoomend resize',redraw);map.remove()};
       })
       .catch(() => {
         if (!disposed) setFailed(true);
