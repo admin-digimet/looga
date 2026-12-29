@@ -47,15 +47,17 @@ export default function HomePage() {
                       <img
                         aria-hidden="true"
                         alt=""
-                        src={feature.image}
-                        className="absolute inset-0 -z-10 size-full object-cover opacity-30 blur-3xl"
+                        src={feature.image || undefined}
+                        onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                        className="absolute inset-0 -z-10 size-full object-cover opacity-20 blur-xl"
                       />
                       <img
-                        src={feature.image}
+                        src={feature.image || undefined}
+                        onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
                         alt=""
-                        className="h-72 w-full bg-black/20 object-contain md:h-96"
+                        className="h-[clamp(13rem,68vw,19rem)] w-full object-contain md:h-96"
                       />
-                      <div className="grid justify-items-start gap-4 p-6 lg:p-10">
+                      <div className="grid min-w-0 [overflow-wrap:anywhere] justify-items-start gap-3 p-4 lg:p-10">
                         <span className="font-bold uppercase tracking-widest text-sm">
                           À la une
                         </span>
@@ -92,25 +94,25 @@ export default function HomePage() {
                   <div className="flex gap-2 overflow-x-auto p-1">
                     <Link
                       href="/search?period=tonight"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <CalendarDays size={17} /> Ce soir
                     </Link>
                     <Link
                       href="/search?period=weekend"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <CalendarDays size={17} /> Ce week-end
                     </Link>
                     <Link
                       href="/search?price=free"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <Tag size={17} /> Gratuit
                     </Link>
                     <Link
                       href="/search?cities=Abidjan"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <MapPin size={17} /> À Abidjan
                     </Link>
@@ -154,7 +156,7 @@ export default function HomePage() {
                       <h2>Événements à découvrir</h2>
                       <Link
                         href="/search"
-                        className="flex min-h-11 items-center gap-2 font-semibold text-[#622CBD]"
+                        className="flex min-h-12 items-center gap-2 font-semibold text-[#622CBD]"
                       >
                         Tout voir <ArrowRight size={16} />
                       </Link>

@@ -78,6 +78,7 @@ export function ProfileMenu() {
             <MenuItem href="/favorites" icon={Heart} onSelect={() => setOpen(false)}>
               Mes favoris
             </MenuItem>
+            <MenuItem href="/organisateur" icon={Ticket} onSelect={() => setOpen(false)}>Organisateurs</MenuItem>
             <MenuItem href="/profile" icon={UserIcon} onSelect={() => setOpen(false)}>
               Mon profil
             </MenuItem>

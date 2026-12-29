@@ -386,3 +386,31 @@ dialog.booking {
     outline: 2px solid Highlight;
   }
 }
+
+.fusion-nav {
+  padding-top: env(safe-area-inset-top);
+}
+.fusion-nav form select {
+  width: 0;
+  min-height: 48px;
+  text-overflow: ellipsis;
+}
+@media (max-width: 63.99rem) {
+  .fusion-nav form label {
+    grid-area: 1 / 2;
+    justify-self: end;
+    max-width: 16rem;
+  }
+  .fusion-nav form > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .fusion-nav form > button {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 63.99rem) and (min-height: 620px) {
+  .looga-experience .fusion-nav { position: sticky; }
+  html:has(.looga-experience) { scroll-padding-top: 9rem; }
+}
