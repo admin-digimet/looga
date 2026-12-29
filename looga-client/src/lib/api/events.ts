@@ -10,7 +10,7 @@ const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
 export const STRUCTURED_CITY = process.env.EXPO_PUBLIC_LOOGA_STRUCTURED_CITY === 'true';
-const withCity = (select: string) => STRUCTURED_CITY ? `city,${select}` : select;
+const withCity = (select: string) => `is_location_secret,${STRUCTURED_CITY?"city,":""}${select}`;
 
 interface GetEventsParams {
   page?: number;
@@ -41,9 +41,10 @@ function transformEvent(raw: any): Event {
     timezone: raw.timezone ?? null,
     date: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_date : null) ?? raw.event_date ?? raw.date ?? '',
     time: (raw.start_at ? getLegacyEventFields(raw.start_at,raw.timezone??undefined)?.event_time : null) ?? raw.event_time ?? raw.time ?? '',
-    location: raw.location_name ?? raw.location ?? '',
-    ...(parseCoordinates(raw.latitude,raw.longitude) ?? {latitude:null,longitude:null}),
-    city: normalizeCity(raw.city) || splitExistingLocation(typeof raw.location_address === 'string' ? raw.location_address : '').city || null,
+    pricePublished: raw.price_published ?? raw.pricePublished ?? ((raw.min_price??raw.minPrice)!=null),
+    location: raw.is_location_secret ? 'Lieu secret' : raw.location_name ?? raw.location ?? '',
+    ...((raw.is_location_secret?null:parseCoordinates(raw.latitude,raw.longitude)) ?? {latitude:null,longitude:null}),
+    city: raw.is_location_secret ? null : normalizeCity(raw.city) || splitExistingLocation(typeof raw.location_address === 'string' ? raw.location_address : '').city || null,
     image: raw.image_url ?? raw.image ?? '',
     organizerName: raw.organizer?.name ?? raw.organizerName ?? '',
     ticketTypes: (raw.ticket_types ?? raw.ticketTypes ?? []).map(transformTicketType),
@@ -53,7 +54,7 @@ function transformEvent(raw: any): Event {
     viewsCount: typeof raw.views_count === 'number' && Number.isFinite(raw.views_count) && raw.views_count >= 0 ? raw.views_count : null,
     publishedAt: raw.published_at ?? raw.publishedAt ?? undefined,
     status: raw.status ?? undefined,
-    locationUrl: raw.location_url ?? raw.locationUrl ?? '',
+    locationUrl: raw.is_location_secret ? '' : raw.location_url ?? raw.locationUrl ?? '',
   };
 }
 
@@ -125,7 +126,7 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const search = new URLSearchParams();
   search.set('status', 'eq.published');
   search.set('select', withCity(EVENT_SELECT));
-  if (params.locatedOnly) { search.set('latitude','not.is.null'); search.set('longitude','not.is.null'); }
+  if (params.locatedOnly) { search.set('is_location_secret','eq.false');search.set('latitude','not.is.null'); search.set('longitude','not.is.null'); }
 
   const canonicalCities = [...new Set((cities ?? []).map(normalizeCity).filter(Boolean))];
   if (cities?.length && !canonicalCities.length) return { data: [], nextPage: null, total: 0 };

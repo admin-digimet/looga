@@ -35,9 +35,21 @@ export function EventCard({ event }: EventCardProps) {
         <Image
           source={{ uri: event.image }}
           style={styles.image}
-          contentFit="cover"
+          contentFit="contain"
           transition={200}
         />
+          <TouchableOpacity
+            style={[styles.iconBtn,{position:'absolute',top:8,right:8,backgroundColor:Colors.bg,borderRadius:24}]}
+            accessibilityRole="button" accessibilityLabel={saved?'Retirer des favoris':'Ajouter aux favoris'} accessibilityState={{selected:saved}}
+            onPress={e=>{e.stopPropagation();toggle(event)}}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Heart
+              size={18}
+              color={saved ? Colors.orange : Colors.textMuted}
+              fill={saved ? Colors.orange : 'transparent'}
+            />
+          </TouchableOpacity>
         {event.trending && (
           <View style={styles.trendingBadge}>
             <Flame size={10} color="#FFFFFF" />
@@ -52,22 +64,12 @@ export function EventCard({ event }: EventCardProps) {
           <Text style={styles.title} numberOfLines={2}>{event.name}</Text>
           <TouchableOpacity
             style={styles.iconBtn}
-            onPress={handleShare}
+            accessibilityLabel="Partager" accessibilityRole="button" onPress={e=>{e.stopPropagation();handleShare()}}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Share2 size={18} color={Colors.textMuted} />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => toggle(event)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Heart
-              size={18}
-              color={saved ? Colors.orange : Colors.textMuted}
-              fill={saved ? Colors.orange : 'transparent'}
-            />
-          </TouchableOpacity>
+
         </View>
 
         {/* Date · lieu */}
@@ -85,7 +87,7 @@ export function EventCard({ event }: EventCardProps) {
 
         {/* Prix */}
         <Text style={styles.price}>
-          {event.minPrice === 0 ? 'Gratuit' : formatPrice(event.minPrice)}
+          {event.pricePublished === false ? 'Prix non renseigné' : event.minPrice === 0 ? 'Gratuit' : formatPrice(event.minPrice)}
         </Text>
       </View>
 
@@ -102,7 +104,7 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: 200,
-    borderRadius: 12,
+    borderRadius: 16,
     backgroundColor: Colors.surface2,
   },
   info: {
@@ -124,7 +126,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   iconBtn: {
-    paddingTop: 2,
+    width:48,height:48,alignItems:'center',justifyContent:'center',
   },
   meta: {
     fontFamily: Fonts.body,

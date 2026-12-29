@@ -38,13 +38,18 @@ export default function HomePage() {
       <main>
         <h1 className="sr-only">Découvrir les événements Looga</h1>
         <Recommendations discovery={data?.data ?? []}>
-          {(feature,events) => {
+          {(feature, events) => {
             return (
               <>
                 <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-9">
                   {feature && (
                     <section className="relative isolate mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2">
-                      <img aria-hidden="true" alt="" src={feature.image} className="absolute inset-0 -z-10 size-full object-cover opacity-30 blur-3xl"/>
+                      <img
+                        aria-hidden="true"
+                        alt=""
+                        src={feature.image}
+                        className="absolute inset-0 -z-10 size-full object-cover opacity-30 blur-3xl"
+                      />
                       <img
                         src={feature.image}
                         alt=""
@@ -143,41 +148,44 @@ export default function HomePage() {
                   </div>
                 </section>
 
-                {(events.length>0||isLoading||isError||!feature)&&<section className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                    <h2>Événements à découvrir</h2>
-                    <Link
-                      href="/search"
-                      className="flex min-h-11 items-center gap-2 font-semibold text-[#622CBD]"
-                    >
-                      Tout voir <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                  {isError ? (
-                    <p role="alert">
-                      Catalogue indisponible.{' '}
-                      <button className="underline" onClick={() => refetch()}>
-                        Réessayer
-                      </button>
-                    </p>
-                  ) : (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                      {isLoading ? (
-                        Array.from({ length: 8 }, (_, i) => (
-                          <EventCardSkeleton key={i} />
-                        ))
-                      ) : events.length ? (
-                        events.map((event) => (
-                          <EventCard key={event.id} event={event} />
-                        ))
-                      ) : (
-                        <p className="col-span-full">
-                          Aucune sortie disponible pour le moment. Essaie une autre ville ou reviens plus tard.
-                        </p>
-                      )}
+                {(events.length > 0 || isLoading || isError || !feature) && (
+                  <section className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                      <h2>Événements à découvrir</h2>
+                      <Link
+                        href="/search"
+                        className="flex min-h-11 items-center gap-2 font-semibold text-[#622CBD]"
+                      >
+                        Tout voir <ArrowRight size={16} />
+                      </Link>
                     </div>
-                  )}
-                </section>}
+                    {isError ? (
+                      <p role="alert">
+                        Catalogue indisponible.{' '}
+                        <button className="underline" onClick={() => refetch()}>
+                          Réessayer
+                        </button>
+                      </p>
+                    ) : (
+                      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        {isLoading ? (
+                          Array.from({ length: 8 }, (_, i) => (
+                            <EventCardSkeleton key={i} />
+                          ))
+                        ) : events.length ? (
+                          events.map((event) => (
+                            <EventCard key={event.id} event={event} />
+                          ))
+                        ) : (
+                          <p className="col-span-full">
+                            Aucune sortie disponible pour le moment. Essaie une
+                            autre ville ou reviens plus tard.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
               </>
             );
           }}

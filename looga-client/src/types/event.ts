@@ -49,6 +49,7 @@ export interface OtherShow {
 }
 
 export interface Event {
+  pricePublished?: boolean;
   startAt?: string | null;
   endAt?: string | null;
   timezone?: string | null;
