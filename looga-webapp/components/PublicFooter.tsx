@@ -13,7 +13,7 @@ export function PublicFooter() {
   const toggleSection = (name: string) => setOpenSection(current => current === name ? null : name);
   return (
     <footer
-      className="relative w-full px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-9 lg:pb-9"
+      className="relative w-full px-4 pb-5 md:px-9 lg:pb-9"
       aria-label="Pied de page Looga"
     >
       <div className="mx-auto w-full max-w-[1400px] rounded-[22px] bg-[#351850] px-5 py-5 text-white md:px-8 md:py-7">
@@ -23,7 +23,7 @@ export function PublicFooter() {
           </div>
           <div className="grid grid-cols-1 gap-0 py-2 md:grid-cols-3 md:gap-12 md:py-8">
             <div>
-              <h2 className="md:mb-3 text-base font-bold"><button type="button" aria-expanded={openSection === 'Découvrir'} aria-controls="footer-découvrir" onClick={() => toggleSection('Découvrir')} className="flex w-full items-center justify-between py-2.5 text-left md:pointer-events-none md:py-0"><span>Découvrir</span><ChevronDown size={18} className={`transition-transform md:hidden ${openSection === 'Découvrir' ? 'rotate-180' : ''}`} /></button></h2>
+              <h2 className="md:mb-3 text-base font-bold"><button type="button" aria-expanded={openSection === 'Découvrir'} aria-controls="footer-découvrir" onClick={() => toggleSection('Découvrir')} className="flex w-full items-center justify-between min-h-11 py-2.5 text-left md:pointer-events-none md:py-0"><span>Découvrir</span><ChevronDown size={18} className={`transition-transform md:hidden ${openSection === 'Découvrir' ? 'rotate-180' : ''}`} /></button></h2>
               <ul id="footer-découvrir" className={`space-y-3 pb-3 text-sm text-[#c6c1c9] md:block md:pb-0 ${openSection === 'Découvrir' ? 'block' : 'hidden'}`}>
                 <li><Link href="/search" className="hover:text-[#FF5C1A]">Tous les événements</Link></li>
                 {CATEGORIES.map((category) => (
@@ -36,7 +36,7 @@ export function PublicFooter() {
               </ul>
             </div>
             <div>
-              <h2 className="md:mb-3 text-base font-bold"><button type="button" aria-expanded={openSection === 'Looga'} aria-controls="footer-looga" onClick={() => toggleSection('Looga')} className="flex w-full items-center justify-between py-2.5 text-left md:pointer-events-none md:py-0"><span>Looga</span><ChevronDown size={18} className={`transition-transform md:hidden ${openSection === 'Looga' ? 'rotate-180' : ''}`} /></button></h2>
+              <h2 className="md:mb-3 text-base font-bold"><button type="button" aria-expanded={openSection === 'Looga'} aria-controls="footer-looga" onClick={() => toggleSection('Looga')} className="flex w-full items-center justify-between min-h-11 py-2.5 text-left md:pointer-events-none md:py-0"><span>Looga</span><ChevronDown size={18} className={`transition-transform md:hidden ${openSection === 'Looga' ? 'rotate-180' : ''}`} /></button></h2>
               <ul id="footer-looga" className={`space-y-3 pb-3 text-sm text-[#c6c1c9] md:block md:pb-0 ${openSection === 'Looga' ? 'block' : 'hidden'}`}>
                 <li><Link href="/a-propos" className="hover:text-[#FF5C1A]">À propos</Link></li>
                 <li><Link href="/organisateur" className="hover:text-[#FF5C1A]">Créer un événement</Link></li>
@@ -47,7 +47,7 @@ export function PublicFooter() {
               </ul>
             </div>
             <div>
-              <h2 className="md:mb-3 text-base font-bold"><button type="button" aria-expanded={openSection === 'Informations'} aria-controls="footer-informations" onClick={() => toggleSection('Informations')} className="flex w-full items-center justify-between py-2.5 text-left md:pointer-events-none md:py-0"><span>Informations</span><ChevronDown size={18} className={`transition-transform md:hidden ${openSection === 'Informations' ? 'rotate-180' : ''}`} /></button></h2>
+              <h2 className="md:mb-3 text-base font-bold"><button type="button" aria-expanded={openSection === 'Informations'} aria-controls="footer-informations" onClick={() => toggleSection('Informations')} className="flex w-full items-center justify-between min-h-11 py-2.5 text-left md:pointer-events-none md:py-0"><span>Informations</span><ChevronDown size={18} className={`transition-transform md:hidden ${openSection === 'Informations' ? 'rotate-180' : ''}`} /></button></h2>
               <ul id="footer-informations" className={`space-y-3 pb-3 text-sm text-[#c6c1c9] md:block md:pb-0 ${openSection === 'Informations' ? 'block' : 'hidden'}`}>
                 <li><Link href="/cgu" className="hover:text-[#FF5C1A]">Conditions générales d&apos;utilisation</Link></li>
                 <li><Link href="/confidentialite" className="hover:text-[#FF5C1A]">Politique de confidentialité</Link></li>

@@ -34,7 +34,7 @@ export function useEvent(id: string) {
   });
 }
 
-export function useSearchEvents(params: SearchEventsParams) {
+export function useSearchEvents(params: SearchEventsParams, enabled=true) {
   const key = [
     'search-events',
     params.q ?? '',
@@ -45,7 +45,7 @@ export function useSearchEvents(params: SearchEventsParams) {
     params.sort ?? 'date_asc',
   ];
   return useInfiniteQuery({
-    queryKey: key,
+    queryKey: key, enabled,
     queryFn: ({ pageParam = 1 }) =>
       eventsApi.searchEvents({ ...params, page: pageParam as number }),
     initialPageParam: 1,

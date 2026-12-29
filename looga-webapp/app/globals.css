@@ -44,3 +44,12 @@ h1, h2, h3, h4, h5, h6 {
 @media(max-width: 63.99rem) {
   body:has(.fusion-nav nav) { padding-bottom:calc(4rem + env(safe-area-inset-bottom)) }
 }
+.catalog main :is(button,label), .catalog dialog button { min-height:44px }
+.catalog dialog::backdrop { background:rgb(38 27 49 / .45) }
+.catalog main select { min-height:44px; min-width:0; max-width:100% }
+.looga-experience footer h2 { font-size:1rem; line-height:1.5 }
+html:has(.fusion-nav nav) { scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom)) }
+.fusion-nav nav a { min-width:0 }
+@media (max-width: 26rem) {
+  .fusion-nav form:has(button[type=button]) > div { flex-basis:100% }
+}

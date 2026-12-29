@@ -178,13 +178,13 @@ export async function searchEvents(params: SearchEventsParams): Promise<Paginate
   const cityTerms = selectedCities
     .map(safePattern)
     .filter(Boolean)
-    .flatMap((city) => [`location_name.ilike.*${city}*`,`location_address.ilike.*${city}*`]);
+    .flatMap((city) => [`and(is_location_secret.is.false,location_name.ilike.*${city}*)`,`and(is_location_secret.is.false,location_address.ilike.*${city}*)`]);
   if (selectedCities.length) cityTerms.push(...canonicalCities.map(city=>`city.eq.${city}`));
   const keyword = q ? safePattern(q) : '';
   const keywordTerms = keyword ? [
     `title.ilike.*${keyword}*`,
     `description.ilike.*${keyword}*`,
-    `location_name.ilike.*${keyword}*`,
+    `and(is_location_secret.is.false,location_name.ilike.*${keyword}*)`,
   ] : [];
 
   const matched = searchCategoryKeys(keyword)

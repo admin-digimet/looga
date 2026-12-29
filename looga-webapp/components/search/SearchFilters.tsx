@@ -63,16 +63,16 @@ export function SearchFilters({
     CATEGORY_GROUPS.filter((group) => group.keys.some((key) => categories.includes(key))).length + cities.length + (period !== 'all' ? 1 : 0) + (price !== 'all' ? 1 : 0);
 
   return (
-    <aside className="bg-[#21132b] border border-white/10 rounded-2xl p-4 lg:p-5 lg:sticky lg:top-24 w-full lg:w-[280px] shrink-0 max-h-[calc(100vh-7rem)] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#5a386a_#21132b] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-[#21132b] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#5a386a] hover:[&::-webkit-scrollbar-thumb]:bg-[#FF5C1A]">
+    <aside className="bg-[#FFFFFF] border border-[#cfc6da] rounded-2xl p-4 lg:p-5 lg:sticky lg:top-24 w-full lg:w-[280px] shrink-0 max-h-[calc(100vh-7rem)] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#5a386a_#FFFFFF] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-[#FFFFFF] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#5a386a] hover:[&::-webkit-scrollbar-thumb]:bg-[#622CBD]">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-heading font-extrabold text-white text-lg">Filtres</h3>
+        <h3 className="font-heading font-extrabold text-[#261B31] text-lg">Filtres</h3>
         <div className="flex items-center gap-2">
           {activeCount > 0 && (
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-orange hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#622CBD] hover:underline"
             >
               <RotateCcw className="w-3 h-3" /> Réinitialiser
             </button>
@@ -84,7 +84,7 @@ export function SearchFilters({
               className="lg:hidden p-1 hover:bg-white/10 rounded-full"
               aria-label="Fermer les filtres"
             >
-              <X className="w-5 h-5 text-white/50" />
+              <X className="w-5 h-5 text-[#665B70]" />
             </button>
           )}
         </div>
@@ -92,7 +92,7 @@ export function SearchFilters({
 
       {/* Période */}
       <section className="mb-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-white/50 mb-3">Période</h4>
+        <h4 className="text-xs font-bold uppercase tracking-wider text-[#665B70] mb-3">Période</h4>
         <div className="space-y-1">
           {PERIOD_OPTIONS.map((opt) => (
             <label
@@ -104,9 +104,9 @@ export function SearchFilters({
                 name="period"
                 checked={period === opt.key}
                 onChange={() => onChange({ period: opt.key })}
-                className="w-4 h-4 accent-[#FF5C1A] cursor-pointer"
+                className="w-4 h-4 accent-[#622CBD] cursor-pointer"
               />
-              <span className="text-sm text-white/75 group-hover:text-white">{opt.label}</span>
+              <span className="text-sm text-[#665B70] group-hover:text-[#261B31]">{opt.label}</span>
             </label>
           ))}
         </div>
@@ -114,7 +114,7 @@ export function SearchFilters({
 
       {/* Prix */}
       <section className="mb-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-white/50 mb-3">Prix</h4>
+        <h4 className="text-xs font-bold uppercase tracking-wider text-[#665B70] mb-3">Prix</h4>
         <div className="space-y-1">
           {PRICE_OPTIONS.map((opt) => (
             <label
@@ -126,9 +126,9 @@ export function SearchFilters({
                 name="price"
                 checked={price === opt.key}
                 onChange={() => onChange({ price: opt.key })}
-                className="w-4 h-4 accent-[#FF5C1A] cursor-pointer"
+                className="w-4 h-4 accent-[#622CBD] cursor-pointer"
               />
-              <span className="text-sm text-white/75 group-hover:text-white">{opt.label}</span>
+              <span className="text-sm text-[#665B70] group-hover:text-[#261B31]">{opt.label}</span>
             </label>
           ))}
         </div>
@@ -136,8 +136,8 @@ export function SearchFilters({
 
       {/* Catégories */}
       <section className="mb-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-          Catégories {categories.length > 0 && <span className="text-orange">({CATEGORY_GROUPS.filter((group) => group.keys.some((key) => categories.includes(key))).length})</span>}
+        <h4 className="text-xs font-bold uppercase tracking-wider text-[#665B70] mb-3">
+          Catégories {categories.length > 0 && <span className="text-[#622CBD]">({CATEGORY_GROUPS.filter((group) => group.keys.some((key) => categories.includes(key))).length})</span>}
         </h4>
         <div className="space-y-1">
           {CATEGORY_GROUPS.map((group) => {
@@ -150,9 +150,9 @@ export function SearchFilters({
                   checked={selected}
                   ref={(el) => { if (el) el.indeterminate = partiallySelected; }}
                   onChange={() => toggleCategoryGroup(group.keys)}
-                  className="w-4 h-4 accent-[#FF5C1A] rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#622CBD] rounded cursor-pointer"
                 />
-                <span className="text-sm text-white/75 group-hover:text-white">{group.label}</span>
+                <span className="text-sm text-[#665B70] group-hover:text-[#261B31]">{group.label}</span>
               </label>
             );
           })}
@@ -161,8 +161,8 @@ export function SearchFilters({
 
       {/* Villes */}
       <section>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-          Villes {cities.length > 0 && <span className="text-orange">({cities.length})</span>}
+        <h4 className="text-xs font-bold uppercase tracking-wider text-[#665B70] mb-3">
+          Villes {cities.length > 0 && <span className="text-[#622CBD]">({cities.length})</span>}
         </h4>
         <div className="flex flex-wrap gap-2">
           {POPULAR_CITIES.map((city) => {
@@ -172,10 +172,11 @@ export function SearchFilters({
                 key={city}
                 type="button"
                 onClick={() => toggleCity(city)}
+                aria-pressed={active}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                   active
-                    ? 'bg-[#FF5C1A] text-[#14091f] border-[#FF5C1A]'
-                    : 'bg-[#382044] text-white/75 border-white/20 hover:border-orange/50'
+                    ? 'bg-[#622CBD] text-white border-[#622CBD]'
+                    : 'bg-[#FFFFFF] text-[#665B70] border-[#cfc6da] hover:border-orange/50'
                 }`}
               >
                 {city}

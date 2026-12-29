@@ -56,29 +56,29 @@ export function SearchResults({
             <button
               type="button"
               onClick={onOpenFilters}
-              className="lg:hidden inline-flex items-center gap-2 px-4 py-2 border border-white/20 rounded-full text-sm font-semibold text-white/80 hover:border-orange"
+              className="lg:hidden inline-flex items-center gap-2 px-4 py-2 border border-[#cfc6da] rounded-full text-sm font-semibold text-[#665B70] hover:border-orange"
             >
               Filtres
               {activeFiltersCount > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#FF5C1A] text-[#14091f] text-[11px] font-bold">
+                <span className="ml-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#622CBD] text-white text-[11px] font-bold">
                   {activeFiltersCount}
                 </span>
               )}
             </button>
           )}
-          <p className="text-sm text-white/60">
-            {isLoading
+          <p role="status" className="text-sm text-[#665B70]">
+            {isError && !events.length ? "Résultats indisponibles" : isLoading
               ? 'Recherche en cours…'
               : `${total.toLocaleString('fr-FR')} ${total > 1 ? 'événements trouvés' : 'événement trouvé'}`}
           </p>
         </div>
 
-        {nearby ? <span className="text-sm text-white/70">Du plus proche au plus éloigné</span> : <label className="inline-flex items-center gap-2 text-sm">
-          <span className="text-white/60">Trier par</span>
+        {nearby ? <span className="text-sm text-[#665B70]">Du plus proche au plus éloigné</span> : <label className="inline-flex items-center gap-2 text-sm">
+          <span className="text-[#665B70]">Trier par</span>
           <select
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortPreset)}
-            className="border border-white/20 rounded-lg px-3 py-1.5 text-sm font-semibold text-white/80 bg-[#382044] outline-none focus:border-orange cursor-pointer"
+            className="border border-[#cfc6da] rounded-lg px-3 py-1.5 text-sm font-semibold text-[#665B70] bg-[#FFFFFF] outline-none focus:border-orange cursor-pointer"
           >
             {SORT_OPTIONS.map((s) => (
               <option key={s.key} value={s.key}>{s.label}</option>
@@ -90,11 +90,11 @@ export function SearchResults({
       {/* Body */}
       {isError && events.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-white/55 mb-4">Une erreur est survenue.</p>
+          <p className="text-[#665B70] mb-4">Une erreur est survenue.</p>
           <button
             type="button"
             onClick={onResetFilters}
-            className="border border-white/20 text-white/80 font-semibold py-2 px-6 rounded-lg hover:bg-white/10"
+            className="border border-[#cfc6da] text-[#665B70] font-semibold py-2 px-6 rounded-lg hover:bg-white/10"
           >
             Réinitialiser les filtres
           </button>
@@ -105,21 +105,21 @@ export function SearchResults({
         </div>
       ) : events.length === 0 ? (
         <div className="text-center py-20">
-          <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[22px] bg-[#382044]">
-            <span className="absolute left-2 top-2 h-3 w-3 rounded-full bg-[#FF5C1A]/40" aria-hidden="true" />
-            <span className="absolute bottom-3 right-3 h-2.5 w-2.5 rounded-full bg-[#FF5C1A]/70" aria-hidden="true" />
-            <SearchX className="h-10 w-10 text-[#FF5C1A]" aria-hidden="true" />
+          <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[22px] bg-[#FFFFFF]">
+            <span className="absolute left-2 top-2 h-3 w-3 rounded-full bg-[#622CBD]/40" aria-hidden="true" />
+            <span className="absolute bottom-3 right-3 h-2.5 w-2.5 rounded-full bg-[#622CBD]/70" aria-hidden="true" />
+            <SearchX className="h-10 w-10 text-[#622CBD]" aria-hidden="true" />
           </div>
-          <h3 className="font-heading text-xl font-extrabold text-white mb-2">
+          <h3 className="font-heading text-xl font-extrabold text-[#261B31] mb-2">
             Pas de sortie par ici… pour l’instant !
           </h3>
-          <p className="text-sm text-white/55 mb-6 max-w-sm mx-auto">
+          <p className="text-sm text-[#665B70] mb-6 max-w-sm mx-auto">
             Essaie d’autres filtres, il y a sûrement quelque chose pour toi.
           </p>
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-block bg-[#FF5C1A] text-white font-bold py-3 px-7 rounded-xl hover:opacity-90"
+            className="inline-block bg-[#622CBD] text-white font-bold py-3 px-7 rounded-xl hover:opacity-90"
           >
             Voir tous les événements
           </button>
@@ -127,13 +127,13 @@ export function SearchResults({
       ) : (
         <>
           <div className="looga-card-grid">
-            {events.map(event => nearby ? <div key={event.id} className="min-w-0"><p className="mb-1 text-sm font-semibold text-white">{formatDistance(event.distanceKm ?? NaN)}</p><EventCard event={event}/></div> : <EventCard key={event.id} event={event}/>)}
+            {events.map(event => nearby ? <div key={event.id} className="min-w-0"><p className="mb-1 text-sm font-semibold text-[#261B31]">{formatDistance(event.distanceKm ?? NaN)}</p><EventCard event={event}/></div> : <EventCard key={event.id} event={event}/>)}
           </div>
           <div className="mt-8 flex flex-col items-center gap-3">
             {(hasNextPage || isFetchNextPageError) && (
               <>
               {isFetchNextPageError && (
-                <p role="alert" className="mb-4 text-sm text-white/70">
+                <p role="alert" className="mb-4 text-sm text-[#665B70]">
                   Impossible de charger les événements suivants. Les événements déjà affichés sont conservés.
                 </p>
               )}
@@ -142,14 +142,14 @@ export function SearchResults({
                 onClick={onLoadMore}
                 disabled={isFetchingNextPage}
                 aria-busy={isFetchingNextPage}
-                className="inline-flex items-center gap-2 border border-[#FF5C1A] text-[#FF5C1A] font-semibold py-3 px-8 rounded-xl hover:bg-[#FF5C1A] hover:text-white disabled:opacity-50"
+                className="inline-flex items-center gap-2 border border-[#622CBD] text-[#622CBD] font-semibold py-3 px-8 rounded-xl hover:bg-[#622CBD] hover:text-white disabled:opacity-50"
               >
                 {isFetchingNextPage && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                {isFetchingNextPage ? 'Chargement…' : isFetchNextPageError ? 'Réessayer le chargement' : "Voir plus d'événements"}
+                {isFetchingNextPage ? 'Chargement…' : isFetchNextPageError ? 'Réessayer le chargement' : "Voir plus d’événements"}
               </button>
               </>
             )}
-            <p className="text-xs text-white/55">{events.length} sur {total} événements</p>
+            <p className="text-xs text-[#665B70]">{events.length} sur {total} événements</p>
           </div>
         </>
       )}

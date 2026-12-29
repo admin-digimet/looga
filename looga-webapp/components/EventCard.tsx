@@ -62,11 +62,11 @@ export function EventCard({
     <article className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
       <Link href={href} className="group flex-1">
         <div
-          className={`grid place-items-center overflow-hidden rounded-xl bg-[#eeeaf2] text-[#665B70] ${portrait ? 'aspect-[4/5]' : 'aspect-[16/10]'}`}
+          className={`relative grid place-items-center overflow-hidden rounded-xl bg-[#eeeaf2] text-[#665B70] ${portrait ? 'aspect-[4/5]' : 'aspect-[16/10]'}`}
         >
           {event.image && failed !== event.image ? (
             <img
-              className="size-full min-h-0 object-contain"
+              className="absolute inset-0 size-full object-contain"
               alt=""
               loading="lazy"
               src={event.image}
