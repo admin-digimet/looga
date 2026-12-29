@@ -3,6 +3,7 @@ import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { MapPin, CalendarDays, Tag, ArrowRight } from 'lucide-react';
 import { Recommendations } from '@/components/home/Recommendations';
@@ -26,6 +27,33 @@ const CATEGORIES = CATEGORY_GROUPS.map((group, index) => ({
   image: CATEGORY_IMAGES[index],
 }));
 
+function FeaturePoster({ src }: { src: string }) {
+  const [broken, setBroken] = useState(false);
+  const frame = 'h-[clamp(13rem,68vw,19rem)] w-full md:h-96';
+  if (!src || broken)
+    return (
+      <div className={frame + ' grid place-items-center bg-white/5'}>
+        Visuel indisponible
+      </div>
+    );
+  return (
+    <>
+      <img
+        aria-hidden="true"
+        alt=""
+        src={src}
+        className="absolute inset-0 -z-10 size-full object-cover opacity-20 blur-xl"
+      />
+      <img
+        src={src}
+        onError={() => setBroken(true)}
+        alt=""
+        className={frame + ' object-contain'}
+      />
+    </>
+  );
+}
+
 export default function HomePage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['home-events', 'Tous', 9],
@@ -47,22 +75,9 @@ export default function HomePage() {
                       key={feature.id}
                       className="relative isolate mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2"
                     >
-                      <img
-                        aria-hidden="true"
-                        alt=""
-                        src={feature.image || undefined}
-                        onError={(e) => {
-                          e.currentTarget.style.visibility = 'hidden';
-                        }}
-                        className="absolute inset-0 -z-10 size-full object-cover opacity-20 blur-xl"
-                      />
-                      <img
-                        src={feature.image || undefined}
-                        onError={(e) => {
-                          e.currentTarget.style.visibility = 'hidden';
-                        }}
-                        alt=""
-                        className="h-[clamp(13rem,68vw,19rem)] w-full object-contain md:h-96"
+                      <FeaturePoster
+                        key={feature.image}
+                        src={feature.image || ''}
                       />
                       <div className="grid min-w-0 [overflow-wrap:anywhere] justify-items-start gap-3 p-4 lg:p-10">
                         <span className="font-bold uppercase tracking-widest text-sm">

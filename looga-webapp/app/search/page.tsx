@@ -555,7 +555,7 @@ function SearchPageContent() {
               className="inline-flex items-center gap-2 rounded-full border border-[#cfc6da] px-4 py-2 text-sm lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" /> Filtres{' '}
-              {activeFiltersCount > 0 && `(${activeFiltersCount})`}
+              ({activeFiltersCount})
             </button>
             <button
               type="button"
