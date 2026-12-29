@@ -44,7 +44,7 @@ const { EventDetailHeader, EventBookingPanel, EventDetailView } =
   createEventDetail(React);
 
 const { EventAbout } = createEventAbout(React);
-const { TicketList } = createEventTickets(React);
+const { TicketCard } = createEventTickets(React);
 const { EventGallery, EventLightbox } = createEventGallery(React);
 const { EventProgram } = createEventProgram(React);
 const { EventArtists } = createEventArtists(React);
@@ -234,6 +234,8 @@ export default function EventDetailPage() {
     event.status === 'closed' ||
     (event.ticketTypes.length > 0 &&
       event.ticketTypes.every((t) => t.active === false));
+  const freeOnly = event.ticketTypes.length > 0 && event.ticketTypes.every(t=>t.price===0);
+  const hasPaid = event.ticketTypes.some(t=>Number.isFinite(t.price)&&t.price>0);
   const bookingBlocked =
     closed ||
     cardState.cancelled ||
@@ -369,13 +371,15 @@ export default function EventDetailPage() {
               {event.ticketTypes.some((t) => !Number.isFinite(t.price)) && (
                 <p>Les billets sans tarif publié sont indisponibles.</p>
               )}
-              <TicketList
-                tickets={event.ticketTypes.filter((t) =>
-                  Number.isFinite(t.price),
-                )}
-                blocked={bookingBlocked}
-                onChoose={chooseTicket}
-              />
+              {event.ticketTypes.some(t=>Number.isFinite(t.price)) && (
+                <section id="billetterie" className="looga-ticket-list">
+                  <h2>Billets disponibles</h2>
+                  {event.ticketTypes.filter(t=>Number.isFinite(t.price)).map(t=>
+                    <TicketCard key={t.id} ticket={t} blocked={bookingBlocked} onChoose={()=>chooseTicket(t.id)}/>
+                  )}
+                  <p className="looga-ticket-note">{freeOnly?'Gratuit · Aucun frais':hasPaid?'Billets payants · 2 % de frais de service en supplément.':'Aucun frais sur les billets gratuits.'}</p>
+                </section>
+              )}
 
               {/* FAQ interactive : ne pas inventer de conditions propres à l'organisateur */}
               <h2 className="text-2xl font-bold text-white mb-4 sm:mb-6">
@@ -390,14 +394,12 @@ export default function EventDetailPage() {
                   {
                     question: "Comment récupérer mon billet après l'achat ?",
                     answer:
-                      'Une fois ton paiement confirmé, retrouve ton billet directement dans la rubrique « Mes billets » de ton compte Looga. Tu pourras le présenter à l’entrée de l’événement grâce à son QR code.',
+                      'Une fois ta réservation confirmée, retrouve ton billet directement dans la rubrique « Mes billets » de ton compte Looga. Tu pourras le présenter à l’entrée de l’événement grâce à son QR code.',
                   },
-                  {
-                    question:
-                      'Puis-je payer avec Orange Money, Wave ou MTN MoMo ?',
-                    answer:
-                      'Les moyens de paiement disponibles te sont présentés au moment de la réservation. Choisis simplement l’option qui te convient et suis les instructions pour finaliser ton achat en toute sécurité.',
-                  },
+                  ...(hasPaid ? [{
+                    question: 'Quels moyens de paiement puis-je utiliser ?',
+                    answer: 'Les paiements en ligne sont actuellement indisponibles.',
+                  }] : []),
                   {
                     question: 'Dois-je imprimer mon billet pour entrer ?',
                     answer:

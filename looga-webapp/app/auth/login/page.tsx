@@ -111,6 +111,7 @@ function LoginForm() {
               )}
             </button>
           </div>
+          <p className="mt-2 text-sm text-[#F5EFF8]"><Link href="/contact" className="underline">Mot de passe oublié ?</Link> L’assistance peut t’aider.</p>
         </div>
 
         {loginMutation.isError && (

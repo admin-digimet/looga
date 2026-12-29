@@ -71,7 +71,7 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
   // This mirrors the existing payment initiation calculation; the provider/server remains authoritative.
   const serviceFee = total > 0 ? Math.round(total * 0.02) : 0;
   const grandTotal = total + serviceFee;
-  const isFree = total === 0;
+  const isFree = selectedType?.price === 0;
   const isPending =
     checking ||
     step === 'redirecting' ||
@@ -244,7 +244,13 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
     }
   }
 
-  const recap = (
+  const recap = isFree && selectedType ? (
+    <div className="looga-ticket-summary">
+      <p>{selectedType.name} × {quantity}</p>
+      <p>Gratuit · Aucun frais</p>
+      <strong>Total · 0 FCFA</strong>
+    </div>
+  ) : (
     <TicketSummary
       tickets={selectedType ? [selectedType] : []}
       quantities={selectedType ? { [selectedType.id]: quantity } : {}}
@@ -272,7 +278,7 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
               Obtenir des billets
             </h2>
             <p className="mt-1 text-xs text-[#BDAFC8]">
-              Billets {isFree ? null : '→ Paiement'}{' '}
+              Billets {!selectedType || isFree ? null : '→ Paiement'}{' '}
               <span className="mx-1 text-[#FF5C1A]">→</span> Confirmation
             </p>
           </div>
@@ -346,11 +352,8 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
                           />
                         ))}
                     </div>
-                    <p className="mt-3 text-xs leading-relaxed text-[#BAABCA]">
-                      Pour le moment, une seule catégorie peut être réservée par
-                      transaction. La sélection de plusieurs catégories sera
-                      proposée après vérification du système.
-                    </p>
+                    {availableTypes.length>1 && <p className="mt-3 text-xs leading-relaxed text-[#BAABCA]">Une seule catégorie par réservation.</p>}
+                    {isFree && <p className="sm:hidden">Gratuit · Aucun frais</p>}
                   </div>
                   {availableTypes.length === 0 && (
                     <p className="rounded-xl bg-[#2F2038] p-4 text-sm">
@@ -377,11 +380,10 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
                     <div className="flex items-center justify-between gap-3 rounded-xl border border-[#FF5C1A] bg-[#35213D] p-3">
                       <div>
                         <p className="font-semibold">
-                          Paiement via notre prestataire
+                          Paiements en ligne actuellement indisponibles
                         </p>
                         <p className="mt-1 text-xs text-[#BDAFC8]">
-                          Choisis ton moyen de paiement sur la page sécurisée du
-                          prestataire.
+                          Consulte l’assistance pour toute question.
                         </p>
                       </div>
                       <Check className="h-5 w-5 shrink-0 text-[#FF5C1A]" />
