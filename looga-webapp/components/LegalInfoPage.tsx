@@ -1,5 +1,6 @@
 'use client';
 
+import { numberedHeading } from '@/lib/ux09';
 import type { ReactNode } from 'react';
 import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
@@ -47,6 +48,7 @@ export function LegalInfoPage({
         body: renderBody(section.body),
       }));
 
+  const numbered = sections.some(s=>numberedHeading(s.heading));
   return (
     <div className="flex min-h-screen flex-col bg-[#13091e] font-sans text-white">
       <PublicHeader />
@@ -75,9 +77,9 @@ export function LegalInfoPage({
               className="rounded-[24px] border border-white/10 bg-[#24152f] px-6 py-7 shadow-[0_14px_35px_rgba(0,0,0,0.12)] sm:px-9 sm:py-9"
             >
               <div className="mb-4 flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff701f]/15 text-sm font-black text-[#ff791f]">
+                {!numbered && <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff701f]/15 text-sm font-black text-[#ff791f]">
                   {String(index + 1).padStart(2, '0')}
-                </span>
+                </span>}
                 <h2 className="font-heading text-xl font-bold leading-snug text-white sm:text-2xl">
                   {section.heading}
                 </h2>

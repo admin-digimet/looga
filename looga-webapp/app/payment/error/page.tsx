@@ -9,19 +9,9 @@ import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
 import { getTicketByReference } from '@/lib/api/payment';
 
-// Ces motifs viennent du retour navigateur du prestataire : ils ne prouvent
-// PAS, à eux seuls, qu'une transaction a définitivement échoué.
-const REPORTED_ERRORS: Record<string, { title: string; message: string }> = {
-  cancelled: { title: 'Paiement annulé', message: 'Tu as interrompu le paiement.' },
-  failed: { title: 'Le paiement a échoué', message: 'Le prestataire a signalé un échec de paiement.' },
-  insufficient_funds: { title: 'Solde insuffisant', message: 'Le prestataire a signalé un solde insuffisant.' },
-  card_declined: { title: 'Carte refusée', message: 'Le prestataire a signalé un refus de la carte.' },
-  expired: { title: 'Session de paiement expirée', message: 'La session de paiement semble avoir expiré.' },
-  validation_error: { title: 'Informations de paiement invalides', message: 'Certaines informations de paiement semblent incorrectes.' },
-  default: { title: "Le paiement n'a pas abouti", message: 'Le prestataire a signalé un problème de paiement.' },
-};
+import { paymentReference, sessionReference } from '@/lib/ux09';
 
-const primaryButton = 'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#F15313] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5C1A]';
+const primaryButton = 'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#BF4119] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#A93715] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5C1A]';
 const secondaryButton = 'inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#604968] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#392844] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5C1A]';
 
 function PageFrame({ children }: { children: React.ReactNode }) {
@@ -39,23 +29,15 @@ function PageFrame({ children }: { children: React.ReactNode }) {
 }
 
 function PaymentErrorContent() {
-  const router = useRouter();
   const params = useSearchParams();
-  const queryReference = params.get('reference') ?? params.get('ref') ?? '';
-  const [reference, setReference] = useState(queryReference);
-  const code = params.get('error_code') ?? params.get('code') ?? 'default';
-  const reported = Object.prototype.hasOwnProperty.call(REPORTED_ERRORS, code)
-    ? REPORTED_ERRORS[code]
-    : REPORTED_ERRORS.default;
+  return <PaymentCheck key={params.toString()} initial={paymentReference(params)} />;
+}
 
-  useEffect(() => {
-    if (queryReference) {
-      setReference(queryReference);
-      return;
-    }
-    // Même secours que sur /payment/success.
-    setReference(sessionStorage.getItem('looga_last_payment_ref') ?? '');
-  }, [queryReference]);
+function PaymentCheck({initial}:{initial:string}) {
+  const router = useRouter();
+  const [resolved,setResolved]=useState<string|null>(initial || null);
+  useEffect(()=>{if(!initial)setResolved(sessionReference())},[initial]);
+  const reference=resolved ?? '';
 
   const { data: ticket, isFetching, isError } = useQuery({
     queryKey: ['ticket-by-ref', reference],
@@ -84,6 +66,13 @@ function PaymentErrorContent() {
   // transaction vérifié côté serveur, on NE propose PAS de réessayer.
   const confirmed = ticket?.status === 'valid' || ticket?.status === 'used';
 
+  if(resolved===null)return <PageFrame><p role="status">Lecture de la référence…</p></PageFrame>;
+  if(!reference)return <PageFrame>
+    <h1 className="font-heading text-2xl font-bold">Référence manquante</h1>
+    <p className="my-5">Impossible de vérifier ce paiement sans référence. Consulte tes billets ou contacte l’assistance.</p>
+    <Link href="/tickets" className={primaryButton}>Mes billets</Link>
+    <Link href="/contact" className={secondaryButton}>Contacter l’assistance</Link>
+  </PageFrame>;
   return (
     <PageFrame>
       <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#492735]">
@@ -94,7 +83,7 @@ function PaymentErrorContent() {
         )}
       </div>
       <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
-        {confirmed ? 'Paiement confirmé' : 'Nous vérifions ton paiement'}
+        {confirmed ? 'Paiement confirmé' : isFetching ? 'Nous vérifions ton paiement' : isError ? 'Vérification indisponible' : 'Paiement non confirmé'}
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-[#c7b9d0]">
         {confirmed
@@ -106,16 +95,11 @@ function PaymentErrorContent() {
         <div className="mt-6 rounded-xl border border-[#59435f] bg-[#352440] p-4 text-left">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <ShieldAlert className="h-5 w-5 shrink-0 text-[#FF5C1A]" aria-hidden="true" />
-            Avant de réessayer
+            Vérifie tes billets
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[#c7b9d0]">
             Consulte d'abord « Mes billets » pour vérifier ta réservation. Le retour du prestataire ne suffit pas à confirmer un échec définitif.
           </p>
-          {code !== 'default' && (
-            <p className="mt-3 text-xs leading-relaxed text-[#c7b9d0]">
-              <span className="font-semibold text-white">Information signalée : {reported.title}.</span> {reported.message}
-            </p>
-          )}
           {isError && (
             <p className="mt-2 flex items-start gap-2 text-xs text-[#ffb49c]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -134,11 +118,6 @@ function PaymentErrorContent() {
           <Compass className="h-4 w-4" aria-hidden="true" /> Découvrir d'autres événements
         </Link>
       </div>
-      {!confirmed && (
-        <p className="mt-5 text-xs leading-relaxed text-[#9f8eb0]">
-          Le bouton « Réessayer l'achat » sera disponible une fois l'échec confirmé par le service de paiement.
-        </p>
-      )}
     </PageFrame>
   );
 }

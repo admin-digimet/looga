@@ -19,7 +19,7 @@ import { DASHBOARD_URL } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Espace organisateur — Looga',
   description:
-    'Créez votre événement en quelques minutes, vendez vos billets, suivez vos réservations en temps réel. Looga met à votre disposition tous les outils pour gérer vos événements.',
+    'Créez votre événement, renseignez les informations essentielles et préparez sa publication.',
 };
 
 const atouts = [
@@ -37,15 +37,14 @@ const atouts = [
   },
   {
     icon: Wallet,
-    title: 'Paiements locaux + reversement',
+    title: 'Disponibilité des paiements',
     description:
-      'Vos clients paient via MTN Mobile Money, Orange Money, Wave ou carte. Vous demandez un reversement quand vous voulez.',
+      'Les paiements en ligne et les reversements sont actuellement indisponibles.',
   },
 ];
 
 const inclus = [
   'QR Codes sécurisés',
-  'Paiement mobile money',
   'Billetterie digitale',
   'Dashboard organisateur',
   'Suivi des ventes en temps réel',
@@ -104,8 +103,8 @@ const faq = [
     a: 'Oui, en temps réel depuis votre espace organisateur.',
   },
   {
-    q: 'Les paiements sont-ils sécurisés ?',
-    a: 'Oui. Les paiements sont traités par GeniusPay, et chaque QR Code est unique et sécurisé.',
+    q: 'Les paiements en ligne sont-ils disponibles ?',
+    a: 'Les paiements en ligne sont actuellement indisponibles.',
   },
   {
     q: 'Puis-je créer plusieurs types de tickets ?',
@@ -133,10 +132,10 @@ export default function OrganisateurPage() {
               ESPACE ORGANISATEUR
             </span>
             <h1 className="font-heading font-extrabold text-white text-3xl min-[360px]:text-4xl md:text-6xl tracking-tight leading-[1.05] max-w-3xl mb-6">
-              Créez votre événement en quelques minutes.
+              Créez votre événement sur Looga.
             </h1>
             <p className="text-white/90 text-lg md:text-xl max-w-2xl mb-10">
-              Remplissez les informations essentielles et commencez à recevoir des réservations immédiatement.
+              Renseignez les informations essentielles et préparez sa publication.
               Looga vous donne les outils, vous gardez le contrôle.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -165,7 +164,7 @@ export default function OrganisateurPage() {
             Simple, rapide, efficace
           </h2>
           <p className="text-[#c9bed1] text-lg mb-12 max-w-2xl">
-            Créer un événement sur Looga ne prend que quelques minutes. Vous renseignez les informations essentielles et votre événement est immédiatement visible par les utilisateurs.
+            Préparez les informations à publier et vérifiez les détails de votre événement.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -178,8 +177,8 @@ export default function OrganisateurPage() {
               },
               {
                 step: '2',
-                title: 'Publication immédiate',
-                items: ['Visible par tous les utilisateurs Looga', 'Apparaît dans la recherche', 'Listé sur la home si pertinent'],
+                title: 'Préparation de la publication',
+                items: ['Vérifiez la date et le lieu', 'Relisez la description', 'Contrôlez les tarifs'],
                 icon: Sparkles,
               },
               {
