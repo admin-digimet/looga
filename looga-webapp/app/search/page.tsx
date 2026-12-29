@@ -16,7 +16,7 @@ import {
   DEFAULT_NEARBY_RADIUS,
   type NearbyRadius,
 } from '../../../packages/event-ui/nearby';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Loader2, SlidersHorizontal } from 'lucide-react';
 import {
@@ -69,6 +69,8 @@ function SearchPageContent() {
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
+      const button=trigger.current;
+      requestAnimationFrame(()=>button?.focus());
     };
   }, [drawerOpen]);
 
@@ -113,6 +115,7 @@ function SearchPageContent() {
     [params],
   );
 
+  const trigger = useRef<HTMLButtonElement>(null);
   const openFilters = () => {
     setDraft({
       categories: [...categories],
@@ -420,7 +423,7 @@ function SearchPageContent() {
             </div>
             <button
               type="button"
-              onClick={openFilters}
+              ref={trigger} aria-haspopup="dialog" aria-expanded={drawerOpen} onClick={openFilters}
               className="inline-flex items-center gap-2 rounded-full border border-[#cfc6da] px-4 py-2 text-sm lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" /> Filtres{' '}

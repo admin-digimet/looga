@@ -37,11 +37,8 @@ export default function HomePage() {
       <PublicHeader />
       <main>
         <h1 className="sr-only">Découvrir les événements Looga</h1>
-        <Recommendations>
-          {(feature) => {
-            const events = (data?.data ?? [])
-              .filter((e) => e.id !== feature?.id)
-              .slice(0, 8);
+        <Recommendations discovery={data?.data ?? []}>
+          {(feature,events) => {
             return (
               <>
                 <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-9">

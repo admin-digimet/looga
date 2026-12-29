@@ -16,9 +16,9 @@ import { getPurchaseSignals } from '@/lib/api/favorites';
 import { purchaseAffinity } from '../../../packages/event-ui/purchase-affinity';
 import type { Event } from '@/types';
 export function Recommendations({
-  children,
+  discovery, children,
 }: {
-  children: (feature?: Event) => React.ReactNode;
+  discovery: Event[]; children: (feature: Event|undefined, picks:Event[]) => React.ReactNode;
 }) {
   const { preferences, ready, accountKey } = useRecommendationPreferences();
   const accountId = useAuthStore((s) =>
@@ -84,9 +84,11 @@ export function Recommendations({
   ).map((x) => x.event);
 
   const feature = events.find((event) => event.image);
+  const picks = discovery.filter(e=>e.id!==feature?.id).slice(0,8);
+  const taken = new Set([feature?.id,...picks.map(e=>e.id)]);
   return (
     <>
-      {children(feature)}
+      {children(feature,picks)}
       <section
         aria-labelledby="home-recommendations-title"
         className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12"
@@ -135,7 +137,7 @@ export function Recommendations({
         ) : (
           <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3">
             {events
-              .filter((e) => e.id !== feature?.id)
+              .filter((e) => !taken.has(e.id))
               .map((event) => (
                 <div
                   key={event.id}

@@ -149,7 +149,7 @@ export function SearchResults({
               </button>
               </>
             )}
-            <p className="text-xs text-[#665B70]">{events.length} sur {total} événements</p>
+            <p className="text-xs text-[#665B70]">{events.length} sur {total} événement{total > 1 ? "s" : ""}</p>
           </div>
         </>
       )}
