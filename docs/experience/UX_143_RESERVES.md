@@ -11,7 +11,7 @@ Les preuves locales ne certifient ni les données distantes ni les appareils ré
 | UX02.10 | À confirmer en recette dédiée | Contrôler « Avatar utilisateur avec menu contextuel. » sur Preview et appareils concernés | Validation de la décision |
 | UX02.11 | À confirmer en recette dédiée | Contrôler « Accès à la connexion immédiatement identifiable. » sur Preview et appareils concernés | Validation de la décision |
 | UX02.12 | À confirmer en recette dédiée | Contrôler « Pied de page simplifié et hiérarchisé. » sur Preview et appareils concernés | Validation de la décision |
-| UX02.13 | Retour natif conservé, défilement après pagination à contrôler | Contrôler « Retour arrière conservant la position de défilement. » sur Preview et appareils concernés | Validation de la décision |
+| UX02.13 | Retour à la 27e carte visible à 320 et 390 px sous Chromium, proximité et appareils physiques à vérifier | Contrôler « Retour arrière conservant la position de défilement. » sur Preview et appareils concernés | Validation de la décision |
 | UX03.04 | Aucun contrat de bannière éditoriale identifié | Définir une source publiée et ses droits | Validation de la décision |
 | UX03.09 | À confirmer en recette dédiée | Contrôler « Cartes catégories photographiques immersives. » sur Preview et appareils concernés | Validation de la décision |
 | UX03.11 | À confirmer en recette dédiée | Contrôler « Événements populaires selon les données disponibles. » sur Preview et appareils concernés | Validation de la décision |
@@ -24,7 +24,7 @@ Les preuves locales ne certifient ni les données distantes ni les appareils ré
 | UX05.05 | À confirmer en recette dédiée | Contrôler « Sélection de plusieurs catégories. » sur Preview et appareils concernés | Validation de la décision |
 | UX05.06 | À confirmer en recette dédiée | Contrôler « Sélection de plusieurs villes. » sur Preview et appareils concernés | Validation de la décision |
 | UX05.07 | À confirmer en recette dédiée | Contrôler « Calendrier avec période personnalisable. » sur Preview et appareils concernés | Validation de la décision |
-| UX05.18 | Marqueurs groupés à position identique, tuiles réelles hors simulation | Contrôler « Carte interactive inspirée de l'expérience Trybe. » sur Preview et appareils concernés | Validation de la décision |
+| UX05.18 | Positions identiques et voisines groupées au zoom courant, tuiles réelles hors simulation | Contrôler « Carte interactive inspirée de l'expérience Trybe. » sur Preview et appareils concernés | Validation de la décision |
 | UX06.08 | À confirmer en recette dédiée | Contrôler « Organisateur identifié avec statut de vérification réel. » sur Preview et appareils concernés | Validation de la décision |
 | UX06.10 | À confirmer en recette dédiée | Contrôler « Description avec développement progressif. » sur Preview et appareils concernés | Validation de la décision |
 | UX06.11 | À confirmer en recette dédiée | Contrôler « Dates multiples organisées chronologiquement. » sur Preview et appareils concernés | Validation de la décision |
