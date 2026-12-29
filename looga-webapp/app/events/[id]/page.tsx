@@ -1,4 +1,5 @@
 'use client';
+import {EventMap} from '@/components/search/EventMap'
 import {VerifiedHost} from '@/components/VerifiedHost'
 
 import {SecretVenue} from '@/components/SecretVenue';
@@ -50,7 +51,7 @@ function EventDetailSkeleton() {
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data: event, isLoading, isError } = useEvent(id);
+  const { data: event, isLoading, isError,error,refetch } = useEvent(id);
   const [showModal, setShowModal] = useState(false);
   const [initialTicket,setInitialTicket]=useState<string|null>(null);
   const [artistOverlay,setArtistOverlay]=useState(false);
@@ -115,7 +116,7 @@ export default function EventDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#130d1c] text-white font-sans">
+      <div className="participant min-h-screen bg-[#180e24] text-white">
         <PublicHeader />
         <main><EventDetailSkeleton /></main>
         <PublicFooter />
@@ -125,10 +126,11 @@ export default function EventDetailPage() {
 
   if (isError || !event) {
     return (
-      <div className="min-h-screen bg-[#130d1c] text-white font-sans">
+      <div className="participant min-h-screen bg-[#180e24] text-white">
         <PublicHeader />
         <main className="max-w-[1200px] mx-auto px-4 py-16 text-center">
-          <p className="text-[#c6bcd0] mb-4">Événement introuvable.</p>
+          <p className="text-[#c6bcd0] mb-4"><span role="alert">{[404,406].includes((error as {status?:number})?.status??0)?'Événement introuvable ou non publié.':'Impossible de charger cet événement.'}</span></p>
+          <button className="mr-5 underline" onClick={()=>refetch()}>Réessayer</button>
           <button onClick={() => router.push('/')} className="text-orange hover:underline font-semibold">
             Retour à l&apos;accueil
           </button>
@@ -141,23 +143,26 @@ export default function EventDetailPage() {
   // Uniquement les médias effectivement transmis par l'API.
   const gallery=galleryPhotos(event.image||'',event.gallery||(event.images||[]).map((src,i)=>({id:'photo-'+i,src})));
   const hasGallery=gallery.some(p=>p.src!==event.image);
-  const detail:EventDetailData = { title:event.name,category:event.category,image:event.image,date:event.date,time:event.time,startAt:event.startAt,endAt:event.endAt,timezone:event.timezone,place:event.location,organizer:event.organizer?.name||event.organizerName,organizerLogo:event.organizer?.logo_url||undefined,organizerDescription:event.organizer?.description||undefined,organizerWebsite:event.organizer?.website||undefined,status:event.status,rescheduledDate:event.rescheduledDate,tickets:event.ticketTypes,minPrice:event.minPrice,pricePublished:event.pricePublished,isSoldOut:event.isSoldOut };
+  const detail:EventDetailData = { title:event.name,category:event.category,image:event.image,date:event.date,time:event.time,startAt:event.startAt,endAt:event.endAt,timezone:event.timezone,place:event.secretLocation?"Lieu secret":event.location,organizer:event.organizer?.name||event.organizerName,organizerLogo:event.organizer?.logo_url||undefined,organizerDescription:event.organizer?.description||undefined,organizerWebsite:event.organizer?.website||undefined,status:event.status,rescheduledDate:event.rescheduledDate,tickets:event.ticketTypes,minPrice:event.minPrice,pricePublished:event.pricePublished,isSoldOut:event.isSoldOut };
   const cardState=getEventCardState(detail);
-  const bookingBlocked=cardState.cancelled||cardState.postponed||cardState.ended||cardState.soldOut||!event.ticketTypes.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
+  const closed=event.status==='closed'||(event.ticketTypes.length>0&&event.ticketTypes.every(t=>t.active===false));
+  const bookingBlocked=closed||cardState.cancelled||cardState.postponed||cardState.ended||cardState.soldOut||!event.ticketTypes.some(t=>t.active!==false&&!t.soldOut&&t.stock>0);
   const sections=[...(event.description?[{id:'a-propos',label:'À propos'}]:[]),...(event.date?[{id:'dates',label:'Dates'}]:[]),...(event.artists?.length?[{id:'artistes',label:'Artistes'}]:[]),...(visibleProgram(event.program||[]).length?[{id:'programme',label:'Programme'}]:[]),...(hasGallery?[{id:'galerie',label:'Galerie'}]:[]),...(event.location?[{id:'lieu',label:'Lieu'}]:[]),...(event.ticketTypes.length?[{id:'billetterie',label:'Billets'}]:[])];
+  const panel=(mobile=false)=>closed?<div className={mobile?'looga-booking-mobile':'looga-booking-desktop'} role="status">Billetterie fermée</div>:<EventBookingPanel data={detail} onBook={book} mobile={mobile}/>;
   const book=()=>{if(!bookingBlocked){setInitialTicket(null);setShowModal(true);}};
   const chooseTicket=(id:string)=>{if(!bookingBlocked){setInitialTicket(id);setShowModal(true);}};
 
   return (
-    <div className="min-h-screen bg-[#130d1c] text-white font-sans">
+    <div className="participant min-h-screen bg-[#180e24] text-white">
       <PublicHeader />
       <main>
+        {event.image&&<img src={event.image} alt="" className="event-aura"/>}
         <EventDetailView
           header={<EventDetailHeader data={detail} now={now} saved={isSaved} onBack={()=>router.back()} onSave={()=>toggleSaved(event.id)} onShare={handleShare} onExpand={event.image?()=>setActivePhoto('hero'):undefined} shareMessage={shareMessage}/>}
           sections={sections}
           overlayOpen={showModal||reportOpen||activePhoto!==null||artistOverlay||programOverlay}
-          desktopBooking={<EventBookingPanel data={detail} onBook={book}/>}
-          mobileBooking={<EventBookingPanel data={detail} onBook={book} mobile/>}
+          desktopBooking={panel()}
+          mobileBooking={panel(true)}
           content={<>
               {event.organizer?.id&&<VerifiedHost id={event.organizer.id}/>}
               <EventAbout data={{description:event.description}}/>
@@ -165,12 +170,14 @@ export default function EventDetailPage() {
               <EventSchedule title={event.name} date={event.date} time={event.time} startAt={event.startAt} endAt={event.endAt} timezone={event.timezone} place={event.location} status={event.status} rescheduledDate={event.rescheduledDate} extras={event.schedule}/>
               {event.secretLocation ? <SecretVenue id={event.id}/> : <EventLocation title={event.name} date={event.date} time={event.time} place={event.location} locationUrl={event.locationUrl}/>}
 
+              {!event.secretLocation&&event.latitude!=null&&event.longitude!=null&&<details className="mb-8"><summary className="cursor-pointer py-3">Voir le lieu sur la carte</summary><VenueMap event={event}/></details>}
               <EventArtists artists={event.artists||[]} onOverlayChange={setArtistOverlay}/>
               <EventProgram activities={event.program||[]} artists={event.artists||[]} recurring={event.schedule?.kind==='recurring'} onOverlayChange={setProgramOverlay}/>
 
-              <EventGallery photos={gallery} main={event.image} onOpen={setActivePhoto}/>
+              {hasGallery&&<EventGallery photos={gallery} main={event.image} onOpen={setActivePhoto}/>}
 
-              <TicketList tickets={event.ticketTypes} blocked={bookingBlocked} onChoose={chooseTicket}/>
+              {event.ticketTypes.some(t=>!Number.isFinite(t.price))&&<p>Les billets sans tarif publié sont indisponibles.</p>}
+              <TicketList tickets={event.ticketTypes.filter(t=>Number.isFinite(t.price))} blocked={bookingBlocked} onChoose={chooseTicket}/>
 
               {/* FAQ interactive : ne pas inventer de conditions propres à l'organisateur */}
               <h2 className="text-2xl font-bold text-white mb-4 sm:mb-6">Foire aux questions</h2>
@@ -234,4 +241,18 @@ export default function EventDetailPage() {
       />
     </div>
   );
+}
+
+function VenueMap({event}:{event:import('@/types').Event}){
+ const ref=useRef<HTMLDivElement>(null);
+ const [open,setOpen]=useState(false);
+ const rows=React.useMemo(()=>[event],[event]);
+ useEffect(()=>{
+   const details=ref.current?.closest('details');
+   if(!details)return;
+   const toggle=()=>setOpen(details.open);
+   toggle();details.addEventListener('toggle',toggle);
+   return ()=>details.removeEventListener('toggle',toggle);
+ },[]);
+ return <div ref={ref}>{open&&<EventMap events={rows}/>}</div>
 }

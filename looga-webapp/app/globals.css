@@ -117,3 +117,20 @@ body .ux-card h3 {font-size:1.12rem;line-height:1.24;min-height:2.48em}
 .ux-pin {display:grid;place-items:center;color:white}
 .ux-pin span {background:var(--ux-brand);border-radius:50%;border:3px solid white;padding:4px 9px;box-shadow:var(--ux-elevation)}
 .catalog aside {min-width:0}
+.participant main {position:relative;isolation:isolate}
+.event-aura {position:absolute;inset:0 0 auto;width:100%;height:min(65vh,640px);object-fit:cover;filter:blur(42px);opacity:.24;z-index:-1;clip-path:inset(0)}
+.participant .looga-detail-root {--looga-header-offset:0px}
+.participant .looga-detail-header {gap:var(--ux-gap)}
+.participant .looga-detail-hero {border-radius:var(--ux-card);background:#12091d80}
+.participant .looga-detail-hero>img {object-fit:contain}
+.participant .looga-detail-content :is(summary,a,button) {min-height:48px}
+.participant .looga-detail-heading h1 {letter-spacing:-.035em}
+.participant :is(.looga-ui-button[data-variant=primary],.booking .book-action) {background:var(--ux-action);color:white}
+.participant :is(.looga-ui-button[data-variant=primary],.booking .book-action):hover {background:#a93715}
+html:has(.participant) {scroll-padding-block:6rem 9rem}
+@media(min-width:1024px) {
+ .participant .looga-detail-header {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+ .participant .looga-detail-actions {grid-column:1/-1}
+ .participant .looga-detail-hero {grid-row:2/4;aspect-ratio:5/4}
+ .participant .looga-detail-heading,.participant .looga-detail-status {grid-column:2}
+}

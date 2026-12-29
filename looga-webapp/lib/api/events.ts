@@ -22,11 +22,11 @@ function transformTicketType(raw: any) {
     id: raw.id,
     name: raw.name ?? '',
     description: raw.description,
-    price: raw.price ?? 0,
+    price: raw.price ?? Number.NaN,
     advantages: raw.advantages,
     stock: raw.stock_remaining ?? raw.stock ?? 0,
     soldOut: (raw.stock_remaining ?? raw.stock ?? 1) === 0,
-    active: raw.is_active ?? true,
+    active: raw.price != null && (raw.is_active ?? true),
   };
 }
 
