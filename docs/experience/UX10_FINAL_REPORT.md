@@ -1,12 +1,12 @@
 # UX10 · Migration de la Webapp
 
-PR [19](https://github.com/admin-digimet/looga/pull/19), feature/looga-experience-143 vers develop2. Départ dfa18ae74a75600755d6984efb4de2d6aa60c5f4. Matrice initiale ae951bfe227b566db169643833729e0d1d63fbdf. Contrôle complémentaire de W01 et W17 après correction sur 0d5c182df5c3485c34be26ee2ac0a9695bb6f8bc. Les commits suivants contiennent les contrôles et documents. Le SHA de publication et la recette distante sont consignés hors dépôt après le push.
+PR [19](https://github.com/admin-digimet/looga/pull/19), feature/looga-experience-143 vers develop2. Départ dfa18ae74a75600755d6984efb4de2d6aa60c5f4. Matrice initiale ae951bfe227b566db169643833729e0d1d63fbdf. Contrôle complémentaire de W01 et W17 après correction sur 0d5c182df5c3485c34be26ee2ac0a9695bb6f8bc. Correctif WebKit et formateur partagé 60300fa7757f7b2126a49182ee85604d257cdc8d. Le SHA de publication et la recette distante sont consignés hors dépôt après le push.
 
 ## Décision
 
 NO GO pour la fusion. Les preuves locales portent sur le rendu et les comportements explicitement testés. Les prérequis éditoriaux, les contrôles de confidentialité distants, les appareils physiques et l’accessibilité complète restent ouverts. Aucun accord financier.
 
-Le périmètre comporte 26 routes page Next, 30 parcours de référence et 4 vues complémentaires. Voir UX10_ROUTES et UX10_TESTS. Le registre passe de 101 à 103 décisions sur 143 classées conformes ou vérifiées, dont 46 conformes existantes et 57 implémentées vérifiées. Restent 28 à vérifier, 11 partielles et une bloquée. Les 101 historiques ne sont pas 101 nouveaux tests unitaires. Le serveur de données simulé ne certifie pas le filtrage distant.
+Le périmètre comporte 26 routes page Next, 30 parcours de référence et 4 vues complémentaires. Voir UX10_ROUTES et UX10_TESTS. Le registre passe de 101 à 107 décisions sur 143 classées conformes ou vérifiées, dont 46 conformes existantes et 61 implémentées vérifiées. Restent 24 à vérifier, 11 partielles et une bloquée. Les 101 historiques ne sont pas 101 nouveaux tests unitaires. Le serveur de données simulé ne certifie pas le filtrage distant.
 
 ## Les 42 décisions ouvertes au départ
 
@@ -23,19 +23,19 @@ Le périmètre comporte 26 routes page Next, 30 parcours de référence et 4 vue
 | UX02.13 | Retour arrière conservant la position de défilement. | PARTIEL | PARTIEL | Rejouer retour depuis la 27e carte avec tri, recherche, proximité autorisée puis révoquée, carte et changement de largeur. Mesurer la visibilité de la carte. Documenter les appareils réels manquants. |
 | UX03.04 | Bannière éditoriale de remplacement si disponible. | BLOQUÉ | BLOQUÉ | Sélecteur testé, contrat éditorial absent |
 | UX03.09 | Cartes catégories photographiques immersives. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Quatre destinations distinctes testées, replis visuels à compléter |
-| UX03.11 | Événements populaires selon les données disponibles. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Distinguer popularité mesurée et contenu éditorial. Vérifier ordre réel et absence de section sans signal disponible. |
+| UX03.11 | Événements populaires selon les données disponibles. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ ET VÉRIFIÉ | Ordre décroissant des consultations, omission sans signal et sélection distincte |
 | UX03.12 | Section « Ce week-end ». | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Bornes ven/dim/lun testées, recoupement multijour à compléter |
 | UX03.13 | Section « Près de toi » avec consentement. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Aucune permission au chargement. Tester acceptation, refus, révocation et alternative ville sans fuite de coordonnées. |
 | UX03.14 | Section événements gratuits. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Vérifier gratuité explicite, prix inconnu, offre mixte et vente fermée. Zéro absent ne signifie pas gratuit. |
 | UX03.18 | Chargement progressif des contenus secondaires. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Retarder les réponses secondaires, puis les faire échouer. Les actions essentielles restent utilisables, sans saut majeur ni répétition de cartes. |
-| UX04.12 | Affichage « À partir de » lorsque pertinent. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Comparer tarif unique, fourchette réelle, plusieurs catégories au même tarif, gratuit, mixte et prix absent. Utiliser le formateur partagé. |
+| UX04.12 | Affichage « À partir de » lorsque pertinent. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ ET VÉRIFIÉ | Formateur partagé sur la Webapp, tarif unique, fourchette, égalité, gratuit, mixte et absence de prix |
 | UX04.15 | Animation légère au survol. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Tester pointeur, focus et tactile. Aucune dépendance au survol, mouvement réduit respecté et action favori indépendante. |
 | UX05.05 | Sélection de plusieurs catégories. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ ET VÉRIFIÉ | Deux catégories, retrait, restauration après rechargement et 18 liens distincts sur données simulées |
 | UX05.06 | Sélection de plusieurs villes. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ ET VÉRIFIÉ | Abidjan et Assinie, compteur, retrait successif et maintien de q |
 | UX05.07 | Calendrier avec période personnalisable. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Tester bornes inclusives, même jour, période inversée, date absente, URL rechargée et annulation du brouillon. |
 | UX05.18 | Carte interactive inspirée de l'expérience Trybe. | PARTIEL | PARTIEL | Vérifier les tuiles publiques en Preview si accessibles, regroupement de points voisins et identiques, zoom, focus, aperçu, liste de secours, absence de lieu confidentiel. |
-| UX06.08 | Organisateur identifié avec statut de vérification réel. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Comparer organisateur vérifié, non vérifié et statut absent. Ne jamais déduire un badge depuis le nom ou le logo. |
-| UX06.10 | Description avec développement progressif. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Vérifier texte court, long et vide, Lire plus / Réduire au clavier, retours à la ligne et contenu non interprété comme HTML exécutable. |
+| UX06.08 | Organisateur identifié avec statut de vérification réel. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ ET VÉRIFIÉ | Badge présent uniquement sur réponse publique vérifiée, absent avec false ou champ manquant |
+| UX06.10 | Description avec développement progressif. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ ET VÉRIFIÉ | Texte court, long et vide, retours à la ligne, balisage littéral, ouverture Entrée et fermeture Espace |
 | UX06.11 | Dates multiples organisées chronologiquement. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Tester dates non triées, occurrences passées et futures, plage multijour et absence de date. Aucun décalage de jour. |
 | UX06.13 | Artistes et intervenants en cartes immersives. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Un artiste sans photo testé, séries longues à compléter |
 | UX06.14 | Galerie horizontale avec agrandissement. | IMPLÉMENTÉ À VÉRIFIER | IMPLÉMENTÉ À VÉRIFIER | Ouverture clavier, flèche, Échap et retour du focus testés, média cassé à compléter |

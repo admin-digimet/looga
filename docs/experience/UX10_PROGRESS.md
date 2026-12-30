@@ -18,3 +18,6 @@ Constats initiaux. Le layout charge DM Sans malgré Inter local, les pages de le
 
 - 0d5c182 · UX10.06 · Relecture des captures W17, correction du titre sur le dégradé et du dimensionnement de EditorialSpotlight. Recompiler isolément et rejouer W01 et W17. Matrice principale sur ae951bf, contrôle complémentaire sur 0d5c182.
 - UX10.07 · Rapprochement des registres et des routes, tests guest, focus, filters et contrast. Les chemins et SHA exacts sont disponibles avec git log --name-only dfa18ae..HEAD. Reprise après publication sur la tête de la PR 19, vérifier le SHA et les trois previews. Garder la PR en brouillon.
+
+- 4378696 · UX10.07 · Première publication vérifiée en brouillon et trois previews READY. La suite WebKit a ensuite révélé un débordement du champ Ville et du tri sur petit écran à texte doublé. Le résultat Chromium seul ne couvrait pas ce risque.
+- 60300fa · UX10.06 · Limitation locale du débordement des options natives, focus sur le conteneur du sélecteur, tri sur plusieurs lignes et réemploi du formateur de prix de la Webapp. Test ux10-content pour le catalogue et la fiche. Reprise au dernier SHA de la PR avec les JSON et la grille UX10_TESTS.

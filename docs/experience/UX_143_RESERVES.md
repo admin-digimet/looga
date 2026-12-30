@@ -14,17 +14,13 @@ Les preuves locales ne certifient ni les données distantes ni les appareils ré
 | UX02.13 | Retour à la 27e carte visible à 320 et 390 px sous Chromium, proximité et appareils physiques à vérifier | Contrôler « Retour arrière conservant la position de défilement. » sur Preview et appareils concernés | Validation de la décision |
 | UX03.04 | Sélecteur testé, contrat éditorial absent | Définir une source publiée et ses droits | Validation de la décision |
 | UX03.09 | Quatre destinations distinctes testées, replis visuels à compléter | Contrôler « Cartes catégories photographiques immersives. » sur Preview et appareils concernés | Validation de la décision |
-| UX03.11 | À confirmer en recette dédiée | Contrôler « Événements populaires selon les données disponibles. » sur Preview et appareils concernés | Validation de la décision |
 | UX03.12 | Bornes ven/dim/lun testées, recoupement multijour à compléter | Contrôler « Section « Ce week-end ». » sur Preview et appareils concernés | Validation de la décision |
 | UX03.13 | À confirmer en recette dédiée | Contrôler « Section « Près de toi » avec consentement. » sur Preview et appareils concernés | Validation de la décision |
 | UX03.14 | À confirmer en recette dédiée | Contrôler « Section événements gratuits. » sur Preview et appareils concernés | Validation de la décision |
 | UX03.18 | À confirmer en recette dédiée | Contrôler « Chargement progressif des contenus secondaires. » sur Preview et appareils concernés | Validation de la décision |
-| UX04.12 | À confirmer en recette dédiée | Contrôler « Affichage « À partir de » lorsque pertinent. » sur Preview et appareils concernés | Validation de la décision |
 | UX04.15 | À confirmer en recette dédiée | Contrôler « Animation légère au survol. » sur Preview et appareils concernés | Validation de la décision |
 | UX05.07 | À confirmer en recette dédiée | Contrôler « Calendrier avec période personnalisable. » sur Preview et appareils concernés | Validation de la décision |
 | UX05.18 | Positions identiques et voisines groupées au zoom courant, tuiles réelles hors simulation | Contrôler « Carte interactive inspirée de l'expérience Trybe. » sur Preview et appareils concernés | Validation de la décision |
-| UX06.08 | À confirmer en recette dédiée | Contrôler « Organisateur identifié avec statut de vérification réel. » sur Preview et appareils concernés | Validation de la décision |
-| UX06.10 | À confirmer en recette dédiée | Contrôler « Description avec développement progressif. » sur Preview et appareils concernés | Validation de la décision |
 | UX06.11 | À confirmer en recette dédiée | Contrôler « Dates multiples organisées chronologiquement. » sur Preview et appareils concernés | Validation de la décision |
 | UX06.13 | Un artiste sans photo testé, séries longues à compléter | Contrôler « Artistes et intervenants en cartes immersives. » sur Preview et appareils concernés | Validation de la décision |
 | UX06.14 | Ouverture clavier, flèche, Échap et retour du focus testés, média cassé à compléter | Contrôler « Galerie horizontale avec agrandissement. » sur Preview et appareils concernés | Validation de la décision |

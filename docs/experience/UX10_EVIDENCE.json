@@ -137,10 +137,10 @@
    "id": "W02",
    "route": "/search",
    "status": "MIGRÉE ET VÉRIFIÉE",
-   "scope": "Chromium local, guest",
+   "scope": "Chromium local, visiteur, contrôle complémentaire du tri avec les mêmes styles",
    "test": "tests/ux10-browser.py W02",
    "proof": "apres/W02.json",
-   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "sha": "60300fa7757f7b2126a49182ee85604d257cdc8d",
    "errors": [],
    "measurements": [
     [
@@ -4823,12 +4823,12 @@
   },
   {
    "id": "UX03.11",
-   "status": "IMPLÉMENTÉ À VÉRIFIER",
-   "test": "Contrôle ciblé à compléter",
-   "proof": "UX_143_TRACEABILITY.md · UX03.11 · 480408a",
-   "scope": "Recette locale incomplète",
-   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
-   "reserve": "Distinguer popularité mesurée et contenu éditorial. Vérifier ordre réel et absence de section sans signal disponible."
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Ordre décroissant des consultations, omission sans signal et sélection distincte",
+   "proof": "looga-webapp/tests/ux10-content.py",
+   "scope": "Chromium Webapp, fixtures sans appel distant, aucune validation Client",
+   "sha": "60300fa7757f7b2126a49182ee85604d257cdc8d",
+   "reserve": "—"
   },
   {
    "id": "UX03.12",
@@ -4994,12 +4994,12 @@
   },
   {
    "id": "UX04.12",
-   "status": "IMPLÉMENTÉ À VÉRIFIER",
-   "test": "Contrôle ciblé à compléter",
-   "proof": "UX_143_TRACEABILITY.md · UX04.12 · a2c95a0",
-   "scope": "Recette locale incomplète",
-   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
-   "reserve": "Comparer tarif unique, fourchette réelle, plusieurs catégories au même tarif, gratuit, mixte et prix absent. Utiliser le formateur partagé."
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Formateur partagé sur la Webapp, tarif unique, fourchette, égalité, gratuit, mixte et absence de prix",
+   "proof": "looga-webapp/tests/ux10-content.py",
+   "scope": "Chromium Webapp, fixtures sans appel distant, aucune validation Client",
+   "sha": "60300fa7757f7b2126a49182ee85604d257cdc8d",
+   "reserve": "—"
   },
   {
    "id": "UX04.13",
@@ -5309,12 +5309,12 @@
   },
   {
    "id": "UX06.08",
-   "status": "IMPLÉMENTÉ À VÉRIFIER",
-   "test": "Contrôle ciblé à compléter",
-   "proof": "UX_143_TRACEABILITY.md · UX06.08 · eb0fbcb",
-   "scope": "Recette locale incomplète",
-   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
-   "reserve": "Comparer organisateur vérifié, non vérifié et statut absent. Ne jamais déduire un badge depuis le nom ou le logo."
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Badge présent uniquement sur réponse publique vérifiée, absent avec false ou champ manquant",
+   "proof": "looga-webapp/tests/ux10-content.py",
+   "scope": "Chromium Webapp, fixtures sans appel distant, aucune validation Client",
+   "sha": "60300fa7757f7b2126a49182ee85604d257cdc8d",
+   "reserve": "—"
   },
   {
    "id": "UX06.09",
@@ -5327,12 +5327,12 @@
   },
   {
    "id": "UX06.10",
-   "status": "IMPLÉMENTÉ À VÉRIFIER",
-   "test": "Contrôle ciblé à compléter",
-   "proof": "UX_143_TRACEABILITY.md · UX06.10 · eb0fbcb",
-   "scope": "Recette locale incomplète",
-   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
-   "reserve": "Vérifier texte court, long et vide, Lire plus / Réduire au clavier, retours à la ligne et contenu non interprété comme HTML exécutable."
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Texte court, long et vide, retours à la ligne, balisage littéral, ouverture Entrée et fermeture Espace",
+   "proof": "looga-webapp/tests/ux10-content.py",
+   "scope": "Chromium Webapp, fixtures sans appel distant, aucune validation Client",
+   "sha": "60300fa7757f7b2126a49182ee85604d257cdc8d",
+   "reserve": "—"
   },
   {
    "id": "UX06.11",

@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     errors=[]
     t.on('pageerror',lambda e:errors.append(str(e)[:100]))
     owner=''
-    t.goto(base+'/auth/login',wait_until='domcontentloaded')
+    t.goto(base+'/auth/login',wait_until='networkidle',timeout=45000)
     failures=[]
     for k,path in routes.items():
         if sys.argv[1:] and k not in sys.argv[1:]:continue
@@ -62,7 +62,7 @@ with sync_playwright() as pw:
                     ok=observed['overflow']<=1 and observed['qr'] and not errors and observed["titleWidth"]>0 and (before or ('syne' in observed['heading'].lower() and 'Inter' in observed['body'] and observed['inter']))
                     records.append(dict(width=w,scale=pct,ok=ok,**observed))
                     if pct==100 and w in [390,1440] or not ok and not before:
-                        t.screenshot(path=out/f'{k}-{w}-{pct}.png',mask=[t.locator('canvas')],animations='disabled')
+                        t.screenshot(path=out/f'{k}-{w}-{pct}.png',mask=[t.locator('canvas')],animations='disabled',timeout=60000)
         except Exception as e:
             errors.append(str(e)[:125])
         failed=[(v['width'],v['scale'],v['overflow']) for v in records if not v['ok']]
