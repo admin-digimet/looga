@@ -179,6 +179,7 @@ export default function EventDetailPage() {
       <div className="participant min-h-screen bg-[#180e24] text-white">
         <PublicHeader />
         <main className="max-w-[1200px] mx-auto px-4 py-16 text-center">
+          <h1 className="mb-4 text-3xl font-bold">Événement indisponible</h1>
           <p className="text-[#c6bcd0] mb-4">
             <span role="alert">
               {[404, 406].includes((error as { status?: number })?.status ?? 0)
@@ -344,8 +345,8 @@ export default function EventDetailPage() {
               )}
 
               {!event.secretLocation &&
-                event.latitude != null &&
-                event.longitude != null && (
+                event.latitude != null && Math.abs(event.latitude)<=90 &&
+                event.longitude != null && Math.abs(event.longitude)<=180 && (
                   <details className="mb-8">
                     <summary className="cursor-pointer py-3">
                       Voir le lieu sur la carte

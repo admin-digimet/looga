@@ -5,3 +5,5 @@ Départ dfa18ae74a75600755d6984efb4de2d6aa60c5f4 sur la PR 19 en brouillon vers 
 Constats initiaux. Le layout charge DM Sans malgré Inter local, les pages de lecture et de compte reprennent des tons nocturnes indépendants. Les pages de secours utilisent une autre navigation. Les billets utilisent une clé de cache indépendante du compte. Priorités retenues, socle commun, lisibilité des textes longs, isolation des données et maillage clavier. Le manifeste des tests couvre les 30 parcours et les sondes UI, la 404 et la section profil inconnue. Captures synthétiques avant et après séparées du dépôt.
 
 - ad0d039 · UX10.01 · Inventorier les routes et unifier typographie, couleurs et contrôles Fusion. Layout, globals.css, fusion.css et tests/ux10*. Baseline des registres reçue. Suite, migration des pages publiques.
+
+- 68933e3 · UX10.02 · Migrer lecture, aide, formulaires, promotions, paiements et pages de secours. Pages app, variantes InfoPage, PageIntro et profil organisateur. Vérification des destinations et des classes, recette consolidée en .06. Suite, interactions et accessibilité.

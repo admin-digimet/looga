@@ -113,3 +113,19 @@ body dialog::backdrop {background:var(--ux-overlay)}
 .fusion-probe :is(input,button,select){min-height:3rem;font-family:var(--ux-body)}
 .fusion-fallback main {max-width:42rem}
 .fusion-page :is(a,button).fusion-action {color:white}
+.fusion-nav nav a[aria-current] {position:relative}
+.fusion-nav nav a[aria-current]::before {
+  content:"";position:absolute;inset:0 30% auto;
+  height:3px;border-radius:0 0 4px 4px;background:var(--ux-brand);
+}
+@media (prefers-reduced-motion:no-preference){
+  .fusion-nav nav a[aria-current]::before {animation:fusion-current .16s ease-out}
+  @keyframes fusion-current {from{transform:scaleX(.4)} to{transform:scaleX(1)}}
+}
+body .fusion-nav [role=menu] a {justify-content:flex-start}
+.fusion-nav [role=menu] :focus-visible {outline-offset:-3px}
+body .participant :is(button,summary),body .booking button,body .ux-card button,
+body .fusion-nav button,body footer button {min-height:48px;min-width:48px}
+body .participant :is(button,a,summary):focus-visible,body .booking button:focus-visible{
+  outline-color:white;box-shadow:0 0 0 6px var(--ux-brand)
+}

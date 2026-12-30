@@ -52,10 +52,10 @@ with sync_playwright() as pw:
                       const rect=h.getBoundingClientRect(), qr=document.querySelector('canvas[id^=ticket]')?.getBoundingClientRect();
                       return {overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
                         heading:s.fontFamily,body:body.fontFamily,bg:body.backgroundColor,fg:body.color,
-                        inter:document.fonts.check('16px "Participant Inter"'),width:rect.width,
+                        inter:document.fonts.check('16px "Participant Inter"'),titleWidth:rect.width,
                         qr:qr?Math.abs(qr.width-qr.height)<1:true}
                     }""",pct)
-                    ok=observed['overflow']<=1 and observed['qr'] and not errors and observed['width']>0 and (before or ('syne' in observed['heading'].lower() and 'Inter' in observed['body'] and observed['inter']))
+                    ok=observed['overflow']<=1 and observed['qr'] and not errors and observed["titleWidth"]>0 and (before or ('syne' in observed['heading'].lower() and 'Inter' in observed['body'] and observed['inter']))
                     records.append(dict(width=w,scale=pct,ok=ok,**observed))
                     if pct==100 and w in [390,1440] or not ok and not before:
                         t.screenshot(path=out/f'{k}-{w}-{pct}.png',mask=[t.locator('canvas')],animations='disabled')

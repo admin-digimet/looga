@@ -1,5 +1,6 @@
 'use client';
 
+import { useModalFocus } from '@/hooks/useModalFocus';
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -19,6 +20,7 @@ export function TicketQRModal({ ticket, tickets, onClose }: Props) {
   const current = slides[index] ?? slides[0];
   const go = (next: number) => setIndex(Math.max(0, Math.min(slides.length - 1, next)));
   // Lock scroll + Escape pour fermer
+  const modalRef=useModalFocus();
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -38,7 +40,7 @@ export function TicketQRModal({ ticket, tickets, onClose }: Props) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4 py-4 box-border h-[100dvh] [padding-top:max(1rem,env(safe-area-inset-top))] [padding-bottom:max(1rem,env(safe-area-inset-bottom))]"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      role="dialog"
+      ref={modalRef} role="dialog"
       aria-modal="true"
       aria-label="QR code du billet"
     >

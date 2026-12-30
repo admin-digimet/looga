@@ -243,7 +243,7 @@ export function PublicHeader() {
               aria-current={path === href ? 'page' : undefined}
               className="flex-col gap-1 py-2 aria-[current]:text-[#622CBD]"
             >
-              <Icon size={20} />
+              <Icon size={20} aria-hidden="true" />
               {label}
             </Link>
           ))}
