@@ -51,42 +51,42 @@ export default function FavoritesPage() {
   const visibleRows=rows.filter(row=>row.period===period);
 
   return (
-    <div className="min-h-screen bg-[#13091e] text-white flex flex-col">
+    <div className="fusion-page fusion-account bg-[var(--ux-paper)] text-ink flex flex-col">
       <PublicHeader />
 
       <main className="w-full max-w-7xl mx-auto flex-1 px-5 sm:px-8 py-12 sm:py-16">
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-3">
-            <Heart className="w-8 h-8 text-[#ff791f]" aria-hidden="true" />
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl tracking-tight">Mes <span className="text-[#ff791f]">favoris</span></h1>
+            <Heart className="w-8 h-8 text-[var(--ux-brand)]" aria-hidden="true" />
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl tracking-tight">Mes <span className="text-[var(--ux-brand)]">favoris</span></h1>
           </div>
-          <p className="text-[#b6a8c2]">Retrouve les événements que tu as enregistrés.</p>
+          <p className="text-ink-muted">Retrouve les événements que tu as enregistrés.</p>
         </div>
 
-        {hydrated && recoveryCount > 0 && <section className="mb-6 rounded-xl border border-[#ff791f]/40 bg-[#25142f] p-4 space-y-3"><h2 className="font-bold">Retrouve tes favoris</h2><p>{recoveryCount} événement(s) enregistré(s) sur cet appareil peuvent être récupérés dans ton espace actuel.</p><div className="flex flex-wrap gap-3"><button type="button" className="rounded-xl bg-[#ff791f] px-4 py-2 font-bold text-[#150b1e]" onClick={()=>useSavedStore.getState().recoverLocal()}>Récupérer mes favoris</button><button type="button" className="underline" onClick={()=>useSavedStore.getState().dismissRecovery()}>Non, merci</button></div></section>}
+        {hydrated && recoveryCount > 0 && <section className="mb-6 rounded-xl border border-[var(--ux-line)] bg-white p-4 space-y-3"><h2 className="font-bold">Retrouve tes favoris</h2><p>{recoveryCount} événement(s) enregistré(s) sur cet appareil peuvent être récupérés dans ton espace actuel.</p><div className="flex flex-wrap gap-3"><button type="button" className="rounded-xl fusion-action px-4 py-2 font-bold text-ink" onClick={()=>useSavedStore.getState().recoverLocal()}>Récupérer mes favoris</button><button type="button" className="underline" onClick={()=>useSavedStore.getState().dismissRecovery()}>Non, merci</button></div></section>}
         {syncStatus === 'error' && <div role="alert" className="mb-4">Synchronisation indisponible. <button type="button" className="underline" onClick={()=>void useSavedStore.getState().sync()}>Réessayer</button></div>}
-        {pending > 0 && <p role="status" className="mb-4 text-sm text-white/70">{pending} modification(s) en attente de synchronisation.</p>}
-        <div className="mb-6 flex flex-wrap gap-2" aria-label="Filtrer les favoris">{([{id:'active',label:'À venir / En cours'},{id:'history',label:'Passés'},{id:'unavailable',label:'Indisponibles'}] as const).map(tab=><button type="button" key={tab.id} aria-pressed={period===tab.id} onClick={()=>setPeriod(tab.id)} className={`rounded-full border px-4 py-2 text-sm ${period===tab.id?'border-[#ff791f] text-[#ff791f]':'border-[#4b3158]'}`}>{tab.label} ({rows.filter(r=>r.period===tab.id).length})</button>)}</div>
+        {pending > 0 && <p role="status" className="mb-4 text-sm text-ink-muted">{pending} modification(s) en attente de synchronisation.</p>}
+        <div className="mb-6 flex flex-wrap gap-2" aria-label="Filtrer les favoris">{([{id:'active',label:'À venir / En cours'},{id:'history',label:'Passés'},{id:'unavailable',label:'Indisponibles'}] as const).map(tab=><button type="button" key={tab.id} aria-pressed={period===tab.id} onClick={()=>setPeriod(tab.id)} className={`rounded-full border px-4 py-2 text-sm ${period===tab.id?'border-[var(--ux-line)] text-[var(--ux-brand)]':'border-[var(--ux-line)]'}`}>{tab.label} ({rows.filter(r=>r.period===tab.id).length})</button>)}</div>
         {(!hydrated || loading) ? (
-          <div className="flex items-center gap-3 py-12 text-white/70" role="status"><Loader2 className="w-5 h-5 animate-spin" /> Chargement des favoris…</div>
+          <div className="flex items-center gap-3 py-12 text-ink-muted" role="status"><Loader2 className="w-5 h-5 animate-spin" /> Chargement des favoris…</div>
         ) : (
           <>
             {failed && (
-              <div role="alert" className="mb-6 rounded-xl border border-[#ff791f]/40 bg-[#25142f] p-4">
+              <div role="alert" className="mb-6 rounded-xl border border-[var(--ux-line)] bg-white p-4">
                 <p>Certains favoris n'ont pas pu être chargés. Ils restent enregistrés.</p>
-                <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 text-[#ff791f] font-semibold underline">Réessayer</button>
+                <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 text-[var(--ux-brand)] font-semibold underline">Réessayer</button>
               </div>
             )}
             {visibleRows.length > 0 ? (
               <div className="looga-card-grid">
-                {visibleRows.map(row=>row.event&&row.period==='active'?<EventCard key={row.id} event={row.event}/>:<article key={row.id} className="rounded-xl border border-[#4b3158] bg-[#25142f] p-4"><h3 className="font-bold">{row.event?.name??'Événement indisponible'}</h3><p className="text-sm text-white/70">{row.event?row.event.status==='cancelled'?'Annulé':'Terminé':'Informations actuellement inaccessibles.'}</p><button type="button" className="mt-3 text-[#ff791f] underline" onClick={()=>{if(useSavedStore.getState().saved.includes(row.id))useSavedStore.getState().toggle(row.id)}}>Retirer des favoris</button></article>)}
+                {visibleRows.map(row=>row.event&&row.period==='active'?<EventCard key={row.id} event={row.event}/>:<article key={row.id} className="rounded-xl border border-[var(--ux-line)] bg-white p-4"><h3 className="font-bold">{row.event?.name??'Événement indisponible'}</h3><p className="text-sm text-ink-muted">{row.event?row.event.status==='cancelled'?'Annulé':'Terminé':'Informations actuellement inaccessibles.'}</p><button type="button" className="mt-3 text-[var(--ux-brand)] underline" onClick={()=>{if(useSavedStore.getState().saved.includes(row.id))useSavedStore.getState().toggle(row.id)}}>Retirer des favoris</button></article>)}
               </div>
             ) : !failed ? (
-              <div className="rounded-2xl border border-[#4b3158] bg-[#25142f] py-16 px-5 text-center">
-                <Heart className="w-11 h-11 mx-auto mb-4 text-[#ff791f]" aria-hidden="true" />
+              <div className="rounded-2xl border border-[var(--ux-line)] bg-white py-16 px-5 text-center">
+                <Heart className="w-11 h-11 mx-auto mb-4 text-[var(--ux-brand)]" aria-hidden="true" />
                 <h2 className="font-heading text-xl font-bold mb-2">Aucun favori dans cette rubrique</h2>
-                <p className="text-[#c4b7ce] mb-6">Enregistre les événements qui te plaisent en cliquant sur le cœur.</p>
-                <Link href="/search" className="inline-flex rounded-xl bg-[#ff791f] px-6 py-3 font-bold text-[#150b1e]">Explorer les événements</Link>
+                <p className="text-ink-muted mb-6">Enregistre les événements qui te plaisent en cliquant sur le cœur.</p>
+                <Link href="/search" className="inline-flex rounded-xl fusion-action px-6 py-3 font-bold text-ink">Explorer les événements</Link>
               </div>
             ) : null}
           </>

@@ -22,7 +22,7 @@ export default function ResponsiveProbe() {
   }, []);
   const expected = layoutForWidth(actual);
   return (
-    <main className="looga-event-theme min-h-screen">
+    <main className="looga-event-theme fusion-probe min-h-screen">
       <header className="p-4 space-y-3 border-b border-[var(--looga-event-border)]">
         <p className="text-sm font-bold text-[var(--looga-accent-soft)]">LOOGA · RESPONSIVE · V03</p>
         <h1 className="text-2xl font-bold">Test des dimensions</h1>

@@ -15,11 +15,11 @@ const prices: { value: PricePreset; label: string }[] = [
 ];
 import { CITIES as cities } from '../../../packages/event-ui/city-catalog';
 type Filters = { categories: EventCategory[]; cities: string[]; period: PeriodPreset; price: PricePreset };
-type Props = Filters & { onChange: (patch: Partial<Filters>) => void; onReset: () => void; onClose: () => void; onApply: () => void };
+type Props = Filters & { extra?: React.ReactNode; onChange: (patch: Partial<Filters>) => void; onReset: () => void; onClose: () => void; onApply: () => void };
 const basePill = 'rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors min-h-11';
 const pill = (active: boolean) => `${basePill} ${active ? 'border-[#622CBD] bg-[#622CBD] text-white' : 'border-[#cfc6da] bg-[#FFFFFF] text-[#665B70] hover:border-[#622CBD]/60'}`;
 
-export function MobileSearchFilters({ categories, cities: selectedCities, period, price, onChange, onReset, onClose, onApply }: Props) {
+export function MobileSearchFilters({extra, categories, cities: selectedCities, period, price, onChange, onReset, onClose, onApply }: Props) {
   const toggleGroup = (keys: EventCategory[]) => {
     const allSelected = keys.every((key) => categories.includes(key));
     onChange({ categories: allSelected ? categories.filter((key) => !keys.includes(key)) : [...new Set([...categories, ...keys])] });
@@ -36,6 +36,7 @@ export function MobileSearchFilters({ categories, cities: selectedCities, period
         </div>
       </div>
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5">
+        {extra}
         <section><h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#665B70]">Période</h4><div className="flex flex-wrap gap-2">
           {periods.map((option) => <button key={option.value} type="button" aria-pressed={period === option.value} onClick={() => onChange({ period: option.value })} className={pill(period === option.value)}>{option.label}</button>)}
         </div></section>

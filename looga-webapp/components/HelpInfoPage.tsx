@@ -1,5 +1,6 @@
 'use client';
 
+import { PageIntro } from './experience/PageIntro';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -109,33 +110,25 @@ export function HelpInfoPage({ pageKey, fallbackTitle, fallbackIntro, fallbackSe
     .map(category => ({ ...category, heading: displayHeading(category.heading) }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#13091e] font-sans text-white">
+    <div className="fusion-page fusion-reading flex flex-col">
       <PublicHeader />
-      <section className="relative isolate overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_12%_30%,#74351f_0%,#311c3d_45%,#12091d_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#13091e]/35 to-transparent" />
-        <div className="relative mx-auto max-w-[1100px] px-5 py-16 sm:px-8 md:py-24">
-          <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-white/85">CENTRE D’AIDE LOOGA</p>
-          <h1 className="max-w-[950px] font-heading text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">Une question ? On est là.</h1>
-          <p className="mt-6 max-w-[700px] text-base leading-relaxed text-white/90 md:text-lg">Trouve rapidement des réponses à tes questions et profite pleinement de Looga.</p>
-        </div>
-      </section>
-      <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-12 sm:px-8 md:py-16">
+      <PageIntro eyebrow="Centre d’aide Looga" title="Une question ? On est là." intro="Trouve rapidement des réponses à tes questions et profite pleinement de Looga." />
+      <main className="mx-auto w-full max-w-[54rem] flex-1 px-4 pb-16 md:px-8">
         <div className="space-y-5">
           {categories.map((category, index) => (
-            <section key={`${category.heading}-${index}`} className="overflow-hidden rounded-2xl border border-white/10 bg-[#24152f]">
-              <h2 className="flex items-center gap-3 border-b border-white/10 px-5 py-5 font-heading text-lg font-bold sm:px-7">
-                <span className="text-sm font-black text-[#ff791f]">{String(index + 1).padStart(2, '0')}</span>
+            <section key={`${category.heading}-${index}`} className="overflow-hidden rounded-2xl border border-[var(--ux-line)] bg-white">
+              <h2 className="flex items-center gap-3 border-b border-[var(--ux-line)] px-5 py-5 font-heading text-lg font-bold sm:px-7">
+                <span className="text-sm font-black text-[var(--ux-brand)]">{String(index + 1).padStart(2, '0')}</span>
                 {category.heading}
               </h2>
               <div className="space-y-2 p-3 sm:p-4">
                 {category.questions.map((question, j) => (
-                  <details key={`${question.title}-${j}`} className="group rounded-xl border border-white/10 bg-[#1b1026] open:border-[#ff791f]/50">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 font-semibold text-white marker:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <details key={`${question.title}-${j}`} className="group rounded-xl border border-[var(--ux-line)] bg-white open:border-[var(--ux-line)]">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 font-semibold text-ink marker:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
                       <span>{question.title}</span>
-                      <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-[#ff791f] transition-transform group-open:rotate-180" />
+                      <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--ux-brand)] transition-transform group-open:rotate-180" />
                     </summary>
-                    <div className="space-y-4 border-t border-white/10 px-4 py-4 text-sm leading-7 text-[#d3c7dc] sm:px-5 sm:text-base [&_.text-ink]:!text-white [&_.text-ink-muted]:!text-[#d3c7dc] [&_a]:!text-[#ff963f] [&_a]:underline-offset-4 [&_a:hover]:underline [&_strong]:text-white [&_li]:mb-1">
+                    <div className="space-y-4 border-t border-[var(--ux-line)] px-4 py-4 text-sm leading-7 text-ink-muted sm:px-5 sm:text-base    [&_a]:underline-offset-4 [&_a:hover]:underline [&_strong]:text-ink [&_li]:mb-1">
                       {question.answer}
                     </div>
                   </details>

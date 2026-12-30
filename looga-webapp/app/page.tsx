@@ -1,8 +1,11 @@
 'use client';
+import { spotlight } from '@/lib/experience/spotlight';
+import { EditorialSpotlight } from '@/components/home/EditorialSpotlight';
 import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { MapPin, CalendarDays, Tag, ArrowRight } from 'lucide-react';
 import { Recommendations } from '@/components/home/Recommendations';
@@ -26,6 +29,33 @@ const CATEGORIES = CATEGORY_GROUPS.map((group, index) => ({
   image: CATEGORY_IMAGES[index],
 }));
 
+function FeaturePoster({ src }: { src: string }) {
+  const [broken, setBroken] = useState(false);
+  const frame = 'h-[clamp(13rem,68vw,19rem)] w-full md:h-96';
+  if (!src || broken)
+    return (
+      <div className={frame + ' grid place-items-center bg-white/5'}>
+        Visuel indisponible
+      </div>
+    );
+  return (
+    <>
+      <img
+        aria-hidden="true"
+        alt=""
+        src={src}
+        className="absolute inset-0 -z-10 size-full object-cover opacity-20 blur-xl"
+      />
+      <img
+        src={src}
+        onError={() => setBroken(true)}
+        alt=""
+        className={frame + ' object-contain'}
+      />
+    </>
+  );
+}
+
 export default function HomePage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['home-events', 'Tous', 9],
@@ -37,22 +67,23 @@ export default function HomePage() {
       <PublicHeader />
       <main>
         <h1 className="sr-only">Découvrir les événements Looga</h1>
-        <Recommendations>
-          {(feature) => {
-            const events = (data?.data ?? [])
-              .filter((e) => e.id !== feature?.id)
-              .slice(0, 8);
+        <Recommendations discovery={data?.data ?? []}>
+          {(feature, events, preferredCity) => {
+            const lead = spotlight(feature);
             return (
               <>
                 <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-9">
+                  {lead?.kind==='editorial' && <EditorialSpotlight candidate={lead.candidate}/>}
                   {feature && (
-                    <section className="mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2">
-                      <img
-                        src={feature.image}
-                        alt=""
-                        className="h-72 w-full bg-black/20 object-contain md:h-96"
+                    <section
+                      key={feature.id}
+                      className="relative isolate mb-6 grid items-center overflow-hidden rounded-2xl bg-[#351850] text-white md:grid-cols-2"
+                    >
+                      <FeaturePoster
+                        key={feature.image}
+                        src={feature.image || ''}
                       />
-                      <div className="grid justify-items-start gap-4 p-6 lg:p-10">
+                      <div className="grid min-w-0 [overflow-wrap:anywhere] justify-items-start gap-3 p-4 lg:p-10">
                         <span className="font-bold uppercase tracking-widest text-sm">
                           À la une
                         </span>
@@ -77,7 +108,7 @@ export default function HomePage() {
                         </p>
                         <strong>{cardPrice(feature)}</strong>
                         <Link
-                          className="exp-button"
+                          className="exp-button max-w-full whitespace-normal! text-center"
                           data-variant="primary"
                           href={'/events/' + encodeURIComponent(feature.id)}
                         >
@@ -89,25 +120,25 @@ export default function HomePage() {
                   <div className="flex gap-2 overflow-x-auto p-1">
                     <Link
                       href="/search?period=tonight"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <CalendarDays size={17} /> Ce soir
                     </Link>
                     <Link
                       href="/search?period=weekend"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <CalendarDays size={17} /> Ce week-end
                     </Link>
                     <Link
                       href="/search?price=free"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <Tag size={17} /> Gratuit
                     </Link>
                     <Link
                       href="/search?cities=Abidjan"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-11 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1E9FF] px-5 min-h-12 text-sm font-semibold text-[#351850] hover:bg-[#622CBD] hover:text-white"
                     >
                       <MapPin size={17} /> À Abidjan
                     </Link>
@@ -145,41 +176,55 @@ export default function HomePage() {
                   </div>
                 </section>
 
-                <section className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                    <h2>Événements à découvrir</h2>
-                    <Link
-                      href="/search"
-                      className="flex min-h-11 items-center gap-2 font-semibold text-[#622CBD]"
-                    >
-                      Tout voir <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                  {isError ? (
-                    <p role="alert">
-                      Catalogue indisponible.{' '}
-                      <button className="underline" onClick={() => refetch()}>
-                        Réessayer
-                      </button>
-                    </p>
-                  ) : (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                      {isLoading ? (
-                        Array.from({ length: 8 }, (_, i) => (
-                          <EventCardSkeleton key={i} />
-                        ))
-                      ) : events.length ? (
-                        events.map((event) => (
-                          <EventCard key={event.id} event={event} />
-                        ))
-                      ) : (
-                        <p className="col-span-full">
-                          Aucun autre événement pour le moment.
-                        </p>
-                      )}
+                {(events.length > 0 || isLoading || isError || !feature) && (
+                  <section className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                      <h2>Événements à découvrir</h2>
+                      <Link
+                        href="/search"
+                        className="flex min-h-12 items-center gap-2 font-semibold text-[#622CBD]"
+                      >
+                        Tout voir <ArrowRight size={16} />
+                      </Link>
                     </div>
-                  )}
-                </section>
+                    {isError ? (
+                      <p role="alert">
+                        Catalogue indisponible.{' '}
+                        <button className="underline" onClick={() => refetch()}>
+                          Réessayer
+                        </button>
+                      </p>
+                    ) : (
+                      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        {isLoading ? (
+                          Array.from({ length: 8 }, (_, i) => (
+                            <EventCardSkeleton key={i} />
+                          ))
+                        ) : events.length ? (
+                          events.map((event) => (
+                            <EventCard key={event.id} event={event} />
+                          ))
+                        ) : (
+                          <p className="col-span-full">
+                            Aucune sortie disponible pour le moment.{' '}
+                            {preferredCity && (
+                              <Link
+                                className="underline"
+                                href={
+                                  '/search?cities=' +
+                                  encodeURIComponent(preferredCity)
+                                }
+                              >
+                                Voir le catalogue à {preferredCity}
+                              </Link>
+                            )}{' '}
+                            Essaie une autre ville ou reviens plus tard.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
               </>
             );
           }}

@@ -19,15 +19,8 @@ export default function SecuritePage() {
           body: (
             <>
               <p className="mb-3">
-                Tous les paiements réalisés sur Looga sont traités par des partenaires certifiés et sécurisés, notamment <span className="font-medium text-ink">GeniusPay</span>.
+                Les paiements en ligne sont actuellement indisponibles.
               </p>
-              <p className="font-semibold text-ink mb-2">Moyens de paiement pris en charge :</p>
-              <ul className="list-disc pl-5 space-y-1.5 mb-4">
-                <li>MTN Mobile Money</li>
-                <li>Orange Money</li>
-                <li>Wave</li>
-                <li>Cartes bancaires</li>
-              </ul>
               <p className="font-semibold text-ink mb-2">Looga ne stocke jamais :</p>
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>vos informations bancaires</li>
@@ -114,7 +107,7 @@ export default function SecuritePage() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/"
-                  className="inline-block bg-orange text-white font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
+                  className="inline-block fusion-action font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
                 >
                   Voir les événements
                 </Link>

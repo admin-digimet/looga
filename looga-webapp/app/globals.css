@@ -1,55 +1,420 @@
-@import "tailwindcss";
-@import "../../packages/event-ui/styles/index.css";
+@import 'tailwindcss';
+@import '../../packages/event-ui/styles/index.css';
 @source "../../packages/event-ui";
 
 @theme {
-  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
-  --font-heading: var(--font-syne), "Syne", system-ui, sans-serif;
+  --font-sans: var(--ux-body);
+  --font-heading: var(--font-syne), 'Syne', system-ui, sans-serif;
 
-  --color-cream: #EDEAE4;
-  --color-cream-2: #F0EDE8;
-  --color-ink: #1A1A1A;
-  --color-ink-muted: #625F5A;
-  --color-orange: #FF5C1A;
-  --color-violet: #6B3FA0;
-  --color-looga-success: #00C864;
-  --color-looga-error: #FF3B3B;
-  --color-looga-warning: #FFB800;
+  --color-cream: #f8f7fa;
+  --color-cream-2: #f0ede8;
+  --color-ink: #261b31;
+  --color-ink-muted: #665b70;
+  --color-orange: #ff5c1a;
+  --color-violet: #622cbd;
+  --color-looga-success: #00c864;
+  --color-looga-error: #ff3b3b;
+  --color-looga-warning: #ffb800;
 }
 
 body {
-  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
-  background: #EDEAE4;
-  color: #1A1A1A;
+  font-family: var(--ux-body);
+  background: #f8f7fa;
+  color: #261b31;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-syne), "Syne", system-ui, sans-serif;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-syne), 'Syne', system-ui, sans-serif;
 }
 
 /* VG14 — keep orange brand surfaces; give white-on-orange action text an accessible foreground. */
-:where(a, button):is([class~="bg-[#FF5C1A]"], [class~="bg-[#ff5c1a]"], [class~="bg-[#ff791f]"], [class~="bg-[#FF791F]"], [class~="bg-[#ff631c]"], [class~="bg-[#ff781f]"], [class~="bg-orange"])[class~="text-white"]:not(:disabled) {
+:where(a, button):is(
+    [class~='bg-[#FF5C1A]'],
+    [class~='bg-[#ff5c1a]'],
+    [class~='bg-[#ff791f]'],
+    [class~='bg-[#FF791F]'],
+    [class~='bg-[#ff631c]'],
+    [class~='bg-[#ff781f]'],
+    [class~='bg-orange']
+  )[class~='text-white']:not(:disabled) {
   color: #191919;
 }
 
-.fusion-nav :is(a,button) {
-  min-width:44px;
-  min-height:44px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  overflow-wrap:anywhere;
+.fusion-nav :is(a, button) {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
 }
-.fusion-nav :focus-visible { outline:3px solid #622cbd; outline-offset:2px }
-@media(max-width: 63.99rem) {
-  body:has(.fusion-nav nav) { padding-bottom:calc(4rem + env(safe-area-inset-bottom)) }
+.fusion-nav :focus-visible {
+  outline: 3px solid #622cbd;
+  outline-offset: 2px;
 }
-.catalog main :is(button,label), .catalog dialog button { min-height:44px }
-.catalog dialog::backdrop { background:rgb(38 27 49 / .45) }
-.catalog main select { min-height:44px; min-width:0; max-width:100% }
-.looga-experience footer h2 { font-size:1rem; line-height:1.5 }
-html:has(.fusion-nav nav) { scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom)) }
-.fusion-nav nav a { min-width:0 }
+@media (max-width: 63.99rem) {
+  body:has(.fusion-nav nav) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+.catalog main :is(button, label),
+.catalog dialog button {
+  min-height: 44px;
+}
+.catalog dialog::backdrop {
+  background: rgb(38 27 49 / 0.45);
+}
+.catalog main select {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+}
+.looga-experience footer h2 {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+html:has(.fusion-nav nav) {
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+.fusion-nav nav a {
+  min-width: 0;
+}
 @media (max-width: 26rem) {
-  .fusion-nav form:has(button[type=button]) > div { flex-basis:100% }
+  .fusion-nav form:has(button[type='button']) > div {
+    flex-basis: 100%;
+  }
+}
+
+/* Participant surfaces. The EXP01 reference preview retains its original fonts. */
+@font-face {
+  font-family: 'Participant Inter';
+  src: url('/experience/fonts/inter-variable.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400 700;
+}
+:root {
+  --ux-brand: #622cbd;
+  --ux-night: #351850;
+  --ux-action: #bf4119;
+  --ux-paper: #f8f7fa;
+  --ux-ink: #261b31;
+  --ux-gap: clamp(1rem, 2vw, 2rem);
+  --ux-control: 12px;
+  --ux-card: 16px;
+  --ux-panel: 24px;
+  --ux-elevation: 0 8px 28px #3518501a;
+  --ux-body: 'Participant Inter', system-ui, sans-serif;
+}
+body
+  :is(
+    .looga-experience,
+    .fusion-nav,
+    .participant,
+    .ux-card,
+    .booking,
+    .looga-detail-root,
+    footer
+  ) {
+  --exp-font-heading: var(--font-syne), system-ui, sans-serif;
+  --exp-font-body: var(--ux-body);
+  --exp-touch: 48px;
+  font-family: var(--ux-body);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body
+  :is(.looga-experience, .participant, .ux-card, .booking, .looga-detail-root)
+  :is(h1, h2, h3, h4) {
+  font-family: var(--font-syne), system-ui, sans-serif;
+  text-wrap: balance;
+}
+body
+  :is(.looga-experience, .fusion-nav, .participant, .booking, .ux-card, footer)
+  :focus-visible {
+  outline: 3px solid var(--ux-brand);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px white;
+}
+body :is(.looga-experience, .fusion-nav, .participant, .booking) button,
+.fusion-nav :is(a, select, input) {
+  min-height: 48px;
+}
+.fusion-nav button,
+.booking button {
+  min-width: 48px;
+}
+:where(.looga-experience, .participant, .fusion-nav)
+  :is(a, button, summary):not(:disabled) {
+  cursor: pointer;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    transform 0.16s;
+}
+.looga-experience [role='alert'] {
+  padding: var(--ux-gap);
+  border-left: 4px solid var(--ux-action);
+  background: white;
+  color: var(--ux-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+  :is(.looga-experience, .participant, .booking, .fusion-nav, .ux-card) * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.suggestions {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: calc(100% + 6px);
+  width: 100%;
+  max-height: 42dvh;
+  overflow: auto;
+  background: white;
+  box-shadow: var(--ux-elevation);
+  border-radius: var(--ux-control);
+  padding: 0.75rem;
+}
+.fusion-nav .suggestions :is(button, a) {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+}
+.suggestions :is(button, a):hover {
+  color: var(--ux-brand);
+}
+.fusion-nav nav [aria-current] {
+  box-shadow: inset 0 3px var(--ux-brand);
+  animation: arrival 0.18s ease-out;
+}
+@keyframes arrival {
+  from {
+    transform: translateY(3px);
+  }
+}
+@media (min-height: 620px) {
+  .looga-experience .fusion-nav {
+    position: sticky;
+    top: 0;
+    box-shadow: 0 2px 8px #35185009;
+  }
+  .fusion-nav[data-compact='true'] > div {
+    padding-block: 0.25rem;
+  }
+  html:has(.looga-experience) {
+    scroll-padding-top: 13rem;
+  }
+}
+body .ux-card h3 {
+  font-size: 1.12rem;
+  line-height: 1.24;
+  min-height: 2.48em;
+}
+.ux-card > div {
+  min-height: 3rem;
+}
+.ux-card > a > div:first-child {
+  border-radius: var(--ux-card);
+  transition: transform 0.2s;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ux-card > a:hover > div:first-child {
+    transform: translateY(-3px);
+  }
+}
+.ux-pin {
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.ux-pin span {
+  background: var(--ux-brand);
+  border-radius: 50%;
+  border: 3px solid white;
+  padding: 4px 9px;
+  box-shadow: var(--ux-elevation);
+}
+.catalog aside {
+  min-width: 0;
+}
+.participant main {
+  position: relative;
+  isolation: isolate;
+}
+.event-aura {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: min(65vh, 640px);
+  object-fit: cover;
+  filter: blur(42px);
+  opacity: 0.24;
+  z-index: -1;
+  clip-path: inset(0);
+}
+.participant .looga-detail-root {
+  --looga-header-offset: 0px;
+}
+.participant .looga-detail-header {
+  gap: var(--ux-gap);
+}
+.participant .looga-detail-hero {
+  border-radius: var(--ux-card);
+  background: #12091d80;
+}
+.participant .looga-detail-hero > img {
+  object-fit: contain;
+}
+.participant .looga-detail-content :is(summary, a, button) {
+  min-height: 48px;
+}
+.participant .looga-detail-heading h1 {
+  line-height: 1.22;
+  padding-block: 0.08em;
+  font-size: clamp(1.75rem, 1.1rem + 3cqi, 3.5rem);
+  overflow-wrap: anywhere;
+  letter-spacing: -0.035em;
+}
+.participant
+  :is(.looga-ui-button[data-variant='primary'], .booking .book-action) {
+  background: var(--ux-action);
+  color: white;
+}
+.participant
+  :is(.looga-ui-button[data-variant='primary'], .booking .book-action):hover {
+  background: #a93715;
+}
+html:has(.participant) {
+  scroll-padding-block: 6rem 9rem;
+}
+@media (min-width: 1024px) {
+  .participant .looga-detail-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .participant .looga-detail-actions {
+    grid-column: 1/-1;
+  }
+  .participant .looga-detail-hero {
+    grid-row: 2/4;
+    aspect-ratio: 5/4;
+  }
+  .participant .looga-detail-heading,
+  .participant .looga-detail-status {
+    grid-column: 2;
+  }
+}
+dialog.booking {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: hidden;
+  background: #180e24;
+  color: white;
+}
+.booking::backdrop {
+  background: #130d1cbf;
+}
+.booking .looga-ticket-quantity button {
+  width: 48px;
+  height: 48px;
+}
+.booking > div > div:last-child {
+  max-height: 42dvh;
+  overflow: auto;
+}
+@media (min-width: 640px) {
+  dialog.booking {
+    width: min(36rem, 94vw);
+    height: min(48rem, 92dvh);
+    border-radius: var(--ux-panel);
+  }
+}
+@media (max-width: 639px) {
+  .fusion-nav > div {
+    gap: 0.5rem;
+  }
+  .fusion-nav form > div {
+    flex-basis: 100%;
+  }
+  .fusion-nav form label {
+    min-height: 48px;
+  }
+  .catalog dialog {
+    max-height: 100dvh;
+  }
+  .participant .looga-booking-mobile {
+    flex-wrap: wrap;
+  }
+  .booking h2 {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 1023px) {
+  .looga-experience .fusion-nav {
+    position: relative;
+  }
+  html:has(.looga-experience) {
+    scroll-padding-top: 1rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ux-card h3 {
+    font-size: 1.05rem;
+  }
+}
+@media (min-width: 1440px) {
+  .participant .looga-detail-shell {
+    max-width: 1400px;
+  }
+}
+@media (forced-colors: active) {
+  .fusion-nav nav a[aria-current],
+  button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.fusion-nav {
+  padding-top: env(safe-area-inset-top);
+}
+.fusion-nav form select {
+  width: 0;
+  min-height: 48px;
+  text-overflow: ellipsis;
+}
+@media (max-width: 63.99rem) {
+  .fusion-nav form label {
+    grid-area: 1 / 2;
+    justify-self: end;
+    max-width: 16rem;
+  }
+  .fusion-nav form > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .fusion-nav form > button {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 63.99rem) and (min-height: 620px) {
+  .looga-experience .fusion-nav { position: sticky; }
+  html:has(.looga-experience) { scroll-padding-top: 9rem; }
 }

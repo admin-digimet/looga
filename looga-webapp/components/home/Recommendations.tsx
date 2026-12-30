@@ -2,7 +2,10 @@
 import { RecommendationPreferences } from '../profile/RecommendationPreferences';
 import { guest } from '@/hooks/useRecommendationPreferences';
 import { useQuery } from '@tanstack/react-query';
-import { EventCard } from '@/components/EventCard';
+import { useVisitorLocation } from '@/hooks/useVisitorLocation';
+import { nearbyEvents } from '../../../packages/event-ui/nearby';
+import { getEventPeriodBounds } from '../../../packages/event-time';
+import { EventCard, eventCardState } from '@/components/EventCard';
 import { getRecommendationCandidates } from '@/lib/api/events';
 import { useRecommendationPreferences } from '@/hooks/useRecommendationPreferences';
 import { publicRecommendations } from '../../../packages/event-ui/public-recommendations';
@@ -16,9 +19,15 @@ import { getPurchaseSignals } from '@/lib/api/favorites';
 import { purchaseAffinity } from '../../../packages/event-ui/purchase-affinity';
 import type { Event } from '@/types';
 export function Recommendations({
+  discovery,
   children,
 }: {
-  children: (feature?: Event) => React.ReactNode;
+  discovery: Event[];
+  children: (
+    feature: Event | undefined,
+    picks: Event[],
+    preferredCity?: string,
+  ) => React.ReactNode;
 }) {
   const { preferences, ready, accountKey } = useRecommendationPreferences();
   const accountId = useAuthStore((s) =>
@@ -77,76 +86,145 @@ export function Recommendations({
     favoriteCategories,
     ...purchaseProfile,
   };
-  const events = diversifyRecommendations(
-    publicRecommendations(query.data ?? [], asOf, profile),
-    profile,
-    asOf,
-  ).map((x) => x.event);
+  const location = useVisitorLocation();
+  const ranked = publicRecommendations(query.data ?? [], asOf, profile);
+  const pool = ranked.map((row) => row.event);
+  const events = diversifyRecommendations(ranked, profile, asOf).map(
+    (x) => x.event,
+  );
 
   const feature = events.find((event) => event.image);
+  const taken = new Set([feature?.id]);
+  function take(source: Event[], limit: number) {
+    const group: Event[] = [];
+    for (const e of source) {
+      if (taken.has(e.id)) continue;
+      taken.add(e.id);
+      group.push(e);
+      if (group.length === limit) break;
+    }
+    return group;
+  }
+  const picks = take(discovery, 4);
+  const local = location.position
+    ? take(
+        nearbyEvents(
+          pool.filter((e) => !e.secretLocation),
+          location.position,
+          10,
+        ).map((row) => row.event),
+        4,
+      )
+    : [];
+  const selection = take(events, 4);
+  const weekend = getEventPeriodBounds('weekend', asOf);
+  const groups: [string, Event[]][] = [
+    ['Près de toi · 10 km', local],
+    [
+      'Ce week-end',
+      take(
+        pool.filter(
+          (e) =>
+            e.startAt &&
+            weekend?.gte &&
+            weekend.lt &&
+            e.startAt >= weekend.gte &&
+            e.startAt < weekend.lt,
+        ),
+        4,
+      ),
+    ],
+    [
+      'Événements gratuits',
+      take(
+        pool.filter((e) => {
+          const state = eventCardState(e);
+          return state.price === 0 && !state.mixed && !state.soldOut;
+        }),
+        4,
+      ),
+    ],
+    [
+      'Les plus consultés',
+      take(
+        pool
+          .filter((e) => (e.viewsCount ?? 0) > 0)
+          .sort((a, b) => b.viewsCount! - a.viewsCount!),
+        4,
+      ),
+    ],
+  ];
   return (
     <>
-      {children(feature)}
-      <section
-        aria-labelledby="home-recommendations-title"
-        className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12"
-      >
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2
-              id="home-recommendations-title"
-              className="font-heading text-2xl md:text-3xl font-extrabold"
-            >
-              La sélection Looga
-            </h2>
-            <p className="mt-2 text-sm text-[#665B70]">
-              {personalized
-                ? 'Des sorties selon tes préférences.'
-                : 'Des événements à découvrir en ce moment.'}
+      {children(
+        feature,
+        picks,
+        personalized ? preferences.cities[0] : undefined,
+      )}
+      <div className="mx-auto max-w-[1400px] px-5 md:px-9 pb-12 grid gap-8">
+        <div className="flex flex-wrap items-center gap-5">
+          <details className="min-w-0">
+            <summary className="cursor-pointer py-3 font-semibold text-[#622CBD]">
+              Mes préférences
+            </summary>
+            <div className="text-white">
+              <RecommendationPreferences />
+            </div>
+          </details>
+          <button
+            className="rounded-full bg-[#f1e9ff] px-5 font-semibold text-[#351850]"
+            onClick={
+              location.status === 'idle' ||
+              location.status === 'denied' ||
+              location.status === 'unavailable'
+                ? location.request
+                : location.clear
+            }
+          >
+            {location.position
+              ? 'Désactiver la proximité'
+              : location.status === 'requesting'
+                ? 'Annuler la localisation'
+                : 'Près de toi'}
+          </button>
+          {['denied', 'unavailable'].includes(location.status) && (
+            <p role="status">
+              Position indisponible. Choisis une ville en haut de page.
             </p>
-          </div>
+          )}
+          {location.position && !local.length && (
+            <p role="status">Aucune autre sortie à moins de 10 km.</p>
+          )}
         </div>
-        <details className="mb-4">
-          <summary className="cursor-pointer text-sm font-semibold text-[#622CBD]">
-            Mes préférences
-          </summary>
-          <div className="text-white">
-            <RecommendationPreferences />
-          </div>
-        </details>
-        {events.length === (feature ? 1 : 0) &&
-          !query.isPending &&
-          !query.isError && <p>Aucune sortie disponible pour le moment.</p>}
-        {query.isPending ? (
-          <p role="status" className="text-sm text-[#665B70]">
-            Chargement des recommandations…
-          </p>
-        ) : query.isError ? (
-          <div role="status" className="text-sm text-[#665B70]">
-            Recommandations indisponibles.{' '}
-            <button
-              type="button"
-              onClick={() => void query.refetch()}
-              className="underline"
-            >
-              Réessayer
-            </button>
-          </div>
-        ) : (
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3">
-            {events
-              .filter((e) => e.id !== feature?.id)
-              .map((event) => (
-                <div
-                  key={event.id}
-                  className="w-[76%] max-w-[300px] sm:w-[280px] shrink-0 snap-start"
-                >
-                  <EventCard portrait event={event} />
-                </div>
-              ))}
-          </div>
+        {query.isError && (
+          <button onClick={() => query.refetch()}>
+            Recharger les recommandations
+          </button>
         )}
-      </section>
+        {selection.length > 0 && (
+          <section>
+            <h2>La sélection Looga</h2>
+            <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {selection.map((event) => (
+                <EventCard portrait event={event} key={event.id} />
+              ))}
+            </div>
+          </section>
+        )}
+        {groups.map(
+          ([title, rows]) =>
+            rows.length > 0 && (
+              <section key={title} style={{ contentVisibility: 'auto' }}>
+                <h2>{title}</h2>
+                <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {rows.map((event) => (
+                    <EventCard event={event} key={event.id} />
+                  ))}
+                </div>
+              </section>
+            ),
+        )}
+      </div>
     </>
   );
 }

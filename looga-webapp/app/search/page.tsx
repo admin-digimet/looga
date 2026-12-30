@@ -1,4 +1,12 @@
 'use client';
+import Link from 'next/link';
+import {
+  RangeFields,
+  empty,
+  labels,
+  keys,
+  type Bounds,
+} from '@/components/search/RangeFields';
 import { ExperienceScope } from '@/components/experience/controls';
 import { searchEvents } from '@/lib/api/events';
 import { eventCardState } from '@/components/EventCard';
@@ -16,7 +24,14 @@ import {
   DEFAULT_NEARBY_RADIUS,
   type NearbyRadius,
 } from '../../../packages/event-ui/nearby';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Loader2, SlidersHorizontal } from 'lucide-react';
 import {
@@ -24,6 +39,8 @@ import {
   CATEGORY_GROUPS,
 } from '@/components/search/SearchFilters';
 import { SearchResults } from '@/components/search/SearchResults';
+import { publicPoint } from '@/lib/mapGroups';
+import { eventDate } from '@/components/EventCard';
 import { MobileSearchFilters } from '@/components/search/MobileSearchFilters';
 import { useSearchEvents } from '@/hooks/useEvents';
 import type { EventCategory } from '@/types';
@@ -51,6 +68,29 @@ function SearchPageContent() {
 
   const location = useVisitorLocation();
   const [radius, setRadius] = useState<NearbyRadius>(DEFAULT_NEARBY_RADIUS);
+  const bounds = { ...empty };
+  for (const k of keys) bounds[k] = params.get(k) ?? '';
+  const [draftBounds, setDraftBounds] = useState(empty);
+  function matches(event: import('@/types').Event) {
+    const day = event.date.slice(0, 10);
+    if (
+      (bounds.from && day < bounds.from) ||
+      (bounds.until && (!day || day > bounds.until))
+    )
+      return false;
+    if (!bounds.min && !bounds.max) return true;
+    const s = eventCardState(event);
+    return (
+      !s.soldOut &&
+      !s.cancelled &&
+      !s.ended &&
+      !s.postponed &&
+      event.status !== 'closed' &&
+      s.price !== null &&
+      s.price >= Number(bounds.min) &&
+      (!bounds.max || s.price <= Number(bounds.max))
+    );
+  }
   const [mapOpen, setMapOpen] = useState(false);
   const [nearbyLimit, setNearbyLimit] = useState(18);
   const nearby = location.status === 'ready' && location.position !== null;
@@ -69,6 +109,8 @@ function SearchPageContent() {
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
+      const button = trigger.current;
+      requestAnimationFrame(() => button?.focus());
     };
   }, [drawerOpen]);
 
@@ -80,6 +122,7 @@ function SearchPageContent() {
       period?: PeriodPreset;
       price?: PricePreset;
       sort?: SortPreset;
+      bounds?: Bounds;
     }) => {
       const merged = new URLSearchParams(params.toString());
       if (next.q !== undefined)
@@ -107,13 +150,20 @@ function SearchPageContent() {
           ? merged.delete('sort')
           : merged.set('sort', next.sort);
       }
+      if (next.bounds)
+        for (const k of keys) {
+          if (next.bounds[k]) merged.set(k, next.bounds[k]);
+          else merged.delete(k);
+        }
       const qs = merged.toString();
       window.history.replaceState(null, '', qs ? `/search?${qs}` : '/search');
     },
     [params],
   );
 
+  const trigger = useRef<HTMLButtonElement>(null);
   const openFilters = () => {
+    setDraftBounds(bounds);
     setDraft({
       categories: [...categories],
       cities: [...cities],
@@ -123,7 +173,7 @@ function SearchPageContent() {
     setDrawerOpen(true);
   };
   const applyFilters = () => {
-    updateUrl(draft);
+    updateUrl({ ...draft, bounds: draftBounds });
     setDrawerOpen(false);
   };
   const handleReset = useCallback(() => {
@@ -144,7 +194,10 @@ function SearchPageContent() {
     [q, categories, cities, period, price, sort],
   );
 
-  const priceMode = sort === 'price_asc' || sort === 'price_desc';
+  const priceMode =
+    keys.some((k) => bounds[k]) ||
+    sort === 'price_asc' ||
+    sort === 'price_desc';
   // Stored minimum can include unavailable tickets. Compare live prices across pages.
   const byPrice = useQuery({
     queryKey: ['catalog-price', searchParams],
@@ -156,7 +209,7 @@ function SearchPageContent() {
       while (page !== null) {
         const batch = await searchEvents({
           ...searchParams,
-          sort: 'date_asc',
+          sort: sort === 'date_desc' ? 'date_desc' : 'date_asc',
           signal,
           page,
           pageSize: 100,
@@ -176,7 +229,11 @@ function SearchPageContent() {
             : state.price;
         return { event, price };
       })
-        .sort((a, b) => comparePrice(a.price, b.price, sort === 'price_desc'))
+        .sort((a, b) =>
+          !sort.startsWith('price')
+            ? 0
+            : comparePrice(a.price, b.price, sort === 'price_desc'),
+        )
         .map((row) => row.event);
     },
   });
@@ -222,7 +279,7 @@ function SearchPageContent() {
   const unique = new Map(
     data?.pages.flatMap((p) => p.data).map((event) => [event.id, event]),
   );
-  const ordered = nearby ? ranked : (byPrice.data ?? []);
+  const ordered = (nearby ? ranked : (byPrice.data ?? [])).filter(matches);
   const events =
     nearby || priceMode
       ? ordered.slice(0, nearbyLimit)
@@ -230,7 +287,56 @@ function SearchPageContent() {
   const total =
     nearby || priceMode ? ordered.length : (data?.pages[0]?.total ?? 0);
 
+  const mapRows = useMemo(
+    () =>
+      (nearby ? ranked : (candidates.data ?? []))
+        .filter(publicPoint)
+        .filter(matches),
+    [nearby, ranked, candidates.data, params],
+  );
+  // Per history entry, so different searches and tabs never share the target.
+  const restore = useRef(false);
+  useEffect(() => {
+    const saved = history.state?.loogaCard;
+    if (!saved || saved.search !== window.location.search || restore.current)
+      return;
+    if (priceMode && nearbyLimit < saved.limit) {
+      setNearbyLimit(saved.limit);
+      return;
+    }
+    const anchor = document.getElementById(saved.id);
+    if (!anchor) {
+      if (
+        !priceMode &&
+        hasNextPage &&
+        !isFetchingNextPage &&
+        !isFetchNextPageError &&
+        events.length < saved.limit
+      )
+        void fetchNextPage();
+      return;
+    }
+    restore.current = true;
+    requestAnimationFrame(() => {
+      if (anchor.isConnected) anchor.scrollIntoView({ block: 'center' });
+    });
+  }, [
+    events,
+    priceMode,
+    nearbyLimit,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ]);
+
   const chips = [
+    ...keys
+      .filter((k) => bounds[k])
+      .map((k) => ({
+        label: labels[k] + ' ' + bounds[k],
+        remove: () => updateUrl({ bounds: { ...bounds, [k]: '' } }),
+      })),
     ...(q ? [{ label: q, remove: () => updateUrl({ q: '' }) }] : []),
     ...cities.map((city) => ({
       label: city,
@@ -281,6 +387,7 @@ function SearchPageContent() {
     {
       label: 'Tous',
       active:
+        !keys.some((k) => bounds[k]) &&
         period === 'all' &&
         price === 'all' &&
         categories.length === 0 &&
@@ -324,7 +431,24 @@ function SearchPageContent() {
     <ExperienceScope>
       <div className="catalog min-h-screen flex flex-col">
         <PublicHeader />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-10 pt-10 md:px-8 md:pb-16 md:pt-14">
+        <main
+          onClickCapture={(e) => {
+            const card = (e.target as Element).closest('article.ux-card a');
+            if (card && !nearby)
+              history.replaceState(
+                {
+                  ...history.state,
+                  loogaCard: {
+                    search: window.location.search,
+                    id: card.id,
+                    limit: events.length,
+                  },
+                },
+                '',
+              );
+          }}
+          className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-10 pt-10 md:px-8 md:pb-16 md:pt-14"
+        >
           <div className="mb-7">
             <h1>
               {cities.length
@@ -335,17 +459,19 @@ function SearchPageContent() {
               className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:px-0"
               aria-label="Filtres rapides"
             >
-              {quickFilters.map((filter) => (
-                <button
-                  key={filter.label}
-                  type="button"
-                  onClick={filter.action}
-                  aria-pressed={filter.active}
-                  className={`shrink-0 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${filter.active ? 'border-[#622CBD] bg-[#622CBD] text-white' : 'border-[#cfc6da] bg-[#FFFFFF] text-[#261B31] hover:border-[#622CBD]/70'}`}
-                >
-                  {filter.label}
-                </button>
-              ))}
+              {quickFilters
+                .filter((f) => f.label !== 'Tous' || !chips.length)
+                .map((filter) => (
+                  <button
+                    key={filter.label}
+                    type="button"
+                    onClick={filter.action}
+                    aria-pressed={filter.active}
+                    className={`shrink-0 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${filter.active ? 'border-[#622CBD] bg-[#622CBD] text-white' : 'border-[#cfc6da] bg-[#FFFFFF] text-[#261B31] hover:border-[#622CBD]/70'}`}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
               <button
                 type="button"
                 aria-pressed={nearby}
@@ -418,36 +544,50 @@ function SearchPageContent() {
                 </button>
               )}
             </div>
+          </div>
+          <div className="flex flex-wrap gap-2 mb-4">
             <button
               type="button"
+              ref={trigger}
+              aria-haspopup="dialog"
+              aria-expanded={drawerOpen}
               onClick={openFilters}
               className="inline-flex items-center gap-2 rounded-full border border-[#cfc6da] px-4 py-2 text-sm lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" /> Filtres{' '}
-              {activeFiltersCount > 0 && `(${activeFiltersCount})`}
+              ({activeFiltersCount})
+            </button>
+            <button
+              type="button"
+              className="rounded-full border px-4 py-2 min-h-12"
+              aria-expanded={mapOpen}
+              onClick={() => setMapOpen((v) => !v)}
+            >
+              <span className="sm:hidden">{mapOpen ? 'Liste' : 'Carte'}</span>
+              <span className="max-sm:hidden">
+                {mapOpen ? 'Revenir à la liste' : 'Afficher la carte'}
+              </span>
             </button>
           </div>
-          <button
-            type="button"
-            className="rounded-full border px-4 py-2 mb-3"
-            aria-expanded={mapOpen}
-            onClick={() => setMapOpen((v) => !v)}
-          >
-            {mapOpen ? 'Masquer la carte' : 'Afficher la carte'}
-          </button>
           {mapOpen &&
             (candidates.isError ? (
               <p>Carte indisponible.</p>
             ) : candidates.isPending || candidates.isFetching ? (
               <p>Chargement de la carte…</p>
-            ) : (nearby ? ranked : candidates.data).length ? (
-              <EventMap events={nearby ? ranked : candidates.data} />
+            ) : mapRows.length ? (
+              <EventMap events={mapRows} />
             ) : (
               <p>Aucun événement avec une position publique.</p>
             ))}
           <div className="flex flex-col gap-6 lg:flex-row">
             <div className="hidden lg:block">
               <SearchFilters
+                extra={
+                  <RangeFields
+                    value={bounds}
+                    onChange={(bounds) => updateUrl({ bounds })}
+                  />
+                }
                 categories={categories}
                 cities={cities}
                 period={period}
@@ -456,40 +596,81 @@ function SearchPageContent() {
                 onReset={handleReset}
               />
             </div>
-            <SearchResults
-              events={events}
-              total={total}
-              nearby={nearby}
-              isLoading={
-                nearby
-                  ? candidates.isFetching
-                  : priceMode
-                    ? byPrice.isLoading
-                    : isLoading
-              }
-              isError={
-                nearby
-                  ? candidates.isError
-                  : priceMode
-                    ? byPrice.isError
-                    : isError
-              }
-              isFetchNextPageError={!nearby && isFetchNextPageError}
-              hasNextPage={
-                nearby || priceMode
-                  ? nearbyLimit < ordered.length
-                  : !!hasNextPage
-              }
-              isFetchingNextPage={!nearby && isFetchingNextPage}
-              sort={sort}
-              onSortChange={(s) => updateUrl({ sort: s })}
-              onLoadMore={() => {
-                if (nearby || priceMode) setNearbyLimit((n) => n + 18);
-                else void fetchNextPage();
-              }}
-              onResetFilters={handleReset}
-              activeFiltersCount={activeFiltersCount}
-            />
+            {mapOpen && mapRows.length > 0 ? (
+              <div className="min-w-0 flex-1">
+                <h2>
+                  {mapRows.length} événement{mapRows.length > 1 ? 's' : ''} avec
+                  lieu public
+                </h2>
+                <p className="exp-muted">
+                  Sélectionne un repère ou un lieu dans la liste accessible.
+                </p>
+                <ul className="divide-y divide-[#ded6e5]">
+                  {mapRows.map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 py-3"
+                        href={'/events/' + encodeURIComponent(e.id)}
+                      >
+                        <strong>{e.name}</strong>
+                        <span>
+                          {[e.location, eventDate(e)]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <SearchResults
+                events={events}
+                total={total}
+                nearby={nearby}
+                isLoading={
+                  nearby
+                    ? candidates.isFetching
+                    : priceMode
+                      ? byPrice.isLoading
+                      : isLoading
+                }
+                isError={
+                  nearby
+                    ? candidates.isError
+                    : priceMode
+                      ? byPrice.isError
+                      : isError
+                }
+                isFetchNextPageError={!nearby && isFetchNextPageError}
+                hasNextPage={
+                  nearby || priceMode
+                    ? nearbyLimit < ordered.length
+                    : !!hasNextPage
+                }
+                isFetchingNextPage={!nearby && isFetchingNextPage}
+                sort={sort}
+                onSortChange={(s) => updateUrl({ sort: s })}
+                onLoadMore={() => {
+                  if (nearby || priceMode) setNearbyLimit((n) => n + 18);
+                  else void fetchNextPage();
+                }}
+                emptyHint={
+                  !chips.length
+                    ? 'Le catalogue est vide pour le moment.'
+                    : chips.length > 1
+                      ? 'Retire un filtre ou utilise « Tout effacer ».'
+                      : q
+                        ? 'Vérifie l’orthographe ou efface la recherche.'
+                        : cities.length || nearby
+                          ? 'Change de ville ou élargis la zone.'
+                          : bounds.from || bounds.until || period !== 'all'
+                            ? 'Élargis la période.'
+                            : 'Retire le filtre pour voir les autres événements.'
+                }
+                activeFiltersCount={activeFiltersCount}
+              />
+            )}
           </div>
         </main>
         {drawerOpen && (
@@ -512,6 +693,9 @@ function SearchPageContent() {
               className="fixed inset-x-0 top-auto bottom-0 w-full max-w-none flex max-h-[90dvh] flex-col overflow-hidden rounded-t-[24px] border-t border-[#cfc6da] bg-[#FFFFFF] shadow-2xl"
             >
               <MobileSearchFilters
+                extra={
+                  <RangeFields value={draftBounds} onChange={setDraftBounds} />
+                }
                 categories={draft.categories}
                 cities={draft.cities}
                 period={draft.period}
@@ -519,14 +703,15 @@ function SearchPageContent() {
                 onChange={(patch) =>
                   setDraft((current) => ({ ...current, ...patch }))
                 }
-                onReset={() =>
+                onReset={() => {
+                  setDraftBounds(empty);
                   setDraft({
                     categories: [],
                     cities: [],
                     period: 'all',
                     price: 'all',
-                  })
-                }
+                  });
+                }}
                 onClose={() => setDrawerOpen(false)}
                 onApply={applyFilters}
               />

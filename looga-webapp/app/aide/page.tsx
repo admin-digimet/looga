@@ -24,7 +24,7 @@ export default function AidePage() {
               </div>
               <div>
                 <p className="font-semibold text-ink mb-1">Comment réserver un ticket ?</p>
-                <p>Sur la page d&apos;un événement, clique sur <strong>Réserver</strong>, choisis ton type de billet, puis finalise le paiement avec les moyens de paiement proposés lors de la réservation. Le billet est disponible après confirmation du paiement.</p>
+                <p>Sur la fiche, choisis ton billet et vérifie sa disponibilité.</p>
               </div>
               <div>
                 <p className="font-semibold text-ink mb-1">Comment recevoir mon billet ?</p>
@@ -87,11 +87,11 @@ export default function AidePage() {
             <div className="space-y-5">
               <div>
                 <p className="font-semibold text-ink mb-1">Comment fonctionne la réservation ?</p>
-                <p>Sélectionne un événement, choisis ton type de billet et procède au paiement. Une fois le paiement confirmé, ton billet QR code est généré et accessible immédiatement dans <strong>Mes billets</strong>.</p>
+                <p>Retrouve tes réservations confirmées dans Mes billets.</p>
               </div>
               <div>
                 <p className="font-semibold text-ink mb-1">Est-ce sécurisé ?</p>
-                <p>Oui. Les paiements sont traités par <strong>GeniusPay</strong>, un prestataire de paiement sécurisé. Looga ne stocke aucune donnée bancaire ou financière. Toutes les transactions sont chiffrées.</p>
+                <p>Les paiements en ligne sont actuellement indisponibles. Ne communique jamais tes codes de paiement.</p>
               </div>
               <div>
                 <p className="font-semibold text-ink mb-1">Peut-on annuler une réservation ?</p>
@@ -110,7 +110,7 @@ export default function AidePage() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/contact"
-                  className="inline-block bg-orange text-white font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
+                  className="inline-block fusion-action font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
                 >
                   Contacter le support
                 </Link>

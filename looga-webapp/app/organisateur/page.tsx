@@ -19,7 +19,7 @@ import { DASHBOARD_URL } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Espace organisateur — Looga',
   description:
-    'Créez votre événement en quelques minutes, vendez vos billets, suivez vos réservations en temps réel. Looga met à votre disposition tous les outils pour gérer vos événements.',
+    'Créez votre événement, renseignez les informations essentielles et préparez sa publication.',
 };
 
 const atouts = [
@@ -37,15 +37,14 @@ const atouts = [
   },
   {
     icon: Wallet,
-    title: 'Paiements locaux + reversement',
+    title: 'Disponibilité des paiements',
     description:
-      'Vos clients paient via MTN Mobile Money, Orange Money, Wave ou carte. Vous demandez un reversement quand vous voulez.',
+      'Les paiements en ligne et les reversements sont actuellement indisponibles.',
   },
 ];
 
 const inclus = [
   'QR Codes sécurisés',
-  'Paiement mobile money',
   'Billetterie digitale',
   'Dashboard organisateur',
   'Suivi des ventes en temps réel',
@@ -104,8 +103,8 @@ const faq = [
     a: 'Oui, en temps réel depuis votre espace organisateur.',
   },
   {
-    q: 'Les paiements sont-ils sécurisés ?',
-    a: 'Oui. Les paiements sont traités par GeniusPay, et chaque QR Code est unique et sécurisé.',
+    q: 'Les paiements en ligne sont-ils disponibles ?',
+    a: 'Les paiements en ligne sont actuellement indisponibles.',
   },
   {
     q: 'Puis-je créer plusieurs types de tickets ?',
@@ -119,24 +118,21 @@ const faq = [
 
 export default function OrganisateurPage() {
   return (
-    <div className="min-h-screen bg-[#13091e] font-sans text-white">
+    <div className="fusion-page fusion-promo">
       <PublicHeader />
       <main className="min-w-0 [overflow-wrap:anywhere]">
         {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div
-            className="absolute inset-0"
-            style={{ background: 'radial-gradient(ellipse at 12% 30%, #74351f 0%, #311c3d 45%, #12091d 100%)' }}
-          />
-          <div className="relative max-w-[1400px] mx-auto px-4 md:px-8 py-20 md:py-28">
+        <section className="fusion-brand">
+
+          <div className="relative max-w-[1400px] mx-auto px-4 md:px-8 py-10 md:py-16">
             <span className="inline-block px-4 py-1 rounded-full bg-white/15 text-white text-xs font-semibold tracking-wider mb-6">
               ESPACE ORGANISATEUR
             </span>
             <h1 className="font-heading font-extrabold text-white text-3xl min-[360px]:text-4xl md:text-6xl tracking-tight leading-[1.05] max-w-3xl mb-6">
-              Créez votre événement en quelques minutes.
+              Créez votre événement sur Looga.
             </h1>
             <p className="text-white/90 text-lg md:text-xl max-w-2xl mb-10">
-              Remplissez les informations essentielles et commencez à recevoir des réservations immédiatement.
+              Renseignez les informations essentielles et préparez sa publication.
               Looga vous donne les outils, vous gardez le contrôle.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -144,7 +140,7 @@ export default function OrganisateurPage() {
                 href={DASHBOARD_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#ff791f] text-white font-bold py-4 px-8 rounded-full hover:opacity-90 transition-colors"
+                className="inline-flex items-center gap-2 fusion-action text-white font-bold py-4 px-8 rounded-full hover:opacity-90 transition-colors"
               >
                 Commencer
                 <ArrowRight className="w-5 h-5" />
@@ -161,11 +157,11 @@ export default function OrganisateurPage() {
 
         {/* Comment ça marche — Créer un événement */}
         <section className="max-w-[1400px] mx-auto px-4 md:px-8 py-20">
-          <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
+          <h2 className="font-heading font-extrabold text-ink text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
             Simple, rapide, efficace
           </h2>
-          <p className="text-[#c9bed1] text-lg mb-12 max-w-2xl">
-            Créer un événement sur Looga ne prend que quelques minutes. Vous renseignez les informations essentielles et votre événement est immédiatement visible par les utilisateurs.
+          <p className="text-ink-muted text-lg mb-12 max-w-2xl">
+            Préparez les informations à publier et vérifiez les détails de votre événement.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -178,8 +174,8 @@ export default function OrganisateurPage() {
               },
               {
                 step: '2',
-                title: 'Publication immédiate',
-                items: ['Visible par tous les utilisateurs Looga', 'Apparaît dans la recherche', 'Listé sur la home si pertinent'],
+                title: 'Préparation de la publication',
+                items: ['Vérifiez la date et le lieu', 'Relisez la description', 'Contrôlez les tarifs'],
                 icon: Sparkles,
               },
               {
@@ -197,16 +193,16 @@ export default function OrganisateurPage() {
             ].map((card) => {
               const Icon = card.icon;
               return (
-                <div key={card.step} className="bg-[#25152f] rounded-2xl p-6 border border-white/10">
+                <div key={card.step} className="bg-white rounded-2xl p-6 border border-[var(--ux-line)]">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-[#ff791f] font-heading font-extrabold text-3xl">{card.step}</span>
-                    <Icon className="w-5 h-5 text-[#ff791f]" />
+                    <span className="text-[var(--ux-brand)] font-heading font-extrabold text-3xl">{card.step}</span>
+                    <Icon className="w-5 h-5 text-[var(--ux-brand)]" />
                   </div>
-                  <h3 className="font-heading font-bold text-white text-lg mb-3">{card.title}</h3>
-                  <ul className="space-y-1.5 text-sm text-[#c9bed1]">
+                  <h3 className="font-heading font-bold text-ink text-lg mb-3">{card.title}</h3>
+                  <ul className="space-y-1.5 text-sm text-ink-muted">
                     {card.items.map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#ff791f] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[var(--ux-brand)] shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -219,10 +215,10 @@ export default function OrganisateurPage() {
 
         {/* Atouts (existant gardé) */}
         <section className="max-w-[1400px] mx-auto px-4 md:px-8 pb-20">
-          <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
+          <h2 className="font-heading font-extrabold text-ink text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
             Tout ce qu’il vous faut. Rien de plus.
           </h2>
-          <p className="text-[#c9bed1] text-lg mb-12">
+          <p className="text-ink-muted text-lg mb-12">
             Conçu pour les organisateurs en Côte d’Ivoire.
           </p>
 
@@ -232,13 +228,13 @@ export default function OrganisateurPage() {
               return (
                 <div
                   key={atout.title}
-                  className="bg-[#25152f] rounded-2xl p-8 border border-white/10 hover:shadow-md transition-shadow"
+                  className="bg-white rounded-2xl p-8 border border-[var(--ux-line)] hover:shadow-md transition-shadow"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#ff791f]/10 flex items-center justify-center mb-5">
-                    <Icon className="w-6 h-6 text-[#ff791f]" />
+                  <div className="w-12 h-12 rounded-full bg-[var(--ux-soft)] flex items-center justify-center mb-5">
+                    <Icon className="w-6 h-6 text-[var(--ux-brand)]" />
                   </div>
-                  <h3 className="font-heading font-bold text-white text-xl mb-3">{atout.title}</h3>
-                  <p className="text-[#c9bed1] text-sm leading-relaxed">{atout.description}</p>
+                  <h3 className="font-heading font-bold text-ink text-xl mb-3">{atout.title}</h3>
+                  <p className="text-ink-muted text-sm leading-relaxed">{atout.description}</p>
                 </div>
               );
             })}
@@ -246,35 +242,35 @@ export default function OrganisateurPage() {
         </section>
 
         {/* TARIFS */}
-        <section id="tarifs" className="bg-[#1a1024] py-20 scroll-mt-20">
+        <section id="tarifs" className="bg-[var(--ux-soft)] py-20 scroll-mt-20">
           <div className="max-w-[1400px] mx-auto px-4 md:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
               <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-[#ff791f]/10 text-[#ff791f] text-xs font-bold tracking-wider mb-4">
+                <span className="inline-block px-3 py-1 rounded-full bg-[var(--ux-soft)] text-[var(--ux-brand)] text-xs font-bold tracking-wider mb-4">
                   TARIFS
                 </span>
-                <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-4">
+                <h2 className="font-heading font-extrabold text-ink text-2xl min-[360px]:text-3xl md:text-4xl mb-4">
                   Une commission claire et transparente
                 </h2>
                 <div className="flex flex-wrap items-baseline gap-3 mb-6">
-                  <span className="font-heading font-extrabold text-[#ff791f] text-5xl min-[360px]:text-6xl">8 %</span>
-                  <span className="text-[#c9bed1] text-lg">par billet vendu</span>
+                  <span className="font-heading font-extrabold text-[var(--ux-brand)] text-5xl min-[360px]:text-6xl">8 %</span>
+                  <span className="text-ink-muted text-lg">par billet vendu</span>
                 </div>
-                <ul className="space-y-2.5 text-[#c9bed1] mb-8">
+                <ul className="space-y-2.5 text-ink-muted mb-8">
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#ff791f] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-[var(--ux-brand)] shrink-0 mt-0.5" />
                     <span>Aucun abonnement obligatoire</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#ff791f] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-[var(--ux-brand)] shrink-0 mt-0.5" />
                     <span>Aucun frais caché</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#ff791f] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-[var(--ux-brand)] shrink-0 mt-0.5" />
                     <span>Vous ne payez que lorsque vous vendez</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#ff791f] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-[var(--ux-brand)] shrink-0 mt-0.5" />
                     <span>Reversement à la demande</span>
                   </li>
                 </ul>
@@ -282,26 +278,26 @@ export default function OrganisateurPage() {
                   href={DASHBOARD_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#ff791f] text-white font-bold py-3.5 px-7 rounded-xl hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 fusion-action text-ink font-bold py-3.5 px-7 rounded-xl hover:opacity-90 transition-opacity"
                 >
                   Créer un événement
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </div>
 
-              <div className="bg-[#25152f] rounded-2xl p-8 border border-white/10">
-                <h3 className="font-heading font-bold text-white text-xl mb-5">
+              <div className="bg-white rounded-2xl p-8 border border-[var(--ux-line)]">
+                <h3 className="font-heading font-bold text-ink text-xl mb-5">
                   Tout est inclus dans la commission
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {inclus.map((feature) => (
-                    <div key={feature} className="flex items-start gap-2 text-sm text-white">
-                      <CheckCircle2 className="w-4 h-4 text-[#ff791f] shrink-0 mt-0.5" />
+                    <div key={feature} className="flex items-start gap-2 text-sm text-ink">
+                      <CheckCircle2 className="w-4 h-4 text-[var(--ux-brand)] shrink-0 mt-0.5" />
                       <span>{feature}</span>
                     </div>
                   ))}
                 </div>
-                <p className="text-[#c9bed1] text-xs mt-6">
+                <p className="text-ink-muted text-xs mt-6">
                   Plus qu’une simple billetterie : Looga permet aussi de gérer les réservations de tables, expériences et événements privés.
                 </p>
               </div>
@@ -311,13 +307,13 @@ export default function OrganisateurPage() {
 
         {/* GUIDES */}
         <section id="guides" className="max-w-[1400px] mx-auto px-4 md:px-8 py-20 scroll-mt-20">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#ff791f]/10 text-[#ff791f] text-xs font-bold tracking-wider mb-4">
+          <span className="inline-block px-3 py-1 rounded-full bg-[var(--ux-soft)] text-[var(--ux-brand)] text-xs font-bold tracking-wider mb-4">
             GUIDES ORGANISATEURS
           </span>
-          <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
+          <h2 className="font-heading font-extrabold text-ink text-2xl min-[360px]:text-3xl md:text-4xl mb-2">
             Tout ce qu’il faut pour réussir vos événements
           </h2>
-          <p className="text-[#c9bed1] text-lg mb-12 max-w-2xl">
+          <p className="text-ink-muted text-lg mb-12 max-w-2xl">
             Organiser un événement demande plus que publier une affiche. Looga met à disposition des conseils pratiques pour aider les organisateurs à mieux gérer leurs événements, améliorer l’expérience des participants et augmenter leurs ventes.
           </p>
 
@@ -325,12 +321,12 @@ export default function OrganisateurPage() {
             {guides.map((guide) => {
               const Icon = guide.icon;
               return (
-                <div key={guide.title} className="bg-[#25152f] rounded-2xl p-6 border border-white/10">
-                  <div className="w-10 h-10 rounded-full bg-[#ff791f]/10 flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5 text-[#ff791f]" />
+                <div key={guide.title} className="bg-white rounded-2xl p-6 border border-[var(--ux-line)]">
+                  <div className="w-10 h-10 rounded-full bg-[var(--ux-soft)] flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5 text-[var(--ux-brand)]" />
                   </div>
-                  <h3 className="font-heading font-bold text-white text-lg mb-3">{guide.title}</h3>
-                  <ul className="space-y-1.5 text-sm text-[#c9bed1]">
+                  <h3 className="font-heading font-bold text-ink text-lg mb-3">{guide.title}</h3>
+                  <ul className="space-y-1.5 text-sm text-ink-muted">
                     {guide.items.map((item) => (
                       <li key={item}>• {item}</li>
                     ))}
@@ -340,17 +336,17 @@ export default function OrganisateurPage() {
             })}
           </div>
 
-          <div className="mt-10 bg-[#25152f] rounded-2xl p-8 text-white">
+          <div className="mt-10 bg-white rounded-2xl p-8 text-ink">
             <div className="flex items-start gap-4">
-              <MessageCircle className="w-8 h-8 text-[#ff791f] shrink-0" />
+              <MessageCircle className="w-8 h-8 text-[var(--ux-brand)] shrink-0" />
               <div className="flex-1">
                 <h3 className="font-heading font-bold text-xl mb-2">Une équipe disponible pour vous aider</h3>
-                <p className="text-white/70 text-sm mb-4">
+                <p className="text-ink-muted text-sm mb-4">
                   Besoin d’aide pour la mise en ligne de votre événement, la stratégie de visibilité, la gestion des réservations ou des questions techniques ? L’équipe Looga vous accompagne.
                 </p>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 bg-[#ff791f] text-white font-bold py-2.5 px-5 rounded-lg hover:opacity-90 transition-opacity text-sm"
+                  className="inline-flex items-center gap-2 fusion-action text-ink font-bold py-2.5 px-5 rounded-lg hover:opacity-90 transition-opacity text-sm"
                 >
                   Contacter l’équipe
                   <ArrowRight className="w-4 h-4" />
@@ -361,22 +357,22 @@ export default function OrganisateurPage() {
         </section>
 
         {/* FAQ */}
-        <section className="bg-[#1a1024] py-20">
+        <section className="bg-[var(--ux-soft)] py-20">
           <div className="max-w-[900px] mx-auto px-4 md:px-8">
-            <h2 className="font-heading font-extrabold text-white text-2xl min-[360px]:text-3xl md:text-4xl mb-10 text-center">
+            <h2 className="font-heading font-extrabold text-ink text-2xl min-[360px]:text-3xl md:text-4xl mb-10 text-center">
               Questions fréquentes
             </h2>
             <div className="space-y-4">
               {faq.map((item) => (
                 <details
                   key={item.q}
-                  className="group bg-[#25152f] rounded-xl border border-white/10 overflow-hidden"
+                  className="group bg-white rounded-xl border border-[var(--ux-line)] overflow-hidden"
                 >
-                  <summary className="cursor-pointer list-none p-5 flex items-center justify-between font-heading font-bold text-white hover:bg-white/5 transition-colors">
+                  <summary className="cursor-pointer list-none p-5 flex items-center justify-between font-heading font-bold text-ink hover:bg-[var(--ux-soft)] transition-colors">
                     <span>{item.q}</span>
-                    <span className="text-[#ff791f] text-2xl transition-transform group-open:rotate-45">+</span>
+                    <span className="text-[var(--ux-brand)] text-2xl transition-transform group-open:rotate-45">+</span>
                   </summary>
-                  <div className="px-5 pb-5 text-[#c9bed1] text-sm">{item.a}</div>
+                  <div className="px-5 pb-5 text-ink-muted text-sm">{item.a}</div>
                 </details>
               ))}
             </div>
@@ -385,11 +381,11 @@ export default function OrganisateurPage() {
 
         {/* CTA bottom */}
         <section className="max-w-[1400px] mx-auto px-4 md:px-8 pb-24 pt-20">
-          <div className="rounded-3xl border border-white/10 bg-[#25152f] text-white p-10 md:p-16 text-center">
+          <div className="rounded-3xl border border-[var(--ux-line)] bg-white text-ink p-10 md:p-16 text-center">
             <h2 className="font-heading font-extrabold text-2xl min-[360px]:text-3xl md:text-4xl mb-4">
               Prêt à organiser votre prochain événement ?
             </h2>
-            <p className="text-white/70 text-lg mb-8 max-w-xl mx-auto">
+            <p className="text-ink-muted text-lg mb-8 max-w-xl mx-auto">
               Que vous organisiez une soirée, un concert, une expérience ou un événement culturel, Looga vous aide à offrir une meilleure expérience à votre audience.
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
@@ -397,14 +393,14 @@ export default function OrganisateurPage() {
                 href={DASHBOARD_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#ff791f] text-white font-bold py-4 px-8 rounded-full hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-2 fusion-action text-ink font-bold py-4 px-8 rounded-full hover:opacity-90 transition-opacity"
               >
                 Créer un événement
                 <ArrowRight className="w-5 h-5" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 border border-white/30 text-white font-semibold py-4 px-8 rounded-full hover:bg-white/10 transition-colors"
+                className="inline-flex items-center gap-2 border border-[var(--ux-line)] text-ink font-semibold py-4 px-8 rounded-full hover:bg-[var(--ux-soft)] transition-colors"
               >
                 Parler avec l’équipe
               </Link>
