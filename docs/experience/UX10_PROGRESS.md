@@ -9,3 +9,5 @@ Constats initiaux. Le layout charge DM Sans malgré Inter local, les pages de le
 - 68933e3 · UX10.02 · Migrer lecture, aide, formulaires, promotions, paiements et pages de secours. Pages app, variantes InfoPage, PageIntro et profil organisateur. Vérification des destinations et des classes, recette consolidée en .06. Suite, interactions et accessibilité.
 
 - 84eea1f · UX10.03 · Gérer le focus des dialogues, les menus et les contrôles tactiles. useModalFocus et navigation, limites de coordonnées et erreur fiche. WebKit et Firefox installés localement. Pas de champ public de conditions dédié dans Event ou le studio. UX06.23 reste partielle.
+
+- 7466ffa · UX10.04 · Préparer la sélection éditoriale sans source de production fictive. spotlight.ts, EditorialSpotlight, accueil et tests ux10. Dix cas synthétiques. UX03.04 bloquée sans contrat de diffusion. Suite, compte et billets.

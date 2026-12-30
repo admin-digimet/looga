@@ -38,7 +38,7 @@ export function TicketQRModal({ ticket, tickets, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4 py-4 box-border h-[100dvh] [padding-top:max(1rem,env(safe-area-inset-top))] [padding-bottom:max(1rem,env(safe-area-inset-bottom))]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--ux-overlay)] backdrop-blur-sm px-4 py-4 box-border h-[100dvh] [padding-top:max(1rem,env(safe-area-inset-top))] [padding-bottom:max(1rem,env(safe-area-inset-bottom))]"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       ref={modalRef} role="dialog"
       aria-modal="true"
@@ -51,7 +51,7 @@ export function TicketQRModal({ ticket, tickets, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 p-1.5 rounded-full hover:bg-black/5 transition-colors"
+            className="grid size-12 place-items-center shrink-0 p-1.5 rounded-full hover:bg-black/5 transition-colors"
             aria-label="Fermer"
           >
             <X className="w-5 h-5 text-ink-muted" />
@@ -67,7 +67,7 @@ export function TicketQRModal({ ticket, tickets, onClose }: Props) {
         {/* QR géant */}
         <div className="px-4 py-4 sm:px-6 sm:py-6 flex flex-col items-center touch-pan-y" onTouchStart={(e) => { startX.current = e.touches[0]?.clientX ?? null; }} onTouchEnd={(e) => { if (startX.current === null) return; const delta = (e.changedTouches[0]?.clientX ?? startX.current) - startX.current; if (Math.abs(delta) > 55) go(index + (delta < 0 ? 1 : -1)); startX.current = null; }}>
           {qrValue ? (
-            <div className="bg-white border-4 border-black/5 rounded-2xl p-4 max-w-full">
+            <div className="bg-white border-4 border-black/5 rounded-2xl p-4 max-w-full min-w-0">
               <QRCodeSVG title="QR code du billet"
                 value={qrValue}
                 size={256}

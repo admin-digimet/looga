@@ -6,6 +6,8 @@ import { createEventCheckout } from '@looga/event-ui';
 const { CheckoutConfirmation } = createEventCheckout(React);
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuthStore } from '@/lib/store/authStore';
+import { paymentReference, sessionReference } from '@/lib/ux09';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Loader2, Clock3, Ticket, Compass, AlertCircle, RefreshCw } from 'lucide-react';
 import { PublicHeader } from '@/components/PublicHeader';
@@ -37,9 +39,10 @@ function TicketLink() {
 }
 
 function PaymentSuccessContent() {
+  const owner=useAuthStore(s=>s.user?.id);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const queryReference = searchParams.get('reference') ?? searchParams.get('ref') ?? '';
+  const queryReference = paymentReference(searchParams);
   const [reference, setReference] = useState(queryReference);
   const [elapsed, setElapsed] = useState(false);
 
@@ -50,7 +53,7 @@ function PaymentSuccessContent() {
       setReference(queryReference);
       return;
     }
-    const stored = sessionStorage.getItem('looga_last_payment_ref');
+    const stored = sessionReference();
     setReference(stored ?? '');
   }, [queryReference]);
 
@@ -62,7 +65,7 @@ function PaymentSuccessContent() {
   }, [reference]);
 
   const { data: ticket, error, refetch, isFetching } = useQuery({
-    queryKey: ['ticket-by-ref', reference],
+    queryKey: ['ticket-by-ref', reference, owner],
     queryFn: () => getTicketByReference(reference),
     enabled: Boolean(reference),
     retry: 1,

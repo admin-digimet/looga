@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuthStore } from '@/lib/store/authStore';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -48,6 +49,7 @@ function PaymentErrorContent() {
 }
 
 function PaymentCheck({ initial }: { initial: string }) {
+  const owner=useAuthStore(s=>s.user?.id);
   const router = useRouter();
   const [resolved, setResolved] = useState<string | null>(initial || null);
   useEffect(() => {
@@ -60,7 +62,7 @@ function PaymentCheck({ initial }: { initial: string }) {
     isFetching,
     isError,
   } = useQuery({
-    queryKey: ['ticket-by-ref', reference],
+    queryKey: ['ticket-by-ref', reference, owner],
     queryFn: () => getTicketByReference(reference),
     enabled: Boolean(reference),
     retry: 1,
