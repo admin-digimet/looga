@@ -1,8 +1,8 @@
 .looga-public {
-  background: #130d1c;
-  color: #fff;
+  background: var(--ux-paper);
+  color: var(--ux-ink);
   min-height: 100vh;
-  padding: 90px 18px;
+  padding: var(--ux-gap) 16px;
   overflow-wrap: anywhere;
 }
 .looga-public article {
@@ -11,7 +11,7 @@
 }
 .looga-public .banner {
   aspect-ratio: 8/3;
-  background: linear-gradient(120deg, #3d2553, #932f12);
+  background: var(--ux-night);
   border-radius: 24px;
   overflow: hidden;
 }
@@ -25,8 +25,8 @@
   place-items: center;
   width: 96px;
   height: 96px;
-  border: 5px solid #130d1c;
-  background: #ff6322;
+  border: 5px solid var(--ux-paper);
+  background: var(--ux-brand); color:white;
   margin: -48px 20px 8px;
   position: relative;
   border-radius: 50%;
@@ -35,7 +35,7 @@
 }
 .looga-public h1,
 .looga-public h2 {
-  font-size: clamp(24px, 4vw, 36px);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
   font-weight: 750;
   margin: 18px 0;
 }
@@ -43,19 +43,19 @@
 .looga-public a {
   display: inline-block;
   border-radius: 24px;
-  background: #34273e;
-  padding: 8px 14px;
+  background: var(--ux-soft);
+  padding: 8px 0.875rem;
   margin: 4px;
-  color: #fff;
-  font-size: 14px;
+  color: var(--ux-ink);
+  font-size: 0.875rem;
   vertical-align: middle;
 }
 .looga-public h1 small {
-  background: #ff661d;
-  color: #231204;
+  background: var(--ux-soft);
+  color: var(--ux-brand);
 }
 .looga-public p {
-  color: #e3daea;
+  color: var(--ux-secondary);
   margin: 16px 0;
   white-space: pre-line;
 }
@@ -67,3 +67,6 @@
 .looga-public a:hover {
   text-decoration: underline;
 }
+
+.looga-public a { min-height: 48px; overflow-wrap:anywhere; max-width:100%; }
+.looga-public .listing { background: white; border-radius: var(--ux-card); }

@@ -16,7 +16,7 @@ export default function DesignProbe() {
   const [open, setOpen] = React.useState(false);
   const [feedback, setFeedback] = React.useState("");
   return (
-    <main className="looga-event-theme min-h-screen p-4 sm:p-8">
+    <main className="looga-event-theme fusion-probe min-h-screen p-4 sm:p-8">
       <div className="mx-auto max-w-[960px] space-y-8">
         <header className="space-y-2">
           <p className="font-bold text-[var(--looga-accent-soft)]">LOOGA · DESIGN SYSTEM · V02</p>

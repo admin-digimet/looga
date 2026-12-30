@@ -107,7 +107,7 @@ export default function SecuritePage() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/"
-                  className="inline-block bg-orange text-white font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
+                  className="inline-block fusion-action font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
                 >
                   Voir les événements
                 </Link>

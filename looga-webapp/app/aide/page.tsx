@@ -110,7 +110,7 @@ export default function AidePage() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/contact"
-                  className="inline-block bg-orange text-white font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
+                  className="inline-block fusion-action font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-colors"
                 >
                   Contacter le support
                 </Link>

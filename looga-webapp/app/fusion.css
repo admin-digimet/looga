@@ -71,3 +71,45 @@ body dialog::backdrop {background:var(--ux-overlay)}
 .fusion-page .fusion-action:hover{background:var(--ux-hover)}
 .fusion-page .fusion-action:disabled{color:var(--ux-secondary);background:var(--ux-disabled);opacity:1}
 .fusion-page :where(main a:not([class]),main p a){color:var(--ux-brand);text-underline-offset:.2em}
+.fusion-intro {
+  width:min(100%,54rem); margin-inline:auto;
+  padding:clamp(2.5rem,6vw,5rem) clamp(1rem,4vw,2rem) 2rem;
+}
+.fusion-intro h1 {
+  font-size:clamp(1.9rem,1.3rem + 3vw,3.75rem);
+  font-weight:800; letter-spacing:-.04em; line-height:1.07;
+}
+.fusion-reading main :is(p,ul,ol) {max-width:72ch;font-size:1rem;line-height:1.75}
+.fusion-reading main a:not(.fusion-action) {color:var(--ux-brand);text-decoration:underline}
+.fusion-reading details[open] {border-color:var(--ux-brand)}
+.fusion-reading summary:hover {background:var(--ux-soft)}
+.fusion-auth {
+  display:grid;justify-items:center;align-items:safe center;
+  padding: max(2rem,env(safe-area-inset-top)) 1rem max(2rem,env(safe-area-inset-bottom));
+  background:var(--ux-soft);
+}
+.fusion-auth form {text-align:left}
+.fusion-auth [href="/"]:first-child {font-family:var(--font-syne),sans-serif}
+.fusion-auth :is(input[type=password],input[autocomplete$=password]) {padding-right:3.5rem}
+.fusion-auth .fusion-panel {box-shadow:var(--ux-elevation)}
+.fusion-auth :is(a,button):focus-visible {outline-offset:2px}
+.fusion-payment main section {box-shadow:var(--ux-elevation);background:white;color:var(--ux-ink)}
+.fusion-payment main section a:not(.fusion-action) {border-color:var(--ux-brand);color:var(--ux-brand)}
+.fusion-brand {background:var(--ux-night);color:white}
+.fusion-promo .fusion-brand h1 {font-size:clamp(1.9rem,1.25rem + 3.2vw,4.5rem);line-height:1.05}
+.fusion-promo .fusion-brand p {color:var(--ux-soft)}
+.fusion-promo main > section:not(.fusion-brand) {padding-block:clamp(2rem,5vw,4rem)}
+.fusion-promo main h2 {font-size:clamp(1.4rem,1.1rem + 1.5vw,2.25rem);line-height:1.15}
+.fusion-promo form {border:0;padding:0;background:transparent}
+.fusion-promo .fusion-brand a:not(.fusion-action) {color:white}
+.fusion-promo summary {gap:1rem}
+.fusion-probe.looga-event-theme, .fusion-payment .looga-event-theme{
+  --looga-accent: #ffab78;
+  --looga-event-card: var(--ux-night);
+  --looga-background: #180e24;
+  font-family:var(--ux-body);
+  color:#fff;background:#180e24;
+}
+.fusion-probe :is(input,button,select){min-height:3rem;font-family:var(--ux-body)}
+.fusion-fallback main {max-width:42rem}
+.fusion-page :is(a,button).fusion-action {color:white}

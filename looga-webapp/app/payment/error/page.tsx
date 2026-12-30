@@ -19,17 +19,17 @@ import { getTicketByReference } from '@/lib/api/payment';
 import { paymentReference, sessionReference } from '@/lib/ux09';
 
 const primaryButton =
-  'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#BF4119] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#A93715] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5C1A]';
+  'inline-flex w-full items-center justify-center gap-2 rounded-xl fusion-action px-5 py-3.5 text-sm font-bold text-ink transition hover:bg-[var(--ux-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5C1A]';
 const secondaryButton =
-  'inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#604968] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#392844] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5C1A]';
+  'inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--ux-line)] px-5 py-3.5 text-sm font-semibold text-ink transition hover:bg-[var(--ux-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5C1A]';
 
 function PageFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#130b1e] font-sans text-white">
+    <div className="fusion-page fusion-payment flex flex-col">
       <PublicHeader />
       <main className="flex w-full flex-1 items-center justify-center px-5 py-12 md:px-8 md:py-20">
         <section
-          className="w-full max-w-[460px] rounded-[24px] border border-[#45314e] bg-[#24172f] px-6 py-9 text-center shadow-xl shadow-black/10 sm:px-9 sm:py-11"
+          className="w-full max-w-[460px] rounded-[24px] border border-[var(--ux-line)] bg-white px-6 py-9 text-center shadow-xl shadow-black/10 sm:px-9 sm:py-11"
           aria-live="polite"
         >
           {children}
@@ -115,14 +115,14 @@ function PaymentCheck({ initial }: { initial: string }) {
     );
   return (
     <PageFrame>
-      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#492735]">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--ux-soft)]">
         {confirmed || (reference && isFetching && !ticket) ? (
           <Loader2
-            className="h-9 w-9 animate-spin text-[#FF5C1A]"
+            className="h-9 w-9 animate-spin text-[var(--ux-brand)]"
             aria-hidden="true"
           />
         ) : (
-          <Clock3 className="h-9 w-9 text-[#ff9a5a]" aria-hidden="true" />
+          <Clock3 className="h-9 w-9 text-[var(--ux-brand)]" aria-hidden="true" />
         )}
       </div>
       <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -134,27 +134,27 @@ function PaymentCheck({ initial }: { initial: string }) {
               ? 'Vérification indisponible'
               : 'Paiement non confirmé'}
       </h1>
-      <p className="mt-3 text-sm leading-relaxed text-[#c7b9d0]">
+      <p className="mt-3 text-sm leading-relaxed text-ink-muted">
         {confirmed
           ? 'Ton billet est confirmé. Tu vas être redirigé vers la confirmation.'
           : 'Nous ne pouvons pas encore confirmer le statut de ton paiement. Si ton compte a été débité, évite de recommencer le paiement.'}
       </p>
 
       {!confirmed && (
-        <div className="mt-6 rounded-xl border border-[#59435f] bg-[#352440] p-4 text-left">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
+        <div className="mt-6 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-soft)] p-4 text-left">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
             <ShieldAlert
-              className="h-5 w-5 shrink-0 text-[#FF5C1A]"
+              className="h-5 w-5 shrink-0 text-[var(--ux-brand)]"
               aria-hidden="true"
             />
             Vérifie tes billets
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#c7b9d0]">
+          <p className="mt-2 text-xs leading-relaxed text-ink-muted">
             Consulte d'abord « Mes billets » pour vérifier ta réservation. Le
             retour du prestataire ne suffit pas à confirmer un échec définitif.
           </p>
           {isError && (
-            <p className="mt-2 flex items-start gap-2 text-xs text-[#ffb49c]">
+            <p className="mt-2 flex items-start gap-2 text-xs text-[var(--ux-error)]">
               <AlertCircle
                 className="mt-0.5 h-4 w-4 shrink-0"
                 aria-hidden="true"
@@ -166,7 +166,7 @@ function PaymentCheck({ initial }: { initial: string }) {
       )}
 
       {reference && (
-        <p className="mt-5 break-all text-xs text-[#9f8eb0]">
+        <p className="mt-5 break-all text-xs text-ink-muted">
           Référence : {reference}
         </p>
       )}
@@ -189,7 +189,7 @@ export default function PaymentErrorPage() {
       fallback={
         <PageFrame>
           <Loader2
-            className="mx-auto h-10 w-10 animate-spin text-[#FF5C1A]"
+            className="mx-auto h-10 w-10 animate-spin text-[var(--ux-brand)]"
             aria-label="Chargement"
           />
         </PageFrame>

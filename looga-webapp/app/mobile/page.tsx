@@ -50,19 +50,12 @@ const features = [
 
 export default function MobilePage() {
   return (
-    <div className="min-h-screen bg-[#14091e] font-sans text-white">
+    <div className="fusion-page fusion-promo">
       <PublicHeader />
       <main>
-        <section className="relative isolate overflow-hidden border-b border-white/10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse at 7% 23%, rgba(255,111,36,0.23) 0%, transparent 43%), linear-gradient(115deg, #32172d 0%, #21112c 52%, #14091e 100%)',
-            }}
-          />
-          <div className="relative mx-auto max-w-[1150px] px-5 py-20 sm:px-8 md:py-28 lg:py-32">
+        <section className="fusion-brand">
+
+          <div className="relative mx-auto max-w-[1150px] px-5 py-10 md:py-16">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#ff792b]/35 bg-[#ff792b]/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#ffae76]">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Bientôt disponible
@@ -97,7 +90,7 @@ export default function MobilePage() {
 
             <Link
               href="/"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ff781f] px-7 py-3 font-bold text-white transition-colors hover:bg-[#ff8d40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl fusion-action px-7 py-3 font-bold text-white transition-colors hover:bg-[#ff8d40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Découvrir les événements
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -110,13 +103,13 @@ export default function MobilePage() {
 
         <section className="mx-auto max-w-[1100px] px-5 py-16 sm:px-8 md:py-24">
           <div className="mb-10 max-w-2xl">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#ff8d40]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--ux-brand)]">
               Ce qu’on prépare
             </p>
             <h2 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
               Une nouvelle façon de vivre tes sorties.
             </h2>
-            <p className="mt-4 leading-relaxed text-white/65">
+            <p className="mt-4 leading-relaxed text-ink-muted">
               Voici un aperçu des fonctionnalités envisagées pour l’application mobile.
             </p>
           </div>
@@ -126,13 +119,13 @@ export default function MobilePage() {
               return (
                 <article
                   key={feature.title}
-                  className="rounded-2xl border border-white/10 bg-[#24152f] p-6 sm:p-7"
+                  className="rounded-2xl border border-[var(--ux-line)] bg-white p-6 sm:p-7"
                 >
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#ff781f]/15">
-                    <Icon className="h-6 w-6 text-[#ff8d40]" aria-hidden="true" />
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--ux-soft)]">
+                    <Icon className="h-6 w-6 text-[var(--ux-brand)]" aria-hidden="true" />
                   </div>
                   <h3 className="mb-3 font-heading text-xl font-bold">{feature.title}</h3>
-                  <p className="leading-relaxed text-white/70">{feature.body}</p>
+                  <p className="leading-relaxed text-ink-muted">{feature.body}</p>
                 </article>
               );
             })}
@@ -140,28 +133,28 @@ export default function MobilePage() {
         </section>
 
         <section className="px-5 pb-20 sm:px-8 md:pb-28">
-          <div className="mx-auto max-w-[1100px] rounded-3xl border border-white/10 bg-[#24152f] px-6 py-12 text-center sm:px-10 md:py-16">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#ff8d40]">
+          <div className="mx-auto max-w-[1100px] rounded-3xl border border-[var(--ux-line)] bg-white px-6 py-12 text-center sm:px-10 md:py-16">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--ux-brand)]">
               Disponible dès maintenant
             </p>
             <h2 className="mb-4 font-heading text-3xl font-extrabold sm:text-4xl">
               Looga est déjà sur le web.
             </h2>
-            <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-white/70">
+            <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-ink-muted">
               Pas besoin d’attendre pour découvrir les événements à Abidjan.
               Retrouve Looga depuis ton navigateur, sur téléphone ou ordinateur.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ff781f] px-7 py-3 font-bold text-white transition-colors hover:bg-[#ff8d40]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl fusion-action px-7 py-3 font-bold text-ink transition-colors hover:bg-[var(--ux-hover)]"
               >
                 Voir les événements
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
               <Link
                 href="/auth/register"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/25 px-7 py-3 font-semibold text-white transition-colors hover:bg-white/10"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--ux-line)] px-7 py-3 font-semibold text-ink transition-colors hover:bg-[var(--ux-soft)]"
               >
                 Créer un compte
               </Link>

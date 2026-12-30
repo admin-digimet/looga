@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { PublicHeader } from '@/components/PublicHeader';
+import { PublicFooter } from '@/components/PublicFooter';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-cream font-sans">
-      <Navbar />
+    <div className="fusion-page fusion-fallback">
+      <PublicHeader />
       <main className="max-w-[1400px] mx-auto px-4 md:px-8 py-24 flex flex-col items-center text-center">
         <div
           className="w-20 h-20 rounded-2xl flex items-center justify-center mb-6 text-4xl font-bold text-white"
-          style={{ background: 'linear-gradient(135deg, #FF5C1A 0%, #6B3FA0 100%)' }}
+          style={{ background: "var(--ux-night)" }}
         >
           404
         </div>
@@ -27,7 +27,7 @@ export default function NotFound() {
         <div className="flex flex-wrap gap-3 justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 bg-orange text-white font-bold py-4 px-8 rounded-full hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 fusion-action text-white font-bold py-4 px-8 rounded-full hover:opacity-90 transition-opacity"
           >
             Voir les événements
           </Link>
@@ -39,7 +39,7 @@ export default function NotFound() {
           </Link>
         </div>
       </main>
-      <Footer />
+      <PublicFooter />
     </div>
   );
 }
