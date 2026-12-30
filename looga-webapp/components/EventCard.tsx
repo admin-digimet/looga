@@ -8,6 +8,7 @@ import {
 } from '@looga/event-ui';
 import { useSavedStore } from '@/lib/store/savedStore';
 import type { Event } from '@/types';
+import { formatPrice, formatPriceFrom } from '@/lib/utils';
 import { Heart } from 'lucide-react';
 function toCardData(event: Event): EventCardData {
   return {
@@ -141,17 +142,12 @@ export function cardPrice(event: Event) {
   if (s.soldOut) return 'Complet';
   if (s.price === null) return 'Prix non renseigné';
   if (s.mixed) return 'Gratuit et payant';
-  return s.price === 0
-    ? 'Gratuit'
-    : (event.ticketTypes.some(
-        (t) =>
-          t.active !== false &&
-          !t.soldOut &&
-          t.stock > 0 &&
-          t.price > (s.price ?? 0),
-      )
-        ? 'À partir de '
-        : '') +
-        new Intl.NumberFormat('fr-FR').format(s.price) +
-        ' FCFA';
+  const hasHigherPrice = event.ticketTypes.some(
+    (ticket) =>
+      ticket.active !== false &&
+      !ticket.soldOut &&
+      ticket.stock > 0 &&
+      ticket.price > (s.price ?? 0),
+  );
+  return hasHigherPrice ? formatPriceFrom(s.price) : formatPrice(s.price);
 }

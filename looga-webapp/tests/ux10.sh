@@ -13,6 +13,7 @@ if [[ $# -eq 0 ]]; then
   python3 -Bu tests/ux10-filters.py
   python3 -Bu tests/ux10-focus.py
   python3 -Bu tests/ux10-contrast.py
+  python3 -Bu tests/ux10-content.py
   python3 -Bu tests/ux10-guest.py
   python3 -Bu tests/ux10-journeys.py
 fi

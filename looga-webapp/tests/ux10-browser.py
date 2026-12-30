@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     errors=[]
     t.on('pageerror',lambda e:errors.append(str(e)[:100]))
     owner=''
-    t.goto(base,wait_until='domcontentloaded')
+    t.goto(base+'/auth/login',wait_until='domcontentloaded')
     failures=[]
     for k,path in routes.items():
         if sys.argv[1:] and k not in sys.argv[1:]:continue

@@ -349,3 +349,23 @@ body .booking button:focus-visible {
     flex-basis: 10rem;
   }
 }
+
+/* WebKit includes the longest native option in the grid's scrollable width
+   at large text sizes. Bound city and sort fields and draw focus on its wrapper. */
+.catalog main label:has(> select),
+.fusion-nav form label:has(select) {
+  overflow: hidden;
+}
+.catalog main label:has(> select:focus-visible),
+.fusion-nav form label:has(select:focus-visible) {
+  outline: 3px solid var(--ux-focus);
+  outline-offset: 2px;
+}
+.catalog main label:has(> select) {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.catalog main label > select {
+  text-overflow: ellipsis;
+}
