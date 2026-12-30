@@ -13,3 +13,8 @@ Constats initiaux. Le layout charge DM Sans malgré Inter local, les pages de le
 - 7466ffa · UX10.04 · Préparer la sélection éditoriale sans source de production fictive. spotlight.ts, EditorialSpotlight, accueil et tests ux10. Dix cas synthétiques. UX03.04 bloquée sans contrat de diffusion. Suite, compte et billets.
 
 - 4bfd56e · UX10.05 · Migrer compte, préférences, favoris, billets et confirmations. app et components/profile et tickets, caches isolés par compte. Baselines des trois builds et deux contrôles TypeScript réussies. 68 captures avant sur 34 routes. Étape suivante, matrice Chromium, Firefox et WebKit.
+
+- ae951bf · UX10.06 · Parcours simulés, focus et cohérence des billets. 816 configurations initiales, 11 tests Node. Boucle Tab corrigée. Rejouer la matrice et rapprocher les registres.
+
+- 0d5c182 · UX10.06 · Relecture des captures W17, correction du titre sur le dégradé et du dimensionnement de EditorialSpotlight. Recompiler isolément et rejouer W01 et W17. Matrice principale sur ae951bf, contrôle complémentaire sur 0d5c182.
+- UX10.07 · Rapprochement des registres et des routes, tests guest, focus, filters et contrast. Les chemins et SHA exacts sont disponibles avec git log --name-only dfa18ae..HEAD. Reprise après publication sur la tête de la PR 19, vérifier le SHA et les trois previews. Garder la PR en brouillon.

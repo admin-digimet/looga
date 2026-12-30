@@ -55,3 +55,40 @@ for key,expected in (("pages",pages),("ux",uxids)):
             require(bool(r.get("reserve","").strip()), "Réserve absente "+ident)
     print(key,dict(Counter(r["status"] for r in records)))
 print("Intégrité documentaire vérifiée. Vérifier aussi les résultats des tests.")
+
+web = Path(__file__).resolve().parents[1]
+routes = json.loads((web/"tests/ux10-routes.json").read_text())
+source = {"/"+str(p.parent.relative_to(app)).replace(".","")
+          for app in (web/"app",web/"src/app") for p in app.rglob("page.*")
+          if p.suffix in {".tsx",".js",".jsx",".ts",".mdx"}}
+manifest = web/".next/server/app-paths-manifest.json"
+if manifest.exists():
+    built = {p[:-5] or "/" for p in json.loads(manifest.read_text())
+             if p.endswith("/page") and not p.startswith("/_")}
+    require(source==built, f"Manifeste Next {source ^ built}")
+registered = {re.sub(r"^/profile/[^/]+$", "/profile/[section]", path)
+              for path in routes.values() if path!="/__absent"}
+require(source==registered, f"Routes non rapprochées {source ^ registered}")
+expected_grid = {(w,p) for w in [320,360,375,390,414,768,820,1023,1024,1280,1440,1920] for p in [100,200]}
+def check_pages(items):
+    require(len(items)==len(routes) and {r["id"]:r["route"] for r in items}==routes,"Inventaire incorrect")
+    for item in items:
+        require(item.get("proof","").strip(),"Preuve absente")
+        rows=item["measurements"]
+        require(len(rows)==24 and {(w,p) for w,p,_ in rows}==expected_grid,"Matrice incomplète")
+        require(all(type(ok)==bool for _,_,ok in rows),"Résultat absent")
+        if item["status"] in page_ok:
+            require(all(ok for _,_,ok in rows) and not item["errors"],"Échec non déclaré")
+        if len(sys.argv)==3 and sys.argv[1]=="--captures":
+            capture=json.loads((Path(sys.argv[2])/item["proof"]).read_text())
+            require(capture["route"]==item["route"] and capture["id"]==item["id"] and
+                    capture["errors"]==item["errors"] and rows==[[m["width"],m["scale"],m["ok"]] for m in capture["records"]],"Divergence capture")
+items=data["pages"]
+check_pages(items)
+for invalid in (items[:-1],items+[items[0]],[dict(items[0],proof="")]+items[1:]):
+    try:
+        check_pages(invalid)
+    except SystemExit:
+        continue
+    raise AssertionError("Anomalie non détectée")
+print(len(source),"routes Next,",len(items),"vues, trois cas négatifs détectés")

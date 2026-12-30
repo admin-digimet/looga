@@ -39,6 +39,10 @@ with sync_playwright() as pw:
             if k in ['W01','W02']: t.wait_for_selector('.ux-card')
             if k in ['W16','W17']:t.get_by_text('Pass A',exact=True).first.wait_for()
             if k=='W17':t.wait_for_selector('canvas')
+            if k=="W17" and not before:
+                banner=t.locator("main h3").first
+                colors=banner.evaluate("(e)=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]")
+                assert colors==["rgb(255, 255, 255)","rgb(53, 24, 80)"], colors
             t.wait_for_timeout(200)
             assert urlparse(t.url).path==url
             t.evaluate('document.fonts.ready')

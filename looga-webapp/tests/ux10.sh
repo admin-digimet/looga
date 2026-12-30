@@ -9,4 +9,10 @@ if [[ "$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 
   exit 1
 fi
 python3 -Bu tests/ux10-browser.py "$@"
-if [[ $# -eq 0 ]]; then python3 -Bu tests/ux10-journeys.py; fi
+if [[ $# -eq 0 ]]; then
+  python3 -Bu tests/ux10-filters.py
+  python3 -Bu tests/ux10-focus.py
+  python3 -Bu tests/ux10-contrast.py
+  python3 -Bu tests/ux10-guest.py
+  python3 -Bu tests/ux10-journeys.py
+fi

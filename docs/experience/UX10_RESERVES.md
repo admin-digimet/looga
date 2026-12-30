@@ -1,0 +1,11 @@
+# UX10 · Limites et prérequis de recette
+
+Le détail par décision est dans UX10_FINAL_REPORT et UX_143_RESERVES. Aucun statut de validation à distance ne découle d’un code de sortie local.
+
+- UX03.04 reste bloquée. Aucun flux éditorial public qualifié. Le sélecteur exige publication, début et fin horodatés avec fuseau, titre, image interne autorisée et destination validée. Il donne priorité à l’événement admissible et ne renvoie rien à défaut. Il manque l’autorisation de diffusion et le contrat en lecture seule. Image cassée, navigation au clavier et rendu mobile de la bannière restent à valider en situation.
+- UX06.23 reste partielle. Pas de champ de conditions propres à l’événement dans le contrat public examiné. L’absence de section ne vaut pas accord sur des conditions génériques. Il faut un champ public documenté et des exemples autorisés.
+- CV07 reste à vérifier avec clavier logiciel, rotation et zones de sécurité réelles. Mesures locales de 120 puis 112 px à 320 px et taille normale avec recherche active. Aucun verrouillage de hauteur à texte doublé.
+- CV18 reste partielle. Aide, Sécurité, page Organisateur et FAQ signalent l’indisponibilité. Fiche et réservation restent soumises à FIN01. Les CGU article 7 et Confidentialité section 5 décrivent toujours un traitement via des prestataires dont GeniusPay. Faire arbitrer la rédaction officielle. Aucun changement de ces mentions ni des règles d’encaissement ou de reversement.
+- Compte et billets utilisent des données simulées. Aucun justificatif de session participante de recette autorisée sur Preview. Les refus simulés ne démontrent ni RLS ni l’isolation du serveur. Aucun débit, suppression, billet ou changement de profil réel.
+- Une vue vérifiée signifie un rendu nominal au sens du test indiqué. Les combinaisons de panne réseau, profils avec photo, parcours intégral au clavier, régions fixes en paysage et lecture assistée restent à compléter. Le doublement de la taille racine ne reproduit pas le zoom du navigateur ni les tailles fixes en pixels.
+- Lint global en échec. Comparaison avec le dépôt initial dans UX10_TESTS. Le composant éditorial utilise désormais Image avec gestion de l’échec du média. Vérifier le rendu avec le futur contrat.

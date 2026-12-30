@@ -1,0 +1,5815 @@
+{
+ "pages": [
+  {
+   "id": "W01",
+   "route": "/",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W01",
+   "proof": "apres/W01.json",
+   "sha": "0d5c182df5c3485c34be26ee2ac0a9695bb6f8bc",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W02",
+   "route": "/search",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W02",
+   "proof": "apres/W02.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W03",
+   "route": "/events/[id]",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W03",
+   "proof": "apres/W03.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W04",
+   "route": "/auth/login",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W04",
+   "proof": "apres/W04.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W05",
+   "route": "/auth/register",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W05",
+   "proof": "apres/W05.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W06",
+   "route": "/a-propos",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W06",
+   "proof": "apres/W06.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W07",
+   "route": "/aide",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W07",
+   "proof": "apres/W07.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W08",
+   "route": "/contact",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W08",
+   "proof": "apres/W08.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W09",
+   "route": "/cgu",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W09",
+   "proof": "apres/W09.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W10",
+   "route": "/confidentialite",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W10",
+   "proof": "apres/W10.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W11",
+   "route": "/organisateur",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W11",
+   "proof": "apres/W11.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W12",
+   "route": "/mobile",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W12",
+   "proof": "apres/W12.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W13",
+   "route": "/carrieres",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W13",
+   "proof": "apres/W13.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W14",
+   "route": "/communaute",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W14",
+   "proof": "apres/W14.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W15",
+   "route": "/securite",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W15",
+   "proof": "apres/W15.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W16",
+   "route": "/tickets",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W16",
+   "proof": "apres/W16.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W17",
+   "route": "/tickets/[id]",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W17",
+   "proof": "apres/W17.json",
+   "sha": "0d5c182df5c3485c34be26ee2ac0a9695bb6f8bc",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W18",
+   "route": "/payment/success",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W18",
+   "proof": "apres/W18.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W19",
+   "route": "/payment/error",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W19",
+   "proof": "apres/W19.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W20",
+   "route": "/favorites",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W20",
+   "proof": "apres/W20.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W21",
+   "route": "/parametres",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W21",
+   "proof": "apres/W21.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W22",
+   "route": "/profile",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W22",
+   "proof": "apres/W22.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W23",
+   "route": "/profile/informations",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W23",
+   "proof": "apres/W23.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W24",
+   "route": "/profile/billets",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W24",
+   "proof": "apres/W24.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W25",
+   "route": "/profile/notifications",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W25",
+   "proof": "apres/W25.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W26",
+   "route": "/profile/securite",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W26",
+   "proof": "apres/W26.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W27",
+   "route": "/profile/aide",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W27",
+   "proof": "apres/W27.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W28",
+   "route": "/profile/legal",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W28",
+   "proof": "apres/W28.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W29",
+   "route": "/profile/suppression",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py W29",
+   "proof": "apres/W29.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "W30",
+   "route": "/organisateur/[id]",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py W30",
+   "proof": "apres/W30.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "WX01",
+   "route": "/visual-probe",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py WX01",
+   "proof": "apres/WX01.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "WX02",
+   "route": "/responsive-probe",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py WX02",
+   "proof": "apres/WX02.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "WX03",
+   "route": "/__absent",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, guest",
+   "test": "tests/ux10-browser.py WX03",
+   "proof": "apres/WX03.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  },
+  {
+   "id": "WX04",
+   "route": "/profile/inconnue",
+   "status": "MIGRÉE ET VÉRIFIÉE",
+   "scope": "Chromium local, A",
+   "test": "tests/ux10-browser.py WX04",
+   "proof": "apres/WX04.json",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "errors": [],
+   "measurements": [
+    [
+     320,
+     100,
+     true
+    ],
+    [
+     320,
+     200,
+     true
+    ],
+    [
+     360,
+     100,
+     true
+    ],
+    [
+     360,
+     200,
+     true
+    ],
+    [
+     375,
+     100,
+     true
+    ],
+    [
+     375,
+     200,
+     true
+    ],
+    [
+     390,
+     100,
+     true
+    ],
+    [
+     390,
+     200,
+     true
+    ],
+    [
+     414,
+     100,
+     true
+    ],
+    [
+     414,
+     200,
+     true
+    ],
+    [
+     768,
+     100,
+     true
+    ],
+    [
+     768,
+     200,
+     true
+    ],
+    [
+     820,
+     100,
+     true
+    ],
+    [
+     820,
+     200,
+     true
+    ],
+    [
+     1023,
+     100,
+     true
+    ],
+    [
+     1023,
+     200,
+     true
+    ],
+    [
+     1024,
+     100,
+     true
+    ],
+    [
+     1024,
+     200,
+     true
+    ],
+    [
+     1280,
+     100,
+     true
+    ],
+    [
+     1280,
+     200,
+     true
+    ],
+    [
+     1440,
+     100,
+     true
+    ],
+    [
+     1440,
+     200,
+     true
+    ],
+    [
+     1920,
+     100,
+     true
+    ],
+    [
+     1920,
+     200,
+     true
+    ]
+   ],
+   "reserve": "Variantes exhaustives, appareils et session distante à valider"
+  }
+ ],
+ "ux": [
+  {
+   "id": "UX01.01",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Styles calculés et tests EXP01",
+   "proof": "UX_143_TRACEABILITY.md · UX01.01 · b252254",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX01.02",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Styles calculés et tests EXP01",
+   "proof": "UX_143_TRACEABILITY.md · UX01.02 · b252254",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX01.03",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Styles calculés et tests EXP01",
+   "proof": "UX_143_TRACEABILITY.md · UX01.03 · b252254",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX01.04",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX01.04 · b252254",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Comparer bordures, ombres, plans et contraste des cartes, menus, panneaux et modales en thèmes clair et sombre. Aucun contenu sous une couche inactive."
+  },
+  {
+   "id": "UX01.05",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX01.05 · b252254",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Tester ouverture, fermeture et interruption de transition. Avec réduction des animations, aucune attente de fin d’animation pour accéder au contenu."
+  },
+  {
+   "id": "UX01.06",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Styles calculés et tests EXP01",
+   "proof": "UX_143_TRACEABILITY.md · UX01.06 · b252254",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX01.07",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX01.07 · b252254",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Contrôler cohérence Lucide, alignement, noms des boutons et masquage des icônes décoratives. Préserver les logos."
+  },
+  {
+   "id": "UX01.08",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Styles calculés et tests EXP01",
+   "proof": "UX_143_TRACEABILITY.md · UX01.08 · b252254",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX01.09",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Styles calculés et tests EXP01",
+   "proof": "UX_143_TRACEABILITY.md · UX01.09 · b252254",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX01.10",
+   "status": "PARTIEL",
+   "test": "Styles calculés et tests EXP01",
+   "proof": "UX_143_TRACEABILITY.md · UX01.10 · b252254",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Vérifier les primitives communes avec clavier, texte agrandi, contraste et mouvement réduit. Tester au moins une instance par variante et les composants spécifiques."
+  },
+  {
+   "id": "UX02.01",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.01 · 301fbc4",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.02",
+   "status": "CONFORME EXISTANT",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.02 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.03",
+   "status": "CONFORME EXISTANT",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.03 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.04",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.04 · 301fbc4",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.05",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.05 · 301fbc4",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.06",
+   "status": "CONFORME EXISTANT",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.06 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.07",
+   "status": "CONFORME EXISTANT",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.07 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.08",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX02.08 · 301fbc4",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Vérifier aria-current unique à la navigation directe, au retour et sur les routes enfants pertinentes. Indicateur visible sans animation et sans couleur seule."
+  },
+  {
+   "id": "UX02.09",
+   "status": "CONFORME EXISTANT",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.09 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX02.10",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX02.10 · 301fbc4",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Tester l’avatar avec et sans photo, nom long, liens, fermeture extérieure et par Échap, restitution du focus et session expirée."
+  },
+  {
+   "id": "UX02.11",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX02.11 · 301fbc4",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Lien Connexion desktop et accès invité vérifiés, variantes mobiles à compléter"
+  },
+  {
+   "id": "UX02.12",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX02.12 · 301fbc4",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Parcourir les liens et accordéons des pieds, vérifier destinations réelles, lecture, focus et dernier lien non recouvert."
+  },
+  {
+   "id": "UX02.13",
+   "status": "PARTIEL",
+   "test": "Navigation Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX02.13 · 301fbc4, a67a521",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Rejouer retour depuis la 27e carte avec tri, recherche, proximité autorisée puis révoquée, carte et changement de largeur. Mesurer la visibilité de la carte. Documenter les appareils réels manquants."
+  },
+  {
+   "id": "UX03.01",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.01 · 480408a",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.02",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.02 · 480408a",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.03",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.03 · 480408a",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.04",
+   "status": "BLOQUÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.04 · 480408a",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Sélecteur testé, contrat éditorial absent"
+  },
+  {
+   "id": "UX03.05",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.05 · 480408a",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.06",
+   "status": "CONFORME EXISTANT",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.06 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.07",
+   "status": "CONFORME EXISTANT",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.07 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.08",
+   "status": "CONFORME EXISTANT",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.08 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.09",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX03.09 · 480408a",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Quatre destinations distinctes testées, replis visuels à compléter"
+  },
+  {
+   "id": "UX03.10",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.10 · 480408a",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.11",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX03.11 · 480408a",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Distinguer popularité mesurée et contenu éditorial. Vérifier ordre réel et absence de section sans signal disponible."
+  },
+  {
+   "id": "UX03.12",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX03.12 · 480408a",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Bornes ven/dim/lun testées, recoupement multijour à compléter"
+  },
+  {
+   "id": "UX03.13",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX03.13 · 480408a",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Aucune permission au chargement. Tester acceptation, refus, révocation et alternative ville sans fuite de coordonnées."
+  },
+  {
+   "id": "UX03.14",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX03.14 · 480408a",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Vérifier gratuité explicite, prix inconnu, offre mixte et vente fermée. Zéro absent ne signifie pas gratuit."
+  },
+  {
+   "id": "UX03.15",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.15 · 480408a + 85ac823",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.16",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.16 · 480408a",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX03.17",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Accueil synthétique",
+   "proof": "UX_143_TRACEABILITY.md · UX03.17 · 480408a + 5c71058",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "État unique, personnalisation limitée"
+  },
+  {
+   "id": "UX03.18",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX03.18 · 480408a",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Retarder les réponses secondaires, puis les faire échouer. Les actions essentielles restent utilisables, sans saut majeur ni répétition de cartes."
+  },
+  {
+   "id": "UX04.01",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.01 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.02",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.02 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.03",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.03 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.04",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.04 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.05",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.05 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.06",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.06 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.07",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.07 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.08",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.08 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.09",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.09 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.10",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.10 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.11",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.11 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.12",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX04.12 · a2c95a0",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Comparer tarif unique, fourchette réelle, plusieurs catégories au même tarif, gratuit, mixte et prix absent. Utiliser le formateur partagé."
+  },
+  {
+   "id": "UX04.13",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.13 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.14",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.14 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.15",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX04.15 · a2c95a0",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Tester pointeur, focus et tactile. Aucune dépendance au survol, mouvement réduit respecté et action favori indépendante."
+  },
+  {
+   "id": "UX04.16",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.16 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.17",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.17 · a2c95a0",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX04.18",
+   "status": "CONFORME EXISTANT",
+   "test": "Cartes Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX04.18 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.01",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.01 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.02",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.02 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.03",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.03 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.04",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.04 · 36e2914 + 85ac823",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.05",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "tests/ux10-filters.py · Deux catégories, retrait, restauration après rechargement et 18 liens distincts sur données simulées",
+   "proof": "tests/ux10-filters.py",
+   "scope": "Chromium, données locales, comportement des contrôles et URL",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.06",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "tests/ux10-filters.py · Abidjan et Assinie, compteur, retrait successif et maintien de q",
+   "proof": "tests/ux10-filters.py",
+   "scope": "Chromium, données locales, comportement des contrôles et URL",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.07",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX05.07 · 36e2914",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Tester bornes inclusives, même jour, période inversée, date absente, URL rechargée et annulation du brouillon."
+  },
+  {
+   "id": "UX05.08",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.08 · 36e2914",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.09",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.09 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.10",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.10 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.11",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.11 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.12",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.12 · 36e2914",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.13",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.13 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.14",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.14 · 437daa7 + 85ac823",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.15",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.15 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.16",
+   "status": "CONFORME EXISTANT",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.16 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.17",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.17 · 36e2914 + 5c71058",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.18",
+   "status": "PARTIEL",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.18 · 36e2914, a67a521",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Vérifier les tuiles publiques en Preview si accessibles, regroupement de points voisins et identiques, zoom, focus, aperçu, liste de secours, absence de lieu confidentiel."
+  },
+  {
+   "id": "UX05.19",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.19 · 36e2914 + 5c71058",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.20",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.20 · 36e2914 + 5c71058",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX05.21",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Explorer Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX05.21 · 36e2914 + 5c71058",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "Élargissement par retrait des filtres, sans correction orthographique"
+  },
+  {
+   "id": "UX06.01",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.01 · eb0fbcb",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.02",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.02 · eb0fbcb",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.03",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.03 · eb0fbcb",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.04",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.04 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.05",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.05 · eb0fbcb",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.06",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.06 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.07",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.07 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.08",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.08 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Comparer organisateur vérifié, non vérifié et statut absent. Ne jamais déduire un badge depuis le nom ou le logo."
+  },
+  {
+   "id": "UX06.09",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.09 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.10",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.10 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Vérifier texte court, long et vide, Lire plus / Réduire au clavier, retours à la ligne et contenu non interprété comme HTML exécutable."
+  },
+  {
+   "id": "UX06.11",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.11 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Tester dates non triées, occurrences passées et futures, plage multijour et absence de date. Aucun décalage de jour."
+  },
+  {
+   "id": "UX06.12",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.12 · eb0fbcb",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.13",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.13 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Un artiste sans photo testé, séries longues à compléter"
+  },
+  {
+   "id": "UX06.14",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.14 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Ouverture clavier, flèche, Échap et retour du focus testés, média cassé à compléter"
+  },
+  {
+   "id": "UX06.15",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.15 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Tester une adresse publique avec coordonnées valides, sans coordonnées, erreur de tuiles et lieu secret. Ne jamais fabriquer de position."
+  },
+  {
+   "id": "UX06.16",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.16 · eb0fbcb",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.17",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.17 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "N’afficher l’itinéraire que pour les lieux publics autorisés. Vérifier le lien sans transmettre de position personnelle."
+  },
+  {
+   "id": "UX06.18",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.18 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.19",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.19 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.20",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.20 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.21",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.21 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.22",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.22 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.23",
+   "status": "PARTIEL",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.23 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Pas de champ public de conditions propre à la fiche"
+  },
+  {
+   "id": "UX06.24",
+   "status": "CONFORME EXISTANT",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.24 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.25",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Fiche Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX06.25 · eb0fbcb",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX06.26",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX06.26 · eb0fbcb",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Masquer à la fois titre, contenu, séparateur et ancre de navigation de chaque section sans donnée exploitable."
+  },
+  {
+   "id": "UX07.01",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.01 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.02",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.02 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.03",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.03 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.04",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.04 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.05",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.05 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.06",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.06 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.07",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.07 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.08",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.08 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.09",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.09 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.10",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.10 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.11",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.11 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.12",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.12 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.13",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.13 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.14",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.14 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.15",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.15 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.16",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX07.16 · 046c67d",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Baisse de stock et reprise testées, pannes et double clic à compléter"
+  },
+  {
+   "id": "UX07.17",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.17 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.18",
+   "status": "CONFORME EXISTANT",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.18 · 437daa7",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX07.19",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX07.19 · 046c67d",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Boucle Tab et Maj+Tab vérifiée, restitution à contrôler sur tous les déclencheurs"
+  },
+  {
+   "id": "UX07.20",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Dialogue Chromium et tests session",
+   "proof": "UX_143_TRACEABILITY.md · UX07.20 · 046c67d",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.01",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.01 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.02",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.02 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.03",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.03 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.04",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.04 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.05",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX08.05 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Contrôler barres fixes, dialogue et QR en portrait et paysage avec zones protégées. Distinguer simulation et appareil physique."
+  },
+  {
+   "id": "UX08.06",
+   "status": "IMPLÉMENTÉ À VÉRIFIER",
+   "test": "Contrôle ciblé à compléter",
+   "proof": "UX_143_TRACEABILITY.md · UX08.06 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Mesurer les rectangles interactifs des actions principales, notamment favoris, raccourcis, loupe, fermeture et quantités. Corriger les écarts au standard produit de 48 px."
+  },
+  {
+   "id": "UX08.07",
+   "status": "PARTIEL",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.07 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Parcourir chaque famille de pages sans souris, y compris carte, menus, filtres, galerie, profil et billet. Aucun piège clavier hors dialogue modal."
+  },
+  {
+   "id": "UX08.08",
+   "status": "PARTIEL",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.08 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Tester visibilité du focus au-dessus des barres et sous l’en-tête avec défilement, zoom, clavier ouvert et messages d’erreur."
+  },
+  {
+   "id": "UX08.09",
+   "status": "PARTIEL",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.09 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Lecteur réel non testé"
+  },
+  {
+   "id": "UX08.10",
+   "status": "PARTIEL",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.10 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Mesurer les paires réellement rendues, y compris focus, survol, erreurs et photos. Viser 4,5:1 pour texte normal et 3:1 pour grand texte et éléments graphiques essentiels, selon critères applicables."
+  },
+  {
+   "id": "UX08.11",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.11 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.12",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.12 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.13",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.13 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.14",
+   "status": "IMPLÉMENTÉ ET VÉRIFIÉ",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.14 · be93d1b",
+   "scope": "Historique hérité, sans recertification individuelle",
+   "sha": "dfa18ae74a75600755d6984efb4de2d6aa60c5f4",
+   "reserve": "—"
+  },
+  {
+   "id": "UX08.15",
+   "status": "PARTIEL",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.15 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Simuler latence, coupure et reprise, échec image, chargement retardé et absence de double action. Documenter séparément le réseau mobile réel."
+  },
+  {
+   "id": "UX08.16",
+   "status": "PARTIEL",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.16 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Moteurs locaux, appareils réels manquants"
+  },
+  {
+   "id": "UX08.17",
+   "status": "PARTIEL",
+   "test": "Matrice Chromium",
+   "proof": "UX_143_TRACEABILITY.md · UX08.17 · be93d1b",
+   "scope": "Recette locale incomplète",
+   "sha": "ae951bfe227b566db169643833729e0d1d63fbdf",
+   "reserve": "Grille de couverture sans certification"
+  }
+ ]
+}
