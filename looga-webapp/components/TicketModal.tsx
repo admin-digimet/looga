@@ -264,6 +264,31 @@ export function TicketModal({ event, onClose, initialTicketId }: Props) {
   return (
     <dialog
       ref={dialog}
+      onKeyDown={(event) => {
+        if (event.key !== 'Tab') return;
+        const controls = Array.from(
+          event.currentTarget.querySelectorAll<HTMLElement>(
+            'button:enabled,a[href],input:enabled,select:enabled,[tabindex="0"]',
+          ),
+        ).filter((el) => el.getClientRects().length);
+        const first = controls[0],
+          last = controls.at(-1);
+        if (!first || !last) {
+          event.preventDefault();
+          return;
+        }
+        if (
+          event.shiftKey &&
+          (document.activeElement === first ||
+            !controls.includes(document.activeElement as HTMLElement))
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
       aria-label="Choix des billets"
       className="booking looga-event-theme text-white"
       onCancel={(e) => {

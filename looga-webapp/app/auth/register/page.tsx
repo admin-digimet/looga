@@ -1,4 +1,5 @@
 'use client';
+import { safeRedirect } from '@/lib/experience/safeRedirect';
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
@@ -15,7 +16,8 @@ const inputClass =
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get('redirect');
+  const target = searchParams.get('redirect');
+  const redirect = target ? safeRedirect(target) : null;
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [validationError, setValidationError] = useState('');

@@ -11,3 +11,5 @@ Constats initiaux. Le layout charge DM Sans malgré Inter local, les pages de le
 - 84eea1f · UX10.03 · Gérer le focus des dialogues, les menus et les contrôles tactiles. useModalFocus et navigation, limites de coordonnées et erreur fiche. WebKit et Firefox installés localement. Pas de champ public de conditions dédié dans Event ou le studio. UX06.23 reste partielle.
 
 - 7466ffa · UX10.04 · Préparer la sélection éditoriale sans source de production fictive. spotlight.ts, EditorialSpotlight, accueil et tests ux10. Dix cas synthétiques. UX03.04 bloquée sans contrat de diffusion. Suite, compte et billets.
+
+- 4bfd56e · UX10.05 · Migrer compte, préférences, favoris, billets et confirmations. app et components/profile et tickets, caches isolés par compte. Baselines des trois builds et deux contrôles TypeScript réussies. 68 captures avant sur 34 routes. Étape suivante, matrice Chromium, Firefox et WebKit.

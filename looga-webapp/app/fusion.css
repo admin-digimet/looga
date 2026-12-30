@@ -19,132 +19,333 @@ body {
   font-family: var(--ux-body);
   overflow-wrap: anywhere;
 }
-:where(main,section,form,fieldset,dialog,article) { min-inline-size:0 }
-body :is(h1,h2,h3,h4,h5,h6) {
+:where(main, section, form, fieldset, dialog, article) {
+  min-inline-size: 0;
+}
+body :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--font-syne), system-ui, sans-serif;
-  text-wrap:balance;
-  overflow-wrap:anywhere;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
-body :is(input,textarea,select,button) {font-family:var(--ux-body)}
+body :is(input, textarea, select, button) {
+  font-family: var(--ux-body);
+}
 body :focus-visible {
-  outline:3px solid var(--ux-focus);
-  outline-offset:3px;
-  box-shadow:0 0 0 6px white;
+  outline: 3px solid var(--ux-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px white;
 }
-body :is(button,a,summary,input,select,textarea) {scroll-margin-block:1rem}
-body :where(button,summary):not(:disabled) {cursor:pointer}
-body :where(button,input):disabled {cursor:not-allowed}
-body dialog::backdrop {background:var(--ux-overlay)}
-@media (max-width: 63.99rem){
-  body :is(input:not([type=checkbox],[type=radio]),textarea,select){font-size:1rem}
+body :is(button, a, summary, input, select, textarea) {
+  scroll-margin-block: 1rem;
 }
-@media (prefers-reduced-motion:reduce) {
-  body *, body *::before, body *::after {
-    animation-duration:.01ms !important;
-    animation-iteration-count:1 !important;
-    transition-duration:.01ms !important;
-    scroll-behavior:auto !important;
+body :where(button, summary):not(:disabled) {
+  cursor: pointer;
+}
+body :where(button, input):disabled {
+  cursor: not-allowed;
+}
+body dialog::backdrop {
+  background: var(--ux-overlay);
+}
+@media (max-width: 63.99rem) {
+  body :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+    font-size: 1rem;
   }
 }
-.fusion-page { background:var(--ux-paper); color:var(--ux-ink); min-height:100dvh; }
-.fusion-page :where(main,section,form,article,li,div,span) {min-width:0}
-.fusion-page :is(button,summary,[role=switch],a.inline-flex,a.flex){
-  min-height:3rem;
-  min-width:min(3rem,100%);
-  max-width:100%;
-  white-space:normal;
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
-.fusion-page :is(button,summary,a) svg {flex:none}
-.fusion-page main h1, main.fusion-page h1 {font-size:clamp(1.65rem,1.25rem + 2vw,3.25rem); line-height:1.1;letter-spacing:-.035em}
-.fusion-page :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select){
-  width:100%; max-width:100%; min-height:3rem; border:1px solid var(--ux-field);
-  background:white;color:var(--ux-ink);border-radius:var(--ux-control); font-size:1rem;
+.fusion-page {
+  background: var(--ux-paper);
+  color: var(--ux-ink);
+  min-height: 100dvh;
 }
-.fusion-page :is(input,textarea)::placeholder{color:var(--ux-secondary)}
-.fusion-page [aria-invalid=true]{border-color:var(--ux-error)}
-.fusion-page [role=alert]{color:var(--ux-error);background:#fff0f2;padding:.75rem;border-radius:var(--ux-control)}
-.fusion-panel{background:var(--ux-surface);border-radius:var(--ux-panel);border:1px solid var(--ux-line)}
-.fusion-action,.fusion-page .fusion-action {
-  background:var(--ux-action);color:white;border-radius:var(--ux-control);
-  min-height:3rem;font-weight:700;justify-content:center;align-items:center;display:inline-flex;
+.fusion-page :where(main, section, form, article, li, div, span) {
+  min-width: 0;
 }
-.fusion-page .fusion-action:hover{background:var(--ux-hover)}
-.fusion-page .fusion-action:disabled{color:var(--ux-secondary);background:var(--ux-disabled);opacity:1}
-.fusion-page :where(main a:not([class]),main p a){color:var(--ux-brand);text-underline-offset:.2em}
+.fusion-page
+  :is(button, summary, [role='switch'], a.inline-flex, a.flex):not(
+    .fusion-nav *
+  ) {
+  min-height: 3rem;
+  min-width: min(3rem, 100%);
+  max-width: 100%;
+  white-space: normal;
+}
+.fusion-page :is(button, summary, a) svg {
+  flex: none;
+}
+.fusion-page main h1,
+main.fusion-page h1 {
+  font-size: clamp(1.65rem, 1.25rem + 2vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.fusion-page
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='file']),
+    textarea,
+    select
+  ):not(.fusion-nav *) {
+  width: 100%;
+  max-width: 100%;
+  min-height: 3rem;
+  border: 1px solid var(--ux-field);
+  background: white;
+  color: var(--ux-ink);
+  border-radius: var(--ux-control);
+  font-size: 1rem;
+}
+.fusion-page :is(input, textarea):not(.fusion-nav *)::placeholder {
+  color: var(--ux-secondary);
+}
+.fusion-page [aria-invalid='true'] {
+  border-color: var(--ux-error);
+}
+.fusion-page [role='alert'] {
+  color: var(--ux-error);
+  background: #fff0f2;
+  padding: 0.75rem;
+  border-radius: var(--ux-control);
+}
+.fusion-panel {
+  background: var(--ux-surface);
+  border-radius: var(--ux-panel);
+  border: 1px solid var(--ux-line);
+}
+.fusion-action,
+.fusion-page .fusion-action {
+  background: var(--ux-action);
+  color: white;
+  border-radius: var(--ux-control);
+  min-height: 3rem;
+  font-weight: 700;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
+}
+.fusion-page .fusion-action:hover {
+  background: var(--ux-hover);
+}
+.fusion-page .fusion-action:disabled {
+  color: var(--ux-secondary);
+  background: var(--ux-disabled);
+  opacity: 1;
+}
+.fusion-page :where(main a:not([class]), main p a) {
+  color: var(--ux-brand);
+  text-underline-offset: 0.2em;
+}
 .fusion-intro {
-  width:min(100%,54rem); margin-inline:auto;
-  padding:clamp(2.5rem,6vw,5rem) clamp(1rem,4vw,2rem) 2rem;
+  width: min(100%, 54rem);
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 2rem;
 }
 .fusion-intro h1 {
-  font-size:clamp(1.9rem,1.3rem + 3vw,3.75rem);
-  font-weight:800; letter-spacing:-.04em; line-height:1.07;
+  font-size: clamp(1.9rem, 1.3rem + 3vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.07;
 }
-.fusion-reading main :is(p,ul,ol) {max-width:72ch;font-size:1rem;line-height:1.75}
-.fusion-reading main a:not(.fusion-action) {color:var(--ux-brand);text-decoration:underline}
-.fusion-reading details[open] {border-color:var(--ux-brand)}
-.fusion-reading summary:hover {background:var(--ux-soft)}
+.fusion-reading main :is(p, ul, ol) {
+  max-width: 72ch;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.fusion-reading main a:not(.fusion-action) {
+  color: var(--ux-brand);
+  text-decoration: underline;
+}
+.fusion-reading details[open] {
+  border-color: var(--ux-brand);
+}
+.fusion-reading summary:hover {
+  background: var(--ux-soft);
+}
 .fusion-auth {
-  display:grid;justify-items:center;align-items:safe center;
-  padding: max(2rem,env(safe-area-inset-top)) 1rem max(2rem,env(safe-area-inset-bottom));
-  background:var(--ux-soft);
+  display: grid;
+  justify-items: center;
+  align-items: safe center;
+  padding: max(2rem, env(safe-area-inset-top)) 1rem
+    max(2rem, env(safe-area-inset-bottom));
+  background: var(--ux-soft);
 }
-.fusion-auth form {text-align:left}
-.fusion-auth [href="/"]:first-child {font-family:var(--font-syne),sans-serif}
-.fusion-auth :is(input[type=password],input[autocomplete$=password]) {padding-right:3.5rem}
-.fusion-auth .fusion-panel {box-shadow:var(--ux-elevation)}
-.fusion-auth :is(a,button):focus-visible {outline-offset:2px}
-.fusion-payment main section {box-shadow:var(--ux-elevation);background:white;color:var(--ux-ink)}
-.fusion-payment main section a:not(.fusion-action) {border-color:var(--ux-brand);color:var(--ux-brand)}
-.fusion-brand {background:var(--ux-night);color:white}
-.fusion-promo .fusion-brand h1 {font-size:clamp(1.9rem,1.25rem + 3.2vw,4.5rem);line-height:1.05}
-.fusion-promo .fusion-brand p {color:var(--ux-soft)}
-.fusion-promo main > section:not(.fusion-brand) {padding-block:clamp(2rem,5vw,4rem)}
-.fusion-promo main h2 {font-size:clamp(1.4rem,1.1rem + 1.5vw,2.25rem);line-height:1.15}
-.fusion-promo form {border:0;padding:0;background:transparent}
-.fusion-promo .fusion-brand a:not(.fusion-action) {color:white}
-.fusion-promo summary {gap:1rem}
-.fusion-probe.looga-event-theme, .fusion-payment .looga-event-theme{
+.fusion-auth form {
+  text-align: left;
+}
+.fusion-auth [href='/']:first-child {
+  font-family: var(--font-syne), sans-serif;
+}
+.fusion-auth :is(input[type='password'], input[autocomplete$='password']) {
+  padding-right: 3.5rem;
+}
+.fusion-auth .fusion-panel {
+  box-shadow: var(--ux-elevation);
+}
+.fusion-auth :is(a, button):focus-visible {
+  outline-offset: 2px;
+}
+.fusion-payment main section {
+  box-shadow: var(--ux-elevation);
+  background: white;
+  color: var(--ux-ink);
+}
+.fusion-payment main section a:not(.fusion-action) {
+  border-color: var(--ux-brand);
+  color: var(--ux-brand);
+}
+.fusion-brand {
+  background: var(--ux-night);
+  color: white;
+}
+.fusion-promo .fusion-brand h1 {
+  font-size: clamp(1.9rem, 1.25rem + 3.2vw, 4.5rem);
+  line-height: 1.05;
+}
+.fusion-promo .fusion-brand p {
+  color: var(--ux-soft);
+}
+.fusion-promo main > section:not(.fusion-brand) {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+.fusion-promo main h2 {
+  font-size: clamp(1.4rem, 1.1rem + 1.5vw, 2.25rem);
+  line-height: 1.15;
+}
+.fusion-promo form {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.fusion-promo .fusion-brand a:not(.fusion-action) {
+  color: white;
+}
+.fusion-promo summary {
+  gap: 1rem;
+}
+.fusion-probe.looga-event-theme,
+.fusion-payment .looga-event-theme {
   --looga-accent: #ffab78;
   --looga-event-card: var(--ux-night);
   --looga-background: #180e24;
-  font-family:var(--ux-body);
-  color:#fff;background:#180e24;
+  font-family: var(--ux-body);
+  color: #fff;
+  background: #180e24;
 }
-.fusion-probe :is(input,button,select){min-height:3rem;font-family:var(--ux-body)}
-.fusion-fallback main {max-width:42rem}
-.fusion-page :is(a,button).fusion-action {color:white}
-.fusion-nav nav a[aria-current] {position:relative}
+.fusion-probe :is(input, button, select) {
+  min-height: 3rem;
+  font-family: var(--ux-body);
+}
+.fusion-fallback main {
+  max-width: 42rem;
+}
+.fusion-page :is(a, button).fusion-action {
+  color: white;
+}
+.fusion-nav nav a[aria-current] {
+  position: relative;
+}
 .fusion-nav nav a[aria-current]::before {
-  content:"";position:absolute;inset:0 30% auto;
-  height:3px;border-radius:0 0 4px 4px;background:var(--ux-brand);
+  content: '';
+  position: absolute;
+  inset: 0 30% auto;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: var(--ux-brand);
 }
-@media (prefers-reduced-motion:no-preference){
-  .fusion-nav nav a[aria-current]::before {animation:fusion-current .16s ease-out}
-  @keyframes fusion-current {from{transform:scaleX(.4)} to{transform:scaleX(1)}}
+@media (prefers-reduced-motion: no-preference) {
+  .fusion-nav nav a[aria-current]::before {
+    animation: fusion-current 0.16s ease-out;
+  }
+  @keyframes fusion-current {
+    from {
+      transform: scaleX(0.4);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
-body .fusion-nav [role=menu] a {justify-content:flex-start}
-.fusion-nav [role=menu] :focus-visible {outline-offset:-3px}
-body .participant :is(button,summary),body .booking button,body .ux-card button,
-body .fusion-nav button,body footer button {min-height:48px;min-width:48px}
-body .participant :is(button,a,summary):focus-visible,body .booking button:focus-visible{
-  outline-color:white;box-shadow:0 0 0 6px var(--ux-brand)
+body .fusion-nav [role='menu'] a {
+  justify-content: flex-start;
 }
-.fusion-account main {padding-block:clamp(1.5rem,4vw,3.5rem)}
-.fusion-account main h1 {font-size:clamp(1.55rem,1.2rem + 2vw,2.5rem)}
-.fusion-account main [role=switch] {
-  position:relative; height:1.75rem;min-height:1.75rem;
-  color:white;background:var(--ux-secondary);
+.fusion-nav [role='menu'] :focus-visible {
+  outline-offset: -3px;
 }
-.fusion-account main [role=switch][aria-checked=true]{background:var(--ux-brand)}
-.fusion-account main [role=switch]::after {content:"";position:absolute;inset:-.625rem 0}
-.fusion-account main [role=switch]:disabled{opacity:.65}
-.fusion-account main article {border-radius:var(--ux-card)}
-.fusion-account dialog, .fusion-page [role=dialog] {color:var(--ux-ink)}
-.fusion-account dialog {background:white;max-width:min(32rem,94vw);max-height:90dvh;overflow:auto}
-.fusion-account :is(article,section) :focus-visible {outline-offset:-3px}
-.fusion-account canvas:not([aria-hidden=true]) {display:block;max-width:100%;height:auto!important;aspect-ratio:1}
-.fusion-account main :is(h2,h3) {line-height:1.3}
-@media (max-width:30rem){
-  .fusion-account main article > a {flex-wrap:wrap}
-  .fusion-account main article > a > div:last-child {flex-basis:10rem}
+body .participant :is(button, summary),
+body .booking button,
+body .ux-card button,
+body .fusion-nav button,
+body footer button {
+  min-height: 48px;
+  min-width: 48px;
+}
+body .participant :is(button, a, summary):focus-visible,
+body .booking button:focus-visible {
+  outline-color: white;
+  box-shadow: 0 0 0 6px var(--ux-brand);
+}
+.fusion-account main {
+  padding-block: clamp(1.5rem, 4vw, 3.5rem);
+}
+.fusion-account main h1 {
+  font-size: clamp(1.55rem, 1.2rem + 2vw, 2.5rem);
+}
+.fusion-account main [role='switch'] {
+  position: relative;
+  height: 1.75rem;
+  min-height: 1.75rem;
+  color: white;
+  background: var(--ux-secondary);
+}
+.fusion-account main [role='switch'][aria-checked='true'] {
+  background: var(--ux-brand);
+}
+.fusion-account main [role='switch']::after {
+  content: '';
+  position: absolute;
+  inset: -0.625rem 0;
+}
+.fusion-account main [role='switch']:disabled {
+  opacity: 0.65;
+}
+.fusion-account main article {
+  border-radius: var(--ux-card);
+}
+.fusion-account dialog,
+.fusion-page [role='dialog'] {
+  color: var(--ux-ink);
+}
+.fusion-account dialog {
+  background: white;
+  max-width: min(32rem, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.fusion-account :is(article, section) :focus-visible {
+  outline-offset: -3px;
+}
+.fusion-account canvas:not([aria-hidden='true']) {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1;
+}
+.fusion-account main :is(h2, h3) {
+  line-height: 1.3;
+}
+@media (max-width: 30rem) {
+  .fusion-account main article > a {
+    flex-wrap: wrap;
+  }
+  .fusion-account main article > a > div:last-child {
+    flex-basis: 10rem;
+  }
 }

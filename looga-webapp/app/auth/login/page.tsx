@@ -6,19 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useLogin } from '@/hooks/useAuth';
 import type { AxiosError } from 'axios';
 
-function safeRedirect(value: string | null): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//')) return '/';
-  if (value.includes('\\') || /[\u0000-\u001F\u007F]/.test(value)) return '/';
-  try {
-    const decoded = decodeURIComponent(value);
-    if (!decoded.startsWith('/') || decoded.startsWith('//') || decoded.includes('\\') || /[\u0000-\u001F\u007F]/.test(decoded)) {
-      return '/';
-    }
-  } catch {
-    return '/';
-  }
-  return value;
-}
+import { safeRedirect } from '@/lib/experience/safeRedirect';
 
 function LoginForm() {
   const router = useRouter();
@@ -30,7 +18,7 @@ function LoginForm() {
   const loginMutation = useLogin({ onSuccess: () => router.push(redirect) });
 
   const getErrorMessage = (error: unknown): string => {
-    const axiosError = error as AxiosError<any>;
+    const axiosError = error as AxiosError<{errors?: Record<string,string[]>; message?:string}>;
     const status = axiosError?.response?.status;
     if (status === 401) return 'Email ou mot de passe incorrect.';
     if (status === 422) {

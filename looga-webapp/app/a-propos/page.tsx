@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { AboutInfoPage } from '@/components/AboutInfoPage';
 
@@ -64,7 +65,7 @@ export default function AProposPage() {
                 Looga aide les organisateurs à gagner en visibilité et à gérer leurs réservations simplement.
               </p>
               <p>
-                Crée ton événement, partage-le facilement et accède aux informations de tes participants en temps réel — directement depuis ton <a href="/organisateur" className="text-[var(--ux-brand)] font-semibold hover:underline">espace organisateur</a>.
+                Crée ton événement, partage-le facilement et accède aux informations de tes participants en temps réel — directement depuis ton <Link href="/organisateur" className="text-[var(--ux-brand)] font-semibold hover:underline">espace organisateur</Link>.
               </p>
             </>
           ),
@@ -77,18 +78,18 @@ export default function AProposPage() {
                 Découvre les événements autour de toi dès maintenant et ne rate plus rien.
               </p>
               <div className="flex flex-wrap gap-3">
-                <a
+                <Link
                   href="/"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl fusion-action px-6 py-3 font-bold !text-ink hover:bg-[var(--ux-hover)] transition-colors"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl fusion-action px-6 py-3 font-bold text-white hover:bg-[var(--ux-hover)] transition-colors"
                 >
                   Voir les événements
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/mobile"
                   className="inline-block border border-[var(--ux-line)] text-ink font-semibold py-3 px-6 rounded-xl hover:bg-[var(--ux-soft)] transition-colors"
                 >
                   Télécharger l’application
-                </a>
+                </Link>
               </div>
             </>
           ),

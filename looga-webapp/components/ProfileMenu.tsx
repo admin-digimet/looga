@@ -3,7 +3,13 @@
 import { useModalFocus } from '@/hooks/useModalFocus';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Heart, LogOut, Settings, Ticket, User as UserIcon } from 'lucide-react';
+import {
+  Heart,
+  LogOut,
+  Settings,
+  Ticket,
+  User as UserIcon,
+} from 'lucide-react';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useLogout } from '@/hooks/useAuth';
 
@@ -60,7 +66,11 @@ export function ProfileMenu() {
         >
           {user?.avatar_url ? (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
+            <img
+              src={user.avatar_url}
+              alt=""
+              className="w-full h-full object-cover"
+            />
           ) : (
             <span>{initial}</span>
           )}
@@ -68,32 +78,77 @@ export function ProfileMenu() {
 
         {open && (
           <div
-            role="menu" aria-label="Compte"
-            onKeyDown={event=>{
-              if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+            role="menu"
+            aria-label="Compte"
+            onKeyDown={(event) => {
+              if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+                return;
               event.preventDefault();
-              const items=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role=menuitem]'));
-              const index=items.indexOf(document.activeElement as HTMLElement);
-              items[event.key==='Home'?0:event.key==='End'?items.length-1:(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();
+              const items = Array.from(
+                event.currentTarget.querySelectorAll<HTMLElement>(
+                  '[role=menuitem]',
+                ),
+              );
+              const index = items.indexOf(
+                document.activeElement as HTMLElement,
+              );
+              items[
+                event.key === 'Home'
+                  ? 0
+                  : event.key === 'End'
+                    ? items.length - 1
+                    : (index +
+                        (event.key === 'ArrowDown' ? 1 : -1) +
+                        items.length) %
+                      items.length
+              ]?.focus();
             }}
             className="absolute right-0 mt-3 w-64 max-w-[90vw] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white border border-gray-200 shadow-xl py-2 z-50 origin-top-right"
           >
             <div className="px-4 py-3 border-b border-gray-100">
-              <p className="text-sm font-semibold text-ink truncate">{fullName}</p>
-              {email && <p className="text-xs text-ink-muted truncate mt-0.5">{email}</p>}
+              <p className="text-sm font-semibold text-ink truncate">
+                {fullName}
+              </p>
+              {email && (
+                <p className="text-xs text-ink-muted truncate mt-0.5">
+                  {email}
+                </p>
+              )}
             </div>
 
-            <MenuItem href="/tickets" icon={Ticket} onSelect={() => setOpen(false)}>
+            <MenuItem
+              href="/tickets"
+              icon={Ticket}
+              onSelect={() => setOpen(false)}
+            >
               Mes billets
             </MenuItem>
-            <MenuItem href="/favorites" icon={Heart} onSelect={() => setOpen(false)}>
+            <MenuItem
+              href="/favorites"
+              icon={Heart}
+              onSelect={() => setOpen(false)}
+            >
               Mes favoris
             </MenuItem>
-            <MenuItem href="/organisateur" icon={Ticket} onSelect={() => setOpen(false)}>Organisateurs</MenuItem>
-            <MenuItem href="/profile" icon={UserIcon} onSelect={() => setOpen(false)}>
+            <MenuItem
+              href="/organisateur"
+              icon={Ticket}
+              onSelect={() => setOpen(false)}
+            >
+              Organisateurs
+            </MenuItem>
+            <MenuItem
+              href="/profile"
+              icon={UserIcon}
+              onSelect={() => setOpen(false)}
+            >
               Mon profil
             </MenuItem>
-            <MenuItem href="/parametres" icon={Settings} onSelect={() => setOpen(false)}>
+            <MenuItem
+              href="/parametres"
+              icon={Settings}
+              onSelect={() => setOpen(false)}
+            >
               Paramètres
             </MenuItem>
 
@@ -154,8 +209,12 @@ interface LogoutConfirmModalProps {
   onConfirm: () => void;
 }
 
-function LogoutConfirmModal({ loading, onCancel, onConfirm }: LogoutConfirmModalProps) {
-  const modalRef=useModalFocus();
+function LogoutConfirmModal({
+  loading,
+  onCancel,
+  onConfirm,
+}: LogoutConfirmModalProps) {
+  const modalRef = useModalFocus();
   useEffect(() => {
     const onEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !loading) onCancel();
@@ -171,7 +230,8 @@ function LogoutConfirmModal({ loading, onCancel, onConfirm }: LogoutConfirmModal
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center px-4"
-      ref={modalRef} role="dialog"
+      ref={modalRef}
+      role="dialog"
       aria-modal="true"
       aria-labelledby="logout-modal-title"
     >
@@ -185,11 +245,15 @@ function LogoutConfirmModal({ loading, onCancel, onConfirm }: LogoutConfirmModal
             <LogOut className="w-5 h-5 text-red-600" />
           </div>
           <div className="flex-1">
-            <h3 id="logout-modal-title" className="font-heading font-bold text-lg text-ink mb-1">
+            <h3
+              id="logout-modal-title"
+              className="font-heading font-bold text-lg text-ink mb-1"
+            >
               Se déconnecter&nbsp;?
             </h3>
             <p className="text-sm text-ink-muted">
-              Vous devrez vous reconnecter pour accéder à vos billets et favoris.
+              Vous devrez vous reconnecter pour accéder à vos billets et
+              favoris.
             </p>
           </div>
         </div>
