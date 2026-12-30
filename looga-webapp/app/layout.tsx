@@ -3,18 +3,8 @@ import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
+import './fusion.css';
 import { Providers } from '@/lib/providers';
-
-const dmSans = localFont({
-  variable: '--font-dm-sans',
-  display: 'swap',
-  src: [
-    {path:'../node_modules/@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2',weight:'400'},
-    {path:'../node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2',weight:'500'},
-    {path:'../node_modules/@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2',weight:'600'},
-    {path:'../node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2',weight:'700'},
-  ],
-});
 
 const syne = localFont({
   variable: '--font-syne',
@@ -38,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${dmSans.variable} ${syne.variable} h-full antialiased`}>
+    <html lang="fr" className={`${syne.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
         <Analytics />

@@ -1,0 +1,5 @@
+# UX10 · Suivi de migration
+
+Départ dfa18ae74a75600755d6984efb4de2d6aa60c5f4 sur la PR 19 en brouillon vers develop2. Répertoire propre, source distante identique. Node 24.22.3, npm et verrous existants. UX09 rejoué avant migration, 106 + 10 tests Node réussis. Registres de départ validés, 46 conformes existantes, 55 livrées vérifiées, 30 à vérifier, 11 partielles, une bloquée. CV09 historique conservé, 19 vérifiées, CV07 et CV18 ouvertes.
+
+Constats initiaux. Le layout charge DM Sans malgré Inter local, les pages de lecture et de compte reprennent des tons nocturnes indépendants. Les pages de secours utilisent une autre navigation. Les billets utilisent une clé de cache indépendante du compte. Priorités retenues, socle commun, lisibilité des textes longs, isolation des données et maillage clavier. Le manifeste des tests couvre les 30 parcours et les sondes UI, la 404 et la section profil inconnue. Captures synthétiques avant et après séparées du dépôt.

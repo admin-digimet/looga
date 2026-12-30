@@ -3,24 +3,24 @@
 @source "../../packages/event-ui";
 
 @theme {
-  --font-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-sans: var(--ux-body);
   --font-heading: var(--font-syne), 'Syne', system-ui, sans-serif;
 
-  --color-cream: #edeae4;
+  --color-cream: #f8f7fa;
   --color-cream-2: #f0ede8;
-  --color-ink: #1a1a1a;
-  --color-ink-muted: #625f5a;
+  --color-ink: #261b31;
+  --color-ink-muted: #665b70;
   --color-orange: #ff5c1a;
-  --color-violet: #6b3fa0;
+  --color-violet: #622cbd;
   --color-looga-success: #00c864;
   --color-looga-error: #ff3b3b;
   --color-looga-warning: #ffb800;
 }
 
 body {
-  font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
-  background: #edeae4;
-  color: #1a1a1a;
+  font-family: var(--ux-body);
+  background: #f8f7fa;
+  color: #261b31;
 }
 
 h1,
