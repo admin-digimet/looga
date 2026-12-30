@@ -7,3 +7,5 @@ Constats initiaux. Le layout charge DM Sans malgré Inter local, les pages de le
 - ad0d039 · UX10.01 · Inventorier les routes et unifier typographie, couleurs et contrôles Fusion. Layout, globals.css, fusion.css et tests/ux10*. Baseline des registres reçue. Suite, migration des pages publiques.
 
 - 68933e3 · UX10.02 · Migrer lecture, aide, formulaires, promotions, paiements et pages de secours. Pages app, variantes InfoPage, PageIntro et profil organisateur. Vérification des destinations et des classes, recette consolidée en .06. Suite, interactions et accessibilité.
+
+- 84eea1f · UX10.03 · Gérer le focus des dialogues, les menus et les contrôles tactiles. useModalFocus et navigation, limites de coordonnées et erreur fiche. WebKit et Firefox installés localement. Pas de champ public de conditions dédié dans Event ou le studio. UX06.23 reste partielle.

@@ -1,4 +1,6 @@
 'use client';
+import { spotlight } from '@/lib/experience/spotlight';
+import { EditorialSpotlight } from '@/components/home/EditorialSpotlight';
 import { PublicHeader } from '@/components/PublicHeader';
 import { PublicFooter } from '@/components/PublicFooter';
 
@@ -67,9 +69,11 @@ export default function HomePage() {
         <h1 className="sr-only">Découvrir les événements Looga</h1>
         <Recommendations discovery={data?.data ?? []}>
           {(feature, events, preferredCity) => {
+            const lead = spotlight(feature);
             return (
               <>
                 <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-9">
+                  {lead?.kind==='editorial' && <EditorialSpotlight candidate={lead.candidate}/>}
                   {feature && (
                     <section
                       key={feature.id}
